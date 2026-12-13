@@ -1244,18 +1244,7 @@ function drawCallouts(w, h) {
     const it = { id, label, sx: (tmp.x * .5 + .5) * w, sy: (-tmp.y * .5 + .5) * h };
     (it.sx < w / 2 ? L : R).push(it);
   });
-  if (!state.guides) {                                   // no guide lines: small tags sit on the parts themselves
-    c.font = '600 10.5px Inter, sans-serif'; const placed = [];
-    L.concat(R).sort((a, b) => a.sy - b.sy).forEach(it => {
-      const act = it.id === state.sel || it.id === state.hov, tw = c.measureText(it.label).width + 14; let bx = Math.max(8, Math.min(w - tw - 8, it.sx - tw / 2)), by = it.sy - 12, n = 0;
-      while (n++ < 16 && placed.some(r => bx < r.x + r.w + 3 && bx + tw + 3 > r.x && Math.abs(by - r.y) < 22)) by += 22;
-      placed.push({ x: bx, y: by, w: tw });
-      c.fillStyle = act ? '#FF6A00' : (state.dark ? 'rgba(16,28,48,.9)' : 'rgba(255,255,255,.9)'); c.strokeStyle = act ? '#FF6A00' : (state.dark ? '#2C456E' : '#C8D4E8');
-      c.beginPath(); c.roundRect ? c.roundRect(bx, by - 10, tw, 20, 3) : c.rect(bx, by - 10, tw, 20); c.fill(); c.stroke();
-      c.fillStyle = act ? '#fff' : (state.dark ? '#E6EEFB' : '#0B1A2E'); c.fillText(it.label, bx + 7, by + 3.6);
-    });
-    return;
-  }
+  if (!state.guides) return;                             // guide lines off: hide the labels too
   const lay = a => { a.sort((p, q) => p.sy - q.sy); let cur = 24; a.forEach(it => { it.ly = Math.max(cur, Math.min(h - 70, it.sy)); cur = it.ly + 24; }); };
   lay(L); lay(R); c.font = '600 10.5px Inter, sans-serif';
   const col = (a, left) => a.forEach(it => {
