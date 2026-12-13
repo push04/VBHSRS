@@ -137,7 +137,7 @@ function frame(now){
     if(sim.s>=sim.total){sim.s=sim.total;sim.v=0;}
     const p=pos(sim.s);
     let tr=$('ov').querySelector('#train');if(!tr){tr=document.createElementNS(NS,'circle');tr.id='train';tr.setAttribute('r',11);tr.setAttribute('fill','#000');tr.setAttribute('stroke','#fff');tr.setAttribute('stroke-width',4);$('ov').appendChild(tr);}
-    tr.setAttribute('cx',p[0]);tr.setAttribute('cy',p[1]);
+    tr.setAttribute('cx',p[0]);tr.setAttribute('cy',p[1]);osmTrain(p);
     $('k-pos').textContent=(sim.s*kmPerPx).toFixed(0)+' / '+sim.P.km+' km';$('k-v').textContent=(sim.v*3.6).toFixed(0)+' km/h';
     $('k-mu').textContent=lim.mu.toFixed(2);$('k-why').textContent=lim.why;$('k-w').textContent=wx?wx.name+': '+wx.w.desc:'n/a';
     $('k-t').textContent=(sim.t/3600).toFixed(2)+' h';
@@ -162,6 +162,11 @@ function osmDraw(){if(!lm)return;lmk.forEach(m=>m.remove());lmk=[];
     m.bindTooltip(s[0]+(w?': '+Math.round(w.temp)+'°C, '+w.wind.toFixed(0)+' m/s, '+w.desc:''),{permanent:false});lmk.push(m);});
   [['W','#e6b800'],['E','#d00']].forEach(([k,c])=>{const ids=k==='W'?['Dadri','Pirthala','Ahmedabad','Palghar','JNPT']:['Ludhiana','Pirthala','Dadri','Kanpur','Mughalsarai','Andal','Dankuni'];
     const pts=ids.map(n=>ST.find(s=>s[0]===n)).map(s=>[s[3],s[4]]);lmk.push(L.polyline(pts,{color:c,weight:4,dashArray:'6 6'}).addTo(lm));});}
+let ltr=null;
+// pixel -> lat/lon by inverse-distance weighting over the stations (approximate, schematic)
+function px2ll(p){let a=0,b=0,w=0;for(const s of ST){const d=Math.hypot(s[1]-p[0],s[2]-p[1])+1,k=1/(d*d);a+=k*s[3];b+=k*s[4];w+=k;}return[a/w,b/w];}
+function osmTrain(p){if(!lm||$('osm').style.display==='none')return;const ll=px2ll(p);
+  if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 function showMap(o){$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
   if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
     osmDraw();setTimeout(()=>lm.invalidateSize(),50);}}
