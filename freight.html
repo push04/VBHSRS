@@ -81,7 +81,10 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 <div id="panels"></div>
 <footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
 <script src="freight/js/physics/rake.js"></script>
+<script src="learn/assets/mathlib.js"></script>
+<script src="learn/assets/rail.js"></script>
 <script src="freight/js/physics/freight.js"></script>
+<script src="freight/js/physics/dyn.js"></script>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -180,7 +183,7 @@ let lm=null,lmk=[];
 function osmDraw(){if(!lm)return;lmk.forEach(m=>m.remove());lmk=[];
   ST.forEach(s=>{const w=W[s[0]];const m=L.circleMarker([s[3],s[4]],{radius:8,color:'#fff',weight:2,fillOpacity:1,fillColor:!w?'#999':w.rain1h>0?'#1A7FD4':w.wind>=15?'#D97706':'#00875A'}).addTo(lm);
     m.bindTooltip(s[0]+(w?': '+Math.round(w.temp)+'°C, '+w.wind.toFixed(0)+' m/s, '+w.desc:''),{permanent:false});lmk.push(m);});
-  [['W','#e6b800'],['E','#d00']].forEach(([k,c])=>{const ids=k==='W'?['Dadri','Pirthala','Ahmedabad','Palghar','JNPT']:['Ludhiana','Pirthala','Dadri','Kanpur','Mughalsarai','Andal','Dankuni'];
+  [['W','#e6b800'],['E','#d00']].forEach(([k,c])=>{const ids=stationKm(k).map(x=>x.name);
     const pts=ids.map(n=>ST.find(s=>s[0]===n)).map(s=>[s[3],s[4]]);lmk.push(L.polyline(pts,{color:c,weight:4,dashArray:'6 6'}).addTo(lm));});}
 let ltr=null;
 // pixel -> lat/lon by inverse-distance weighting over the stations (approximate, schematic)
@@ -199,11 +202,16 @@ const RKD=[
 ['corrW','Western DFC length',1506,'km','net'],['corrE','Eastern DFC length',1875,'km','net'],['tripKm','Trip length for energy, ops, cost',1000,'km','net'],
 ['rainMu','Rain: adhesion factor',0.8,'','env'],['rainSpd','Rain: speed factor',0.85,'','env'],['windMs','Wind limit threshold',15,'m/s','env'],['windSpd','Speed under high wind',60,'km/h','env'],
 ['visM','Low visibility below',1000,'m','env'],['visSpd','Speed in low visibility',50,'km/h','env'],['tempC','Heat threshold',45,'°C','env'],['tempSpd','Speed in heat',60,'km/h','env'],
-['driveEff','Drivetrain efficiency',0.85,'','energy'],
+['driveEff','Drivetrain efficiency',0.85,'','energy'],['regenFrac','Regeneration fraction on downhill',0,'','energy'],['powerMW','Power limit at wheel (0 = none)',0,'MW','energy'],['stopDwellMin','Dwell at intermediate stations',10,'min','ops'],
+['kcN','Coupler stiffness',5e7,'N/m','slack'],['ccN','Coupler damping',1e5,'N s/m','slack'],['slackM','Free play each way',0.05,'m','slack'],['tractRampS','Traction build-up time',3,'s','slack'],['brakeWaveS','Brake wave delay per wagon',0.05,'s','slack'],['brakeRiseS','Brake force rise time',2,'s','slack'],
+['polachMu0','Polach friction coefficient',0.5,'','contact'],['polachA','Polach A',0.4,'','contact'],['polachB','Polach B',0.6,'s/m','contact'],
+['gaugeM','Track gauge',1.676,'m','curve'],['cantMm','Cant',100,'mm','curve'],['curveRadiusM','Curve radius',1000,'m','curve'],['curveSpeedKmh','Speed in curve',75,'km/h','curve'],['b0','Half contact gauge',0.75,'m','curve'],['conicity','Equivalent conicity',0.15,'','curve'],['muFlange','Flange friction',0.3,'','curve'],['flangeDeg','Flange angle',70,'deg','curve'],['bogieWbM','Bogie wheelbase',2.0,'m','curve'],
+['carMassT','Stability model: body mass',32,'t','stab'],['kpx','Primary stiffness x',14e6,'N/m','stab'],['kpy','Primary stiffness y',6e6,'N/m','stab'],['ksy','Secondary stiffness y',0.35e6,'N/m','stab'],['csy','Secondary damping y',25e3,'N s/m','stab'],
+
 ['avgSpeedKmh','Average running speed',50,'km/h','ops'],['dwellH','Dwell at each end',1,'h','ops'],['turnH','Turnaround',2,'h','ops'],['headwayMin','Headway',30,'min','ops'],
 ['brakeDecel','Braking deceleration',0.5,'m/s²','brake'],['brakeDelayS','Brake build-up delay',10,'s','brake'],['couplerLimitKN','Coupler strength limit',1000,'kN','brake'],
 ['wheelRadiusM','Wheel radius',0.46,'m','contact'],['railCrownRadiusM','Rail crown radius',0.3,'m','contact'],['E','Young modulus',2.1e11,'Pa','contact'],['nu','Poisson ratio',0.3,'','contact'],['dynFactor','Dynamic load factor',1.3,'','contact'],
-['archardK','Archard wear coefficient',1e-4,'','contact'],['hardnessPa','Hardness',2.5e9,'Pa','contact'],['slideMperKm','Sliding distance',20,'m per km','contact'],
+['archardK','Archard wear coefficient',1e-4,'','contact'],['hardnessPa','Hardness',2.5e9,'Pa','contact'],['slideMperKm','Sliding distance on straight track',1,'m per km','contact'],
 ['refAxleT','Reference axle load',20,'t','track'],['damageExp','Damage exponent',4,'','track'],
 ['energyPrice','Energy price',7,'per kWh','econ'],['crewPerH','Crew cost',1500,'per h','econ'],['leasePerDay','Rake lease',3000,'per day','econ'],['accessPerGtkm','Track access charge',0.05,'per gross tkm','econ'],['tariffPerNetTkm','Tariff',1.2,'per net tkm','econ']];
 const RK=RKD.filter(r=>r[4]==='rake').map(r=>r[0]),KEY='freight.register.v1';
@@ -240,12 +248,13 @@ function calc(){const p=P0(),r=RAKE.rake(p),e=FL.energy(p,r),payT=p.wagons*p.pay
 const f=(x,n)=>isFinite(x)?x.toFixed(n):'no stop (deceleration not positive)';
 const PANELS=[
  {id:'rake',title:'Rake',move:'rkcard'},
- {id:'energy',title:'Traction and energy',g:['energy'],out:c=>`Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limit: ${c.r.limit}); power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>Energy at steady speed: <b>${f(c.e.kWhPerKm,1)} kWh/km</b>, trip <b>${f(c.e.tripKWh,0)} kWh</b>, <b>${f(c.e.kWhPer1000Gtkm,2)} kWh per 1000 gross tkm</b><br>Net tonne-km per trip <b>${f(c.e.netTkm,0)}</b>. Steady speed, no regeneration, no stops, so this is a lower bound.`},
- {id:'ops',title:'Time and operations',g:['ops'],out:c=>`Running time <b>${f(c.o.runH,1)} h</b>, cycle <b>${f(c.o.cycleH,1)} h</b><br>Trains per direction per day <b>${c.o.trainsPerDirPerDay}</b>, rakes needed <b>${c.o.fleet}</b><br>Net tonnes moved per day per direction <b>${f(c.o.tonnesPerDayPerDir,0)}</b>`},
- {id:'brake',title:'Braking and train dynamics',g:['brake'],out:c=>`Stopping distance from ${c.p.speedKmh} km/h: <b>${f(c.b.stopM,0)} m</b> (delay ${f(c.b.delayM,0)} m + braking ${f(c.b.brakeM,0)} m), time <b>${f(c.b.stopS,0)} s</b><br>Total brake force <b>${f(c.b.brakeForceKN,0)} kN</b>, effective deceleration ${f(c.b.aEff,3)} m/s²<br>Coupler force at first wagon <b>${f(c.cp.forceKN,0)} kN</b> of ${f(c.cp.limitKN,0)} kN limit = <b>${f(c.cp.ratio*100,0)} %</b>${c.cp.ratio>1?' <span class="badge bad">over limit</span>':''}<br>Lumped-mass model only: no slack action or in-train longitudinal wave.`},
- {id:'contact',title:'Contact and wear',g:['contact'],out:c=>`Wheel load <b>${f(c.h.Q/1000,1)} kN</b> (axle ${f(c.r.axleLoadT,1)} t x dynamic factor)<br>Hertz contact radius <b>${f(c.h.a*1000,2)} mm</b>, peak pressure <b>${f(c.h.pmaxMPa,0)} MPa</b> (sphere approximation, not the real elliptical patch)<br>Archard wear volume <b>${f(c.ar.volMm3PerKm,3)} mm³ per km</b> per wheel`},
+ {id:'energy',title:'Traction and energy',g:['energy'],extra:'<div class="row" style="margin-top:10px"><button id="tr-run">Run trip on selected corridor</button><label><input type="checkbox" id="tr-stops" checked> stop at stations</label></div><div class="out" id="tr-out"></div><canvas id="tr-ch"></canvas>',out:c=>`Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limit: ${c.r.limit}); power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>Energy at steady speed: <b>${f(c.e.kWhPerKm,1)} kWh/km</b>, trip <b>${f(c.e.tripKWh,0)} kWh</b>, <b>${f(c.e.kWhPer1000Gtkm,2)} kWh per 1000 gross tkm</b><br>Net tonne-km per trip <b>${f(c.e.netTkm,0)}</b>. Steady speed, no regeneration, no stops, so this is a lower bound.`},
+ {id:'ops',title:'Time and operations',g:['ops'],extra:'<div class="out" id="tt-out">Run the trip on the Traction and energy tab to get a timetable.</div>',out:c=>`Running time <b>${f(c.o.runH,1)} h</b>, cycle <b>${f(c.o.cycleH,1)} h</b><br>Trains per direction per day <b>${c.o.trainsPerDirPerDay}</b>, rakes needed <b>${c.o.fleet}</b><br>Net tonnes moved per day per direction <b>${f(c.o.tonnesPerDayPerDir,0)}</b>`},
+ {id:'brake',title:'Braking and train dynamics',g:['brake','slack'],extra:'<div class="row" style="margin-top:10px"><button id="sl-trac">Simulate traction slack action</button><button id="sl-brk">Simulate brake application</button></div><div class="out" id="sl-out"></div><canvas id="sl-ch"></canvas>',out:c=>`Stopping distance from ${c.p.speedKmh} km/h: <b>${f(c.b.stopM,0)} m</b> (delay ${f(c.b.delayM,0)} m + braking ${f(c.b.brakeM,0)} m), time <b>${f(c.b.stopS,0)} s</b><br>Total brake force <b>${f(c.b.brakeForceKN,0)} kN</b>, effective deceleration ${f(c.b.aEff,3)} m/s²<br>Coupler force at first wagon <b>${f(c.cp.forceKN,0)} kN</b> of ${f(c.cp.limitKN,0)} kN limit = <b>${f(c.cp.ratio*100,0)} %</b>${c.cp.ratio>1?' <span class="badge bad">over limit</span>':''}<br>Lumped-mass model only: no slack action or in-train longitudinal wave.`},
+ {id:'contact',title:'Contact and wear',g:['contact'],extra:'<div class="out" id="po-out"></div><canvas id="po-ch"></canvas>',out:c=>`Wheel load <b>${f(c.h.Q/1000,1)} kN</b> (axle ${f(c.r.axleLoadT,1)} t x dynamic factor)<br>Hertz contact radius <b>${f(c.h.a*1000,2)} mm</b>, peak pressure <b>${f(c.h.pmaxMPa,0)} MPa</b> (sphere approximation, not the real elliptical patch)<br>Archard wear volume <b>${f(c.ar.volMm3PerKm,3)} mm³ per km</b> per wheel`},
  {id:'track',title:'Track damage',g:['track'],out:c=>`Axle load <b>${f(c.r.axleLoadT,1)} t</b> vs reference ${c.p.refAxleT} t: relative damage per axle <b>${f(c.tk.relPerAxle,2)}</b><br>Whole-train damage index <b>${f(c.tk.trainIndex,1)}</b> (axle-equivalents of the reference load). Power-law rule of thumb, not a track-specific model.`},
  {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>. Currency is whatever you enter.`},
+ {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return `At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
  {id:'scen',title:'Scenarios and compare'},{id:'rep',title:'Report'}];
 const SCK='freight.scen.v1';let SC=[];try{SC=JSON.parse(localStorage.getItem(SCK)||'[]');}catch(e){}
 function key(c){return{massT:c.r.massT,TE:c.r.TE_av/1000,acc:c.r.acc,stopM:c.b.stopM,kWhKm:c.e.kWhPerKm,fleet:c.o.fleet,tPerDay:c.o.tonnesPerDayPerDir,pmax:c.h.pmaxMPa,trackIdx:c.tk.trainIndex,costTkm:c.ec.costPerNetTkm,margin:c.ec.margin};}
@@ -271,7 +280,7 @@ function rakeCalc(){const c=calc();
  tb.innerHTML=all.map((P,i)=>`<button data-t="${P.id}" class="${i?'':'on'}">${P.title}</button>`).join('');
  PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
   if(P.move){d.innerHTML='<div id="mv"></div>';}
-  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">placeholder inputs</span></h2><p style="font-size:12px;margin:0 0 8px">Rake inputs are edited on the Rake tab. Enter value, source and confidence for each row below.</p>${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div></div>`;
+  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">placeholder inputs</span></h2><p style="font-size:12px;margin:0 0 8px">Rake inputs are edited on the Rake tab. Enter value, source and confidence for each row below.</p>${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}</div>`;
   else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
   else d.innerHTML=`<div class="card"><h2>Report</h2><div class="row"><button id="rp-view">Build report</button><button id="rp-dl">Download HTML</button><button id="rp-print">Print or save PDF</button></div><div id="rp-out" class="out"></div></div>`;
   pn.appendChild(d);});
@@ -295,22 +304,22 @@ $('rk-rst').onclick=()=>{if(confirm('Reset all inputs to the placeholder default
 const PKEY='freight.profile.v1';let PROF={W:[],E:[]};try{PROF=Object.assign(PROF,JSON.parse(localStorage.getItem(PKEY)||'{}'));}catch(e){}
 function profSave(){try{localStorage.setItem(PKEY,JSON.stringify(PROF));}catch(e){}}
 function profBuild(){const c=$('pr-cor').value,t=$('pr-tab');
- t.innerHTML='<tr><th>From km</th><th>To km</th><th>Gradient % (+ up)</th><th>Speed limit km/h</th><th>Source URL</th><th>Source date</th><th>Confidence</th><th></th></tr>'+PROF[c].map((r,i)=>{
+ t.innerHTML='<tr><th>From km</th><th>To km</th><th>Gradient % (+ up)</th><th>Speed limit km/h</th><th>Curve radius m (0 = straight)</th><th>Source URL</th><th>Source date</th><th>Confidence</th><th></th></tr>'+PROF[c].map((r,i)=>{
   const inp=(f,ty,w)=>`<td><input data-p="${i}" data-f="${f}" type="${ty}" ${ty==='number'?'step="any"':''} value="${r[f]??''}" style="width:${w}"></td>`;
-  return '<tr>'+inp('from','number','70px')+inp('to','number','70px')+inp('grad','number','80px')+inp('vlim','number','80px')+inp('src','text','100%')+inp('date','date','130px')+
+  return '<tr>'+inp('from','number','70px')+inp('to','number','70px')+inp('grad','number','80px')+inp('vlim','number','80px')+inp('radius','number','90px')+inp('src','text','100%')+inp('date','date','130px')+
   `<td><select data-p="${i}" data-f="conf">${['verified','secondary','estimate','placeholder'].map(x=>`<option${x===(r.conf||'placeholder')?' selected':''}>${x}</option>`).join('')}</select></td><td><button data-pd="${i}">x</button></td></tr>`;}).join('');}
 function secAt(km){const c=$('cor').value;return PROF[c].find(r=>km>=r.from&&km<r.to)||null;}
 $('pr-tab').addEventListener('input',e=>{const t=e.target,i=t.dataset.p;if(i==null)return;const r=PROF[$('pr-cor').value][i],f=t.dataset.f;r[f]=t.type==='number'?(t.value===''?null:parseFloat(t.value)):t.value;profSave();});
 $('pr-tab').addEventListener('click',e=>{const i=e.target.dataset.pd;if(i==null)return;PROF[$('pr-cor').value].splice(+i,1);profSave();profBuild();});
-$('pr-add').onclick=()=>{const a=PROF[$('pr-cor').value];const last=a.length?a[a.length-1].to:0;a.push({from:last,to:last+100,grad:0,vlim:null,src:'',date:'',conf:'placeholder'});profSave();profBuild();};
+$('pr-add').onclick=()=>{const a=PROF[$('pr-cor').value];const last=a.length?a[a.length-1].to:0;a.push({from:last,to:last+100,grad:0,vlim:null,radius:0,src:'',date:'',conf:'placeholder'});profSave();profBuild();};
 $('pr-cor').onchange=profBuild;profBuild();
 // ---- CSV ----
-const CSVH=['group','key','label','unit','value','source_url','source_date','confidence','note','from_km','to_km','speed_limit_kmh'];
+const CSVH=['group','key','label','unit','value','source_url','source_date','confidence','note','from_km','to_km','speed_limit_kmh','radius_m'];
 const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 function toCSV(){const rows=[CSVH];
- RKD.forEach(r=>{const e=REG[r[0]];rows.push([r[4],r[0],r[1],r[3],e.value,e.source_url,e.source_date,e.confidence,e.note||'','','','']);});
- ST.forEach(s=>{const o=SREG[s[0]]||{};['lat','lon'].forEach((f,j)=>rows.push(['station',s[0]+'.'+f,s[0]+' '+f,'deg',s[3+j],o.src||'',o.date||'',o.conf||'estimate','','','','']));});
- ['W','E'].forEach(c=>PROF[c].forEach((r,i)=>rows.push(['profile',c+':'+i,'gradient %','%',r.grad??'',r.src||'',r.date||'',r.conf||'placeholder','',r.from??'',r.to??'',r.vlim??''])));
+ RKD.forEach(r=>{const e=REG[r[0]];rows.push([r[4],r[0],r[1],r[3],e.value,e.source_url,e.source_date,e.confidence,e.note||'','','','','']);});
+ ST.forEach(s=>{const o=SREG[s[0]]||{};['lat','lon'].forEach((f,j)=>rows.push(['station',s[0]+'.'+f,s[0]+' '+f,'deg',s[3+j],o.src||'',o.date||'',o.conf||'estimate','','','','','']));});
+ ['W','E'].forEach(c=>PROF[c].forEach((r,i)=>rows.push(['profile',c+':'+i,'gradient %','%',r.grad??'',r.src||'',r.date||'',r.conf||'placeholder','',r.from??'',r.to??'',r.vlim??'',r.radius??''])));
  return rows.map(r=>r.map(q).join(',')).join('\r\n');}
 function parseCSV(t){const out=[];let row=[],f='',inq=false;for(let i=0;i<t.length;i++){const c=t[i];
   if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else inq=false;}else f+=c;}
@@ -321,12 +330,50 @@ function fromCSV(t){const rows=parseCSV(t);const h=rows.shift();if(!h||h[0]!=='g
  rows.forEach(r=>{const g=r[ix('group')],k=r[ix('key')],v=r[ix('value')];
   if(g==='station'){const [nm,fd]=k.split('.');const st=ST.find(s=>s[0]===nm);if(!st||isNaN(parseFloat(v)))return;const o=SREG[nm]=SREG[nm]||{lat:st[3],lon:st[4]};
    if(fd==='lat'){st[3]=o.lat=parseFloat(v);}else{st[4]=o.lon=parseFloat(v);}o.src=r[ix('source_url')];o.date=r[ix('source_date')];o.conf=r[ix('confidence')]||'estimate';ns++;}
-  else if(g==='profile'){const c=k.split(':')[0];if(!PROF[c])return;const n=x=>r[ix(x)]===''?null:parseFloat(r[ix(x)]);PROF[c].push({from:n('from_km'),to:n('to_km'),grad:n('value'),vlim:n('speed_limit_kmh'),src:r[ix('source_url')],date:r[ix('source_date')],conf:r[ix('confidence')]||'placeholder'});nr++;}
+  else if(g==='profile'){const c=k.split(':')[0];if(!PROF[c])return;const n=x=>r[ix(x)]===''?null:parseFloat(r[ix(x)]);PROF[c].push({from:n('from_km'),to:n('to_km'),grad:n('value'),vlim:n('speed_limit_kmh'),radius:n('radius_m'),src:r[ix('source_url')],date:r[ix('source_date')],conf:r[ix('confidence')]||'placeholder'});nr++;}
   else if(REG[k]){const x=parseFloat(v);if(isNaN(x))return;REG[k]={value:x,source_url:r[ix('source_url')],source_date:r[ix('source_date')],retrieved:new Date().toISOString().slice(0,10),confidence:r[ix('confidence')]||'placeholder',note:r[ix('note')]||''};np++;}});
  rkSave();profSave();localStorage.setItem(SKEY,JSON.stringify(SREG));rkBuild();profBuild();rakeCalc();loadWeatherSoon();osmDraw();return{np,ns,nr};}
 $('csv-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+toCSV()],{type:'text/csv'}));a.download='freight-data.csv';a.click();};
 $('csv-up').onclick=()=>$('csv-file').click();
 $('csv-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const n=fromCSV(fr.result.replace(/^\ufeff/,''));alert('Loaded '+n.np+' parameters, '+n.ns+' station values, '+n.nr+' route sections');}catch(x){alert('CSV not loaded: '+x.message);}};fr.readAsText(e.target.files[0]);};
+
+// ---- P1/P2/P3 extensions ----
+const CH={};function mkChart(id,datasets,xt,yt){if(CH[id])CH[id].destroy();CH[id]=new Chart($(id),{type:'line',data:{datasets},options:{animation:false,parsing:false,elements:{point:{radius:0}},scales:{x:{type:'linear',title:{display:true,text:xt}},y:{title:{display:true,text:yt}}}}});}
+function stationKm(cor){const P=PATHS[cor],L=lens(P.pts),tot=L[L.length-1],km=cor==='W'?REG.corrW.value:REG.corrE.value,out=[];
+ ST.forEach(st=>{let best=1e9,bs=0;for(let i=1;i<P.pts.length;i++){const a=P.pts[i-1],b=P.pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;let u=((st[1]-a[0])*dx+(st[2]-a[1])*dy)/l2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(st[1]-(a[0]+u*dx),st[2]-(a[1]+u*dy));if(d<best){best=d;bs=L[i-1]+u*(L[i]-L[i-1]);}}
+  if(best<40)out.push({name:st[0],km:bs/tot*km});});return out.sort((a,b)=>a.km-b.km);}
+let LASTTRIP=null;
+function runTrip(){const cor=$('cor').value,km=cor==='W'?REG.corrW.value:REG.corrE.value,p=P0(),stns=stationKm(cor);
+ const use=$('tr-stops').checked,inner=stns.filter(x=>x.km>1&&x.km<km-1);
+ const route={km,secs:PROF[cor].map(r=>({from:r.from,to:r.to,grad:r.grad,vlim:r.vlim,radius:r.radius})),stops:use?inner.map(x=>({km:x.km,dwellMin:p.stopDwellMin})):[],vmaxKmh:+$('vmax').value};
+ const r=DYN.trip(p,route,{dt:1,log:true,powerMW:p.powerMW||0});LASTTRIP={r,stns,use,cor,km};
+ const h=x=>{const m=Math.round(x/60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+ $('tr-out').innerHTML=(r.stalled?'<span class="badge bad">train cannot climb the grade with this tractive effort</span><br>':'')+`${cor==='W'?'Western':'Eastern'} corridor, ${km} km: total time <b>${f(r.timeS/3600,1)} h</b> (running ${f(r.runS/3600,1)} h), average <b>${f(km/(r.runS/3600),1)} km/h</b><br>Traction energy <b>${f(r.kWhGross,0)} kWh</b>, regenerated <b>${f(r.kWhRegen,0)} kWh</b>, net <b>${f(r.kWhNet,0)} kWh</b> = <b>${f(r.kWhNet/km,1)} kWh/km</b>`;
+ mkChart('tr-ch',[{label:'Speed (km/h)',data:r.log.map(x=>({x:x[0],y:x[1]})),borderColor:'#003FA5',borderWidth:1.5}],'Distance (km)','km/h');
+ let t=0;const rows=[];const pts=[{name:'Start',km:0},...(use?inner:[]),{name:'End',km}];
+ r.legs.forEach((l,i)=>{t+=l.timeS;rows.push(`<tr><td>${pts[i+1].name}</td><td>${f(l.toKm,0)}</td><td>${h(t)}</td><td>${f(l.kWh,0)}</td></tr>`);t+=(use&&i<r.legs.length-1?p.stopDwellMin*60:0);});
+ $('tt-out').innerHTML='<table class="ptab"><tr><th>Arrive at</th><th>km</th><th>Time from departure (hh:mm)</th><th>Leg kWh</th></tr><tr><td>Start</td><td>0</td><td>00:00</td><td></td></tr>'+rows.join('')+'</table><p style="font-size:12px">Stations are those within 40 px of the traced schematic path. Positions along the line are approximate.</p>';}
+function runSlack(mode){const p=P0(),r=DYN.slack(p,{mode,T:mode==='brake'?40:30,dt:0.002});
+ $('sl-out').innerHTML=`${mode==='brake'?'Brake application from '+p.speedKmh+' km/h':'Traction step'} with ${p.wagons} wagons: max draft <b>${f(r.maxDraftKN,0)} kN</b>, max buff <b>${f(r.maxBuffKN,0)} kN</b> (limit ${p.couplerLimitKN} kN)${r.maxDraftKN>p.couplerLimitKN||r.maxBuffKN>p.couplerLimitKN?' <span class="badge bad">over coupler limit</span>':''}; peak draft at coupler <b>${r.idxDraft}</b> from the locomotive<br>Lumped masses with coupler spring, damper and free play. No pneumatic brake model beyond a delay per wagon.`;
+ mkChart('sl-ch',[{label:'Coupler 1 force (kN)',data:r.rec.map(x=>({x:x[0],y:x[1]})),borderColor:'#003FA5',borderWidth:1.5},{label:'Last coupler force (kN)',data:r.rec.map(x=>({x:x[0],y:x[2]})),borderColor:'#D97706',borderWidth:1.5}],'Time (s)','kN');}
+function drawPolach(c){const Ql=c.p.locoMassT*1000*DYN.g/(c.p.locoAxles||6)*c.p.dynFactor/2,q=DYN.polach(c.p,Ql,c.p.speedKmh);
+ $('po-out').innerHTML=`Locomotive wheel load <b>${f(Ql/1000,1)} kN</b>. Contact ellipse semi-axes <b>${f(q.a*1000,2)} x ${f(q.b*1000,2)} mm</b> (Hertz, wheel R ${c.p.wheelRadiusM} m on rail crown R ${c.p.railCrownRadiusM} m), peak pressure <b>${f(q.p0/1e6,0)} MPa</b><br>Polach: maximum traction coefficient <b>${f(q.muMax,3)}</b> at creepage <b>${f(q.sAtMax*100,2)} %</b>; Curtius-Kniffler adhesion at ${c.p.speedKmh} km/h <b>${f(q.ck,3)}</b><br>Traction coefficient needed to deliver the available tractive effort: <b>${f(c.r.TE_av/(c.p.locos*c.p.locoMassT*1000*DYN.g),3)}</b> ${c.r.TE_av/(c.p.locos*c.p.locoMassT*1000*DYN.g)>q.muMax?'<span class="badge bad">more than the contact can give</span>':'<span class="badge ok">within Polach maximum</span>'}`;
+ mkChart('po-ch',[{label:'Traction coefficient',data:q.pts.map(x=>({x:x[0],y:x[1]})),borderColor:'#00875A',borderWidth:2}],'Creepage (%)','F / Q');}
+function wearAlong(c){const cor=$('cor').value,km=cor==='W'?REG.corrW.value:REG.corrE.value,p=c.p;let tot=0,rows=[];const secs=PROF[cor].slice().sort((a,b)=>a.from-b.from);let cur=0;
+ const add=(from,to,R)=>{if(to<=from)return;const sl=R>0?DYN.curving(p,p.speedKmh,R).slideMperKm:p.slideMperKm;const v=FL.archard({...p,slideMperKm:sl},c.h.Q).volMm3PerKm*(to-from);tot+=v;rows.push(`<tr><td>${f(from,0)} to ${f(to,0)}</td><td>${R>0?R:'straight'}</td><td>${f(sl,1)}</td><td>${f(v/1e3,1)}</td></tr>`);};
+ secs.forEach(r=>{add(cur,r.from,0);add(r.from,Math.min(r.to,km),r.radius||0);cur=Math.max(cur,Math.min(r.to,km));});add(cur,km,0);
+ $('wr-out').innerHTML='<table class="ptab"><tr><th>Section km</th><th>Radius m</th><th>Sliding m/km</th><th>Wear volume per wheel (cm³)</th></tr>'+rows.join('')+`</table>Total over ${km} km per wheel: <b>${f(tot/1e3,1)} cm³</b>. Enter curve radii in the route profile table on the Network tab.`;}
+const _rc=rakeCalc;rakeCalc=function(){_rc();try{const c=calc();drawPolach(c);wearAlong(c);}catch(e){console.error(e);}};
+document.addEventListener('click',e=>{const id=e.target.id;
+ if(id==='tr-run')runTrip();if(id==='sl-trac')runSlack('traction');if(id==='sl-brk')runSlack('brake');
+ if(id==='st-run'){const r=DYN.critical(P0());$('st-out').innerHTML=r.vcritKmh==null?'Linear model is stable up to 360 km/h with these inputs.':'Linear critical speed <b>'+f(r.vcritKmh,0)+' km/h</b>';$('st-out').innerHTML+='<br>Uses the platform\'s shared 14-DOF passenger-vehicle lateral model with your conicity and suspension inputs. Indicative only for a freight bogie.';}});
+// georeference fit: lat/lon = a0 + a1 x + a2 y by least squares over the stations
+function geoFit(){function solve(A,b){const n=3,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];for(let r=i+1;r<n;r++){const k=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=k*M[i][c];}}const x=[0,0,0];for(let i=n-1;i>=0;i--){let sum=M[i][n];for(let c=i+1;c<n;c++)sum-=M[i][c]*x[c];x[i]=sum/M[i][i];}return x;}
+ const AtA=[[0,0,0],[0,0,0],[0,0,0]],Aty=[0,0,0],Atx=[0,0,0];ST.forEach(s=>{const r=[1,s[1],s[2]];for(let i=0;i<3;i++){for(let j=0;j<3;j++)AtA[i][j]+=r[i]*r[j];Aty[i]+=r[i]*s[3];Atx[i]+=r[i]*s[4];}});
+ const cl=solve(AtA,Aty),co=solve(AtA,Atx);let sum=0,mx=0;const rows=ST.map(s=>{const la=cl[0]+cl[1]*s[1]+cl[2]*s[2],lo=co[0]+co[1]*s[1]+co[2]*s[2],dk=Math.hypot((la-s[3])*111.2,(lo-s[4])*111.2*Math.cos(s[3]*Math.PI/180));sum+=dk*dk;mx=Math.max(mx,dk);return dk;});
+ return{rms:Math.sqrt(sum/ST.length),max:mx};}
+function showGeo(){const g=geoFit();const el=document.createElement('div');el.style.cssText='font-size:12px;margin-top:6px';el.id='geo';el.innerHTML=`Georeference check: a straight affine fit from map pixels to lat/lon leaves an RMS error of <b>${g.rms.toFixed(0)} km</b> (max ${g.max.toFixed(0)} km) at the 16 stations, because the map is a stylised projection. The OpenStreetMap view therefore draws lines from the station coordinates, not from map pixels.`;const o=$('geo');if(o)o.remove();$('status').after(el);}
+showGeo();
 rkBuild();rakeCalc();
 
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
