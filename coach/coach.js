@@ -99,7 +99,7 @@ const picks = [];            // meshes that carry userData.comp
 const spinners = [];         // {obj, k}
 const fans = [];
 const lamps = [], lights = [], glows = [], scenGlows = [], flashRefs = [], markerRefs = { mats: [], glows: [] }, scen = [];
-let hemiL, fillL, groundMesh, sleepers, gravelTex;
+let hemiL, fillL, groundMesh, sleepers, gravelTex; let trackFit = [];
 const seatSets = { cc: [], ec: [] };
 
 function addMesh(g, geo, mat, x = 0, y = 0, z = 0, rot, o = {}) {
@@ -266,8 +266,36 @@ function buildBogie(root, o) {
   put(g, new THREE.BoxGeometry(.11, .11, .14), mat(0x3A6EA5, .5, .5), .62, .88, .62); put(g, new THREE.CylinderGeometry(.012, .012, .3, 8), mat(0x9AA3AD, .8, .4), .62, .73, .7); put(g, new THREE.BoxGeometry(.2, .018, .02), mat(0x9AA3AD, .8, .4), .72, .83, .66);
   g = comp('aux_reservoir', [0, 0.9, 0]);
   [-1, 1].forEach(s => put(g, new THREE.CylinderGeometry(.09, .09, .85, 16), mat(0x6F7A86, .75, .4), s * .52, .80, 0, [Math.PI / 2, 0, 0]));
+  // primary vertical dampers (axlebox to frame)
+  g = comp('primary_damper', [0, 0.35, 0]);
+  AX.forEach(ax => { const d = Math.sign(ax); [-1, 1].forEach(s => { const x = ax + d * .2, z = s * .72;
+    put(g, new THREE.CylinderGeometry(.045, .045, .18, 14), mat(P.damp, .5, .45), x, .66, z); put(g, new THREE.CylinderGeometry(.02, .02, .14, 10), mat(0x9AA3AD, .85, .3), x, .79, z);
+    [.575, .875].forEach(y => put(g, new THREE.CylinderGeometry(.04, .04, .07, 12), M.rubber, x, y, z, [0, 0, Math.PI / 2]));
+    put(g, new THREE.BoxGeometry(.08, .1, .05), mat(P.frame, .5, .55), x, .87, z + s * .03); }); });
+  // frame lifting lugs
+  g = comp('lifting_lug', [0, 1.2, 0]);
+  [-1, 1].forEach(sx => [-1, 1].forEach(s => { put(g, rbox(.16, .09, .12, .02), mat(P.frame, .5, .55), sx * 1.5, 1.03, s * .62); put(g, new THREE.TorusGeometry(.04, .014, 8, 16), mat(0x9AA3AD, .8, .4), sx * 1.5, 1.09, s * .62, [0, Math.PI / 2, 0]); }));
+  // brake cylinders feeding each caliper
+  g = comp('brake_actuator', [0, -0.25, 0]);
+  AX.forEach(ax => { const d = Math.sign(ax); [-1, 1].forEach(s => { const x = ax + d * .58, z = s * .75;
+    put(g, new THREE.CylinderGeometry(.055, .055, .26, 16), mat(0x3A6EA5, .5, .5), x, Y + .08, z, [0, 0, Math.PI / 2]); put(g, new THREE.CylinderGeometry(.065, .065, .02, 16), mat(0x9AA3AD, .8, .4), x + d * .14, Y + .08, z, [0, 0, Math.PI / 2]);
+    put(g, new THREE.CylinderGeometry(.018, .018, .12, 8), mat(0x9AA3AD, .85, .3), ax + d * .46, Y + .08, z, [0, 0, Math.PI / 2]); put(g, new THREE.CylinderGeometry(.02, .02, .08, 8), mat(0xC9A227, .6, .4), x, Y + .17, z);
+    put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(x, Y + .2, z), new V3(x, Y + .3, z - s * .08), new V3(ax + d * .36, .6, s * .55)]), 12, .012, 6, false), M.rubber, 0, 0, 0); }); });
+  // ride-quality accelerometers on the frame
+  g = comp('bogie_accel', [0, 1.0, 0]);
+  [[.3, 0], [-.3, .45]].forEach(([x, z]) => { put(g, rbox(.1, .06, .1, .015), mat(0x2B4C7E, .4, .5), x, .84, z); [-1, 1].forEach(k => put(g, new THREE.CylinderGeometry(.01, .01, .02, 6), mat(0x9AA3AD, .8, .4), x + k * .04, .88, z)); });
+  put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(.3, .87, 0), new V3(.1, .9, .25), new V3(-.3, .87, .45)]), 14, .008, 6, false), M.rubber, 0, 0, 0);
+  // axle-bearing temperature probes (hot-box detection)
+  g = comp('hot_box', [0, -0.6, 0]);
+  AX.forEach(ax => [-1, 1].forEach(s => { put(g, new THREE.CylinderGeometry(.014, .014, .09, 8), mat(0xD33F33, .4, .5), ax - .1, Y + .15, s * .62); put(g, new THREE.BoxGeometry(.06, .02, .04), mat(0xE9ECEF, 0, .6), ax - .1, Y + .105, s * .62);
+    put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax - .1, Y + .2, s * .62), new V3(ax - .14, .7, s * .6), new V3(ax - .14, .84, s * .52)]), 10, .007, 6, false), M.rubber, 0, 0, 0); }));
+  // cable tray and junction box
+  g = comp('bogie_cable', [0, 0.8, 0]);
+  [-1, 1].forEach(s => { put(g, new THREE.BoxGeometry(2.0, .03, .12), mat(0x59626C, .6, .5), 0, .88, s * .46); [-1, 1].forEach(k => put(g, new THREE.BoxGeometry(2.0, .05, .01), mat(0x59626C, .6, .5), 0, .905, s * .46 + k * .06)); for (let x = -.9; x <= .9; x += .3) put(g, new THREE.BoxGeometry(.015, .03, .13), mat(0x3E4650, .6, .5), x, .89, s * .46);
+    put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-.9, .9, s * .46), new V3(0, .91, s * .46 + .01), new V3(.9, .9, s * .46)]), 20, .014, 6, false), M.rubber, 0, 0, 0); });
+  put(g, rbox(.2, .12, .14, .02), mat(0x4F5B6B, .5, .5), 0, .96, .46); [-1, 1].forEach(k => put(g, new THREE.CylinderGeometry(.015, .015, .08, 8), mat(0x20252B, .5, .5), k * .06, .96, .55, [Math.PI / 2, 0, 0]));
   // 5.3 motors + 5.4 gear drives (point-symmetric diagonal layout) - motor bogies only
-  const gm = comp('motor', [0, 0.3, 0]), gg = comp('gearbox', [0, 0.1, 0]), gt = o.trailer ? null : comp('motor_tbox', [0, 1.3, 0.4]), gc = o.trailer ? null : comp('motor_coupling', [0, 0.2, -0.7]);
+  const gm = comp('motor', [0, 0.3, 0]), gg = comp('gearbox', [0, 0.1, 0]), gt = o.trailer ? null : comp('motor_tbox', [0, 1.3, 0.4]), gc = o.trailer ? null : comp('motor_coupling', [0, 0.2, -0.7]), gf = o.trailer ? null : comp('motor_fan', [0, 0.1, 0.8]), go = o.trailer ? null : comp('gear_oil', [0, -0.3, -0.7]);
   if (o.trailer) { root.remove(gm, gg); comps.splice(comps.findIndex(c => c.id === 'motor'), 2); }
   else AX.forEach(ax => {
     const d = Math.sign(ax), mx = ax - d * .5, mz = d * .2, gz = -d * .42, zc = (mz - d * .31 + gz + d * .11) / 2;
@@ -283,6 +311,15 @@ function buildBogie(root, o) {
     put(gg, rbox(.55, .26, .22, .06), mat(P.gear, .7, .42), (mx + ax) / 2, Y, gz);
     put(gg, new THREE.CylinderGeometry(.09, .09, .22, 18), mat(0x5D6670, .8, .4), mx, Y, zc, [Math.PI / 2, 0, 0]);
     put(gg, new THREE.BoxGeometry(.05, .5, .05), mat(0x4C5560, .6, .5), ax - d * .12, Y + .35, gz); // reaction rod
+    const nz = mz + d * .34;                                                    // motor cooling-air inlet at the non-drive end
+    put(gf, new THREE.CylinderGeometry(.24, .24, .06, 28), mat(P.motor, .45, .55), mx, Y, nz, [Math.PI / 2, 0, 0]); put(gf, new THREE.CylinderGeometry(.17, .17, .02, 24), mat(0x1B2027, .3, .7), mx, Y, nz + d * .04, [Math.PI / 2, 0, 0]);
+    for (let k = 0; k < 10; k++) { const a = k * TAU / 10; put(gf, new THREE.BoxGeometry(.13, .02, .012), mat(0x3A3F46, .5, .5), mx + Math.cos(a) * .1, Y + Math.sin(a) * .1, nz + d * .055, [0, 0, a]); }
+    put(gf, new THREE.CylinderGeometry(.03, .03, .02, 8), mat(0x9AA3AD, .8, .4), mx, Y, nz + d * .06, [Math.PI / 2, 0, 0]);
+    const gzo = -d * .535;                                                      // gear case: breather, sight glass, drain plug, cover bolts
+    put(go, new THREE.CylinderGeometry(.015, .015, .1, 8), mat(0x9AA3AD, .8, .4), ax - .1, Y + .31, gz); put(go, new THREE.CylinderGeometry(.03, .03, .03, 10), mat(0xC9A227, .6, .4), ax - .1, Y + .375, gz);
+    put(go, new THREE.CylinderGeometry(.04, .04, .02, 18), mat(0x9FD3E8, .1, .2), ax + .12, Y - .1, gzo, [Math.PI / 2, 0, 0]); put(go, new THREE.CylinderGeometry(.055, .055, .012, 18), mat(0x20252B, .6, .5), ax + .12, Y - .1, gzo + d * .004, [Math.PI / 2, 0, 0]);
+    put(go, new THREE.CylinderGeometry(.026, .026, .03, 6), mat(0x20252B, .6, .5), ax, Y - .275, gz);
+    for (let k = 0; k < 10; k++) { const a = k * TAU / 10; put(go, new THREE.CylinderGeometry(.012, .012, .014, 6), mat(0x4C5560, .7, .4), ax + Math.cos(a) * .23, Y + Math.sin(a) * .23, gzo, [Math.PI / 2, 0, 0]); }
   });
   return { comps, spin };
 }
@@ -744,6 +781,12 @@ function buildCoach(type) {
     g = eq('converter_cooler', V);
     add(g, rbox(2.2, .42, .32, .04), std(0x5B6676, .55, .45), -2.6, .74, -.98); for (let i = 0; i < 14; i++) add(g, new THREE.BoxGeometry(.02, .36, .3), std(0x3B4452, .6, .5), -3.55 + i * .15, .74, -.98);
     cyl(g, .1, .3, std(0x2B6A68, .5, .5), -1.2, .74, -.98, [0, 0, Math.PI / 2]); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-1.5, .78, -.98), new V3(-1.3, .9, -.8), new V3(-1.0, .8, -.62)]), 12, .025, 8, false), M.rubber, 0, 0, 0);
+    g = eq('line_reactor', V);
+    add(g, rbox(.8, .4, .8, .05), std(0x4A4F57, .5, .5), -6.4, .74, 0); for (let i = 0; i < 6; i++) cyl(g, .33, .035, std(0xB87333, .85, .4), -6.4, .6 + i * .05, 0, [Math.PI / 2, 0, 0]);
+    [-.2, .2].forEach(z => add(g, new THREE.BoxGeometry(.5, .06, .06), std(0x9AA3AD, .8, .4), -6.4, .96, z)); cyl(g, .045, .1, std(0xC7B79A, .1, .4), -6.4, 1.0, 0);
+    g = eq('bcr_fan', V);
+    cyl(g, .26, .26, std(0x4A4F57, .5, .5), -.3, .74, -.98, [0, 0, 0]); cyl(g, .2, .02, dk(0x1B2027, .4, .6), -.3, .88, -.98); for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.18, .012, .05), std(0x9AA3AD, .6, .5), -.3 + Math.cos(i * TAU / 6) * .09, .895, -.98 + Math.sin(i * TAU / 6) * .09, [0, -i * TAU / 6, 0]);
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-.3, .58, -.9), new V3(-.3, .56, -.6), new V3(-.3, .6, -.45)]), 10, .08, 8, false), std(0x4A4F57, .5, .5), 0, 0, 0);
   }
   if (isT) {
     g = eq('transformer', V);
@@ -799,14 +842,23 @@ function buildTrack() {
   trackGroup = new THREE.Group(); scene.add(trackGroup);
   const gravel = tex(256, 256, (c, w, h) => { c.fillStyle = '#8B8C8C'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 90 + Math.random() * 110 | 0; c.fillStyle = `rgb(${v},${v},${v - 4})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.4, 0, TAU); c.fill(); } }, [200, 3]);
   gravelTex = gravel;
-  const bal = new THREE.Mesh(new THREE.BoxGeometry(400, .5, 4.4), new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 }));
+  const balMat = new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 });
+  const bal = new THREE.Mesh(new THREE.BoxGeometry(400, .5, 4.4), balMat);
   bal.position.y = -.55; bal.receiveShadow = true; trackGroup.add(bal);
+  [-1, 1].forEach(sg => { const sh = new THREE.Mesh(new THREE.BoxGeometry(400, .3, 1.1), balMat); sh.position.set(0, -.52, sg * 2.65); sh.rotation.x = -sg * .42; sh.receiveShadow = true; trackGroup.add(sh); });      // sloping ballast shoulders
+  const trough = new THREE.Mesh(new THREE.BoxGeometry(400, .2, .34), std(0x8D9096, 0, .9)); trough.position.set(0, -.4, 3.0); trough.receiveShadow = true; trackGroup.add(trough);                         // signal-cable trough
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(400, .03, .36), std(0x6E7176, 0, .9)); lid.position.set(0, -.285, 3.0); lid.receiveShadow = true; trackGroup.add(lid);
   const rm = std(0x8A9099, .9, .4);
   [-.838, .838].forEach(z => {
     [[.04, .07, -.02], [.1, .02, -.09], [.025, .15, -.1595]].forEach(([h, w, y]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(400, h, w), rm); m.position.set(0, y, z); m.castShadow = true; m.receiveShadow = true; trackGroup.add(m); });
   });
   const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, .2, 2.6), std(0x7C7F83, .1, .9), 667);
   const mm = new THREE.Matrix4(); for (let i = 0; i < 667; i++) { mm.makeTranslation(-200 + i * .6, -.27, 0); sl.setMatrixAt(i, mm); } sl.receiveShadow = true; sl.castShadow = true; trackGroup.add(sl); sleepers = sl;
+  trackFit = [];                                                                                        // rail pads and spring clips, one set per sleeper
+  const fit = (geo, mat, offs) => { const im = new THREE.InstancedMesh(geo, mat, 667 * offs.length); im.castShadow = false; im.receiveShadow = true; trackGroup.add(im); trackFit.push({ im, offs }); };
+  fit(new THREE.BoxGeometry(.2, .014, .22), std(0x1F2327, 0, .9), [[0, -.165, -.838], [0, -.165, .838]]);
+  fit(new THREE.BoxGeometry(.05, .03, .045), std(0x9AA3AD, .8, .4), [[0, -.135, -.925], [0, -.135, -.751], [0, -.135, .751], [0, -.135, .925]]);
+  [30, 90, 150, 210, 270, 330, 390, 450].forEach(b => { const o = new THREE.Group(); const tag = new THREE.Mesh(new THREE.BoxGeometry(.55, .035, .3), std(0xE5B800, .2, .6)); tag.position.set(0, -.15, 0); const cap = new THREE.Mesh(new THREE.BoxGeometry(.4, .012, .2), std(0x1B1F24, .3, .5)); cap.position.set(0, -.13, 0); o.add(tag, cap); trackGroup.add(o); scen.push({ o, base: b % 400 }); });   // Kavach RFID tags between the rails
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(160, 40), new THREE.ShadowMaterial({ opacity: .22 })); sh.rotation.x = -Math.PI / 2; sh.position.y = -.81; sh.receiveShadow = true; trackGroup.add(sh);
   groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: C(0x0A0E14), roughness: 1, metalness: 0 }));
   groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -.84; groundMesh.receiveShadow = true; groundMesh.visible = false; trackGroup.add(groundMesh);
@@ -827,7 +879,13 @@ function buildOHE() {                                                      // ov
     const u = new THREE.Group(); oheRoot.add(u); scen.push({ o: u, base: k * 40 });
     const st0 = k % 2 ? -.2 : .2, st1 = -st0, zc = x => st0 + (st1 - st0) * x / 40, my = x => 6.95 - 2 * (x / 40) * (1 - x / 40);
     let g = newPart('ohe_mast', [0, 0, 0], u);
-    addMesh(g, new THREE.CylinderGeometry(.1, .14, 8.4, 10), steel, 0, 3.6, -3.1); addMesh(g, new THREE.BoxGeometry(.7, .6, .7), conc, 0, -.55, -3.1); addMesh(g, new THREE.BoxGeometry(.3, .04, .3), steel, 0, -.22, -3.1);
+    [-1, 1].forEach(sg => addMesh(g, new THREE.BoxGeometry(.26, 8.4, .025), steel, 0, 3.6, -3.1 + sg * .135));             // I-section mast: two flanges and a web
+    addMesh(g, new THREE.BoxGeometry(.025, 8.4, .27), steel, 0, 3.6, -3.1); addMesh(g, new THREE.BoxGeometry(.7, .6, .7), conc, 0, -.55, -3.1); addMesh(g, new THREE.BoxGeometry(.46, .035, .46), steel, 0, -.2, -3.1);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => { addMesh(g, new THREE.CylinderGeometry(.02, .02, .1, 6), steel, a * .19, -.12, -3.1 + b * .19); addMesh(g, new THREE.CylinderGeometry(.034, .034, .02, 6), steel, a * .19, -.07, -3.1 + b * .19); });
+    addMesh(g, new THREE.BoxGeometry(.25, .06, .4), steel, 0, -.12, -3.1, null, { noShadow: true}); [-1, 1].forEach(sg => addMesh(g, new THREE.BoxGeometry(.012, .3, .08), steel, sg * .05, .06, -3.1));        // base gussets
+    for (let y = .6; y < 3.2; y += .38) addMesh(g, new THREE.BoxGeometry(.2, .018, .05), steel, 0, y, -2.955, null, { noShadow: true });   // step bolts
+    addMesh(g, new THREE.BoxGeometry(.3, .035, .32), steel, 0, 7.82, -3.1);                                                                // cap plate
+    [[-.1, 7.2], [.1, 7.2]].forEach(([x, y]) => addMesh(g, new THREE.BoxGeometry(.018, .28, .22), steel, x, y, -2.98));                    // cantilever bracket plates
     g = newPart('ohe_cantilever', [0, 0, 0], u);
     rod(g, new V3(0, 7.2, -3.1), new V3(0, 7.2, -.2), .04, steel); rod(g, new V3(0, 6.3, -3.1), new V3(0, 7.15, -1.6), .03, steel);
     addMesh(g, new THREE.CylinderGeometry(.07, .07, .5, 10), ins, 0, 6.95, -.35); for (let i = 0; i < 3; i++) addMesh(g, new THREE.CylinderGeometry(.11, .11, .012, 12), ins, 0, 6.85 + i * .1, -.35);
@@ -837,13 +895,35 @@ function buildOHE() {                                                      // ov
     addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .012, 6, false), wire, 0, 0, 0, null, NS);
     g = newPart('ohe_contact', [0, 0, 0], u); rod(g, new V3(0, 5.58, zc(0)), new V3(40, 5.58, zc(40)), .013, cop, NS);
     g = newPart('ohe_dropper', [0, 0, 0], u); for (let x = 5; x <= 35; x += 5) rod(g, new V3(x, 5.58, zc(x)), new V3(x, my(x), zc(x)), .005, wire, NS);
+    g = newPart('ohe_steady_arm', [0, 0, 0], u);
+    rod(g, new V3(0, 5.66, zc(0)), new V3(0, 6.5, -1.9), .022, steel, NS); addMesh(g, new THREE.BoxGeometry(.12, .07, .06), steel, 0, 5.6, zc(0), null, NS); addMesh(g, new THREE.CylinderGeometry(.035, .035, .06, 10), steel, 0, 6.5, -1.9, [0, 0, Math.PI / 2], NS);
+    g = newPart('ohe_signage', [0, 0, 0], u);
+    const plate = new THREE.MeshStandardMaterial({ map: tex(128, 256, (c, w, h) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h); c.fillStyle = '#C8201A'; c.fillRect(0, 0, w, h * .56); c.fillStyle = '#fff'; c.font = '700 20px sans-serif'; c.textAlign = 'center'; c.fillText('DANGER', w / 2, 34); c.font = '700 26px sans-serif'; c.fillText('25 kV', w / 2, 74); c.beginPath(); c.moveTo(w * .56, 88); c.lineTo(w * .38, 124); c.lineTo(w * .5, 124); c.lineTo(w * .42, 140); c.lineTo(w * .62, 106); c.lineTo(w * .5, 106); c.closePath(); c.fill(); c.fillStyle = '#0B1A2E'; c.font = '700 17px sans-serif'; c.fillText('OHE', w / 2, 182); c.fillText(String(120 + k * 2) + '/' + String(10 + k), w / 2, 210); c.strokeStyle = '#0B1A2E'; c.lineWidth = 3; c.strokeRect(2, 2, w - 4, h - 4); }), roughness: .5, metalness: .2 });
+    addMesh(g, new THREE.BoxGeometry(.26, .5, .01), plate, 0, 3.55, -2.94, null, NS);
     g = newPart('ohe_return', [0, 0, 0], u); rod(g, new V3(0, 8.0, -3.4), new V3(40, 8.0, -3.4), .015, steel, NS); addMesh(g, new THREE.CylinderGeometry(.04, .04, .25, 8), ins, 0, 7.92, -3.25); rod(g, new V3(0, 7.8, -3.1), new V3(0, 7.95, -3.3), .02, steel, NS);
+    g = newPart('ohe_bond', [0, 0, 0], u);
+    addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(.25, -.1, -2.82), new V3(.25, -.26, -2.3), new V3(.25, -.27, -1.4), new V3(.25, -.05, -.88)]), 24, .013, 6, false), M.rubber, 0, 0, 0, null, NS);
+    addMesh(g, new THREE.BoxGeometry(.05, .06, .05), steel, .25, -.1, -2.82, null, NS); addMesh(g, new THREE.BoxGeometry(.05, .04, .05), steel, .25, -.045, -.87, null, NS);
+    if (k % 5 === 0) {
+      g = newPart('ohe_counterweight', [0, 0, 0], u);
+      addMesh(g, new THREE.CylinderGeometry(.17, .17, .05, 20), steel, 0, 7.0, -2.85, [0, 0, Math.PI / 2], NS); addMesh(g, new THREE.CylinderGeometry(.03, .03, .16, 8), steel, 0, 7.0, -2.95, [0, 0, Math.PI / 2], NS);
+      rod(g, new V3(0, 6.83, -2.85), new V3(0, 3.7, -2.85), .01, wire, NS); rod(g, new V3(0, 7.17, -2.85), new V3(7, 7.17, -2.85), .01, wire, NS); addMesh(g, new THREE.CylinderGeometry(.04, .04, .4, 10), ins, 3.2, 7.17, -2.85, [0, 0, Math.PI / 2], NS);
+      for (let i = 0; i < 8; i++) addMesh(g, new THREE.CylinderGeometry(.21, .21, .11, 16), conc, 0, 3.55 - i * .12, -2.85, null, NS);
+      rod(g, new V3(0, 2.5, -2.85), new V3(0, 3.7, -2.85), .035, steel, NS);
+    }
+    if (k === 3) {
+      g = newPart('ohe_switch', [0, 0, 0], u);
+      addMesh(g, new THREE.BoxGeometry(.3, .45, .18), std(0x4F5B6B, .5, .5), .12, 1.9, -2.86); addMesh(g, new THREE.CylinderGeometry(.015, .015, .3, 8), steel, .12, 2.0, -2.74, [Math.PI / 2, 0, 0], NS);
+      rod(g, new V3(.12, 2.1, -2.84), new V3(.12, 7.45, -2.84), .016, steel, NS); rod(g, new V3(0, 7.45, -3.1), new V3(.6, 7.45, -3.1), .03, steel, NS); rod(g, new V3(.6, 7.45, -3.1), new V3(.6, 7.45, -1.4), .03, steel, NS);
+      [-2.5, -1.7].forEach(z => { addMesh(g, new THREE.CylinderGeometry(.06, .07, .3, 10), ins, .6, 7.6, z, null, NS); for (let i = 0; i < 3; i++) addMesh(g, new THREE.CylinderGeometry(.1, .1, .012, 12), ins, .6, 7.55 + i * .07, z, null, NS); });
+      rod(g, new V3(.6, 7.78, -2.5), new V3(.6, 7.9, -1.7), .02, cop, NS);
+    }
   }
   oheParts = parts.splice(p0); ohePicks = picks.splice(k0);
 }
 function stepScenery() {
   const L = 400;
-  if (sleepers) { const mm = new THREE.Matrix4(); for (let i = 0; i < 667; i++) { mm.makeTranslation((((i * .6 - state.runX) % L) + L) % L - 200, -.27, 0); sleepers.setMatrixAt(i, mm); } sleepers.instanceMatrix.needsUpdate = true; }
+  if (sleepers) { const mm = new THREE.Matrix4(); for (let i = 0; i < 667; i++) { const x = (((i * .6 - state.runX) % L) + L) % L - 200; mm.makeTranslation(x, -.27, 0); sleepers.setMatrixAt(i, mm); trackFit.forEach(f => f.offs.forEach((o, j) => { mm.makeTranslation(x + o[0], o[1], o[2]); f.im.setMatrixAt(i * f.offs.length + j, mm); })); } sleepers.instanceMatrix.needsUpdate = true; trackFit.forEach(f => { f.im.instanceMatrix.needsUpdate = true; }); }
   if (gravelTex) gravelTex.offset.x = (state.runX / 2) % 1;
   scen.forEach(c => { c.o.position.x = (((c.base - state.runX) % L) + L) % L - 200; });
 }
