@@ -132,40 +132,36 @@
   const pts = (xs, ys) => { const o = new Array(xs.length); for (let i = 0; i < xs.length; i++) o[i] = { x: xs[i], y: ys[i] }; return o; };
 
   const DEFS = [
-    { key: 'drag', title: 'Running Resistance by Source (kN)', tag: 'AERODYNAMICS', build: () => ({
-        type: 'line', data: { datasets: [
-          L('Rolling / mechanical', '#7C8DA6', { fill: 'origin' }), L('Skin friction', '#4F86C6', { fill: '-1' }), L('Nose form', '#003FA5', { fill: '-1' }),
-          L('Tail / base', '#6A5ACD', { fill: '-1' }), L('Bogies / underbody', '#D97706', { fill: '-1' }), L('Pantograph', '#B91C1C', { fill: '-1' }), L('Tunnel', '#00724D', { fill: '-1' }), MARK('#0B1A2E', 'Operating point')] },
-        options: baseOpts('Speed (km/h)', 'Resistance (kN, cumulative)', { xmin: 0, xmax: 400, tooltip: { label: c => { const d = c.dataset; if (d.raw) return d.label + ': ' + d.raw[c.dataIndex].toFixed(1) + ' kN'; return d.label + ': ' + c.parsed.y.toFixed(1) + ' kN'; } } }) }) },
-    { key: 'power', title: 'Power Balance at the Wheel (MW)', tag: 'MECHANICAL', build: () => ({
-        type: 'line', data: { datasets: [L('Traction', '#003FA5', { borderWidth: 2.2 }), L('Aerodynamic', '#D97706'), L('Rolling', '#7C8DA6'), L('Gradient', '#00724D'), L('Braking (-)', '#B91C1C'), L('Inertial', '#6A5ACD', { borderDash: [4, 3] })] },
+    { key: 'drag', title: 'Running Resistance (kN)', tag: 'AERODYNAMICS', build: () => ({
+        type: 'line', data: { datasets: [L('Rolling / mechanical', '#7C8DA6', { borderWidth: 2 }), L('Aerodynamic', '#D97706', { borderWidth: 2 }), L('Total', '#003FA5', { borderWidth: 2.4 }), MARK('#0B1A2E', 'Operating point')] },
+        options: baseOpts('Speed (km/h)', 'Resistance (kN)', { xmin: 0, xmax: 400, ymin: 0 }) }) },
+    { key: 'power', title: 'Traction Power and Resistance Power (MW)', tag: 'MECHANICAL', build: () => ({
+        type: 'line', data: { datasets: [L('Traction power', '#003FA5', { borderWidth: 2.2 }), L('Resistance + grade power', '#D97706', { borderWidth: 2 })] },
         options: baseOpts('Time (s)', 'Power (MW)', {}) }) },
-    { key: 'campbell', title: 'Excitation Frequency Map', tag: 'VIBRATION', build: () => ({
-        type: 'line', data: { datasets: [L('Sleeper passing (0.6 m)', '#7C8DA6'), L('Rail joints (25 m)', '#4F86C6'), L('Wheel rotation', '#D97706'), L('Kinematic hunting', '#B91C1C', { borderWidth: 2 }), L('Carbody bounce fₙ', '#00724D', { borderDash: [6, 3] }), L('Bogie yaw fₙ', '#6A5ACD', { borderDash: [6, 3] }), L('Ride-sensitive 4-8 Hz', 'rgba(0,63,165,0.35)', { borderDash: [2, 3] }), L('_hi', 'rgba(0,63,165,0.35)', { borderDash: [2, 3] }), L('_cur', '#0B1A2E', { borderWidth: 1.2 })] },
-        options: baseOpts('Speed (km/h)', 'Frequency (Hz, log)', { xmin: 0, xmax: 400, yType: 'logarithmic', ymin: 0.1, ymax: 400 }) }) },
+    { key: 'campbell', title: 'Kinematic Hunting Frequency vs Speed (Hz)', tag: 'VIBRATION', build: () => ({
+        type: 'line', data: { datasets: [L('Hunting frequency', '#B91C1C', { borderWidth: 2.2 }), MARK('#0B1A2E', 'Operating point')] },
+        options: baseOpts('Speed (km/h)', 'Frequency (Hz)', { xmin: 0, xmax: 400, ymin: 0 }) }) },
     { key: 'ride', title: 'Ride Index Contribution by Frequency', tag: 'VIBRATION', build: () => ({
-        type: 'line', data: { datasets: [L('Wz contribution', '#003FA5', { borderWidth: 2, fill: 'origin', backgroundColor: 'rgba(0,63,165,0.10)' }), L('Carbody fₙ', '#00724D', { borderDash: [6, 3] }), L('Wz = 2.5 limit', '#B91C1C', { borderDash: [4, 3] })] },
+        type: 'line', data: { datasets: [L('Wz contribution', '#003FA5', { borderWidth: 2.2 }), L('Wz = 2.5 limit', '#B91C1C', { borderDash: [4, 3] })] },
         options: baseOpts('Frequency (Hz)', 'Wz contribution', { xType: 'logarithmic', xmin: 0.4, xmax: 40, ymin: 0 }) }) },
     { key: 'wear', title: 'Wheel Tread Wear vs Speed (Archard)', tag: 'WEAR', build: () => ({
         type: 'line', data: { datasets: [L('Radial wear (µm per 1000 km)', '#4E342E', { borderWidth: 2 }), MARK('#B91C1C', 'Operating point')] },
         options: baseOpts('Cruise speed (km/h)', 'Radial wear (µm / 1000 km)', { xmin: 40, xmax: 400, ymin: 0 }) }) },
     { key: 'adh', title: 'Adhesion Utilisation (%)', tag: 'MECHANICAL', build: () => ({
-        type: 'line', data: { datasets: [L('Utilisation', '#003FA5', { borderWidth: 2, fill: 'origin', backgroundColor: 'rgba(0,63,165,0.10)' }), L('WSP intervention ~85%', '#D97706', { borderDash: [5, 3] }), L('Limit 100%', '#B91C1C', { borderDash: [3, 3] })] },
+        type: 'line', data: { datasets: [L('Utilisation', '#003FA5', { borderWidth: 2.2 }), L('Limit 100 %', '#B91C1C', { borderDash: [5, 3] })] },
         options: baseOpts('Time (s)', 'Utilisation of available adhesion (%)', { ymin: 0, ymax: 110 }) }) },
     { key: 'motor', title: 'Traction Motor Winding Temperature (°C)', tag: 'MECHANICAL', build: () => ({
-        type: 'line', data: { datasets: [L('Winding temperature', '#B91C1C', { borderWidth: 2 }), L('Class F limit 155 °C', '#D97706', { borderDash: [5, 3] }), L('Class H limit 180 °C', '#7C8DA6', { borderDash: [3, 3] })] },
+        type: 'line', data: { datasets: [L('Winding temperature', '#B91C1C', { borderWidth: 2.2 }), L('Class F limit 155 °C', '#D97706', { borderDash: [5, 3] })] },
         options: baseOpts('Time (s)  [thermal state integrated at x20 time compression]', 'Temperature (°C)', { ymin: 0, ymax: 200 }) }) },
     { key: 'tunnel', title: 'Tunnel Pressure Rise vs Speed (kPa)', tag: 'AERODYNAMICS', build: () => ({
-        type: 'line', data: { datasets: [L('Current bore', '#003FA5', { borderWidth: 2.2 }), L('Small bore (50 m²)', '#B91C1C', { borderDash: [5, 3] }), L('Large bore (100 m²)', '#00724D', { borderDash: [5, 3] }), L('Health limit 10 kPa', '#7C8DA6', { borderDash: [2, 3] }), MARK('#0B1A2E', 'Operating point')] },
-        options: baseOpts('Speed (km/h)', 'Quasi-steady pressure rise (kPa)', { xmin: 0, xmax: 400, ymin: 0 }) }) },
+        type: 'line', data: { datasets: [L('Pressure rise', '#003FA5', { borderWidth: 2.2 }), L('Reference 10 kPa', '#B91C1C', { borderDash: [5, 3] }), MARK('#0B1A2E', 'Operating point')] },
+        options: baseOpts('Speed (km/h)', 'Pressure rise (kPa)', { xmin: 0, xmax: 400, ymin: 0 }) }) },
     { key: 'hvac', title: 'Saloon Heat Load Breakdown (kW per car)', tag: 'HVAC', build: () => ({
         type: 'bar', data: { labels: [], datasets: [{ label: 'Load', data: [], backgroundColor: [], borderWidth: 0 }] },
         options: Object.assign(baseOpts('Heat load (kW)', '', { x: { type: 'linear' }, y: { type: 'category', title: { display: false }, ticks: { font: { size: 9 }, autoSkip: false } } }), { indexAxis: 'y', parsing: true, plugins: { legend: { display: false }, tooltip: { enabled: true } } }) }) },
-    { key: 'pull', title: 'Saloon Temperature Pull-down and HVAC Power', tag: 'HVAC', build: () => {
-        const o = baseOpts('Time from start (min)', 'Saloon temperature (°C)', {});
-        o.scales.y2 = { type: 'linear', position: 'right', min: 0, title: { display: true, text: 'Electrical power (kW)', font: { size: 9 } }, ticks: { font: txtFont, maxTicksLimit: 6 }, grid: { drawOnChartArea: false } };
-        return { type: 'line', data: { datasets: [L('Saloon temperature', '#003FA5', { borderWidth: 2.2 }), L('Setpoint', '#00724D', { borderDash: [5, 3] }), L('HVAC electrical power', '#D97706', { yAxisID: 'y2', borderWidth: 1.6 })] }, options: o };
-    } }
+    { key: 'pull', title: 'Saloon Temperature Pull-down (°C)', tag: 'HVAC', build: () => ({
+        type: 'line', data: { datasets: [L('Saloon temperature', '#003FA5', { borderWidth: 2.2 }), L('Setpoint', '#00724D', { borderDash: [5, 3] })] },
+        options: baseOpts('Time from start (min)', 'Saloon temperature (°C)', {}) }) }
   ];
 
   /* ------------------------------------------------------------------
@@ -186,36 +182,20 @@
     if (!force && now - lastStaticT < 250) return;       // limit rebuild rate while a slider is dragged
     lastStatic = sig; lastStaticT = now;
 
-    // 1) resistance by source
-    const vk = [], comp = { roll: [], skin: [], nose: [], tail: [], bogie: [], panto: [], tunnel: [] };
-    for (let k = 0; k <= 400; k += 10) { const f = aeroForces(k / 3.6); vk.push(k); for (const n in comp) comp[n].push(f[n] / 1000); }
-    const order = ['roll', 'skin', 'nose', 'tail', 'bogie', 'panto', 'tunnel'];
-    each('drag', c => {
-      let cum = new Array(vk.length).fill(0);
-      order.forEach((n, i) => { cum = cum.map((v, j) => v + comp[n][j]); const ds = c.data.datasets[i]; ds.data = pts(vk, cum); ds.raw = comp[n]; ds.hidden = (n === 'tunnel' && !S.tunnel); });
-      c.update('none');
-    });
-    // 2) campbell
-    const D = S.wheel / 1000, Lk = 2 * Math.PI * Math.sqrt((D / 2) * 0.7175 / S.conic);
-    const fn = Math.sqrt((S.ks * 1e6) / (lastConsts.totalMass_kg / S.coaches)) / 2 / Math.PI, fyaw = Math.sqrt(S.yaw * 1e6 / 1800) / 2 / Math.PI;
-    const sp = vk.filter(x => x > 0), ms = sp.map(x => x / 3.6);
-    each('campbell', c => {
-      const d = c.data.datasets;
-      d[0].data = pts(sp, ms.map(v => v / 0.6)); d[1].data = pts(sp, ms.map(v => v / 25)); d[2].data = pts(sp, ms.map(v => v / (Math.PI * D))); d[3].data = pts(sp, ms.map(v => v / Lk));
-      d[4].data = [{ x: 0, y: fn }, { x: 400, y: fn }]; d[5].data = [{ x: 0, y: fyaw }, { x: 400, y: fyaw }];
-      d[6].data = [{ x: 0, y: 4 }, { x: 400, y: 4 }]; d[7].data = [{ x: 0, y: 8 }, { x: 400, y: 8 }];
-      c.update('none');
-    });
+    // 1) resistance
+    const vk = [], rr = [], aa = [];
+    for (let k = 0; k <= 400; k += 10) { const f = aeroForces(k / 3.6); vk.push(k); rr.push(f.roll / 1000); aa.push((f.aero + f.tunnel) / 1000); }
+    each('drag', c => { const d = c.data.datasets; d[0].data = pts(vk, rr); d[1].data = pts(vk, aa); d[2].data = pts(vk, rr.map((x, i) => x + aa[i])); c.update('none'); });
+    // 2) hunting frequency
+    const Dw = S.wheel / 1000, Lk = 2 * Math.PI * Math.sqrt((Dw / 2) * 0.7175 / S.conic);
+    each('campbell', c => { c.data.datasets[0].data = pts(vk, vk.map(x => x / 3.6 / Lk)); c.update('none'); });
     // 3) wear vs speed
     const wv = [], wy = [];
     for (let k = 40; k <= 400; k += 20) { wv.push(k); wy.push(wearDepthPer1000km(cruiseDyn(k / 3.6))); }
     each('wear', c => { c.data.datasets[0].data = pts(wv, wy); c.update('none'); });
     // 4) tunnel
     const tv = vk.filter(x => x > 0);
-    each('tunnel', c => {
-      const d = c.data.datasets; d[0].data = pts(tv, tv.map(x => tunnelDP(x / 3.6, S.tX))); d[1].data = pts(tv, tv.map(x => tunnelDP(x / 3.6, 50))); d[2].data = pts(tv, tv.map(x => tunnelDP(x / 3.6, 100)));
-      d[3].data = [{ x: 0, y: 10 }, { x: 400, y: 10 }]; c.update('none');
-    });
+    each('tunnel', c => { const d = c.data.datasets; d[0].data = pts(tv, tv.map(x => tunnelDP(x / 3.6, S.tX))); d[1].data = [{ x: 0, y: 10 }, { x: 400, y: 10 }]; c.update('none'); });
     // 5) hvac load breakdown and pull-down
     const ld = hvacLoad(H.Tset), cap = capCool() / 1000, pe = ld.total / 1000 / COP();
     const items = [['Solar through glazing', ld.solarGlass], ['Solar on roof (sol-air)', ld.solarRoof], ['Shell conduction', ld.cond], ['Passengers, sensible', ld.paxS], ['Passengers, latent', ld.paxL], ['Fresh air, sensible', ld.faS], ['Fresh air, latent', ld.faL], ['Lighting and equipment', ld.equip], ['TOTAL LOAD', ld.total], ['Cooling capacity at ambient', capCool()]];
@@ -225,7 +205,7 @@
       c.update('none');
     });
     const pd = hvacPullDown();
-    each('pull', c => { const d = c.data.datasets; d[0].data = pts(pd.t, pd.T); d[1].data = [{ x: 0, y: H.Tset }, { x: 60, y: H.Tset }]; d[2].data = pts(pd.t, pd.P); c.update('none'); });
+    each('pull', c => { const d = c.data.datasets; d[0].data = pts(pd.t, pd.T); d[1].data = [{ x: 0, y: H.Tset }, { x: 60, y: H.Tset }]; c.update('none'); });
     const note = $('hvac-note');
     if (note) {
       const tz = pd.T.findIndex(x => x <= H.Tset + 1.5);
@@ -251,10 +231,10 @@
     // marker updates at frame rate (cheap)
     const vk = dyn.v_kmh;
     const f = aeroForces(S.v_ms);
-    each('drag', c => { c.data.datasets[7].data = [{ x: vk, y: (f.roll + f.aero + f.tunnel) / 1000 }]; });
+    each('drag', c => { c.data.datasets[3].data = [{ x: vk, y: (f.roll + f.aero + f.tunnel) / 1000 }]; });
     each('wear', c => { c.data.datasets[1].data = vk >= 40 ? [{ x: vk, y: wearDepthPer1000km(cruiseDyn(S.v_ms)) }] : []; });
-    each('tunnel', c => { c.data.datasets[4].data = [{ x: vk, y: tunnelDP(S.v_ms, S.tX) }]; });
-    each('campbell', c => { c.data.datasets[8].data = [{ x: vk, y: 0.1 }, { x: vk, y: 400 }]; });
+    each('tunnel', c => { c.data.datasets[2].data = [{ x: vk, y: tunnelDP(S.v_ms, S.tX) }]; });
+    each('campbell', c => { const Dw = S.wheel / 1000, Lk = 2 * Math.PI * Math.sqrt((Dw / 2) * 0.7175 / S.conic); c.data.datasets[1].data = [{ x: vk, y: S.v_ms / Lk }]; });
 
     if (now - lastTick < 1000) return;
     lastTick = now;
@@ -267,12 +247,12 @@
     push(hist.brake, -dyn.BE * v / 1e6); push(hist.inert, lastConsts.totalMass_kg * lastConsts.lambda * dyn.a * v / 1e6);
     push(hist.util, dyn.F_adh > 0 ? Math.min(150, Math.abs(dyn.TE - dyn.BE) / dyn.F_adh * 100) : 0); push(hist.motor, motorT);
     const ser = a => pts(hist.t, a), x0 = hist.t[0], x1 = Math.max(hist.t[hist.t.length - 1], 60);
-    each('power', c => { const d = c.data.datasets; d[0].data = ser(hist.tr); d[1].data = ser(hist.aero); d[2].data = ser(hist.roll); d[3].data = ser(hist.grade); d[4].data = ser(hist.brake); d[5].data = ser(hist.inert); c.options.scales.x.min = x0; c.options.scales.x.max = x1; });
-    each('adh', c => { const d = c.data.datasets; d[0].data = ser(hist.util); d[1].data = [{ x: x0, y: 85 }, { x: x1, y: 85 }]; d[2].data = [{ x: x0, y: 100 }, { x: x1, y: 100 }]; c.options.scales.x.min = x0; c.options.scales.x.max = x1; });
-    each('motor', c => { const d = c.data.datasets; d[0].data = ser(hist.motor); d[1].data = [{ x: x0, y: 155 }, { x: x1, y: 155 }]; d[2].data = [{ x: x0, y: 180 }, { x: x1, y: 180 }]; c.options.scales.x.min = x0; c.options.scales.x.max = x1; c.options.scales.y.max = Math.max(200, Math.ceil(motorT / 20) * 20 + 20); });
+    each('power', c => { const d = c.data.datasets; d[0].data = ser(hist.tr); d[1].data = ser(hist.aero.map((x, i) => x + hist.roll[i] + hist.grade[i])); c.options.scales.x.min = x0; c.options.scales.x.max = x1; });
+    each('adh', c => { const d = c.data.datasets; d[0].data = ser(hist.util); d[1].data = [{ x: x0, y: 100 }, { x: x1, y: 100 }]; c.options.scales.x.min = x0; c.options.scales.x.max = x1; });
+    each('motor', c => { const d = c.data.datasets; d[0].data = ser(hist.motor); d[1].data = [{ x: x0, y: 155 }, { x: x1, y: 155 }]; c.options.scales.x.min = x0; c.options.scales.x.max = x1; c.options.scales.y.max = Math.max(200, Math.ceil(motorT / 20) * 20 + 20); });
     // ride spectrum
     const rs = rideSpectrum(Math.max(v, 1));
-    each('ride', c => { const d = c.data.datasets; d[0].data = pts(rs.f, rs.wz); const ym = Math.max(2.8, ...rs.wz) * 1.1; d[1].data = [{ x: rs.fn, y: 0 }, { x: rs.fn, y: ym }]; d[2].data = [{ x: 0.4, y: 2.5 }, { x: 40, y: 2.5 }]; c.options.scales.y.max = ym; });
+    each('ride', c => { const d = c.data.datasets; d[0].data = pts(rs.f, rs.wz); const ym = Math.max(2.8, ...rs.wz) * 1.1; d[1].data = [{ x: 0.4, y: 2.5 }, { x: 40, y: 2.5 }]; c.options.scales.y.max = ym; });
     ['right', 'lap'].forEach(s => Object.values(CH[s]).forEach(c => c && c.update('none')));
   }
   function resetHist() { for (const k in hist) hist[k].length = 0; motorT = Math.max(H.Ta, 30); }
@@ -432,4 +412,60 @@
     }
   }
   H.last = performance.now(); setInterval(tick, 200);
+})();
+
+/* ------------------------------------------------------------------
+   9. EXPAND CONTROL FOR EVERY CHART CARD
+   Adds the same EXPAND / CLOSE control used elsewhere to any chart card that lacks it.
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  let uid = 0;
+  function resize(card) { const cv = card.querySelector('canvas'); const ch = cv && window.Chart && Chart.getChart ? Chart.getChart(cv) : null; if (ch) ch.resize(); }
+  window.anExpand = function (btn) {
+    const card = btn.closest('.lap-cc'); if (!card) return;
+    const was = card.classList.contains('rw-expanded');
+    document.querySelectorAll('.lap-cc.rw-expanded').forEach(b => { b.classList.remove('rw-expanded'); const x = b.querySelector('.rw-expand-btn'); if (x) x.textContent = ' EXPAND'; resize(b); });
+    if (!was) { card.classList.add('rw-expanded'); btn.textContent = 'X CLOSE'; }
+    requestAnimationFrame(() => resize(card));
+  };
+  function install() {
+    document.querySelectorAll('.lap-cc').forEach(card => {
+      if (card.querySelector('.rw-expand-btn') || !card.querySelector('canvas')) return;
+      let hdr = card.querySelector('.lap-cc-hdr');
+      if (!hdr) { hdr = document.createElement('div'); hdr.className = 'lap-cc-hdr'; card.insertBefore(hdr, card.firstChild); }
+      const b = document.createElement('button'); b.className = 'rw-expand-btn'; b.textContent = ' EXPAND'; b.type = 'button';
+      b.addEventListener('click', e => { e.stopPropagation(); window.anExpand(b); });
+      hdr.appendChild(b);
+    });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.lap-cc.rw-expanded').forEach(b => { const x = b.querySelector('.rw-expand-btn'); if (x) window.anExpand(x); }); });
+  setInterval(install, 700); install();
+})();
+
+/* ------------------------------------------------------------------
+   10. PREVIOUS / NEXT CONTROLS FOR THE ANALYSIS TAB BAR
+   ------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  function init() {
+    const tabs = document.getElementById('lap-tabs'); if (!tabs || document.getElementById('lap-prev')) return;
+    const mk = (id, txt, title, dir) => { const b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = txt; b.title = title; b.className = 'lap-nav'; b.addEventListener('click', () => go(dir)); return b; };
+    const prev = mk('lap-prev', '\u2039', 'Previous section', -1), next = mk('lap-next', '\u203A', 'Next section', 1);
+    tabs.parentNode.insertBefore(prev, tabs); tabs.parentNode.insertBefore(next, tabs.nextSibling);
+    const st = document.createElement('style');
+    st.textContent = '.lap-nav{flex:0 0 auto;width:26px;height:26px;border:1px solid #9FB6D4;background:#fff;color:#003FA5;font-size:18px;line-height:1;cursor:pointer;margin:0 4px;padding:0}.lap-nav:hover{background:#003FA5;color:#fff}';
+    document.head.appendChild(st);
+  }
+  function go(dir) {
+    const list = [...document.querySelectorAll('#lap-tabs .lap-tab')]; if (!list.length) return;
+    let i = list.findIndex(t => t.classList.contains('active')); i = (i + dir + list.length) % list.length;
+    list[i].click(); list[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+  document.addEventListener('keydown', e => {
+    const panel = document.getElementById('lap-panel'); if (!panel || !panel.classList.contains('open') && getComputedStyle(panel).display === 'none') return;
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' && e.altKey) go(1); else if (e.key === 'ArrowLeft' && e.altKey) go(-1);
+  });
+  setInterval(init, 700); init();
 })();
