@@ -383,8 +383,9 @@
   <a href="#standards">Standards</a>
   <a href="#formulas">Formula Reference</a>
   <a href="#verification">Verification</a>
+  <a href="#coach3d">Coach 3D</a>
   <a href="#author">Author</a>
-  <a href="coach.html">Coach 3D &rarr;</a>
+  <a href="coach.html">Open Coach 3D &rarr;</a>
 </nav>
 
 <div class="container">
@@ -1486,6 +1487,56 @@ Interpretation:
 </ul>
 <p>All of the above were verified directly in the running application, not just read in the source, using a scripted browser check that opens each tab, reads the live DOM values and the underlying Chart.js data arrays, and confirms that both render correctly and compute physically sensible numbers.</p>
 
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="coach3d">15. Vande Bharat 3D Coach Viewer</h2>
+
+<div class="section-intro">A separate, interactive 3D reference of the Vande Bharat (Train 18) trainset, opened from the "Coach 3D" link in the platform menu or directly at <code>coach.html</code>. It is a teaching and reference tool: it shows where each piece of equipment sits on each coach and explains what it does. It does not run the platform's physics simulation.</div>
+
+<div class="note-box"><strong>Device requirement:</strong> the viewer needs a laptop or PC with a modern browser and a graphics-capable screen. It is not available on mobile phones or small screens: opening it there shows a notice that links back to this page.</div>
+
+<h3>15.1 What it contains</h3>
+<table class="param-table">
+  <tr><th>Feature</th><th>Description</th></tr>
+  <tr><td>Coach types</td><td>Driving trailer coach (DTC), motor coach (MC), trailer coach with pantograph (TC) and non-driving trailer coach (NDTC), switchable one at a time. A 16-car strip selects any coach in the formation (C1 and C16 are the driving cars).</td></tr>
+  <tr><td>Components</td><td>117 explained components in six layers: roof and HVAC, body shell, saloon interior, underframe and propulsion, bogies, and overhead line (OHE). Each has a part code, quantity, key data, a plain description, a "how it works" note and its sub-components.</td></tr>
+  <tr><td>Source tags</td><td>Each component is marked as taken from the ICF/IRIMEE and SSB documents, derived from them, or general railway practice. General-practice parts do not state a make or rating, because the source documents give none.</td></tr>
+  <tr><td>Views</td><td>Exploded, assembled, elevation, underframe, bogie, saloon, cab nose, roof and plan cameras; classic, saffron, X-ray and blueprint appearance; a 2D general-arrangement drawing view; callouts with an option to hide the guide lines.</td></tr>
+  <tr><td>Bogie lab</td><td>Motor and trailer bogie with explode control, a speed slider that spins the wheelsets and gear drive, a top-down plan, and CAD colours. Shows the bolsterless frame, frame-suspended motors, gear units, discs, calipers and brake cylinders, primary and secondary suspension, dampers, anti-roll bar, bump stops, and the sensors and cabling.</td></tr>
+  <tr><td>Gear-drive lab</td><td>Animated motor, coupling, pinion and bull-gear drive to the axle.</td></tr>
+  <tr><td>Power-flow lab</td><td>Animated power path with three modes (motoring, regeneration, chopper braking) and a neutral-section pass-through that shows what stays on the 110 V DC battery bus.</td></tr>
+  <tr><td>Run mode</td><td>Runs the whole 16-car train along a track with overhead line, signals and kilometre posts at an adjustable speed, with day and night scenes, headlights, marker lamps, cab and saloon lighting.</td></tr>
+  <tr><td>Track and overhead line</td><td>Ballast with shoulders, sleepers with rail pads and clips, a cable trough, Kavach tags between the rails, and masts with cantilevers, catenary and contact wire, droppers, return conductor, earth bonds, auto-tension counterweights and an isolator.</td></tr>
+</table>
+
+<h3>15.2 Power path shown in the viewer</h3>
+<p>25 kV single-phase AC from the overhead line reaches the pantograph on the trailer coach, passes the vacuum circuit breaker and enters the main transformer. The transformer supplies the auxiliary converter on the trailer coach and the line and traction converter on the motor coach. The converter rectifies to a DC link and an inverter produces variable-voltage, variable-frequency three-phase power for the four traction motors of each motor coach (two per bogie), which drive the axles through gear units. In regenerative braking the flow reverses to the line; when the line cannot accept it, the brake chopper resistor absorbs the energy. In a neutral section the pantograph is dead and the 110 V DC battery bus keeps the control and safety systems alive.</p>
+
+<h3>15.3 How it can be used</h3>
+<ul>
+  <li><strong>Teaching:</strong> demonstrating the coach layout and the location of each item of equipment; explaining the power path from pantograph to wheel and the difference between motor and trailer coaches.</li>
+  <li><strong>Self-study:</strong> trainees can click any part, or pick it from the Parts tab, and read its explanation.</li>
+  <li><strong>Discussion:</strong> exploded and blueprint views help in explaining assembly and maintenance access.</li>
+</ul>
+
+<h3>15.4 Controls</h3>
+<table class="param-table">
+  <tr><th>Action</th><th>How</th></tr>
+  <tr><td>Rotate, zoom, pan</td><td>Drag, mouse wheel, Shift-drag</td></tr>
+  <tr><td>Explain a part</td><td>Click it in the 3D view, a callout or the Parts tab</td></tr>
+  <tr><td>Deselect</td><td>Esc, the Deselect button, or click empty space</td></tr>
+  <tr><td>Hide or show the information panel</td><td>I key, or the panel toggle button</td></tr>
+  <tr><td>Hide callouts and guide lines</td><td>The Callouts and Guide lines checkboxes (turning off guide lines hides the labels too)</td></tr>
+  <tr><td>Run the train</td><td>"Run train" in the Lights &amp; Motion block, then the speed slider</td></tr>
+</table>
+
+<h3>15.5 Limits of the model</h3>
+<ul>
+  <li>Part sizes and shapes are proportional, not measured from drawings.</li>
+  <li>Items tagged as general practice (for example the overhead-line details, coupler detail and some bogie and underframe fittings) are modelled generically. Makes and ratings are shown as "not stated in the PDFs".</li>
+  <li>The overhead line, track and the 16-car formation are illustrative scenery for run mode, not a survey of any route.</li>
+  <li>The viewer is a visual reference and does not compute dynamics, power or braking; use the main platform for that.</li>
+</ul>
 
 <!-- ═══════════════════════════════════════════════════════════ -->
 <h2 id="author" style="margin-top:44px;">About the Author</h2>

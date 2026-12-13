@@ -6,11 +6,20 @@
 <title>Vande Bharat Train 18 Coaches — 3D Anatomy (DTC, MC, TC, NDTC) | RS-HSRA</title>
 <link rel="stylesheet" href="coach/coach.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* phones and small screens: do not load the 3D viewer at all; show a notice and send the visitor to the documentation */
+(function () {
+  var small = Math.min(screen.width || 9999, window.innerWidth || 9999) < 900, ua = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent);
+  if (!small && !ua) return;
+  window.__NO3D = true;
+  document.write('<style>#app,#modal{display:none!important}html,body{margin:0;height:100%;background:#F4F7FB;font-family:Inter,system-ui,sans-serif}#nomob{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;box-sizing:border-box;color:#0B1A2E}#nomob h1{font-size:20px;margin:0 0 10px}#nomob p{font-size:14.5px;line-height:1.55;margin:0 0 20px;max-width:420px;color:#3A5270}#nomob a{display:inline-block;background:#1A5FBF;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:6px}</style><div id="nomob"><h1>Please open this on a laptop or PC</h1><p>The 3D coach viewer needs a larger screen and a graphics-capable browser, so it is not available on mobile phones. The documentation describes everything it contains.</p><a href="documentation.html#coach3d">Read the documentation</a></div>');
+  setTimeout(function () { location.replace('documentation.html#coach3d'); }, 6000);
+})();
+</script>
+<script>if(!window.__NO3D)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
 </head>
 <body>
 <div id="app">
-  <div id="mobnote"><span><b>Best viewed on a laptop or PC.</b> The part explanations and some controls are hidden on small screens.</span><button onclick="this.parentNode.remove()" aria-label="Dismiss">×</button></div>
   <header id="top">
     <div class="brandwrap">
       <img src="images/indian-railways-logo.png" alt="Indian Railways" class="brandlogo">
@@ -100,8 +109,6 @@
   <div class="mb"><div class="mcv"><canvas id="mgl"></canvas><canvas id="m2d"></canvas></div><div class="mi" id="mi"></div></div>
 </div></div>
 
-<script src="coach/data.js"></script>
-<script src="coach/data2.js"></script>
-<script src="coach/coach.js"></script>
+<script>if(!window.__NO3D)document.write('<script src="coach/data.js"><\/script><script src="coach/data2.js"><\/script><script src="coach/coach.js"><\/script>');</script>
 </body>
 </html>
