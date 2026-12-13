@@ -11,8 +11,8 @@ const TAU = Math.PI * 2;
 
 /* ───────────────────────── state ───────────────────────── */
 const state = {
-  explode: 0.8, target: 0.8, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false,
-  vis: { 1: true, 2: true, 3: true, 4: true, 5: true }, iso: null, sel: 'ltc', hov: null, t: 0, ga: false
+  explode: 0.8, target: 0.8, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false, type: 'DTC', pos: 1, rake: 'VB-TS01', trainNo: '22436', dest: 'NEW DELHI', panto: true, cut: false, preset: 'iso',
+  vis: { 1: true, 2: true, 3: true, 4: true, 5: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false
 };
 const mkCam = (yaw, pitch, dist, tx, ty, tz) => ({ yaw, pitch, dist, tgt: new V3(tx, ty, tz), tYaw: yaw, tPitch: pitch, tDist: dist, tTgt: new V3(tx, ty, tz) });
 const cam = mkCam(-0.62, 0.28, 50, -2.2, 2.2, 0);
@@ -33,11 +33,16 @@ const M = {
   steel: std(0xB9C0C8, 0.85, 0.35),
   dark: std(0x2A3039, 0.6, 0.5),
   rubber: std(0x1B1D21, 0.0, 0.9),
-  led: new THREE.MeshBasicMaterial({ color: C(0xFFF6DC) })
+  led: new THREE.MeshBasicMaterial({ color: C(0xFFF6DC) }),
+  door: new THREE.MeshPhysicalMaterial({ color: C(0x0B3A8F), metalness: 0.2, roughness: 0.3, clearcoat: 0.8 }),
+  pin: new THREE.MeshPhysicalMaterial({ color: C(0x0B3A8F), metalness: 0.2, roughness: 0.3, clearcoat: 0.8 }),
+  screen: new THREE.MeshPhysicalMaterial({ color: C(0x04070C), metalness: 0.2, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.9, envMapIntensity: 1.6, side: THREE.DoubleSide })
 };
-const PAINT_MODES = {
-  classic: { white: 0xF3F5F7, blue: 0x0B3A8F, roof: 0xC4CBD3 },
-  saffron: { white: 0xE9E5DE, blue: 0xE8742A, roof: 0x9AA3AD }
+const NM = { white: M.white.clone(), blue: M.blue.clone(), dark: new THREE.MeshStandardMaterial({ color: C(0x0B0E13), metalness: 0.4, roughness: 0.4, side: THREE.DoubleSide }) };
+NM.white.side = NM.blue.side = THREE.DoubleSide;
+const PAINT_MODES = {                       // body, accent band, door leaf, thin lines, roof, metalness, roughness
+  classic: { white: 0xF3F5F7, blue: 0x0B3A8F, door: 0x0B3A8F, pin: 0x0B3A8F, roof: 0xC4CBD3, met: 0.12, rough: 0.34 },
+  saffron: { white: 0xF26A1B, blue: 0x434950, door: 0xD85A10, pin: 0xFFF1DE, roof: 0xA9B0B8, met: 0.32, rough: 0.24 }
 };
 
 function tex(w, h, draw, repeat) {
@@ -104,7 +109,7 @@ function addMesh(g, geo, mat, x = 0, y = 0, z = 0, rot, o = {}) {
 }
 function newPart(id, vec, parent, registry) {
   const g = new THREE.Group(); g.userData.id = id;
-  (parent || scene).add(g);
+  (parent || coachGroup).add(g);
   (registry || parts).push({ g, vec: new V3(vec[0], vec[1], vec[2]), layer: COMP_MAP[id].layer, id });
   return g;
 }
@@ -220,9 +225,18 @@ function buildBogie(root, o) {
   // 5.9 primary coil springs
   g = comp('primary', [0, -0.2, 0]);
   AX.forEach(ax => [-1, 1].forEach(s => [-.14, .14].forEach(dx => put(g, helixGeo, mat(P.spring, .6, .4), ax + dx, .69, s * .62))));
-  // 5.3 motors + 5.4 gear drives (point-symmetric diagonal layout)
+  // brake piping and axle earthing (all bogies)
+  g = comp('bogie_piping', [0, 0.6, 0]);
+  [-1, 1].forEach(s => {
+    put(g, new THREE.CylinderGeometry(.014, .014, 2.7, 8), mat(0xB9A27A, .7, .4), 0, .79, s * .36, [0, 0, Math.PI / 2]);
+    AX.forEach(ax => { const d = Math.sign(ax); put(g, new THREE.CylinderGeometry(.014, .014, .22, 8), mat(0xB9A27A, .7, .4), ax + d * .36, .70, s * .36 + (s * .39) * 0); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax + d * .36, .6, s * .36), new V3(ax + d * .36, .55, s * .55), new V3(ax + d * .36, Y + .17, s * .72)]), 14, .016, 6, false), M.rubber, 0, 0, 0); });
+  });
+  g = comp('earthing', [0, -0.5, 0.6]);
+  AX.forEach(ax => { put(g, rbox(.16, .16, .14, .03), mat(0x3A3F46, .5, .5), ax, Y, 1.0); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax, Y + .08, 1.0), new V3(ax - .1, Y + .3, .9), new V3(ax - .1, .8, .72)]), 14, .012, 6, false), M.rubber, 0, 0, 0); });
+  // 5.3 motors + 5.4 gear drives (point-symmetric diagonal layout) - motor bogies only
   const gm = comp('motor', [0, 0.3, 0]), gg = comp('gearbox', [0, 0.1, 0]);
-  AX.forEach(ax => {
+  if (o.trailer) { root.remove(gm, gg); comps.splice(comps.findIndex(c => c.id === 'motor'), 2); }
+  else AX.forEach(ax => {
     const d = Math.sign(ax), mx = ax - d * .5, mz = d * .2, gz = -d * .42;
     put(gm, new THREE.CylinderGeometry(.27, .27, .62, 28), mat(P.motor, .45, .55), mx, Y, mz, [Math.PI / 2, 0, 0]);
     for (let i = -2; i <= 2; i++) put(gm, new THREE.CylinderGeometry(.285, .285, .018, 28), mat(P.motor, .45, .55), mx, Y, mz + i * .11, [Math.PI / 2, 0, 0]);
@@ -237,214 +251,417 @@ function buildBogie(root, o) {
   return { comps, spin };
 }
 
+/* ───────────────────────── nose geometry (DTC) ───────────────────────── */
+const NOSE = { x0: 7.6, L: 5.0 };                         // straight tube ends at x0; tip at x0 + L (approximation, see Sources)
+const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+function nsec(t) {
+  const hw = 0.42 + 1.2 * Math.pow(1 - Math.pow(t, 2.2), 0.65);
+  const yt = 4.06 - 1.9 * Math.pow(t, 1.9);
+  const sm = Math.min(1, Math.max(0, (t - 0.1) / 0.8)), yb = 1.0 - 0.3 * sm * sm * (3 - 2 * sm);
+  return { x: NOSE.x0 + NOSE.L * t, hw, yc: (yt + yb) / 2, hh: (yt - yb) / 2, n: 7 - 3.4 * t, yb, yt };
+}
+const nP = (t, th) => { const s = nsec(t), e = 2 / s.n; return [s.x, s.yc + s.hh * sp(Math.sin(th), e), s.hw * sp(Math.cos(th), e)]; };
+const nSide = (t, r, sg) => { const s = nsec(t); return [s.x, s.yc + s.hh * r, sg * s.hw * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(r), s.n)), 1 / s.n)]; };
+const nTop = (t, zr) => { const s = nsec(t); return [s.x, s.yc + s.hh * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(zr), s.n)), 1 / s.n), s.hw * zr]; };
+function loft(f, nt, np, t0, t1, p0, p1, scale) {
+  const pos = [], idx = [];
+  for (let i = 0; i <= nt; i++) for (let j = 0; j <= np; j++) {
+    const t = t0 + (t1 - t0) * i / nt, p = p0 + (p1 - p0) * j / np, q = f(t, p);
+    if (scale && scale !== 1) { const s = nsec(t); q[1] = s.yc + (q[1] - s.yc) * scale; q[2] *= scale; }
+    pos.push(q[0], q[1], q[2]);
+  }
+  for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) { const a = i * (np + 1) + j, b = a + 1, c = a + np + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function noseCap(t, n) {
+  const pos = [], idx = [], s = nsec(t); pos.push(s.x, s.yc, 0);
+  for (let j = 0; j <= n; j++) { const q = nP(t, -Math.PI / 2 + TAU * j / n); pos.push(q[0], q[1], q[2]); }
+  for (let j = 1; j <= n; j++) idx.push(0, j, j + 1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* put a mesh on the nose surface, aligned to it: f(t,p) is the surface function, off pushes outwards, rz spins about the normal */
+function orient(m, f, t, p, off, rz) {
+  const e = 1e-3, A = new V3(...f(t, p)), dT = new V3(...f(Math.min(1, t + e), p)).sub(new V3(...f(Math.max(0, t - e), p))), dP = new V3(...f(t, p + e)).sub(new V3(...f(t, p - e)));
+  const n = new V3().crossVectors(dT, dP).normalize(), s = nsec(t);
+  if (n.dot(A.clone().sub(new V3(s.x, s.yc, 0))) < 0) n.negate();
+  const x = dP.clone().sub(n.clone().multiplyScalar(dP.dot(n))).normalize(), y = new V3().crossVectors(n, x);
+  m.position.copy(A).addScaledVector(n, off || 0); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, n)); if (rz) m.rotateZ(rz);
+  return m;
+}
+
+/* ───────────────────────── identification decals (they redraw when you edit the numbers) ───────────────────────── */
+const decals = [];
+const HI = "'Noto Sans Devanagari','Nirmala UI','Mangal','Kohinoor Devanagari',sans-serif";
+const inkCol = () => state.mode === 'saffron' ? '#FFF6EA' : '#0B3A8F';
+const classLabel = () => state.type === 'DTC' ? 'DRIVING TRAILER · CHAIR CAR' : (state.variant === 'ec' && (state.type === 'MC' || state.type === 'NDTC')) ? 'EXECUTIVE CHAIR CAR' : 'CHAIR CAR';
+function mkDecal(w, h, draw) { const t = tex(w, h, () => {}); const d = { tex: t, cv: t.image, draw }; decals.push(d); return d; }
+function redrawDecals() { decals.forEach(d => { const c = d.cv.getContext('2d'); c.clearRect(0, 0, d.cv.width, d.cv.height); d.draw(c, d.cv.width, d.cv.height); d.tex.needsUpdate = true; }); }
+const decalMat = d => new THREE.MeshStandardMaterial({ map: d.tex, transparent: true, roughness: .5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+const fitText = (c, s, px, maxW, font, x, y) => { c.font = font.replace('#', px); let w = c.measureText(s).width; if (w > maxW) { c.font = font.replace('#', Math.floor(px * maxW / w)); } c.fillText(s, x, y); };
+function ledDraw(c, w, h) { c.fillStyle = '#05080C'; c.fillRect(0, 0, w, h); c.fillStyle = '#FFB000'; c.textBaseline = 'middle'; fitText(c, state.trainNo + '  ' + state.dest, 34, w - 36, '700 #px Arial', 18, h / 2 + 2); }
+function brandDraw(c, w, h) {
+  c.fillStyle = inkCol(); c.textBaseline = 'middle'; c.font = `700 ${h * .58}px ${HI}`; c.fillText('वन्दे भारत', 10, h * .5); const x = 10 + c.measureText('वन्दे भारत').width + h * .35;
+  c.fillStyle = inkCol(); c.fillRect(x - h * .18, h * .14, 3, h * .72); c.font = `800 ${h * .40}px Inter, Arial, sans-serif`; try { c.letterSpacing = (h * .06) + 'px'; } catch (e) { } c.fillText('VANDE BHARAT', x + 6, h * .36); c.font = `600 ${h * .25}px Inter, Arial, sans-serif`; c.fillText('EXPRESS  ·  TRAIN 18', x + 6, h * .74);
+}
+function idDraw(c, w, h) {
+  c.strokeStyle = inkCol(); c.lineWidth = 6; c.beginPath(); c.roundRect ? c.roundRect(5, 5, w - 10, h - 10, 18) : c.rect(5, 5, w - 10, h - 10); c.stroke();
+  c.fillStyle = inkCol(); c.textBaseline = 'middle'; c.font = `800 ${h * .62}px Inter, Arial, sans-serif`; c.fillText('C' + state.pos, 22, h * .53); const x = 28 + c.measureText('C' + state.pos).width;
+  c.font = `800 ${h * .30}px Inter, Arial, sans-serif`; c.fillText(state.type, x, h * .34); c.font = `600 ${h * .21}px IBM Plex Mono, monospace`; c.fillText(state.rake, x, h * .70);
+}
+function clsDraw(c, w, h) { c.fillStyle = inkCol(); c.textBaseline = 'middle'; fitText(c, classLabel(), h * .56, w - 16, '800 #px Inter, Arial, sans-serif', 8, h * .52); }
+
 /* ───────────────────────── main coach ───────────────────────── */
-let ledTex;
-function buildCoach() {
-  const E = {   // explode vectors (full explode = 1.0)
-    roof: [0, 5.0, 0], rmpu: [0, 6.2, 0], shell: 3.4
-  };
+let coachGroup, ohe = null, pan = null, seatParts = {};
+function clearCoach() {
+  parts.length = 0; picks.length = 0; spinners.length = 0; fans.length = 0; decals.length = 0; ohe = null; pan = null; seatParts = {}; edgesBuilt = false;
+  while (coachGroup.children.length) { const o = coachGroup.children[coachGroup.children.length - 1]; coachGroup.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
+}
+function buildCoach(type) {
+  const isD = type === 'DTC', isT = type === 'TC', isM = type === 'MC', isN = type === 'NDTC';
+  const XF = isD ? NOSE.x0 : 11.55, ends = isD ? [-1] : [-1, 1];
+  const dk = (c, m = .6, r = .5) => std(c, m, r), add = addMesh, SIDES = [1, -1];
+  const ledD = mkDecal(512, 64, ledDraw), brandD = mkDecal(1024, 100, brandDraw), idD = mkDecal(420, 120, idDraw), clsD = mkDecal(640, 90, clsDraw);
   let g;
 
   /* ── L1 roof ── */
-  g = newPart('roof_skin', [0, 5.0, 0]); g.userData.id = 'roof_skin';
-  addMesh(g, exX(roofShape(), -11.55, 23.1), M.roof, 0, 0, 0);
+  g = newPart('roof_skin', [0, 5.0, 0]);
+  if (isT) { add(g, exX(roofShape(.46), -11.55, 7.65), M.roof); add(g, exX(roofShape(.46), 3.9, 7.65), M.roof); [[-11.4, -3.95], [3.95, 11.4]].forEach(([a, b]) => SIDES.forEach(s => add(g, new THREE.BoxGeometry(b - a, .03, .035), M.steel, (a + b) / 2, 3.625, s * 1.375))); }
+  else { add(g, exX(roofShape(.46), -11.55, XF + 11.55), M.roof); SIDES.forEach(s => add(g, new THREE.BoxGeometry(XF + 11.2, .03, .035), M.steel, (XF - 11.4) / 2 - .0, 3.625, s * 1.375)); }
+  add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), -6.2, 4.11, 0, [0, Math.PI / 4, 0]);     // GPS / Wi-Fi fin
+  add(g, new THREE.SphereGeometry(.09, 12, 8, 0, TAU, 0, Math.PI / 2), dk(0xD6DADF, .3, .4), -5.6, 4.06, .3);
   g = newPart('roof_frame', [0, 4.2, 0]);
-  for (let x = -10.8; x <= 10.81; x += 1.8) addMesh(g, new THREE.BoxGeometry(.08, .10, 2.7), std(0x7C8793, .7, .5), x, 3.58, 0);
-  g = newPart('rmpu', [0, 6.4, 0]);
-  addMesh(g, rbox(2.6, .26, 1.9, .12, .03), std(0xC9CED4, .5, .45), 10.1, 4.17, 0);
-  addMesh(g, rbox(2.62, .08, 1.94, .1, .02), std(0x8D959E, .5, .5), 10.1, 4.33, 0);
-  [-.45, .45].forEach(z => { const f = addMesh(g, new THREE.CylinderGeometry(.3, .3, .02, 28), std(0x3B4047, .6, .5), 10.1, 4.375, z); fans.push(f); for (let b = 0; b < 4; b++) addMesh(g, new THREE.BoxGeometry(.54, .012, .07), std(0x2A2E33, .4, .6), 10.1, 4.385, z, [0, b * Math.PI / 4, 0]); });
-  for (let i = 0; i < 9; i++) addMesh(g, new THREE.BoxGeometry(.02, .12, 1.8), std(0x6E7680, .6, .5), 8.95 + i * .06, 4.1, 0);
+  for (let x = -10.8; x <= Math.min(10.81, XF - .5); x += 1.8) if (!(isT && Math.abs(x) < 3.6)) add(g, new THREE.BoxGeometry(.08, .10, 2.7), std(0x7C8793, .7, .5), x, 3.58, 0);
+  g = newPart('rmpu', [0, 6.4, 0]); const rx = isD ? 3.3 : 10.1;
+  add(g, rbox(2.6, .26, 1.9, .12, .03), std(0xC9CED4, .5, .45), rx, 4.17, 0);
+  add(g, rbox(2.62, .08, 1.94, .1, .02), std(0x8D959E, .5, .5), rx, 4.33, 0);
+  [-.45, .45].forEach(z => { const f = add(g, new THREE.CylinderGeometry(.3, .3, .02, 28), std(0x3B4047, .6, .5), rx, 4.375, z); fans.push(f); for (let b = 0; b < 4; b++) add(g, new THREE.BoxGeometry(.54, .012, .07), std(0x2A2E33, .4, .6), rx, 4.385, z, [0, b * Math.PI / 4, 0]); });
+  for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.02, .12, 1.8), std(0x6E7680, .6, .5), rx - 1.15 + i * .06, 4.1, 0);
   g = newPart('roof_inlet', [0, 5.9, 0]);
-  addMesh(g, rbox(2.6, .2, 1.5, .1, .02), std(0xBCC3CA, .5, .5), -10.1, 4.12, 0);
-  for (let i = 0; i < 12; i++) addMesh(g, new THREE.BoxGeometry(.02, .1, 1.3), std(0x4B535B, .5, .5), -11.2 + i * .18, 4.2, 0);
-  addMesh(g, new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: C(0xFF3B30) }), -8.6, 4.12, .5);
+  add(g, rbox(2.6, .2, 1.5, .1, .02), std(0xBCC3CA, .5, .5), -10.1, 4.12, 0);
+  for (let i = 0; i < 12; i++) add(g, new THREE.BoxGeometry(.02, .1, 1.3), std(0x4B535B, .5, .5), -11.2 + i * .18, 4.2, 0);
+  add(g, new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: C(0xFF3B30) }), -8.6, 4.12, .5);
   g = newPart('roof_cable', [0, 5.5, 0]);
-  addMesh(g, new THREE.CylinderGeometry(.04, .04, 5.5, 10), M.rubber, -5.2, 4.12, .75, [0, 0, Math.PI / 2]);
-  addMesh(g, new THREE.CylinderGeometry(.04, .04, 5.5, 10), M.rubber, 5.2, 4.12, .75, [0, 0, Math.PI / 2]);
+  [-5.2, 5.2].forEach(x => { if (isD && x > 0) return; add(g, new THREE.CylinderGeometry(.04, .04, 5.5, 10), M.rubber, x, 4.12, .75, [0, 0, Math.PI / 2]); });
+
+  if (isT) {
+    g = newPart('low_roof', [0, 5.6, 0]);
+    add(g, exX(roofShape(.20), -3.4, 6.8), M.roof);
+    [[3.4, .27], [3.65, .36]].forEach(([x, h]) => { add(g, exX(roofShape(h), x, .25), M.roof); add(g, exX(roofShape(h), -x - .25, .25), M.roof); });
+    add(g, rbox(6.6, .07, .55, .03), dk(0xB4BBC2, .7, .4), 0, 3.5, 0);
+    g = newPart('pantograph', [0, 7.4, 0]); g.userData.id = 'pantograph';
+    const y0 = 4.2, A = new V3(-.55, y0, 0), L = 1.35, mx = dk(0xB6BDC5, .85, .35), blk = dk(0x20252B, .5, .5), ins = new THREE.MeshStandardMaterial({ color: C(0x9A5B2E), metalness: .1, roughness: .35 });
+    add(g, new THREE.BoxGeometry(1.8, .08, .9), blk, -.2, y0 - .05, 0);
+    [[-.9, -.4], [-.9, .4], [.5, -.4], [.5, .4]].forEach(([x, z]) => { add(g, new THREE.CylinderGeometry(.075, .09, .3, 10), ins, x, y0 - .22, z); for (let k = 0; k < 3; k++) add(g, new THREE.CylinderGeometry(.115, .115, .015, 14), ins, x, y0 - .30 + k * .08, z); });
+    add(g, new THREE.CylinderGeometry(.11, .11, .26, 14), dk(0x3A6EA5, .5, .5), -.55, y0 + .08, .25, [Math.PI / 2, 0, 0]);      // raising air bag
+    const lower = add(g, new THREE.BoxGeometry(1, .09, .16), mx, 0, 0, 0), upper = add(g, new THREE.BoxGeometry(1, .06, .09), mx, 0, 0, 0), knee = add(g, new THREE.CylinderGeometry(.07, .07, .22, 14), blk, 0, 0, 0, [Math.PI / 2, 0, 0]);
+    const rod = add(g, new THREE.BoxGeometry(1, .025, .025), mx, 0, 0, 0);
+    const headG = new THREE.Group(); headG.userData.id = 'pantograph'; g.add(headG);
+    add(headG, new THREE.BoxGeometry(.1, .04, 1.95), mx, 0, 0, 0);
+    [-.44, .44].forEach(z => add(headG, new THREE.BoxGeometry(.06, .028, .84), dk(0x15181C, .2, .8), 0, .034, z));
+    [-1, 1].forEach(s => add(headG, new THREE.BoxGeometry(.06, .03, .22), mx, 0, .01, s * 1.04, [s * .5, 0, 0]));
+    const limb = (m, p0, p1) => { m.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, 0); m.scale.x = p0.distanceTo(p1); m.rotation.z = Math.atan2(p1.y - p0.y, p1.x - p0.x); };
+    pan = { k: 1, set(k) { const a = .16 + .54 * k, b = .12 + .21 * k, K = new V3(A.x + L * Math.cos(a), A.y + L * Math.sin(a), 0), H = new V3(K.x - L * Math.cos(b), K.y + L * Math.sin(b), 0); limb(lower, A, K); limb(upper, K, H); knee.position.copy(K); headG.position.set(H.x, H.y + .03, 0); limb(rod, new V3(A.x + .2, A.y + .02, 0), new V3(H.x, H.y - .06, 0)); rod.position.z = -.22; this.k = k; } };
+    pan.set(state.panto ? 1 : 0);
+    g = newPart('vcb', [0, 6.2, 0]);
+    [[1.6], [2.5]].forEach(([x]) => add(g, new THREE.CylinderGeometry(.07, .09, .3, 10), ins, x, 3.95, 0));
+    add(g, new THREE.CylinderGeometry(.2, .2, 1.2, 20), dk(0xB9BEC4, .5, .45), 2.05, 4.25, 0, [0, 0, Math.PI / 2]);
+    [1.45, 2.65].forEach(x => add(g, new THREE.CylinderGeometry(.22, .22, .04, 20), dk(0x7C8793, .7, .4), x, 4.25, 0, [0, 0, Math.PI / 2]));
+    add(g, new THREE.CylinderGeometry(.05, .07, .4, 12), ins, 1.75, 4.62, 0); for (let k = 0; k < 4; k++) add(g, new THREE.CylinderGeometry(.11, .11, .014, 14), ins, 1.75, 4.5 + k * .08, 0);
+    add(g, new THREE.CylinderGeometry(.05, .07, .4, 12), ins, 2.4, 4.62, 0); for (let k = 0; k < 4; k++) add(g, new THREE.CylinderGeometry(.11, .11, .014, 14), ins, 2.4, 4.5 + k * .08, 0);
+    g = newPart('surge_arrester', [0, 6.0, 0]);
+    add(g, new THREE.CylinderGeometry(.09, .09, .06, 12), blk, -2.4, 3.83, .45);
+    for (let k = 0; k < 9; k++) add(g, new THREE.CylinderGeometry(.1, .1, .02, 14), dk(0x8F959C, .1, .5), -2.4, 3.9 + k * .055, .45);
+    add(g, new THREE.CylinderGeometry(.045, .045, .5, 10), dk(0x7A8087, .1, .5), -2.4, 4.1, .45);
+    add(g, new THREE.SphereGeometry(.06, 10, 8), mx, -2.4, 4.42, .45);
+    g = parts.find(p => p.id === 'roof_cable').g;
+    const cab = pts => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), 24, .028, 8, false), M.rubber, 0, 0, 0);
+    cab([[-.55, 4.24, 0], [-.7, 4.34, .25], [.8, 4.34, .25], [1.75, 4.62, .02]]); cab([[2.4, 4.62, 0], [3.2, 4.2, .2], [3.9, 3.85, .45]]); cab([[-.7, 4.3, .25], [-1.6, 4.1, .4], [-2.4, 4.45, .45]]);
+    ohe = new THREE.Group(); coachGroup.add(ohe);
+    const wm = new THREE.MeshStandardMaterial({ color: C(0xB87333), metalness: .9, roughness: .4 }), sm = new THREE.MeshStandardMaterial({ color: C(0x8D959E), metalness: .8, roughness: .5 });
+    const wire = (len, r, y, z, m) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), m); w.rotation.z = Math.PI / 2; w.position.set(0, y, z); ohe.add(w); };
+    wire(140, .013, 5.58, 0, wm); wire(140, .02, 6.95, 0, sm);
+    for (let x = -60; x <= 60; x += 6) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, 1.37, 5), sm); d.position.set(x, 6.27, 0); ohe.add(d); }
+    [-18, 18].forEach(x => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .15, 8.4, 10), std(0x6E7680, .6, .5)); m.position.set(x, 3.6, -3.1); m.castShadow = true; ohe.add(m); const arm = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 3.2), std(0x6E7680, .6, .5)); arm.position.set(x, 7.2, -1.55); ohe.add(arm); });
+  }
 
   /* ── L2 shell ── */
   g = newPart('shell', [0, 3.4, 0]);
-  addMesh(g, exX(tubeShape(1.0, 3.6), -11.55, 3.48), M.white, 0, 0, 0);
-  addMesh(g, exX(tubeShape(1.0, 3.6), 8.07, 3.48), M.white, 0, 0, 0);
-  for (let i = 0; i < 9; i++) addMesh(g, exX(tubeShape(1.0, 3.6), -7.84 + i * 1.96 - .23, .46), M.white, 0, 0, 0);
-  for (let i = 0; i < 8; i++) {
-    const x0 = -7.84 + i * 1.96 + .23;
-    addMesh(g, exX(tubeShape(1.0, 2.05), x0, 1.5), M.white, 0, 0, 0);
-    addMesh(g, exX(tubeShape(2.95, 3.6), x0, 1.5), M.white, 0, 0, 0);
-  }
-  [-1, 1].forEach(s => {
-    addMesh(g, new THREE.BoxGeometry(23.1, .07, .008), M.blue, 0, 1.5, s * 1.6245);
-    addMesh(g, new THREE.BoxGeometry(23.1, .26, .008), M.blue, 0, 1.2, s * 1.6);
-    addMesh(g, new THREE.BoxGeometry(23.1, .09, .008), M.blue, 0, 3.02, s * 1.6245);
-    [-9.85, 9.85].forEach(x => addMesh(g, new THREE.BoxGeometry(1.5, 2.3, .008), M.blue, x, 2.38, s * 1.6245));
+  add(g, exX(tubeShape(1.0, 3.6), -11.55, 3.48), M.white);
+  const nb = isD ? 6 : 8;
+  if (isD) add(g, exX(tubeShape(1.0, 3.6), 4.15, NOSE.x0 - 4.15), M.white); else add(g, exX(tubeShape(1.0, 3.6), 8.07, 3.48), M.white);
+  for (let i = 0; i <= nb; i++) add(g, exX(tubeShape(1.0, 3.6), -7.84 + i * 1.96 - .23, .46), M.white);
+  for (let i = 0; i < nb; i++) { const x0 = -7.84 + i * 1.96 + .23; add(g, exX(tubeShape(1.0, 2.05), x0, 1.5), M.white); add(g, exX(tubeShape(2.95, 3.6), x0, 1.5), M.white); }
+  const bl = XF + 11.55, bc = (XF - 11.55) / 2, dX = isD ? [-9.85] : [-9.85, 9.85];
+  SIDES.forEach(s => {
+    add(g, new THREE.BoxGeometry(bl, .07, .008), M.pin, bc, 1.5, s * 1.6245);
+    add(g, new THREE.BoxGeometry(bl, .26, .008), M.blue, bc, 1.2, s * 1.6);
+    add(g, new THREE.BoxGeometry(bl, .09, .008), M.pin, bc, 3.02, s * 1.6245);
+    add(g, new THREE.BoxGeometry(bl, .03, .01), M.pin, bc, 1.07, s * 1.6245);
+    dX.forEach(x => add(g, new THREE.BoxGeometry(1.5, 2.3, .008), M.door, x, 2.38, s * 1.6245));
   });
   g = newPart('windows', [0, 3.4, 0.9]); const gW = g; g = newPart('windows', [0, 3.4, -0.9]); const gW2 = g;
   [[gW, 1], [gW2, -1]].forEach(([gr, s]) => {
-    for (let i = 0; i < 8; i++) addMesh(gr, new THREE.BoxGeometry(1.5, .9, .03), M.glass, -6.86 + i * 1.96, 2.5, s * 1.615, null, { noShadow: true });
-    for (let i = 0; i < 8; i++) addMesh(gr, new THREE.BoxGeometry(1.52, .02, .035), std(0x9AA3AD, .8, .3), -6.86 + i * 1.96, 2.96, s * 1.615);
+    for (let i = 0; i < nb; i++) {
+      const x = -6.86 + i * 1.96;
+      add(gr, new THREE.BoxGeometry(1.58, .98, .03), M.rubber, x, 2.5, s * 1.606, null, { noShadow: true });
+      add(gr, new THREE.BoxGeometry(1.5, .9, .03), M.glass, x, 2.5, s * 1.622, null, { noShadow: true });
+      add(gr, new THREE.BoxGeometry(1.52, .02, .04), std(0x9AA3AD, .8, .3), x, 1.99, s * 1.622);
+      add(gr, new THREE.BoxGeometry(1.52, .02, .04), std(0x9AA3AD, .8, .3), x, 2.97, s * 1.622);
+    }
   });
   const dA = newPart('doors', [0, 3.4, 1.4]), dB = newPart('doors', [0, 3.4, -1.4]);
-  [[dA, 1], [dB, -1]].forEach(([gr, s]) => [-9.85, 9.85].forEach(x => {
-    addMesh(gr, new THREE.BoxGeometry(1.06, 2.04, .04), std(0x1C2530, .6, .5), x, 2.34, s * 1.6);
-    addMesh(gr, new THREE.BoxGeometry(1.0, 1.98, .05), M.blue, x, 2.34, s * 1.625);
-    addMesh(gr, new THREE.BoxGeometry(.5, .8, .055), M.glass, x, 2.7, s * 1.63, null, { noShadow: true });
-    addMesh(gr, new THREE.BoxGeometry(.04, .24, .06), M.steel, x + .38, 2.2, s * 1.635);
-    addMesh(gr, new THREE.BoxGeometry(.86, .05, .26), std(0x6C757F, .7, .45), x, 1.3, s * 1.72);
+  [[dA, 1], [dB, -1]].forEach(([gr, s]) => dX.forEach(x => {
+    add(gr, new THREE.BoxGeometry(1.06, 2.04, .04), std(0x1C2530, .6, .5), x, 2.34, s * 1.6);
+    add(gr, new THREE.BoxGeometry(1.0, 1.98, .05), M.door, x, 2.34, s * 1.625);
+    add(gr, new THREE.BoxGeometry(.012, 1.9, .056), dk(0x101419, .3, .6), x, 2.34, s * 1.627);
+    add(gr, new THREE.BoxGeometry(.22, .8, .055), M.glass, x - .26, 2.7, s * 1.63, null, { noShadow: true });
+    add(gr, new THREE.BoxGeometry(.22, .8, .055), M.glass, x + .26, 2.7, s * 1.63, null, { noShadow: true });
+    add(gr, new THREE.BoxGeometry(.04, .24, .06), M.steel, x + .09, 2.2, s * 1.64);
+    add(gr, new THREE.BoxGeometry(.04, .24, .06), M.steel, x - .09, 2.2, s * 1.64);
+    add(gr, new THREE.BoxGeometry(.86, .05, .26), std(0x6C757F, .7, .45), x, 1.3, s * 1.72);
+    add(gr, new THREE.BoxGeometry(.8, .012, .18), new THREE.MeshBasicMaterial({ color: C(0xFFF2C8) }), x, 1.34, s * 1.74, null, { noShadow: true });
+    add(gr, new THREE.CylinderGeometry(.018, .018, 1.0, 8), M.steel, x + .62, 1.9, s * 1.68);
   }));
-  const tA = newPart('tm_duct', [0, 3.4, .5]), tB = newPart('tm_duct', [0, 3.4, -.5]);
-  [[tA, 1], [tB, -1]].forEach(([gr, s]) => [-7.45, 7.45].forEach(x => {
-    addMesh(gr, new THREE.BoxGeometry(.6, .26, .03), std(0x20373A, .5, .5), x, 3.2, s * 1.635);
-    for (let i = 0; i < 5; i++) addMesh(gr, new THREE.BoxGeometry(.58, .015, .045), std(0x6E7B80, .6, .45), x, 3.1 + i * .05, s * 1.64);
-    addMesh(gr, new THREE.BoxGeometry(.5, 1.9, .07), std(0x5E8F8B, .5, .5), x, 2.1, s * 1.5);
-  }));
-  [-1, 1].forEach(e => {
+  if (isM) {
+    const tA = newPart('tm_duct', [0, 3.4, .5]), tB = newPart('tm_duct', [0, 3.4, -.5]);
+    [[tA, 1], [tB, -1]].forEach(([gr, s]) => [-7.45, 7.45].forEach(x => {
+      add(gr, new THREE.BoxGeometry(.6, .26, .03), std(0x20373A, .5, .5), x, 3.2, s * 1.635);
+      for (let i = 0; i < 5; i++) add(gr, new THREE.BoxGeometry(.58, .015, .045), std(0x6E7B80, .6, .45), x, 3.1 + i * .05, s * 1.64);
+      add(gr, new THREE.BoxGeometry(.5, 1.9, .07), std(0x5E8F8B, .5, .5), x, 2.1, s * 1.5);
+    }));
+  }
+  ends.forEach(e => {
     g = newPart('end_wall', [e * 0.9, 3.0, 0]);
-    addMesh(g, new THREE.BoxGeometry(.22, .30, 3.0), std(0x59626C, .6, .5), e * 11.45, 1.15, 0);
-    addMesh(g, new THREE.BoxGeometry(.06, 2.3, .8), std(0x39414A, .6, .5), e * 11.5, 2.55, 0);
+    add(g, new THREE.BoxGeometry(.22, .30, 3.0), std(0x59626C, .6, .5), e * 11.45, 1.15, 0);
+    add(g, new THREE.BoxGeometry(.06, 2.3, .8), std(0x39414A, .6, .5), e * 11.5, 2.55, 0);
     g = newPart('gangway', [e * 1.6, 3.2, 0]);
     for (let i = 0; i < 7; i++) {
-      const sc = 1 - i * .012;
-      const sh = rrectShape(3.0 * sc, 2.55 * sc, .32); sh.holes.push(new THREE.Path(rrectShape(2.8 * sc, 2.35 * sc, .28).getPoints(12)));
-      addMesh(g, exX(sh, e > 0 ? 11.55 + i * .06 : -11.55 - i * .06 - .05, .05), std(i % 2 ? 0x3A3F46 : 0x4A5058, .2, .8), 0, 2.63, 0);
+      const sc = 1 - i * .012, sh = rrectShape(3.0 * sc, 2.55 * sc, .32); sh.holes.push(new THREE.Path(rrectShape(2.8 * sc, 2.35 * sc, .28).getPoints(12)));
+      add(g, exX(sh, e > 0 ? 11.55 + i * .06 : -11.55 - i * .06 - .05, .05), std(i % 2 ? 0x3A3F46 : 0x4A5058, .2, .8), 0, 2.63, 0);
     }
     g = newPart('coupler', [e * 1.7, 2.6, 0]);
-    addMesh(g, new THREE.CylinderGeometry(.085, .085, 1.0, 20), std(0x6E7680, .8, .35), e * 11.5, .94, 0, [0, 0, Math.PI / 2]);
-    addMesh(g, new THREE.BoxGeometry(.34, .3, .38), std(0x3B4048, .7, .4), e * 12.02, .94, 0);
-    addMesh(g, new THREE.BoxGeometry(.8, .28, .5), std(0x4B535B, .7, .45), e * 10.95, .94, 0);
-    addMesh(g, new THREE.CylinderGeometry(.13, .13, .12, 20), std(0x20252B, .6, .5), e * 11.7, .94, 0, [0, 0, Math.PI / 2]);
+    add(g, new THREE.CylinderGeometry(.085, .085, 1.0, 20), std(0x6E7680, .8, .35), e * 11.5, .94, 0, [0, 0, Math.PI / 2]);
+    add(g, new THREE.BoxGeometry(.34, .3, .38), std(0x3B4048, .7, .4), e * 12.02, .94, 0);
+    add(g, new THREE.BoxGeometry(.8, .28, .5), std(0x4B535B, .7, .45), e * 10.95, .94, 0);
+    add(g, new THREE.CylinderGeometry(.13, .13, .12, 20), std(0x20252B, .6, .5), e * 11.7, .94, 0, [0, 0, Math.PI / 2]);
   });
-  ledTex = tex(512, 64, (c, w, h) => { c.fillStyle = '#05080C'; c.fillRect(0, 0, w, h); c.fillStyle = '#FFB000'; c.font = '700 34px Arial'; c.textBaseline = 'middle'; c.fillText('22436  NEW DELHI', 18, h / 2 + 2); });
   const lA = newPart('led_board', [0, 3.6, .6]), lB = newPart('led_board', [0, 3.6, -.6]);
   [[lA, 1], [lB, -1]].forEach(([gr, s]) => {
-    const m = addMesh(gr, new THREE.PlaneGeometry(1.4, .175), new THREE.MeshBasicMaterial({ map: ledTex }), -4.2 * 1, 3.33, s * 1.632, [0, s > 0 ? 0 : Math.PI, 0], { noShadow: true });
-    m.position.x = s > 0 ? -4.2 : 4.2;
-    addMesh(gr, new THREE.BoxGeometry(1.46, .22, .02), std(0x9AA3AD, .8, .3), m.position.x, 3.33, s * 1.625);
+    const px = s > 0 ? -4.2 : 4.2;
+    add(gr, new THREE.PlaneGeometry(1.4, .175), new THREE.MeshBasicMaterial({ map: ledD.tex }), px, 3.33, s * 1.632, [0, s > 0 ? 0 : Math.PI, 0], { noShadow: true });
+    add(gr, new THREE.BoxGeometry(1.46, .22, .02), std(0x9AA3AD, .8, .3), px, 3.33, s * 1.625);
   });
+  const lv1 = newPart('livery', [0, 3.4, 2.2]), lv2 = newPart('livery', [0, 3.4, -2.2]);
+  [[lv1, 1], [lv2, -1]].forEach(([gr, s]) => [[brandD, isD ? -2.4 : -1.2, 4.2, .41], [idD, isD ? 2.6 : 4.1, 1.5, .43], [clsD, isD ? -7.0 : -6.6, 2.2, .31]].forEach(([d, x, w, h]) =>
+    add(gr, new THREE.PlaneGeometry(w, h), decalMat(d), x, 1.78, s * 1.629, [0, s > 0 ? 0 : Math.PI, 0], { noShadow: true })));
+
+  /* ── L2 cab nose (DTC) ── */
+  if (isD) {
+    const front = nsec(1);
+    g = newPart('nose', [0, 3.4, 0]);
+    add(g, loft(nP, 44, 112, 0, 1, -Math.PI / 2, Math.PI * 1.5), NM.white);
+    add(g, noseCap(1, 40), NM.white);
+    const rb = t => { const s = nsec(t); return Math.max(-.95, Math.min(.6, (1.55 - s.yc) / s.hh)); };
+    SIDES.forEach(sg => add(g, loft((t, p) => nSide(t, -1 + (rb(t) + 1) * p, sg), 60, 56, 0, 1, 0, 1, 1.009), NM.blue));
+    add(g, new THREE.BoxGeometry(.05, .3, .5), dk(0x1B2027, .5, .5), front.x + .03, 2.05, 0);                   // sensor / camera pocket above the coupler cover
+    const zm = t => 0.86 - 0.22 * (t - 0.08) / 0.64;
+    g = newPart('windscreen', [0, 4.6, 0]);
+    add(g, loft((t, p) => nTop(t, (p * 2 - 1) * (zm(t) + .07)), 24, 28, 0.05, 0.74, 0, 1, 1.004), NM.dark);
+    add(g, loft((t, p) => nTop(t, (p * 2 - 1) * zm(t)), 24, 28, 0.085, 0.71, 0, 1, 1.008), M.screen);
+    SIDES.forEach(sg => { add(g, loft((t, p) => nSide(t, .02 + .6 * p, sg), 12, 8, 0.02, 0.36, 0, 1, 1.004), NM.dark); add(g, loft((t, p) => nSide(t, .07 + .5 * p, sg), 12, 8, 0.05, 0.33, 0, 1, 1.008), M.screen); });
+    g = newPart('wipers', [0, 5.0, 0]);
+    const fw = (t, p) => nTop(t, (p * 2 - 1) * .84);
+    [-1, 1].forEach(sg => { orient(add(g, new THREE.BoxGeometry(.72, .022, .016), dk(0x15181C, .5, .5)), fw, .46, .5 + sg * .2, .03, sg * .55); orient(add(g, new THREE.CylinderGeometry(.02, .02, .05, 8), dk(0x15181C, .5, .5), 0, 0, 0, [Math.PI / 2, 0, 0]), fw, .35, .5 + sg * .2, .03, 0); });
+    g = newPart('headlight', [1.6, 3.0, 0]);
+    SIDES.forEach(sg => {
+      const f = (t, r) => nSide(t, r, sg);
+      orient(add(g, new THREE.BoxGeometry(.34, .2, .05), dk(0x1B2027, .4, .5)), f, .89, -.12, .008, Math.PI / 2 * 0);
+      orient(add(g, new THREE.CircleGeometry(.072, 22), M.led, 0, 0, 0, null, { noShadow: true }), f, .89, -.12, .04, 0).translateX(-.08);
+      orient(add(g, new THREE.CircleGeometry(.072, 22), M.led, 0, 0, 0, null, { noShadow: true }), f, .89, -.12, .04, 0).translateX(.08);
+      orient(add(g, new THREE.CircleGeometry(.032, 14), new THREE.MeshBasicMaterial({ color: C(0xFF2A1A) }), 0, 0, 0, null, { noShadow: true }), f, .89, -.4, .02, 0);
+    });
+    g = newPart('cab_door', [0, 3.4, 1.4]); const cdB = newPart('cab_door', [0, 3.4, -1.4]);
+    [[g, 1], [cdB, -1]].forEach(([gr, s]) => {
+      add(gr, new THREE.BoxGeometry(1.0, 2.04, .04), std(0x1C2530, .6, .5), 6.3, 2.34, s * 1.6);
+      add(gr, new THREE.BoxGeometry(.94, 1.98, .05), M.door, 6.3, 2.34, s * 1.625);
+      add(gr, new THREE.BoxGeometry(.5, .5, .055), M.glass, 6.15, 2.95, s * 1.63, null, { noShadow: true });
+      add(gr, new THREE.BoxGeometry(.04, .2, .06), M.steel, 6.72, 2.3, s * 1.64); add(gr, new THREE.CylinderGeometry(.018, .018, 1.1, 8), M.steel, 6.9, 1.95, s * 1.68);
+      add(gr, new THREE.BoxGeometry(.8, .05, .22), std(0x6C757F, .7, .45), 6.3, 1.3, s * 1.7);
+    });
+    g = newPart('front_coupler', [2.6, -0.9, 0]);
+    add(g, rbox(.16, .62, .74, .06), dk(0x39414A, .6, .45), front.x + .05, 1.16, 0);
+    add(g, new THREE.CylinderGeometry(.09, .09, 1.7, 16), std(0x6E7680, .8, .35), 11.9, .96, 0, [0, 0, Math.PI / 2]);
+    add(g, new THREE.BoxGeometry(.4, .3, .4), dk(0x3B4048, .7, .4), 12.55, .96, 0); add(g, new THREE.CylinderGeometry(.13, .13, .12, 20), dk(0x20252B, .6, .5), 12.8, .96, 0, [0, 0, Math.PI / 2]);
+    g = newPart('deflector', [1.4, -1.4, 0]);
+    add(g, new THREE.BoxGeometry(1.5, .1, 1.9), dk(0x30363D, .5, .5), 11.5, .6, 0, [0, 0, -.33]);
+    SIDES.forEach(s => add(g, new THREE.BoxGeometry(1.3, .3, .05), dk(0x30363D, .5, .5), 11.4, .72, s * .92, [0, s * .18, -.1]));
+    g = newPart('horn', [0, 6.0, 0]);
+    [[-.15, 0xB9BEC4], [.15, 0xB9BEC4]].forEach(([z, c]) => add(g, new THREE.CylinderGeometry(.09, .03, .42, 14), std(c, .8, .35), 7.3, 4.28, z, [0, 0, Math.PI / 2 - .2]));
+    const lF = newPart('led_board', [1.0, 4.0, 0]);
+    orient(add(lF, new THREE.PlaneGeometry(1.5, .2), new THREE.MeshBasicMaterial({ map: ledD.tex }), 0, 0, 0, null, { noShadow: true }), (t, p) => nTop(t, (1 - p * 2) * .85), .06, .5, .012, 0);
+  }
 
   /* ── L3 interior ── */
+  const fx1 = isD ? 6.4 : 11.4;
   g = newPart('floor', [0, -0.45, 0]);
-  addMesh(g, new THREE.BoxGeometry(22.8, .06, 3.1), std(0x9AA1A9, .2, .8), 0, 1.30, 0);
-  addMesh(g, new THREE.BoxGeometry(17.0, .008, .62), std(0x2B2F36, 0, 1), 0, 1.337, -.1, null, { noShadow: true });
-
-  const seatCC = newPart('seats', [0, 0, 0]), seatEC = newPart('seats', [0, 0, 0]);
-  const mkSeats = (gr, list, geoC, geoB, geoH, cc, cb, ch, set) => {
-    const n = list.length;
-    const ic = addMesh(gr, geoC, std(cc, .05, .85), 0, 0, 0, null, { instances: n });
-    const ib = addMesh(gr, geoB, std(cb, .05, .85), 0, 0, 0, null, { instances: n });
-    const ih = addMesh(gr, geoH, std(ch, .05, .8), 0, 0, 0, null, { instances: n });
-    const ip = addMesh(gr, new THREE.BoxGeometry(.1, .34, .1), std(0x5B636C, .7, .5), 0, 0, 0, null, { instances: n });
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new V3(1, 1, 1);
-    list.forEach((p, i) => {
-      ic.setMatrixAt(i, m.compose(new V3(p[0], 1.80, p[1]), q.identity(), sc));
-      ib.setMatrixAt(i, m.compose(new V3(p[0] - .22, 2.14, p[1]), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12)), sc));
-      ih.setMatrixAt(i, m.compose(new V3(p[0] - .27, 2.52, p[1]), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12)), sc));
-      ip.setMatrixAt(i, m.compose(new V3(p[0] - .05, 1.57, p[1]), q.identity(), sc));
-    });
+  add(g, new THREE.BoxGeometry(fx1 + 11.4, .06, 3.1), std(0x9AA1A9, .2, .8), (fx1 - 11.4) / 2, 1.30, 0);
+  add(g, new THREE.BoxGeometry(isD ? 14.6 : 17.0, .008, .62), std(0x2B2F36, 0, 1), isD ? -1.4 : 0, 1.337, -.1, null, { noShadow: true });
+  if (isD) add(g, new THREE.BoxGeometry(4.9, .06, 2.2), std(0x59626C, .3, .7), 8.85, 1.30, 0);
+  const seatCC = newPart('seats', [0, 0, 0]); seatParts.cc = parts[parts.length - 1];
+  const mkSeats = (gr, list, geoC, geoB, geoH, cc, cb, ch) => {
+    const n = list.length, ic = add(gr, geoC, std(cc, .05, .85), 0, 0, 0, null, { instances: n }), ib = add(gr, geoB, std(cb, .05, .85), 0, 0, 0, null, { instances: n }), ih = add(gr, geoH, std(ch, .05, .8), 0, 0, 0, null, { instances: n }), ip = add(gr, new THREE.BoxGeometry(.1, .34, .1), std(0x5B636C, .7, .5), 0, 0, 0, null, { instances: n });
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new V3(1, 1, 1), tq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12));
+    list.forEach((p, i) => { ic.setMatrixAt(i, m.compose(new V3(p[0], 1.80, p[1]), q.identity(), sc)); ib.setMatrixAt(i, m.compose(new V3(p[0] - .22, 2.14, p[1]), tq, sc)); ih.setMatrixAt(i, m.compose(new V3(p[0] - .27, 2.52, p[1]), tq, sc)); ip.setMatrixAt(i, m.compose(new V3(p[0] - .05, 1.57, p[1]), q.identity(), sc)); });
     [ic, ib, ih, ip].forEach(x => { x.instanceMatrix.needsUpdate = true; });
   };
-  const ccList = []; for (let i = 0; i < 15; i++) { const x = -7.4 + i * 1.06;[.34, .79, 1.24, -.62, -1.07].forEach(z => ccList.push([x, z])); }
-  [.4, .85, 1.3].forEach(z => ccList.push([8.55, z]));                       // 3 tip-up seats at the vestibule: 75 + 3 = 78
+  const ccList = []; const rows = isD ? 8 : 15;
+  for (let i = 0; i < rows; i++) { const x = -7.4 + i * 1.06;[.34, .79, 1.24, -.62, -1.07].forEach(z => ccList.push([x, z])); }
+  if (isD) [.4, .85, -.6, -1.05].forEach(z => ccList.push([1.2, z])); else[.4, .85, 1.3].forEach(z => ccList.push([8.55, z]));
   mkSeats(seatCC, ccList, rbox(.5, .12, .44, .05), rbox(.1, .62, .44, .05), rbox(.13, .2, .36, .06), 0xB69A6C, 0xB69A6C, 0xA23A6B);
-  const ecList = []; for (let i = 0; i < 13; i++) { const x = -7.1 + i * 1.18;[-1.1, -.55, .55, 1.1].forEach(z => ecList.push([x, z])); }
-  mkSeats(seatEC, ecList, rbox(.54, .13, .5, .06), rbox(.11, .66, .5, .06), rbox(.14, .22, .4, .07), 0x6E2A3A, 0x6E2A3A, 0xB9A27A);
-  seatEC.visible = false;
-
+  if (isM || isN) {
+    const seatEC = newPart('seats', [0, 0, 0]); seatParts.ec = parts[parts.length - 1];
+    const ecList = []; for (let i = 0; i < 13; i++) { const x = -7.1 + i * 1.18;[-1.1, -.55, .55, 1.1].forEach(z => ecList.push([x, z])); }
+    mkSeats(seatEC, ecList, rbox(.54, .13, .5, .06), rbox(.11, .66, .5, .06), rbox(.14, .22, .4, .07), 0x6E2A3A, 0x6E2A3A, 0xB9A27A);
+    seatParts.ec.hide = true;
+  }
+  const rl = isD ? 10.8 : 16.8, rc = isD ? -3.2 : 0;
   g = newPart('racks', [0, 0.25, 0]);
-  [-1, 1].forEach(s => {
-    addMesh(g, new THREE.BoxGeometry(16.8, .025, .5), M.glassClear, 0, 2.86, s * 1.17, null, { noShadow: true });
-    addMesh(g, new THREE.BoxGeometry(16.8, .07, .03), M.steel, 0, 2.89, s * 0.92);
-    addMesh(g, new THREE.BoxGeometry(16.8, .012, .035), M.led, 0, 2.93, s * 1.40, null, { noShadow: true });
-    addMesh(g, new THREE.BoxGeometry(16.8, .22, .02), std(0xD7DBE0, .3, .6), 0, 2.98, s * 1.42);
+  SIDES.forEach(s => {
+    add(g, new THREE.BoxGeometry(rl, .025, .5), M.glassClear, rc, 2.86, s * 1.17, null, { noShadow: true });
+    add(g, new THREE.BoxGeometry(rl, .07, .03), M.steel, rc, 2.89, s * 0.92);
+    add(g, new THREE.BoxGeometry(rl, .012, .035), M.led, rc, 2.93, s * 1.40, null, { noShadow: true });
+    add(g, new THREE.BoxGeometry(rl, .22, .02), std(0xD7DBE0, .3, .6), rc, 2.98, s * 1.42);
   });
+  const cl = isD ? 15.2 : 17.8, cx = isD ? -1.3 : 0;
   g = newPart('ceiling', [0, 0.7, 0]);
-  addMesh(g, new THREE.BoxGeometry(17.8, .03, 3.0), std(0xECEEF0, .1, .7), 0, 3.40, 0);
-  addMesh(g, new THREE.BoxGeometry(17.8, .02, .24), std(0xB8BEC5, .6, .4), 0, 3.385, 0);
-  [-.5, .5].forEach(z => addMesh(g, new THREE.BoxGeometry(17.8, .012, .05), M.led, 0, 3.382, z, null, { noShadow: true }));
-  addMesh(g, new THREE.BoxGeometry(17.8, .15, .6), std(0xB4BBC2, .7, .4), 0, 3.47, 0);
+  add(g, new THREE.BoxGeometry(cl, .03, 3.0), std(0xECEEF0, .1, .7), cx, 3.40, 0);
+  add(g, new THREE.BoxGeometry(cl, .02, .24), std(0xB8BEC5, .6, .4), cx, 3.385, 0);
+  [-.5, .5].forEach(z => add(g, new THREE.BoxGeometry(cl, .012, .05), M.led, cx, 3.382, z, null, { noShadow: true }));
+  add(g, new THREE.BoxGeometry(isT ? 11 : cl, .15, .6), std(0xB4BBC2, .7, .4), isT ? -6.4 : cx, 3.47, 0); if (isT) add(g, new THREE.BoxGeometry(11, .15, .6), std(0xB4BBC2, .7, .4), 6.4, 3.47, 0);
   g = newPart('safety_roof', [0, 0.7, 0]);
   [-5, 0, 5].forEach(x => [-.85, .85].forEach(z => {
-    addMesh(g, new THREE.SphereGeometry(.07, 14, 8, 0, TAU, 0, Math.PI / 2), std(0x15181C, .3, .4), x, 3.37, z, [Math.PI, 0, 0]);
-    addMesh(g, new THREE.CylinderGeometry(.05, .05, .02, 14), std(0xFFFFFF, 0, .5), x + 1.3, 3.38, z);
-    addMesh(g, new THREE.BoxGeometry(.18, .015, .1), std(0x2B2F36, .3, .6), x + 2.1, 3.38, z);
+    if (isD && x + 2.1 > 5.5) return;
+    add(g, new THREE.SphereGeometry(.07, 14, 8, 0, TAU, 0, Math.PI / 2), std(0x15181C, .3, .4), x, 3.37, z, [Math.PI, 0, 0]);
+    add(g, new THREE.CylinderGeometry(.05, .05, .02, 14), std(0xFFFFFF, 0, .5), x + 1.3, 3.38, z);
+    add(g, new THREE.BoxGeometry(.18, .015, .1), std(0x2B2F36, .3, .6), x + 2.1, 3.38, z);
   }));
+  g = newPart('cctv', [0, 0.9, 0]);
+  (isD ? [-7.6, 1.8] : [-7.6, 7.6]).forEach(x => { add(g, new THREE.SphereGeometry(.09, 14, 10, 0, TAU, 0, Math.PI / 2), dk(0x15181C, .3, .3), x, 3.385, .0, [Math.PI, 0, 0]); add(g, new THREE.CylinderGeometry(.11, .11, .02, 16), dk(0xB8BEC5, .6, .4), x, 3.395, 0); });
+  g = newPart('fire_detect', [0, 0.9, 0]);
+  (isD ? [-4, 3.2, 5.4] : [-4, 4]).forEach(x => { add(g, new THREE.CylinderGeometry(.075, .075, .035, 18), std(0xF2F4F6, .1, .5), x, 3.385, -.55); add(g, new THREE.CylinderGeometry(.03, .03, .012, 12), M.led, x, 3.37, -.55, null, { noShadow: true }); });
+  [-8.0, 8.0].forEach(x => { if (isD && x > 0) return; add(g, new THREE.CylinderGeometry(.09, .09, .5, 14), dk(0xC4302B, .3, .5), x, 1.7, -1.42); });
   const hexTex = tex(256, 256, (c, w, h) => {
     c.fillStyle = '#E7E9EC'; c.fillRect(0, 0, w, h); c.strokeStyle = '#A9AEB6'; c.fillStyle = '#C7CBD1'; c.lineWidth = 2;
-    for (let r = -1; r < 8; r++) for (let q = -1; q < 8; q++) { const cx = q * 44 + (r % 2) * 22, cy = r * 38; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; c.lineTo(cx + 21 * Math.cos(a), cy + 21 * Math.sin(a)); } c.closePath(); if ((q + r) % 3 === 0) c.fill(); c.stroke(); }
+    for (let r = -1; r < 8; r++) for (let q = -1; q < 8; q++) { const cx0 = q * 44 + (r % 2) * 22, cy = r * 38; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; c.lineTo(cx0 + 21 * Math.cos(a), cy + 21 * Math.sin(a)); } c.closePath(); if ((q + r) % 3 === 0) c.fill(); c.stroke(); }
   }, [1, 1.5]);
+  const pX = isD ? [-8.15] : [-8.15, 8.15];
   g = newPart('partition', [0, 0.2, 0]);
-  [-8.15, 8.15].forEach(x => {
-    [-1, 1].forEach(s => addMesh(g, new THREE.BoxGeometry(.06, 2.0, 1.0), new THREE.MeshStandardMaterial({ map: hexTex, roughness: .6 }), x, 2.34, s * 1.05));
-    addMesh(g, new THREE.BoxGeometry(.04, 1.9, 1.04), M.glassClear, x, 2.3, 0, null, { noShadow: true });
-    addMesh(g, new THREE.BoxGeometry(.06, .08, 1.12), M.steel, x, 1.37, 0);
-    addMesh(g, new THREE.BoxGeometry(.06, .08, 1.12), M.steel, x, 3.32, 0);
-    addMesh(g, new THREE.BoxGeometry(.05, .05, .05), std(0xFF4B3A, 0, .5), x - Math.sign(x) * .05, 2.6, .58);
+  pX.forEach(x => {
+    SIDES.forEach(s => add(g, new THREE.BoxGeometry(.06, 2.0, 1.0), new THREE.MeshStandardMaterial({ map: hexTex, roughness: .6 }), x, 2.34, s * 1.05));
+    add(g, new THREE.BoxGeometry(.04, 1.9, 1.04), M.glassClear, x, 2.3, 0, null, { noShadow: true });
+    add(g, new THREE.BoxGeometry(.06, .08, 1.12), M.steel, x, 1.37, 0); add(g, new THREE.BoxGeometry(.06, .08, 1.12), M.steel, x, 3.32, 0);
+    add(g, new THREE.BoxGeometry(.05, .05, .05), std(0xFF4B3A, 0, .5), x - Math.sign(x) * .05, 2.6, .58);
   });
   g = newPart('pis', [0, 0.2, 0]);
-  [-8.15, 8.15].forEach(x => {
-    addMesh(g, new THREE.BoxGeometry(.03, .22, .7), new THREE.MeshBasicMaterial({ color: C(0x0F1C2C) }), x - Math.sign(x) * .05, 3.2, 0);
-    addMesh(g, new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: ledTex }), x - Math.sign(x) * .07, 3.2, 0, [0, -Math.sign(x) * Math.PI / 2, 0]);
-    [-1, 1].forEach(s => addMesh(g, new THREE.BoxGeometry(.03, .34, .6), new THREE.MeshBasicMaterial({ color: C(0x16263B) }), x - Math.sign(x) * .05, 2.55, s * 1.05));
+  pX.forEach(x => {
+    add(g, new THREE.BoxGeometry(.03, .22, .7), new THREE.MeshBasicMaterial({ color: C(0x0F1C2C) }), x - Math.sign(x) * .05, 3.2, 0);
+    add(g, new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: ledD.tex }), x - Math.sign(x) * .07, 3.2, 0, [0, -Math.sign(x) * Math.PI / 2, 0]);
+    SIDES.forEach(s => add(g, new THREE.BoxGeometry(.03, .34, .6), new THREE.MeshBasicMaterial({ color: C(0x16263B) }), x - Math.sign(x) * .05, 2.55, s * 1.05));
   });
   g = newPart('pantry', [0, 0.2, 0]);
-  addMesh(g, new THREE.BoxGeometry(1.0, 1.9, .95), std(0xC4CAD1, .6, .4), -10.85, 2.3, 1.1);
-  addMesh(g, new THREE.BoxGeometry(.9, .04, .85), std(0x8E96A0, .8, .3), -10.85, 2.25, 1.1);
-  addMesh(g, new THREE.BoxGeometry(.04, .6, .8), std(0x30363D, .5, .5), -10.35, 2.8, 1.1);
+  add(g, new THREE.BoxGeometry(1.0, 1.9, .95), std(0xC4CAD1, .6, .4), -10.85, 2.3, 1.1);
+  add(g, new THREE.BoxGeometry(.9, .04, .85), std(0x8E96A0, .8, .3), -10.85, 2.25, 1.1);
+  add(g, new THREE.BoxGeometry(.04, .6, .8), std(0x30363D, .5, .5), -10.35, 2.8, 1.1);
   g = newPart('ecc', [0, 0.2, 0]);
-  addMesh(g, new THREE.BoxGeometry(.7, 1.9, .95), std(0x59626C, .5, .55), -10.85, 2.3, -1.1);
-  for (let i = 0; i < 6; i++) addMesh(g, new THREE.BoxGeometry(.02, .02, .7), std(0x2B2F36, .4, .6), -10.5, 1.6 + i * .06, -1.1);
-  g = newPart('lavatory', [0, 0.2, 0]);
-  [-1, 1].forEach(s => {
-    addMesh(g, new THREE.BoxGeometry(1.2, 2.0, 1.0), std(0xE6E9EC, .1, .65), 10.5, 2.32, s * 1.05);
-    addMesh(g, new THREE.BoxGeometry(.04, 1.75, .8), std(0xB9C4CF, .2, .6), 9.89, 2.3, s * 1.05);
-    addMesh(g, new THREE.BoxGeometry(.03, .06, .14), new THREE.MeshBasicMaterial({ color: C(0x2ECC71) }), 9.86, 3.16, s * 1.05);
-    addMesh(g, rbox(.5, .4, .38, .12), std(0xF4F5F6, .1, .3), 10.9, 1.6, s * 1.05);
-  });
+  add(g, new THREE.BoxGeometry(.7, 1.9, .95), std(0x59626C, .5, .55), -10.85, 2.3, -1.1);
+  for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.02, .02, .7), std(0x2B2F36, .4, .6), -10.5, 1.6 + i * .06, -1.1);
+  if (isD) { SIDES.forEach(s => { add(g, new THREE.BoxGeometry(1.5, 2.0, .6), std(0x59626C, .5, .55), 5.4, 2.3, s * 1.2); for (let i = 0; i < 5; i++) add(g, new THREE.BoxGeometry(.02, .03, .5), dk(0x2B2F36, .4, .6), 4.64, 1.7 + i * .12, s * 1.2); }); add(g, new THREE.BoxGeometry(.06, 2.3, 1.0), std(0x39414A, .6, .5), 3.95, 2.45, 1.0); add(g, new THREE.BoxGeometry(.06, 2.3, 1.0), std(0x39414A, .6, .5), 3.95, 2.45, -1.0); }
+  if (!isD) {
+    g = newPart('lavatory', [0, 0.2, 0]);
+    SIDES.forEach(s => {
+      add(g, new THREE.BoxGeometry(1.2, 2.0, 1.0), std(0xE6E9EC, .1, .65), 10.5, 2.32, s * 1.05);
+      add(g, new THREE.BoxGeometry(.04, 1.75, .8), std(0xB9C4CF, .2, .6), 9.89, 2.3, s * 1.05);
+      add(g, new THREE.BoxGeometry(.03, .06, .14), new THREE.MeshBasicMaterial({ color: C(0x2ECC71) }), 9.86, 3.16, s * 1.05);
+      add(g, rbox(.5, .4, .38, .12), std(0xF4F5F6, .1, .3), 10.9, 1.6, s * 1.05);
+    });
+  }
+  g = newPart('blinds', [0, 0.35, 0]); const gB2 = newPart('blinds', [0, 0.35, 0]);
+  [[g, 1], [gB2, -1]].forEach(([gr, s]) => { const bm = std(0xE9DFC9, .0, .9); for (let i = 0; i < nb; i++) { const h = .22 + ((i * 7 + (s > 0 ? 0 : 3)) % 5) * .1; add(gr, new THREE.BoxGeometry(1.42, h, .014), bm, -6.86 + i * 1.96, 2.93 - h / 2, s * 1.57, null, { noShadow: true }); add(gr, new THREE.BoxGeometry(1.42, .018, .03), M.steel, -6.86 + i * 1.96, 2.93 - h, s * 1.565); } });
+  if (isD) {
+    g = newPart('cab_desk', [1.4, 0.3, 0]);
+    const bk = dk(0x39414A, .3, .6), screen = tex(256, 160, (c, w, h) => { c.fillStyle = '#06101C'; c.fillRect(0, 0, w, h); c.fillStyle = '#143A6B'; c.fillRect(8, 8, w - 16, 28); c.fillStyle = '#7FD0FF'; c.font = '700 20px Arial'; c.fillText('TCMS  130 km/h', 16, 29); c.strokeStyle = '#7FD0FF'; c.lineWidth = 5; c.beginPath(); c.arc(w * .3, h * .66, 34, Math.PI * .85, Math.PI * 2.15); c.stroke(); c.strokeStyle = '#FFB000'; c.beginPath(); c.moveTo(w * .3, h * .66); c.lineTo(w * .3 + 22, h * .66 - 20); c.stroke(); for (let i = 0; i < 6; i++) { c.fillStyle = i % 4 === 2 ? '#FFB000' : '#2ECC71'; c.fillRect(w * .58 + (i % 3) * 36, 56 + Math.floor(i / 3) * 34, 28, 22); } });
+    [6.4].forEach(x => { [[-1.0, 1.05], [1.0, 1.05]].forEach(([z, w]) => add(g, new THREE.BoxGeometry(.08, 2.1, w), std(0xD9DDE2, .1, .7), x, 2.37, z * 1.0 - 0.0 + (z > 0 ? 0.0 : 0.0))); add(g, new THREE.BoxGeometry(.04, 1.9, .86), M.glassClear, x, 2.3, 0, null, { noShadow: true }); });
+    add(g, rbox(1.1, .95, 2.1, .22), bk, 10.2, 1.8, 0);
+    add(g, new THREE.BoxGeometry(.9, .05, 1.8), dk(0x20252B, .3, .6), 10.12, 2.3, 0, [0, 0, -.32]);
+    [-.5, .5].forEach(z => { const sm = add(g, new THREE.PlaneGeometry(.5, .31), new THREE.MeshBasicMaterial({ map: screen }), 10.2, 2.4, z, [0, -Math.PI / 2, 0], { noShadow: true }); sm.rotateX(.32); sm.position.x = 10.18; });
+    add(g, new THREE.CylinderGeometry(.04, .05, .2, 12), dk(0x15181C, .5, .5), 10.1, 2.4, -.95); add(g, new THREE.BoxGeometry(.06, .22, .05), dk(0xC4302B, .3, .5), 10.1, 2.58, -.95, [0, 0, .5]);
+    add(g, rbox(.55, .1, .55, .06), dk(0x1F252C, .1, .9), 9.0, 1.78, 0); add(g, rbox(.1, .72, .52, .05), dk(0x1F252C, .1, .9), 8.75, 2.15, 0); add(g, new THREE.CylinderGeometry(.04, .04, .4, 10), M.steel, 9.0, 1.55, 0);
+  }
 
   /* ── L4 underframe + equipment ── */
+  const uf1 = isD ? 7.5 : 11.4, ul = uf1 + 11.4, uc = (uf1 - 11.4) / 2;
   g = newPart('underframe', [0, -0.9, 0]);
-  [-1, 1].forEach(s => addMesh(g, new THREE.BoxGeometry(22.8, .3, .12), std(0x6A737E, .6, .5), 0, 1.15, s * 1.38));
-  addMesh(g, new THREE.BoxGeometry(22.8, .3, .3), std(0x59626C, .6, .5), 0, 1.15, 0);
-  for (let x = -10.5; x <= 10.5; x += 1.5) addMesh(g, new THREE.BoxGeometry(.12, .2, 2.7), std(0x6A737E, .6, .5), x, 1.15, 0);
-  [-7.45, 7.45].forEach(x => addMesh(g, new THREE.BoxGeometry(.8, .3, 2.8), std(0x474F59, .6, .5), x, 1.12, 0));
+  SIDES.forEach(s => add(g, new THREE.BoxGeometry(ul, .3, .12), std(0x6A737E, .6, .5), uc, 1.15, s * 1.38));
+  add(g, new THREE.BoxGeometry(ul, .3, .3), std(0x59626C, .6, .5), uc, 1.15, 0);
+  for (let x = -10.5; x <= uf1 - .9; x += 1.5) add(g, new THREE.BoxGeometry(.12, .2, 2.7), std(0x6A737E, .6, .5), x, 1.15, 0);
+  [-7.45, 7.45].forEach(x => add(g, new THREE.BoxGeometry(.8, .3, 2.8), std(0x474F59, .6, .5), x, 1.12, 0));
+  if (isD) { add(g, new THREE.BoxGeometry(4.0, .26, 1.9), std(0x59626C, .6, .5), 9.6, 1.14, 0); SIDES.forEach(s => add(g, new THREE.BoxGeometry(4.0, .26, .1), std(0x6A737E, .6, .5), 9.6, 1.14, s * .95)); }
   g = newPart('cover_sheet', [0, -1.3, 0]);
-  addMesh(g, new THREE.BoxGeometry(22.8, .014, 3.0), std(0x8B939C, .85, .4), 0, .96, 0);
-  const eq = (id, vy) => newPart(id, [0, vy, 0]);
-  g = eq('ltc', -1.7);
-  addMesh(g, rbox(3.2, .55, 1.3, .05), std(0x3E4C5E, .55, .45), -2.6, .675, 0);
-  addMesh(g, rbox(3.0, .05, 1.1, .03), std(0x5E6F85, .55, .45), -2.6, .965, 0);
-  for (let i = 0; i < 9; i++) addMesh(g, new THREE.BoxGeometry(.05, .45, .04), std(0x2A3440, .6, .5), -3.9 + i * .33, .66, .67);
-  addMesh(g, new THREE.BoxGeometry(.5, .2, .02), std(0xE9ECEF, 0, .6), -2.6, .74, -.66);
-  g = eq('bcr', -1.7);
-  addMesh(g, rbox(.85, .46, .95, .04), std(0x8A5A2B, .6, .5), -.3, .72, 0);
-  for (let i = 0; i < 9; i++) addMesh(g, new THREE.BoxGeometry(.76, .015, .97), std(0x20150C, .4, .6), -.3, .53 + i * .045, 0);
-  g = eq('ep_panel', -1.7);
-  [[-5.35, .7, .8], [5.6, .7, .8], [.9, .5, .7]].forEach(([x, w, d]) => {
-    addMesh(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0);
-    addMesh(g, new THREE.CylinderGeometry(.05, .05, .1, 12), std(0xD33F33, .4, .5), x, .98, .15);
-    addMesh(g, new THREE.CylinderGeometry(.018, .018, d + .5, 8), std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]);
-  });
-  g = eq('reservoir', -1.7);
-  [1.7, 2.2].forEach(x => addMesh(g, new THREE.CylinderGeometry(.18, .18, 1.0, 22), std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
-  g = eq('water_tank', -1.7);
-  addMesh(g, rbox(2.2, .5, 1.05, .1), std(0xAEB6BF, .85, .35), 3.85, .72, 0);
-  addMesh(g, new THREE.CylinderGeometry(.05, .05, .1, 10), std(0x20252B, .5, .5), 3.3, .99, .2);
-  g = eq('iv_coupler', -1.7);
-  [-10.6, 10.6].forEach(x => [-.5, .5].forEach(z => addMesh(g, rbox(.45, .32, .42, .05), std(0x39414A, .5, .55), x, .84, z)));
+  add(g, new THREE.BoxGeometry(ul, .014, 3.0), std(0x8B939C, .85, .4), uc, .96, 0); if (isD) add(g, new THREE.BoxGeometry(4.0, .014, 1.9), std(0x8B939C, .85, .4), 9.6, .96, 0);
+  g = newPart('cable_duct', [0, -1.0, 0]); SIDES.forEach(s => { add(g, new THREE.BoxGeometry(10.8, .05, .2), std(0x3E4650, .6, .5), 0, .9, s * 1.22); add(g, new THREE.BoxGeometry(10.8, .12, .015), std(0x3E4650, .6, .5), 0, .94, s * 1.31); });
+  const eq = (id, vy) => newPart(id, [0, vy, 0]), V = -1.7, cyl = (gr, r, l, m, x, y, z, rot) => add(gr, new THREE.CylinderGeometry(r, r, l, 22), m, x, y, z, rot);
+  if (isM) {
+    g = eq('ltc', V);
+    add(g, rbox(3.2, .55, 1.3, .05), std(0x3E4C5E, .55, .45), -2.6, .675, 0); add(g, rbox(3.0, .05, 1.1, .03), std(0x5E6F85, .55, .45), -2.6, .965, 0);
+    for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.05, .45, .04), std(0x2A3440, .6, .5), -3.9 + i * .33, .66, .67);
+    add(g, new THREE.BoxGeometry(.5, .2, .02), std(0xE9ECEF, 0, .6), -2.6, .74, -.66);
+    g = eq('bcr', V);
+    add(g, rbox(.85, .46, .95, .04), std(0x8A5A2B, .6, .5), -.3, .72, 0); for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.76, .015, .97), std(0x20150C, .4, .6), -.3, .53 + i * .045, 0);
+    g = eq('cc415', V); add(g, rbox(.9, .4, .6, .04), std(0x4F5B6B, .5, .5), -.3, .75, .95); add(g, new THREE.BoxGeometry(.5, .16, .02), std(0xE9ECEF, 0, .6), -.3, .78, 1.26);
+    g = eq('water_tank', V); add(g, rbox(2.2, .5, 1.05, .1), std(0xAEB6BF, .85, .35), 3.85, .72, 0); cyl(g, .05, .1, dk(0x20252B), 3.3, .99, .2);
+    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [.9, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+    g = eq('reservoir', V); [1.7, 2.2].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+  }
+  if (isT) {
+    g = eq('transformer', V);
+    add(g, rbox(3.4, .62, 1.5, .05), std(0x4A5A4E, .5, .5), -2.4, .66, 0); add(g, rbox(3.1, .05, 1.3, .03), std(0x657A6B, .5, .5), -2.4, .985, 0);
+    for (let i = 0; i < 14; i++) add(g, new THREE.BoxGeometry(.035, .5, .26), std(0x3B483F, .6, .5), -3.85 + i * .22, .66, .88);
+    [-3.0, -1.8].forEach(x => { cyl(g, .05, .22, std(0xC7B79A, .1, .4), x, 1.06, 0); cyl(g, .075, .03, std(0xC7B79A, .1, .4), x, 1.0, 0); });
+    g = eq('acu', V);
+    add(g, rbox(2.4, .55, 1.3, .05), std(0x5B6676, .55, .45), 1.7, .70, 0); for (let i = 0; i < 3; i++) { const f = add(g, new THREE.CircleGeometry(.18, 24), dk(0x1B2027, .4, .6), .95 + i * .75, .70, .66); }
+    add(g, new THREE.BoxGeometry(2.2, .05, 1.1), std(0x7B8797, .55, .45), 1.7, .985, 0);
+    g = eq('reservoir', V); [3.4, 3.85].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [-.25, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+  }
+  if (isD) {
+    g = eq('compressor', V);
+    add(g, rbox(2.3, .6, 1.2, .05), std(0x4A5B72, .55, .45), -3.1, .70, 0); [-3.7, -3.1].forEach(x => cyl(g, .13, .34, std(0x8D959E, .8, .35), x, 1.1, 0)); cyl(g, .22, .6, std(0x2B6A68, .45, .55), -2.2, .7, .0, [Math.PI / 2, 0, 0]); cyl(g, .16, .95, std(0xAEB6BF, .8, .35), -1.4, .75, 0, [Math.PI / 2, 0, 0]);
+    g = eq('battery', V); add(g, rbox(2.4, .5, 1.2, .05), std(0x6B5E3A, .45, .55), .5, .72, 0); for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.04, .02, 1.1), std(0x3C3523, .4, .6), -.5 + i * .4, .99, 0);
+    g = eq('charger', V); add(g, rbox(1.2, .5, 1.0, .04), std(0x3E4C5E, .55, .45), 2.6, .72, 0); for (let i = 0; i < 7; i++) add(g, new THREE.BoxGeometry(.03, .38, .04), std(0x2A3440, .6, .5), 2.15 + i * .15, .7, .52);
+    g = eq('reservoir', V); [3.9, 4.4].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+  }
+  if (isN) {
+    g = eq('cc415', V); add(g, rbox(1.4, .45, .9, .04), std(0x4F5B6B, .5, .5), -3.4, .72, 0); for (let i = 0; i < 4; i++) add(g, new THREE.BoxGeometry(.02, .3, .6), dk(0x2A3440), -3.9 + i * .3, .72, .46);
+    g = eq('water_tank', V); add(g, rbox(2.2, .5, 1.05, .1), std(0xAEB6BF, .85, .35), -.9, .72, 0); cyl(g, .05, .1, dk(0x20252B), -1.5, .99, .2);
+    g = eq('reservoir', V); [1.3, 1.8].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [3.3, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+  }
+  if (!isD) { g = eq('bio_tank', V); add(g, rbox(.9, .4, .5, .08), std(0x8D8A6E, .6, .5), -9.7, .78, 0); cyl(g, .04, .08, dk(0x20252B), -9.9, 1.0, 0); }
+  g = eq('iv_coupler', V);
+  ends.forEach(e => [-.5, .5].forEach(z => add(g, rbox(.45, .32, .42, .05), std(0x39414A, .5, .55), e * 10.6, .84, z)));
   const perf = tex(64, 64, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#000'; for (let y = 4; y < h; y += 8) for (let x = 4 + ((y / 8) % 2) * 4; x < w; x += 8) { c.beginPath(); c.arc(x, y, 2.2, 0, TAU); c.fill(); } }, [14, 4]);
   g = newPart('shroud', [0, -1.9, 0]);
-  [-5.95, 5.95].forEach(x => addMesh(g, new THREE.BoxGeometry(.02, .55, 2.4), new THREE.MeshStandardMaterial({ color: C(0x3B4048), metalness: .7, roughness: .5, alphaMap: perf, alphaTest: .5, transparent: false, side: THREE.DoubleSide }), x, .68, 0));
+  [-5.95, 5.95].forEach(x => add(g, new THREE.BoxGeometry(.02, .55, 2.4), new THREE.MeshStandardMaterial({ color: C(0x3B4048), metalness: .7, roughness: .5, alphaMap: perf, alphaTest: .5, transparent: false, side: THREE.DoubleSide }), x, .68, 0));
 
   /* ── L5 bogies ── */
   [-7.45, 7.45].forEach(bx => {
-    const root = new THREE.Group(); root.position.x = bx; scene.add(root);
-    const res = buildBogie(root, {});
+    const root = new THREE.Group(); root.position.x = bx; coachGroup.add(root);
+    const res = buildBogie(root, { trailer: !isM });
     res.comps.forEach(c => parts.push({ g: c.g, vec: new V3(c.vec[0], c.vec[1] - 2.55, c.vec[2]), layer: 5, id: c.id, bogieRoot: root }));
     res.spin.forEach(s => spinners.push(s));
   });
-
-  parts.filter(p => p.id === 'seats')[1].hide = true;
-  // cache assembled centres for callouts
+  redrawDecals();
   scene.updateMatrixWorld(true);
   parts.forEach(p => { p.center = new THREE.Box3().setFromObject(p.g).getCenter(new V3()); });
 }
@@ -474,7 +691,7 @@ function variant(base, kind) {
   derived.set(k, m); return m;
 }
 function matFor(mesh) {
-  let m = mesh.userData.m0; const id = mesh.userData.comp, layer = COMP_MAP[id].layer;
+  let m = mesh.userData.m0; const id = mesh.userData.comp, layer = (COMP_MAP[id] || { layer: 2 }).layer;
   if (state.mode === 'blueprint') m = variant(m, 'bp');
   else if (state.mode === 'xray' && (layer <= 2 || id === 'floor' || id === 'underframe' || id === 'cover_sheet')) m = variant(m, 'xr');
   if (id === state.sel) m = variant(m, 'hi'); else if (id === state.hov) m = variant(m, 'hv');
@@ -491,7 +708,11 @@ function applyMaterials() {
 function setMode(mode) {
   state.mode = mode;
   const p = PAINT_MODES[mode] || PAINT_MODES.classic;
-  M.white.color.copy(C(p.white)); M.blue.color.copy(C(p.blue)); M.roof.color.copy(C(p.roof));
+  M.white.color.copy(C(p.white)); M.blue.color.copy(C(p.blue)); M.roof.color.copy(C(p.roof)); M.door.color.copy(C(p.door)); M.pin.color.copy(C(p.pin));
+  M.white.metalness = p.met; M.white.roughness = p.rough; M.door.metalness = p.met; M.door.roughness = p.rough;
+  NM.white.color.copy(M.white.color); NM.white.metalness = p.met; NM.white.roughness = p.rough; NM.blue.color.copy(M.blue.color);
+  derived.forEach((v, k) => { if (!k.endsWith('bp')) derived.delete(k); });
+  if (decals.length) redrawDecals();
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   applyMaterials();
 }
@@ -543,12 +764,14 @@ function processHover() {
 /* ───────────────────────── side panels ───────────────────────── */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function select(id, scrollTab) {
-  state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1];
+  if (!COMP_MAP[id] || !onCoach(id, state.type)) id = DEFAULT_SEL[state.type];
+  state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][state.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][state.type];
   $('tab-inspect').innerHTML = `
     <div class="hd" style="border-left-color:${L.color}"><span class="tag">${c.code}</span><span class="conf ${c.conf}" title="${CONF[c.conf].title}">${CONF[c.conf].label}</span>
-    <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(c.qty)}</div></div>
+    <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type} C${state.pos}</div></div>
     <h4>What it is</h4><p class="t">${esc(c.desc)}</p>
     <h4>How it works</h4><p class="t">${esc(c.how)}</p>
+    ${oc ? `<div class="note" style="margin:0 0 8px;background:var(--blue-pale);border-left-color:var(--blue)"><b style="color:var(--blue)">On this coach (${state.type}).</b> ${esc(oc)}</div>` : ''}
     <h4>Key data</h4><div class="kv">${c.kv.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
     <h4>Sub-components</h4><ul class="pl">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
     ${c.note ? `<div class="note"><b>Depot field note.</b> ${esc(c.note)}</div>` : ''}`;
@@ -563,10 +786,11 @@ function tab(name) {
 function renderParts(q = '') {
   q = q.toLowerCase(); let h = '';
   LAYERS.forEach(L => {
-    const it = COMPONENTS.filter(c => c.layer === L.id && (!q || (c.name + c.code + c.desc + c.parts.join(' ')).toLowerCase().includes(q)));
+    const it = COMPONENTS.filter(c => c.layer === L.id && onCoach(c.id, state.type) && (!q || (c.name + c.code + c.desc + c.parts.join(' ')).toLowerCase().includes(q)));
     if (!it.length) return; h += `<div class="gh" style="color:${L.color}">Layer ${L.id} · ${L.name}</div>`;
     it.forEach(c => h += `<div class="pr${c.id === state.sel ? ' sel' : ''}" data-id="${c.id}"><em>${c.code}</em><span>${esc(c.name)}</span><u>${c.conf}</u></div>`);
   });
+  $('pcount').textContent = COMPONENTS.filter(c => onCoach(c.id, state.type)).length + ' parts explained on this coach (' + COMPONENTS.length + ' in the whole train)';
   $('partlist').innerHTML = h || '<p class="t">No part matches.</p>';
   document.querySelectorAll('.pr').forEach(r => r.addEventListener('click', () => select(r.dataset.id, true)));
 }
@@ -590,7 +814,7 @@ function renderStatic() {
   $('tab-src').innerHTML = `<div class="hd"><span class="tag">PROVENANCE</span><div class="ttl">Where each fact comes from</div></div>
     <p class="t"><span class="conf S">Source</span> stated in the IRIMEE or SSB slides. <span class="conf D">Drawing</span> read from the GA drawings inside them. <span class="conf G">General</span> from public supplier information or engineering convention; not in either PDF.</p>
     <h4>Documents</h4><ul class="pl">${SOURCES.map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>
-    <h4>Limits of this model</h4><ul class="pl"><li>Positions of underframe equipment are read from the GA side view and are approximate.</li><li>The presentations do not give kVA, DC-link voltage, motor kW, bearing type or brake-chopper resistance, so none are shown as facts. Public figures for motor power range from 210 to 252 kW.</li><li>Bogie parts are modelled to be plausible and in proportion; the bogie slide photographs show the real arrangement.</li></ul>`;
+    <h4>Limits of this model</h4><ul class="pl"><li>Positions of underframe equipment are read from the GA side view and are approximate.</li><li>The presentations do not give kVA, DC-link voltage, motor kW, bearing type or brake-chopper resistance, so none are shown as facts. Public figures for motor power range from 210 to 252 kW.</li><li>Bogie parts are modelled to be plausible and in proportion; the bogie slide photographs show the real arrangement.</li><li>The cab nose shape and length (about 5 m taper), the pantograph design, the windscreen, lights and cab desk are modelled from general knowledge of the train; the PDFs give no drawings of the cab end.</li><li>Equipment positions under the DTC, TC and NDTC follow the SSB equipment table (what is fitted) but their exact order and sizes are approximate.</li><li>Trainset ID, coach numbers and the destination board are illustrative and editable; the PDFs do not give real coach numbers.</li></ul>`;
 }
 function renderLayers() {
   $('layers').innerHTML = '';
@@ -607,61 +831,89 @@ function renderLayers() {
 }
 
 /* ───────────────────────── camera presets ───────────────────────── */
+const DEFAULT_SEL = { DTC: 'nose', MC: 'ltc', TC: 'pantograph', NDTC: 'seats' };
 function preset(p) {
+  state.preset = p; const DX = state.type === 'DTC' ? 0.7 : 0;
   const set = (yaw, pitch, dist, x, y, z, e, layers, cut) => {
     Object.assign(cam, { tYaw: yaw, tPitch: pitch, tDist: dist }); cam.tTgt.set(x, y, z); setExplode(e); state.iso = null;
     LAYERS.forEach(L => state.vis[L.id] = layers ? layers.includes(L.id) : true);
-    parts.forEach(q => { if (q.id === 'ceiling' || q.id === 'safety_roof') q.hide = !!cut; });
-    renderLayers();
+    state.cut = !!cut; renderLayers();
   };
-  if (p === 'iso') set(-0.62, 0.28, 50, -2.2, 2.2, 0, 0.8);
-  if (p === 'assembled') set(-0.62, 0.2, 36, -1.8, 2.0, 0, 0);
-  if (p === 'side') set(0, 0.03, 52, -2.2, 2.2, 0, 0.8);
+  if (p === 'iso') set(-0.62, 0.28, state.type === 'DTC' ? 54 : 50, -2.2 + DX, 2.2, 0, 0.8);
+  if (p === 'assembled') set(-0.62, 0.2, state.type === 'DTC' ? 41 : 36, -1.8 + DX, 2.0, 0, 0);
+  if (p === 'side') set(0, 0.03, state.type === 'DTC' ? 56 : 52, -2.2 + DX, 2.2, 0, 0.8);
   if (p === 'under') set(-0.5, -0.25, 24, -1.8, 0.3, 0, 0.35);
   if (p === 'bogie') set(-0.7, 0.3, 13, -8.6, -0.4, 0, 0.55);
   if (p === 'interior') { set(-1.0, 0.55, 17, -1.0, 2.0, 0, 0, [3], true); state.iso = 3; renderLayers(); }
+  if (p === 'nose') set(1.0, 0.1, 15, 9.0, 2.0, 2.2, 0);
+  if (p === 'roof') set(-0.6, 0.42, state.type === 'TC' ? 15 : 24, state.type === 'TC' ? -0.2 : 1.0, 4.3, state.type === 'TC' ? 1.6 : 0, 0);
+  if (p === 'plan') set(0, 1.5, 36, -1.5 + DX, 1.5, 0, 0.3);
+  document.querySelectorAll('#cams button').forEach(b => b.classList.toggle('on', b.dataset.cam === p));
 }
 function setExplode(e) { state.target = e; $('explode').value = Math.round(e * 100); $('exv').textContent = Math.round(e * 100) + '%'; }
 
 /* ───────────────────────── 2D GA drawing ───────────────────────── */
+const EQ_GA = {
+  MC: [[-5.35, .7, 'End pneum. panel', 0], [-2.6, 3.2, 'Line & traction converter', 12], [-.3, .85, 'Brake chopper res.', 0], [.9, .5, 'Mid pneum.', 12], [3.85, 2.2, 'Fresh water 1,100 L', 0], [5.6, .8, 'End pneum. panel', 12]],
+  TC: [[-5.35, .7, 'End panel', 0], [-2.4, 3.4, 'Main transformer', 12], [1.7, 2.4, 'Auxiliary converter', 0], [3.65, .9, 'Air reservoirs', 12], [5.6, .7, 'End panel', 0]],
+  DTC: [[-5.35, .7, 'End panel', 0], [-3.1, 2.3, 'Compressor + dryer', 12], [.5, 2.4, 'Battery box', 0], [2.6, 1.2, 'Charger', 12], [4.15, 1.0, 'Reservoirs', 0], [5.6, .7, 'End panel', 12]],
+  NDTC: [[-5.35, .7, 'End panel', 0], [-3.4, 1.4, '415 V contactor', 12], [-.9, 2.2, 'Fresh water tank', 0], [1.55, 1.0, 'Reservoirs', 12], [3.3, .5, 'Mid panel', 0], [5.6, .7, 'End panel', 12]]
+};
 function drawGA() {
   const cv = $('ga'), dpr = Math.min(devicePixelRatio || 1, 2), r = cv.parentElement.getBoundingClientRect();
   const w = Math.floor(r.width), h = Math.floor(r.height); if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cs = getComputedStyle(document.body), ink = state.dark ? '#7DB6FF' : '#0B2F7A', dim = '#B45309', bg = cs.getPropertyValue('--bg').trim();
+  const T = state.type, isD = T === 'DTC', isT = T === 'TC', cs = getComputedStyle(document.body), ink = state.dark ? '#7DB6FF' : '#0B2F7A', dim = '#B45309', bg = cs.getPropertyValue('--bg').trim();
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   c.strokeStyle = state.dark ? 'rgba(125,182,255,.07)' : 'rgba(0,63,165,.06)'; for (let x = 0; x < w; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-  const bw = Math.min(w - 440, 860), x0 = 270 + (w - 300 - bw) / 2, s = bw / 24.0, ox = x0 + .45 * s;
-  const rail = h * .42, X = m => ox + (m + 11.55) * s;
+  const span = isD ? 25.3 : 24.0, bw = Math.min(w - 440, 860), x0 = 270 + (w - 300 - bw) / 2, s = bw / span, ox = x0 + .45 * s;
+  const rail = h * .42, X = m => ox + (m + 11.55) * s, XF = isD ? NOSE.x0 : 11.55;
   c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.6; c.font = '600 12px IBM Plex Mono, monospace';
-  c.fillText('GENERAL ARRANGEMENT (schematic) — motor coach, ' + (state.variant === 'cc' ? 'chair car, 78 seats, 3+2' : 'executive, 52 seats, 2+2 revolving'), x0, 30);
+  c.fillText('GENERAL ARRANGEMENT (schematic) · C' + state.pos + ' ' + T + ' · ' + COACH_TYPES[T].name + (T === 'DTC' ? ', 44 seats' : T === 'TC' ? ', 78 seats, pantograph' : T === 'MC' ? (state.variant === 'cc' ? ', 78 seats' : ', 52 seats exec.') : (state.variant === 'cc' ? ', 78 seats' : ', 52 seats exec.')), x0, 104);
   c.beginPath(); c.moveTo(x0 - 20, rail); c.lineTo(x0 + bw + 20, rail); c.stroke();
   const yy = m => rail - m * s;
-  c.strokeRect(X(-11.55), yy(3.6), 23.1 * s, (3.6 - 1.0) * s);
-  c.beginPath(); c.moveTo(X(-11.55), yy(3.6)); c.quadraticCurveTo(X(0), yy(4.5), X(11.55), yy(3.6)); c.stroke();
-  c.strokeRect(X(-11.55 - .45), yy(3.9), .45 * s, 2.5 * s); c.strokeRect(X(11.55), yy(3.9), .45 * s, 2.5 * s);
-  c.strokeRect(X(8.8), yy(4.4), 2.6 * s, .26 * s);
-  for (let i = 0; i < 8; i++) c.strokeRect(X(-7.61 + i * 1.96), yy(2.95), 1.5 * s, .9 * s);
-  [-9.85, 9.85].forEach(x => c.strokeRect(X(x - .5), yy(3.34), 1.01 * s, 2.02 * s));
+  // side elevation outline
+  c.beginPath(); c.moveTo(X(-11.55), yy(1.0)); c.lineTo(X(-11.55), yy(3.6)); c.quadraticCurveTo(X(isT ? -3.9 : (XF - 11.55) / 2), yy(isT ? 4.4 : 4.5), X(isT ? -3.9 : XF), yy(isT ? 3.9 : 3.6));
+  if (isT) { c.lineTo(X(-3.4), yy(3.8)); c.lineTo(X(3.4), yy(3.8)); c.lineTo(X(3.9), yy(3.9)); c.quadraticCurveTo(X(7.7), yy(4.4), X(11.55), yy(3.6)); }
+  if (isD) { for (let i = 0; i <= 30; i++) { const q = nsec(i / 30); c.lineTo(X(q.x), yy(q.yt)); } for (let i = 30; i >= 0; i--) { const q = nsec(i / 30); c.lineTo(X(q.x), yy(q.yb)); } c.lineTo(X(XF), yy(1.0)); }
+  else { c.lineTo(X(11.55), yy(1.0)); }
+  c.lineTo(X(-11.55), yy(1.0)); c.stroke();
+  if (!isD) { c.strokeRect(X(11.55), yy(3.9), .45 * s, 2.5 * s); }
+  c.strokeRect(X(-11.55 - .45), yy(3.9), .45 * s, 2.5 * s);
+  if (isD) { c.strokeStyle = ink; c.beginPath(); c.moveTo(X(NOSE.x0 + 2.0), yy(3.5)); c.lineTo(X(NOSE.x0 + 4.1), yy(2.7)); c.stroke(); c.save(); c.font = '600 9.5px Inter, sans-serif'; c.fillStyle = dim; c.fillText('Windscreen', X(NOSE.x0 + 1.4), yy(4.2)); c.fillText('Coupler cover', X(NOSE.x0 + 3.0), yy(.55)); c.restore(); }
+  if (isT) { c.strokeStyle = dim; c.beginPath(); c.moveTo(X(-.55), yy(4.2)); c.lineTo(X(.7), yy(4.7)); c.lineTo(X(-.8), yy(5.5)); c.moveTo(X(-1.25), yy(5.5)); c.lineTo(X(.15), yy(5.5)); c.stroke(); c.strokeStyle = ink; c.strokeRect(X(1.6), yy(4.55), 1.1 * s, .3 * s); c.save(); c.font = '600 9.5px Inter, sans-serif'; c.fillStyle = dim; c.textAlign = 'center'; c.fillText('Pantograph', X(-.5), yy(5.75)); c.fillText('VCB', X(2.15), yy(4.7)); c.restore(); }
+  c.strokeStyle = ink; c.strokeRect(X(isD ? 3.9 : 8.8), yy(4.4), 2.6 * s, .26 * s);
+  const nbay = isD ? 6 : 8; for (let i = 0; i < nbay; i++) c.strokeRect(X(-7.61 + i * 1.96), yy(2.95), 1.5 * s, .9 * s);
+  (isD ? [-9.85] : [-9.85, 9.85]).forEach(x => c.strokeRect(X(x - .5), yy(3.34), 1.01 * s, 2.02 * s));
+  if (isD) c.strokeRect(X(5.8), yy(3.34), 1.0 * s, 2.0 * s);
   [-7.45, 7.45].forEach(bx => { c.strokeRect(X(bx - 1.75), yy(.98), 3.5 * s, .36 * s);[-1.35, 1.35].forEach(a => { c.beginPath(); c.arc(X(bx + a), rail - .476 * s, .476 * s, 0, TAU); c.stroke(); }); });
   const box = (x, wd, lbl, y) => { c.strokeRect(X(x - wd / 2), yy(.95), wd * s, .55 * s); c.save(); c.font = '600 9.5px Inter, sans-serif'; c.textAlign = 'center'; c.fillStyle = dim; c.fillText(lbl, X(x), rail + 30 + (y || 0)); c.restore(); };
-  box(-5.35, .7, 'End pneum. panel', 0); box(-2.6, 3.2, 'Line & traction converter', 12); box(-.3, .85, 'Brake chopper res.', 0); box(.9, .5, 'Mid pneum.', 12); box(3.85, 2.2, 'Fresh water 1,100 L', 0); box(5.6, .8, 'End pneum. panel', 12);
+  EQ_GA[T].forEach(e => box(e[0], e[1], e[2], e[3]));
   c.strokeStyle = dim; c.fillStyle = dim; c.lineWidth = 1; c.font = '600 10px IBM Plex Mono, monospace'; c.textAlign = 'center';
   const dm = (xa, xb, y, t) => { c.beginPath(); c.moveTo(X(xa), y); c.lineTo(X(xb), y); c.stroke(); c.fillText(t, X((xa + xb) / 2), y - 4); };
-  dm(-12, 12, rail + 80, '24,000 mm over gangway shrouds'); dm(-11.55, 11.55, rail + 98, '23,100 mm body'); dm(-7.45, 7.45, rail + 116, '14,900 mm bogie centres');
-  c.textAlign = 'left'; c.fillText('4,128 mm', X(12) + 10, (yy(0) + yy(4.1)) / 2);
+  dm(-11.55 - .45, isD ? NOSE.x0 + NOSE.L : 12, rail + 80, isD ? 'about 24,400 mm over nose (model approximation)' : '24,000 mm over gangway shrouds'); dm(-11.55, isD ? 11.55 : 11.55, rail + 98, '23,100 mm body (standard coach)'); dm(-7.45, 7.45, rail + 116, '14,900 mm bogie centres');
+  c.textAlign = 'left'; c.fillText(isT ? '4,128 mm (roof) · pantograph pocket lower' : '4,128 mm', X(isD ? 9 : 12) + 10, (yy(0) + yy(4.1)) / 2);
   c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.6;
-  const py = h * .74, ph = 3.24 * s * .62, sy = ph / 3.24;
-  c.strokeRect(X(-11.55), py, 23.1 * s, ph); c.strokeRect(X(-11.55), py, 3.5 * s, ph); c.strokeRect(X(8.07), py, 3.48 * s, ph);
-  c.font = '600 9px IBM Plex Mono, monospace'; c.fillText('PANTRY / ECC', X(-11.4), py + 12); c.fillText('TOILETS', X(9.3), py + 12);
-  const rows = state.variant === 'cc' ? 15 : 13, pitch = state.variant === 'cc' ? 1.06 : 1.18, st = state.variant === 'cc' ? -7.4 : -7.1;
-  const zs = state.variant === 'cc' ? [.34, .79, 1.24, -.62, -1.07] : [-1.1, -.55, .55, 1.1];
+  // plan view
+  const py = h * .74, ph = 3.24 * s * .62, sy = ph / 3.24, zc = py + ph / 2;
+  c.beginPath(); c.moveTo(X(-11.55), py); c.lineTo(X(XF), py);
+  if (isD) { for (let i = 1; i <= 24; i++) { const q = nsec(i / 24); c.lineTo(X(q.x), zc - q.hw * sy); } for (let i = 24; i >= 0; i--) { const q = nsec(i / 24); c.lineTo(X(q.x), zc + q.hw * sy); } } else c.lineTo(X(XF), py + ph);
+  c.lineTo(X(-11.55), py + ph); c.closePath(); c.stroke();
+  c.strokeRect(X(-11.55), py, 3.5 * s, ph); if (!isD) c.strokeRect(X(8.07), py, 3.48 * s, ph);
+  c.font = '600 9px IBM Plex Mono, monospace'; c.fillText('PANTRY / ECC', X(-11.4), py + 12); if (!isD) c.fillText('TOILETS', X(9.3), py + 12); else { c.fillText('EQUIPMENT ROOM', X(3.95), py + 12); c.strokeRect(X(6.4), py + 2, 0, ph - 4); c.fillText('CAB', X(9.2), zc + 3); c.strokeRect(X(9.8), zc - .8 * sy, .9 * s, 1.6 * sy); }
+  const rows = isD ? 8 : (state.variant === 'cc' || isT) ? 15 : 13, pitch = isD || isT || state.variant === 'cc' ? 1.06 : 1.18, st = isD || isT || state.variant === 'cc' ? -7.4 : -7.1;
+  const zs = isD || isT || state.variant === 'cc' ? [.34, .79, 1.24, -.62, -1.07] : [-1.1, -.55, .55, 1.1];
   for (let i = 0; i < rows; i++) zs.forEach(z => c.strokeRect(X(st + i * pitch - .25), py + ph / 2 - z * sy - .22 * sy, .5 * s, .44 * sy));
-  c.textAlign = 'left'; c.fillStyle = dim; c.fillText('3,240 mm', X(12) + 10, py + ph / 2);
+  c.textAlign = 'left'; c.fillStyle = dim; c.fillText('3,240 mm', X(isD ? 12.6 : 12) + 10, py + ph / 2);
 }
 
 /* ───────────────────────── callout pins ───────────────────────── */
-const PINS = [['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors + sliding step', 'r'], ['gangway', 'Sealed gangway + fairing', 'r'], ['seats', 'Seating', 'l'], ['ceiling', 'Ceiling duct + diffuser', 'l'], ['ltc', 'Line & traction converter', 'l'], ['bcr', 'Brake chopper resistor', 'r'], ['water_tank', 'Fresh-water tank 1,100 L', 'r'], ['motor', 'Frame-suspended motors', 'l'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l'], ['coupler', 'Semi-permanent coupler', 'r']];
+const PINS = {
+  DTC: [['nose', 'Streamlined cab nose', 'r'], ['windscreen', 'Cab windscreen', 'r'], ['headlight', 'LED headlight', 'r'], ['front_coupler', 'Front coupler + cover', 'r'], ['rmpu', 'Roof-mounted AC unit', 'r'], ['doors', 'Plug door', 'l'], ['gangway', 'Sealed gangway', 'l'], ['seats', 'Seating, 44', 'l'], ['cab_desk', 'Driver desk + displays', 'r'], ['compressor', 'Oil-free compressor', 'l'], ['battery', 'Battery box', 'l'], ['charger', 'Battery charger', 'r'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l']],
+  MC: [['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors + sliding step', 'r'], ['gangway', 'Sealed gangway + fairing', 'r'], ['seats', 'Seating', 'l'], ['ceiling', 'Ceiling duct + diffuser', 'l'], ['ltc', 'Line & traction converter', 'l'], ['bcr', 'Brake chopper resistor', 'r'], ['water_tank', 'Fresh-water tank 1,100 L', 'r'], ['motor', 'Frame-suspended motors', 'l'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l'], ['coupler', 'Semi-permanent coupler', 'r']],
+  TC: [['pantograph', 'Pantograph', 'r'], ['vcb', 'Vacuum circuit breaker', 'r'], ['surge_arrester', 'Surge arrester', 'l'], ['low_roof', 'Low-roof pocket + sleek duct', 'l'], ['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors', 'r'], ['seats', 'Seating', 'l'], ['transformer', 'Main transformer', 'l'], ['acu', 'Auxiliary converter', 'r'], ['reservoir', 'Air reservoirs', 'r'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l']],
+  NDTC: [['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors', 'r'], ['gangway', 'Sealed gangway', 'r'], ['seats', 'Seating', 'l'], ['ceiling', 'Ceiling duct + diffuser', 'l'], ['cc415', '415 V changeover contactor', 'l'], ['water_tank', 'Fresh-water tank', 'r'], ['livery', 'Coach ID + brand plates', 'l'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l'], ['coupler', 'Semi-permanent coupler', 'r']]
+};
 const tmp = new V3();
 function drawCallouts(w, h) {
   const cv = $('callouts'), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -669,7 +921,7 @@ function drawCallouts(w, h) {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   if (!state.labels || state.ga) return;
   const L = [], R = [];
-  PINS.forEach(([id, label, side]) => {
+  PINS[state.type].forEach(([id, label, side]) => {
     const pt = parts.find(p => p.id === id && p.g.visible && state.vis[p.layer]); if (!pt) return;
     tmp.copy(pt.center).addScaledVector(pt.vec, state.explode); if (pt.bogieRoot) { /* center already includes root offset */ }
     tmp.project(camera); if (tmp.z > 1) return;
@@ -703,7 +955,7 @@ function ensureLab() {
 function labClear() { for (let i = lab.scene.children.length - 1; i >= 0; i--) { const o = lab.scene.children[i]; if (o.userData.lab) lab.scene.remove(o); } lab.list = []; lab.spin = []; }
 function buildLabBogie() {
   labClear(); const root = new THREE.Group(); root.userData.lab = true; lab.scene.add(root);
-  const res = buildBogie(root, { cad: lab.cad, noPick: true }); lab.list = res.comps; lab.spin = res.spin;
+  const res = buildBogie(root, { cad: lab.cad, noPick: true, trailer: state.type !== 'MC' }); lab.list = res.comps; lab.spin = res.spin;
 }
 function createGear(teeth, R, hole, th) {
   const sh = new THREE.Shape(), st = TAU / teeth, rr = R - Math.min(.06, R * .14);
@@ -727,13 +979,15 @@ const openModal = type => {
   const ctl = $('mctl'), info = $('mi');
   $('mgl').style.display = type === 'ns' ? 'none' : 'block'; $('m2d').style.display = type === 'ns' ? 'block' : 'none';
   if (type === 'bogie') {
-    $('mt').textContent = 'Motor bogie lab: bolsterless, frame-suspended motors, wheel-mounted discs';
+    const tr = state.type !== 'MC';
+    $('mt').textContent = tr ? 'Trailer bogie lab: same bolsterless frame as the motor bogie, no motors, wheel-mounted discs' : 'Motor bogie lab: bolsterless, frame-suspended motors, wheel-mounted discs';
     ctl.innerHTML = `Explode <input type="range" id="lx" min="0" max="100" value="40" style="width:90px"> Speed <input type="range" id="ls" min="0" max="200" value="130" style="width:90px"><b id="lsv">130 km/h</b><button id="lTop">Top-down plan</button><button id="lIso">3D</button><button id="lCad">CAD colours</button>`;
     lab.explode = .4; lab.speed = 130; lab.cad = false; buildLabBogie(); Object.assign(lab.cam, { tYaw: -.7, tPitch: .4, tDist: 7.5 }); lab.cam.tTgt.set(0, .6, 0);
     info.innerHTML = `<div class="hd"><span class="tag">SLIDES 25–31</span><div class="ttl">Bolsterless bogie with fully suspended traction motors</div></div>
       <p class="t">The Fiat 160 km/h bogie could not be a motor bogie, so ICF developed a new bogie used under both motor and trailer coaches. Disc brakes are mounted on the wheel, not the axle, which frees the axle for the gearbox.</p>
       <h4>Why this layout</h4><ul class="pl"><li>Lower unsprung mass</li><li>Better ride comfort</li><li>Fewer wearing parts</li><li>Greater stability at speed (yaw dampers, rigid rubber items)</li><li>Better curving; speed potential 200 km/h</li></ul>
-      <h4>Diagonal drive</h4><p class="t">The motor and gearbox of one axle sit on opposite sides from those of the other axle, so mass is balanced around the bogie centre. Use "Top-down plan" to see it. This arrangement is shown in the bogie CAD slide; part sizes here are proportional, not measured.</p>
+      ${tr ? '<h4>Trailer version</h4><p class="t">Under a DTC, TC or NDTC the frame, air springs, dampers, axle boxes and wheel discs are the same; the motor and gear positions are simply empty. The presentations say the new bogie was made as one design for both motor and trailer coaches so car body and bogie stay standardised.</p>' : ''}
+      <h4>${tr ? 'Where the motors would sit' : 'Diagonal drive'}</h4><p class="t">The motor and gearbox of one axle sit on opposite sides from those of the other axle, so mass is balanced around the bogie centre. Use "Top-down plan" to see it. This arrangement is shown in the bogie CAD slide; part sizes here are proportional, not measured.</p>
       <div class="note"><b>Validation:</b> frame EN 13749:2011, bolted joints VDI 2230:2014, monobloc wheel EN 13979-1, running behaviour EN 14363:2016 (stable to 180 km/h).</div>`;
     $('lx').oninput = e => lab.explode = e.target.value / 100; $('ls').oninput = e => { lab.speed = +e.target.value; $('lsv').textContent = lab.speed + ' km/h'; };
     $('lTop').onclick = () => { Object.assign(lab.cam, { tYaw: 0, tPitch: 1.5, tDist: 6.5 }); lab.explode = 0; $('lx').value = 0; };
@@ -797,8 +1051,10 @@ function frame(ts) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     stepCam(cam, k); placeCam(camera, cam);
     const e = state.explode;
-    parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide; p.g.position.set(p.vec.x * e, p.vec.y * e, p.vec.z * e); });
+    parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide && !(state.cut && (p.id === 'ceiling' || p.id === 'safety_roof')); p.g.position.set(p.vec.x * e, p.vec.y * e, p.vec.z * e); });
     trackGroup.position.y = -2.75 * e; trackGroup.visible = state.vis[5] && cam.pitch > -.1;
+    if (pan) { const tk = state.panto ? 1 : 0; if (Math.abs(pan.k - tk) > .002) pan.set(pan.k + (tk - pan.k) * (1 - Math.exp(-3.5 * dt))); }
+    if (ohe) ohe.visible = state.explode < .12 && state.vis[1];
     if (state.sim) { spinners.forEach(s => s.obj.rotation.z -= dt * 6); fans.forEach(f => f.rotation.y += dt * 14); }
     processHover(); renderer.render(scene, camera); drawCallouts(w, h);
   }
@@ -822,19 +1078,62 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 
+/* ───────────────────────── coach switching, formation strip, train tab ───────────────────────── */
+function setCoach(type, pos) {
+  state.type = type; state.pos = pos || (FORMATION.indexOf(type) + 1);
+  if (type !== 'MC' && type !== 'NDTC') state.variant = 'cc';
+  clearCoach(); buildCoach(type); state.hov = null;
+  if (seatParts.ec) { seatParts.cc.hide = state.variant !== 'cc'; seatParts.ec.hide = state.variant !== 'ec'; }
+  redrawDecals(); applyMaterials(); renderParts($('q').value || ''); select(state.sel); updateCoachUI(); preset(state.preset);
+}
+function renderRake() {
+  $('rake').innerHTML = FORMATION.map((t, i) => `<button class="rk ${COACH_TYPES[t].cls}${i + 1 === state.pos ? ' on' : ''}${i % 4 === 3 && i < 15 ? ' gap' : ''}" data-pos="${i + 1}" title="C${i + 1}: ${COACH_TYPES[t].name}"><b>C${i + 1}</b><span>${t}</span></button>`).join('');
+  $('rake').querySelectorAll('button').forEach(b => b.onclick = () => setCoach(FORMATION[b.dataset.pos - 1], +b.dataset.pos));
+}
+const coachId = n => state.rake + '-C' + (n < 10 ? '0' : '') + n;
+function renderTrain() {
+  const CT = COACH_TYPES[state.type];
+  $('tab-train').innerHTML = `<div class="hd"><span class="tag">C${state.pos} · ${state.type}</span><div class="ttl">${esc(CT.name)}</div><div class="lyl">${esc(CT.bu)} · ${esc(CT.qty)} · ${esc(CT.pw)}</div></div>
+    <p class="t">${esc(CT.blurb)}</p>
+    <div class="kv">${CT.facts.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
+    <h4>Identification (edit: the 3D decals and boards update)</h4>
+    <div class="form"><label>Trainset ID<input id="inRake" maxlength="10" value="${esc(state.rake)}"></label><label>Train no.<input id="inNo" maxlength="5" value="${esc(state.trainNo)}"></label><label class="w">Destination board<input id="inDest" maxlength="22" value="${esc(state.dest)}"></label></div>
+    <p class="t" style="font-size:11.5px;color:var(--tx3)">Coach position C1 to C16 counts from one end; the type letters follow the formation in the SSB slides. The trainset ID and the numbers are illustrative: the slides do not give real coach numbers.</p>
+    <h4>All 16 coaches (click to open)</h4>
+    <table class="st form-t"><thead><tr><th>Pos</th><th>Type</th><th>ID</th><th>Seats</th><th>Carries</th></tr></thead><tbody>${FORMATION.map((t, i) => { const C = COACH_TYPES[t]; return `<tr data-pos="${i + 1}" class="${i + 1 === state.pos ? 'sel' : ''}"><td>C${i + 1}</td><td><span class="pill ${C.cls}">${t}</span></td><td class="cid">${esc(coachId(i + 1))}</td><td>${C.seats}</td><td>${t === 'TC' ? 'Pantograph, transformer' : t === 'MC' ? 'Motors, converter' : t === 'DTC' ? 'Cab, compressor' : '415 V contactor'}</td></tr>`; }).join('')}</tbody></table>
+    <h4>Basic units</h4><ul class="pl"><li>C1 to C4: DTC · MC · TC · MC (end unit with front cab)</li><li>C5 to C8: NDTC · MC · TC · MC (middle unit)</li><li>C9 to C12: NDTC · MC · TC · MC (middle unit)</li><li>C13 to C16: MC · TC · MC · DTC (end unit, mirror image)</li></ul>
+    <div class="note"><b>Reading the formation.</b> The pointed nose is on the DTC, the pantograph on the TC, and the traction motors under the MC. The NDTC is the plain coach that starts each middle unit. Each 4-car unit has one pantograph; half of the 16 coaches are powered.</div>`;
+  const bind = (id, key, up) => { $(id).oninput = e => { state[key] = up ? e.target.value.toUpperCase() : e.target.value; redrawDecals(); if (key === 'rake') document.querySelectorAll('.cid').forEach((el, i) => el.textContent = coachId(i + 1)); }; };
+  bind('inRake', 'rake', true); bind('inNo', 'trainNo', false); bind('inDest', 'dest', true);
+  $('tab-train').querySelectorAll('tbody tr').forEach(r => r.onclick = () => setCoach(FORMATION[r.dataset.pos - 1], +r.dataset.pos));
+}
+function updateCoachUI() {
+  const T = state.type, CT = COACH_TYPES[T], vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
+  document.querySelectorAll('#coachSel button').forEach(b => b.classList.toggle('on', b.dataset.type === T));
+  $('coachBlurb').innerHTML = `<b>${esc(CT.name)}</b> · ${esc(CT.qty)}`;
+  vis('variants', T === 'MC' || T === 'NDTC'); vis('varh', T === 'MC' || T === 'NDTC'); vis('lPanto', T === 'TC');
+  document.querySelectorAll('#variants button').forEach(b => b.classList.toggle('on', b.dataset.var === state.variant));
+  document.querySelector('[data-cam="nose"]').style.display = T === 'DTC' ? '' : 'none';
+  vis('openGear', T === 'MC'); $('openBogie').querySelector('b').textContent = T === 'MC' ? 'Motor bogie lab' : 'Trailer bogie lab';
+  $('brandSub').textContent = `C${state.pos} · ${CT.name} · 3D anatomy, every part explained`;
+  renderRake(); renderTrain();
+}
+
 /* ───────────────────────── init ───────────────────────── */
 function init() {
-  renderLayers(); renderParts(); renderStatic(); select(state.sel);
+  renderLayers(); renderStatic();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
   $('q').oninput = e => renderParts(e.target.value);
   $('explode').oninput = e => { state.target = e.target.value / 100; $('exv').textContent = e.target.value + '%'; };
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll('#coachSel button').forEach(b => b.onclick = () => setCoach(b.dataset.type));
   document.querySelectorAll('#variants button').forEach(b => b.onclick = () => {
     state.variant = b.dataset.var; document.querySelectorAll('#variants button').forEach(x => x.classList.toggle('on', x === b));
-    const sp = parts.filter(p => p.id === 'seats'); sp[0].hide = state.variant !== 'cc'; sp[1].hide = state.variant !== 'ec';
+    if (seatParts.ec) { seatParts.cc.hide = state.variant !== 'cc'; seatParts.ec.hide = state.variant !== 'ec'; } redrawDecals();
   });
   document.querySelectorAll('#cams button').forEach(b => b.onclick = () => preset(b.dataset.cam));
   $('tLabels').onchange = e => state.labels = e.target.checked; $('tSim').onchange = e => state.sim = e.target.checked;
+  $('tPanto').onchange = e => state.panto = e.target.checked;
   $('tEdges').onchange = e => { state.edges = e.target.checked; applyMaterials(); };
   $('tTheme').onchange = e => { state.dark = e.target.checked; document.body.classList.toggle('dark', state.dark); derived.forEach((v, k) => { if (k.endsWith('bp')) v.color.copy(C(state.dark ? 0x17325E : 0xEAF0FA)); }); applyMaterials(); };
   $('btnGA').onclick = e => { state.ga = !state.ga; e.target.classList.toggle('on', state.ga); $('ga').classList.toggle('on', state.ga); $('callouts').style.display = state.ga ? 'none' : 'block'; };
@@ -842,16 +1141,17 @@ function init() {
 
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { $('nogl').style.display = 'flex'; requestAnimationFrame(frame); return; }
+  } catch (e) { $('nogl').style.display = 'flex'; renderParts(); select(state.sel); updateCoachUI(); requestAnimationFrame(frame); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .1, 250);
   scene.environment = makeEnv(renderer); key = addLights(scene, true);
-  buildTrack(); buildCoach();
-  attachOrbit($('gl'), cam, onHover, onClick);
-  applyMaterials();
-  window.__coach = { state, parts, cam, select, preset, setMode, scene, renderer };
+  coachGroup = new THREE.Group(); scene.add(coachGroup);
+  buildTrack(); attachOrbit($('gl'), cam, onHover, onClick);
+  const q = new URLSearchParams(location.search), qt = (q.get('coach') || '').toUpperCase();
+  setCoach(COACH_TYPES[qt] ? qt : 'DTC'); setMode('classic');
+  window.__coach = { state, parts, cam, select, preset, setMode, setCoach, scene, renderer };
   requestAnimationFrame(frame);
 }
 init();

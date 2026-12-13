@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vande Bharat Motor Coach — 3D Anatomy | RS-HSRA</title>
+<title>Vande Bharat Train 18 Coaches — 3D Anatomy (DTC, MC, TC, NDTC) | RS-HSRA</title>
 <link rel="stylesheet" href="coach/coach.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -13,7 +13,7 @@
   <header id="top">
     <div class="brandwrap">
       <img src="images/indian-railways-logo.png" alt="Indian Railways" class="brandlogo">
-      <div class="brand"><b>Vande Bharat (Train 18) Motor Coach</b><span>3D anatomy · every part explained · sourced from IRIMEE and SSB depot material</span></div>
+      <div class="brand"><b>Vande Bharat (Train 18) Coaches</b><span id="brandSub">3D anatomy · every part explained · sourced from IRIMEE and SSB depot material</span></div>
     </div>
     <nav class="topnav">
       <a href="index.html">Platform</a>
@@ -29,14 +29,20 @@
     <canvas id="ga"></canvas>
     <div id="nogl">WebGL is not available in this browser. The reference tables on the right still work.</div>
 
+    <div id="rake"></div>
     <div id="dock">
+      <div class="dk-h">Coach type</div>
+      <div class="seg" id="coachSel">
+        <button data-type="DTC" class="on">DTC · cab + nose</button><button data-type="MC">MC · motors</button><button data-type="TC">TC · pantograph</button><button data-type="NDTC">NDTC · plain</button>
+      </div>
+      <div id="coachBlurb"></div>
       <div class="dk-h">Explode <span id="exv">80%</span></div>
       <input type="range" id="explode" min="0" max="100" value="80">
       <div class="dk-h">Appearance</div>
       <div class="seg" id="modes">
-        <button data-mode="classic" class="on">Classic</button><button data-mode="saffron">V2 Saffron</button><button data-mode="xray">X-ray</button><button data-mode="blueprint">Blueprint</button>
+        <button data-mode="classic" class="on">Classic</button><button data-mode="saffron">Saffron</button><button data-mode="xray">X-ray</button><button data-mode="blueprint">Blueprint</button>
       </div>
-      <div class="dk-h">Interior</div>
+      <div class="dk-h" id="varh">Interior</div>
       <div class="seg" id="variants"><button data-var="cc" class="on">CC 78 seats</button><button data-var="ec">EC 52 seats</button></div>
       <div class="dk-h">Layers <small>click: show/hide · ISO: isolate</small></div>
       <div id="layers"></div>
@@ -44,12 +50,14 @@
       <div class="grid3" id="cams">
         <button data-cam="iso">Exploded</button><button data-cam="assembled">Assembled</button><button data-cam="side">Elevation</button>
         <button data-cam="under">Underframe</button><button data-cam="bogie">Bogie</button><button data-cam="interior">Saloon</button>
+        <button data-cam="nose">Cab nose</button><button data-cam="roof">Roof</button><button data-cam="plan">Plan</button>
       </div>
       <div class="chips">
         <label><input type="checkbox" id="tLabels" checked> Callouts</label>
         <label><input type="checkbox" id="tSim" checked> Motion</label>
         <label><input type="checkbox" id="tEdges"> Edges</label>
         <label><input type="checkbox" id="tTheme"> Dark</label>
+        <label id="lPanto" style="display:none"><input type="checkbox" id="tPanto" checked> Pantograph up</label>
       </div>
       <button class="wide" id="btnGA">2D GA drawing view</button>
     </div>
@@ -65,11 +73,12 @@
 
   <aside id="side">
     <div class="tabs">
-      <button data-tab="inspect" class="on">Inspector</button><button data-tab="parts">Parts</button><button data-tab="specs">Specs</button><button data-tab="field">Field notes</button><button data-tab="src">Sources</button>
+      <button data-tab="inspect" class="on">Inspector</button><button data-tab="parts">Parts</button><button data-tab="train">Train</button><button data-tab="specs">Specs</button><button data-tab="field">Field notes</button><button data-tab="src">Sources</button>
     </div>
     <div class="tbody">
       <section id="tab-inspect" class="pane on"></section>
-      <section id="tab-parts" class="pane"><input id="q" type="search" placeholder="Search parts, e.g. brake, converter, door"><div id="partlist"></div></section>
+      <section id="tab-train" class="pane"></section>
+      <section id="tab-parts" class="pane"><div id="pcount"></div><input id="q" type="search" placeholder="Search parts, e.g. brake, converter, door"><div id="partlist"></div></section>
       <section id="tab-specs" class="pane"></section>
       <section id="tab-field" class="pane"></section>
       <section id="tab-src" class="pane"></section>
@@ -83,6 +92,7 @@
 </div></div>
 
 <script src="coach/data.js"></script>
+<script src="coach/data2.js"></script>
 <script src="coach/coach.js"></script>
 </body>
 </html>
