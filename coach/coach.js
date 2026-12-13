@@ -12,8 +12,8 @@ const TAU = Math.PI * 2;
 /* ───────────────────────── state ───────────────────────── */
 const state = {
   explode: 0.8, target: 0.8, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false, type: 'DTC', pos: 1, zone: 'NR', base: 193472, trainNo: '22436', dest: 'NEW DELHI', panto: true, cut: false, preset: 'iso',
-  vis: { 1: true, 2: true, 3: true, 4: true, 5: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false,
-  run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
+  vis: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false,
+  guides: true, run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
 };
 const mkCam = (yaw, pitch, dist, tx, ty, tz) => ({ yaw, pitch, dist, tgt: new V3(tx, ty, tz), tYaw: yaw, tPitch: pitch, tDist: dist, tTgt: new V3(tx, ty, tz) });
 const cam = mkCam(-0.62, 0.28, 50, -2.2, 2.2, 0);
@@ -257,19 +257,31 @@ function buildBogie(root, o) {
   AX.forEach(ax => { put(g, rbox(.16, .16, .14, .03), mat(0x3A3F46, .5, .5), ax, Y, 1.0); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax, Y + .08, 1.0), new V3(ax - .1, Y + .3, .9), new V3(ax - .1, .8, .72)]), 14, .012, 6, false), M.rubber, 0, 0, 0); });
   g = comp('speed_sensor', [0, -0.5, -0.6]);
   AX.forEach(ax => { put(g, new THREE.CylinderGeometry(.045, .045, .12, 12), mat(0x3A3F46, .5, .5), ax, Y, -1.0, [Math.PI / 2, 0, 0]); put(g, new THREE.CylinderGeometry(.03, .03, .04, 10), mat(0x2B6A68, .4, .5), ax, Y, -1.07, [Math.PI / 2, 0, 0]); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax, Y + .05, -1.07), new V3(ax + .1, Y + .3, -.95), new V3(ax + .1, .8, -.72)]), 14, .01, 6, false), M.rubber, 0, 0, 0); });
+  g = comp('anti_roll', [0, 0.5, 0]);
+  put(g, new THREE.CylinderGeometry(.035, .035, 1.62, 12), mat(0x7A838E, .8, .4), -.62, .50, 0, [Math.PI / 2, 0, 0]);
+  [-1, 1].forEach(s => { put(g, new THREE.BoxGeometry(.06, .3, .045), mat(0x4C5560, .6, .5), -.62, .62, s * .8); put(g, new THREE.CylinderGeometry(.015, .015, .26, 8), mat(0x9AA3AD, .8, .4), -.62, .78, s * .86); put(g, new THREE.CylinderGeometry(.045, .045, .08, 12), mat(0x20252B, .5, .5), -.62, .50, s * .68, [Math.PI / 2, 0, 0]); });
+  g = comp('bump_stop', [0, 0.7, 0]);
+  [-1, 1].forEach(s => { put(g, rbox(.22, .14, .14, .03), M.rubber, 0, .83, s * .3); put(g, new THREE.BoxGeometry(.26, .04, .2), mat(0x7A838E, .7, .45), 0, .75, s * .3); });
+  g = comp('height_valve', [.4, 0.8, 0]);
+  put(g, new THREE.BoxGeometry(.11, .11, .14), mat(0x3A6EA5, .5, .5), .62, .88, .62); put(g, new THREE.CylinderGeometry(.012, .012, .3, 8), mat(0x9AA3AD, .8, .4), .62, .73, .7); put(g, new THREE.BoxGeometry(.2, .018, .02), mat(0x9AA3AD, .8, .4), .72, .83, .66);
+  g = comp('aux_reservoir', [0, 0.9, 0]);
+  [-1, 1].forEach(s => put(g, new THREE.CylinderGeometry(.09, .09, .85, 16), mat(0x6F7A86, .75, .4), s * .52, .80, 0, [Math.PI / 2, 0, 0]));
   // 5.3 motors + 5.4 gear drives (point-symmetric diagonal layout) - motor bogies only
-  const gm = comp('motor', [0, 0.3, 0]), gg = comp('gearbox', [0, 0.1, 0]);
+  const gm = comp('motor', [0, 0.3, 0]), gg = comp('gearbox', [0, 0.1, 0]), gt = o.trailer ? null : comp('motor_tbox', [0, 1.3, 0.4]), gc = o.trailer ? null : comp('motor_coupling', [0, 0.2, -0.7]);
   if (o.trailer) { root.remove(gm, gg); comps.splice(comps.findIndex(c => c.id === 'motor'), 2); }
   else AX.forEach(ax => {
-    const d = Math.sign(ax), mx = ax - d * .5, mz = d * .2, gz = -d * .42;
+    const d = Math.sign(ax), mx = ax - d * .5, mz = d * .2, gz = -d * .42, zc = (mz - d * .31 + gz + d * .11) / 2;
     put(gm, new THREE.CylinderGeometry(.27, .27, .62, 28), mat(P.motor, .45, .55), mx, Y, mz, [Math.PI / 2, 0, 0]);
     for (let i = -2; i <= 2; i++) put(gm, new THREE.CylinderGeometry(.285, .285, .018, 28), mat(P.motor, .45, .55), mx, Y, mz + i * .11, [Math.PI / 2, 0, 0]);
-    put(gm, new THREE.BoxGeometry(.17, .12, .22), mat(0x30363D, .4, .6), mx, Y + .3, mz);
-    put(gm, rbox(.2, .16, .2, .03), M.rubber, mx, Y + .42, mz);
+    put(gt, rbox(.32, .2, .3, .04), mat(0x30363D, .4, .6), mx, Y + .36, mz); put(gt, new THREE.CylinderGeometry(.045, .045, .12, 12), M.rubber, mx, Y + .5, mz);
+    put(gt, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(mx, Y + .55, mz), new V3(mx + d * .1, Y + .75, mz), new V3(mx + d * .12, 1.0, mz * .5)]), 16, .03, 8, false), M.rubber, 0, 0, 0);
+    put(gc, new THREE.CylinderGeometry(.13, .13, .1, 24), mat(0x7A838E, .8, .4), mx, Y, zc, [Math.PI / 2, 0, 0]);
+    [-.045, .045].forEach(dz => put(gc, new THREE.CylinderGeometry(.16, .16, .016, 24), mat(0x9AA3AD, .8, .4), mx, Y, zc + dz, [Math.PI / 2, 0, 0]));
+    for (let k = 0; k < 8; k++) { const a = k * TAU / 8; put(gc, new THREE.CylinderGeometry(.012, .012, .12, 6), mat(0x20252B, .6, .5), mx + Math.cos(a) * .14, Y + Math.sin(a) * .14, zc, [Math.PI / 2, 0, 0]); }
     put(gg, new THREE.CylinderGeometry(.26, .26, .22, 36), mat(P.gear, .7, .42), ax, Y, gz, [Math.PI / 2, 0, 0]);
     put(gg, new THREE.CylinderGeometry(.16, .16, .22, 28), mat(P.gear, .7, .42), mx, Y, gz, [Math.PI / 2, 0, 0]);
     put(gg, rbox(.55, .26, .22, .06), mat(P.gear, .7, .42), (mx + ax) / 2, Y, gz);
-    put(gg, new THREE.CylinderGeometry(.09, .09, .22, 18), mat(0x5D6670, .8, .4), mx, Y, (mz - .31 + gz + .11) / 2, [Math.PI / 2, 0, 0]);
+    put(gg, new THREE.CylinderGeometry(.09, .09, .22, 18), mat(0x5D6670, .8, .4), mx, Y, zc, [Math.PI / 2, 0, 0]);
     put(gg, new THREE.BoxGeometry(.05, .5, .05), mat(0x4C5560, .6, .5), ax - d * .12, Y + .35, gz); // reaction rod
   });
   return { comps, spin };
@@ -345,9 +357,9 @@ function logoDraw(c, w, h) {                           // "वंदे भा�
 function irDraw(c, w, h) { c.fillStyle = inkCol(); c.textBaseline = 'middle'; try { c.letterSpacing = (h * .16) + 'px'; } catch (e) { } fitText(c, 'INDIAN RAILWAYS', h * .8, w - 10, '700 #px Inter, Arial, sans-serif', 4, h * .5); }
 
 /* ───────────────────────── main coach ───────────────────────── */
-let coachGroup, ohe = null, pan = null, seatParts = {};
+let coachGroup, oheRoot, oheParts = [], ohePicks = [], pan = null, seatParts = {};
 function clearCoach() {
-  parts.length = 0; picks.length = 0; spinners.length = 0; fans.length = 0; decals.length = 0; lamps.length = 0; lights.length = 0; glows.length = 0; flashRefs.length = 0; markerRefs.mats.length = 0; markerRefs.glows.length = 0; ohe = null; pan = null; seatParts = {}; edgesBuilt = false;
+  parts.length = 0; picks.length = 0; spinners.length = 0; fans.length = 0; decals.length = 0; lamps.length = 0; lights.length = 0; glows.length = 0; flashRefs.length = 0; markerRefs.mats.length = 0; markerRefs.glows.length = 0; pan = null; seatParts = {}; edgesBuilt = false;
   while (coachGroup.children.length) { const o = coachGroup.children[coachGroup.children.length - 1]; coachGroup.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
 }
 function buildCoach(type) {
@@ -371,7 +383,7 @@ function buildCoach(type) {
   g = newPart('rmpu', [0, 6.4, 0]); const rx = isD ? 3.3 : 10.1;
   add(g, rbox(2.6, .26, 1.9, .12, .03), std(0xC9CED4, .5, .45), rx, 4.17, 0);
   add(g, rbox(2.62, .08, 1.94, .1, .02), std(0x8D959E, .5, .5), rx, 4.33, 0);
-  [-.45, .45].forEach(z => { const f = add(g, new THREE.CylinderGeometry(.3, .3, .02, 28), std(0x3B4047, .6, .5), rx, 4.375, z); fans.push(f); for (let b = 0; b < 4; b++) add(g, new THREE.BoxGeometry(.54, .012, .07), std(0x2A2E33, .4, .6), rx, 4.385, z, [0, b * Math.PI / 4, 0]); });
+  [-.45, .45].forEach(z => { const f = add(g, new THREE.CylinderGeometry(.3, .3, .02, 28), std(0x3B4047, .6, .5), rx, 4.375, z); f.userData.fan = true; fans.push(f); for (let b = 0; b < 4; b++) add(g, new THREE.BoxGeometry(.54, .012, .07), std(0x2A2E33, .4, .6), rx, 4.385, z, [0, b * Math.PI / 4, 0]); });
   for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.02, .12, 1.8), std(0x6E7680, .6, .5), rx - 1.15 + i * .06, 4.1, 0);
   g = newPart('roof_inlet', [0, 5.9, 0]);
   add(g, rbox(2.6, .2, 1.5, .1, .02), std(0xBCC3CA, .5, .5), -10.1, 4.12, 0);
@@ -410,14 +422,14 @@ function buildCoach(type) {
     for (let k = 0; k < 9; k++) add(g, new THREE.CylinderGeometry(.1, .1, .02, 14), dk(0x8F959C, .1, .5), -2.4, 3.9 + k * .055, .45);
     add(g, new THREE.CylinderGeometry(.045, .045, .5, 10), dk(0x7A8087, .1, .5), -2.4, 4.1, .45);
     add(g, new THREE.SphereGeometry(.06, 10, 8), mx, -2.4, 4.42, .45);
+    g = newPart('roof_pt', [0, 6.2, 0]);
+    add(g, new THREE.BoxGeometry(.3, .1, .3), blk, -1.6, 3.85, -.5); add(g, new THREE.CylinderGeometry(.07, .09, .5, 12), ins, -1.6, 4.15, -.5); for (let k = 0; k < 5; k++) add(g, new THREE.CylinderGeometry(.115, .115, .014, 14), ins, -1.6, 3.98 + k * .09, -.5); add(g, new THREE.SphereGeometry(.06, 10, 8), mx, -1.6, 4.43, -.5);
+    g = newPart('roof_isolator', [0, 6.0, 0]);
+    add(g, new THREE.BoxGeometry(.9, .08, .3), blk, 3.0, 3.86, -.5); [2.7, 3.3].forEach(x => { add(g, new THREE.CylinderGeometry(.06, .07, .36, 12), ins, x, 4.07, -.5); for (let k = 0; k < 3; k++) add(g, new THREE.CylinderGeometry(.1, .1, .014, 14), ins, x, 4.0 + k * .07, -.5); });
+    add(g, new THREE.BoxGeometry(.66, .03, .05), mx, 3.0, 4.27, -.5, [0, 0, .12]); add(g, new THREE.SphereGeometry(.045, 8, 6), mx, 2.7, 4.27, -.5);
     g = parts.find(p => p.id === 'roof_cable').g;
     const cab = pts => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), 24, .028, 8, false), M.rubber, 0, 0, 0);
     cab([[-.55, 4.24, 0], [-.7, 4.34, .25], [.8, 4.34, .25], [1.75, 4.62, .02]]); cab([[2.4, 4.62, 0], [3.2, 4.2, .2], [3.9, 3.85, .45]]); cab([[-.7, 4.3, .25], [-1.6, 4.1, .4], [-2.4, 4.45, .45]]);
-    ohe = new THREE.Group(); coachGroup.add(ohe);
-    const wm = new THREE.MeshStandardMaterial({ color: C(0xB87333), metalness: .9, roughness: .4 }), sm = new THREE.MeshStandardMaterial({ color: C(0x8D959E), metalness: .8, roughness: .5 });
-    const wire = (len, r, y, z, m) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), m); w.rotation.z = Math.PI / 2; w.position.set(0, y, z); ohe.add(w); };
-    wire(140, .013, 5.58, 0, wm); wire(140, .02, 6.95, 0, sm);
-    for (let x = -60; x <= 60; x += 6) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, 1.37, 5), sm); d.position.set(x, 6.27, 0); ohe.add(d); }
     /* the OHE masts now belong to the scrolling scenery (see buildTrack) */
   }
 
@@ -478,10 +490,18 @@ function buildCoach(type) {
       add(g, exX(sh, e > 0 ? 11.55 + i * .06 : -11.55 - i * .06 - .05, .05), std(i % 2 ? 0x3A3F46 : 0x4A5058, .2, .8), 0, 2.63, 0);
     }
     g = newPart('coupler', [e * 1.7, 2.6, 0]);
-    add(g, new THREE.CylinderGeometry(.085, .085, 1.0, 20), std(0x6E7680, .8, .35), e * 11.5, .94, 0, [0, 0, Math.PI / 2]);
-    add(g, new THREE.BoxGeometry(.34, .3, .38), std(0x3B4048, .7, .4), e * 12.02, .94, 0);
-    add(g, new THREE.BoxGeometry(.8, .28, .5), std(0x4B535B, .7, .45), e * 10.95, .94, 0);
-    add(g, new THREE.CylinderGeometry(.13, .13, .12, 20), std(0x20252B, .6, .5), e * 11.7, .94, 0, [0, 0, Math.PI / 2]);
+    add(g, new THREE.CylinderGeometry(.085, .085, .7, 20), std(0x6E7680, .8, .35), e * 11.72, .94, 0, [0, 0, Math.PI / 2]);        // drawbar out to the joint
+    add(g, rbox(.34, .3, .36, .04), std(0x3B4048, .7, .4), e * 11.48, .94, 0);                                                    // guide casting
+    add(g, new THREE.CylinderGeometry(.17, .17, .14, 28), std(0x59626C, .8, .35), e * 11.98, .94, 0, [0, 0, Math.PI / 2]);        // half of the clamp sleeve
+    add(g, new THREE.CylinderGeometry(.2, .2, .03, 28), std(0x7C8793, .85, .3), e * 12.035, .94, 0, [0, 0, Math.PI / 2]);        // flange: the two flanges meet at the joint
+    for (let k = 0; k < 8; k++) { const a = k * TAU / 8; add(g, new THREE.CylinderGeometry(.014, .014, .06, 6), std(0x20252B, .6, .5), e * 12.035, .94 + Math.cos(a) * .165, Math.sin(a) * .165, [0, 0, Math.PI / 2]); }
+    g = newPart('coupler_draft', [e * 1.1, -1.2, 0]);
+    add(g, rbox(.95, .34, .58, .04), std(0x4B535B, .7, .45), e * 10.95, .94, 0);
+    [10.46, 11.44].forEach(x => add(g, new THREE.BoxGeometry(.05, .42, .66), std(0x39414A, .7, .45), e * x, .94, 0));
+    add(g, new THREE.BoxGeometry(.8, .06, .9), M.steel, e * 10.95, .74, 0); [[-.35, -.4], [-.35, .4], [.35, -.4], [.35, .4]].forEach(([dx, dz]) => add(g, new THREE.CylinderGeometry(.03, .03, .05, 8), std(0x20252B, .6, .5), e * (10.95 + dx), .7, dz));
+    g = newPart('coupler_hoses', [e * 1.3, -.4, 0]);
+    [[-.55, 0xC4302B], [.55, 0xE9ECEF]].forEach(([z, col]) => { add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(e * 11.45, 1.22, z), new V3(e * 11.78, 1.06, z * 1.05), new V3(e * 11.96, .86, z)]), 14, .025, 8, false), M.rubber, 0, 0, 0); add(g, new THREE.CylinderGeometry(.04, .04, .1, 10), std(col, .4, .5), e * 12.0, .84, z, [0, 0, Math.PI / 2]); });
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(e * 11.45, 1.12, .2), new V3(e * 11.7, .78, .24), new V3(e * 11.94, .66, .1), new V3(e * 11.5, .6, -.1)]), 18, .03, 8, false), M.rubber, 0, 0, 0);
   });
   const lA = newPart('led_board', [0, 3.6, .6]), lB = newPart('led_board', [0, 3.6, -.6]);
   [[lA, 1], [lB, -1]].forEach(([gr, s]) => {
@@ -502,10 +522,15 @@ function buildCoach(type) {
     SIDES.forEach(sg => add(g, loft((t, p) => nSide(t, -1 + (fBL(t) + 1) * p, sg), 70, 60, 0, 1, 0, 1, 1.009), NM.blue));
     add(g, loft((t, p) => nTop(t, (p * 2 - 1) * .003 + 0), 12, 2, .47, 1, 0, 1, 1.012), NM.dark);                      // split line between the two nose-cone pieces
     add(g, new THREE.BoxGeometry(.012, front.hh * 2 * .98, .008), dk(0x2A3038, .3, .6), front.x + .004, front.yc, 0);
+    [-.58, .58].forEach(zr => {                                                                                      // shoulder panel joints, as in the line drawing
+      add(g, loft((t, p) => nTop(t, zr + (p - .5) * .01), 40, 2, .5, 1, 0, 1, 1.010), NM.dark);
+      add(g, new THREE.BoxGeometry(.01, front.hh * 2 * .9, .007), dk(0x2A3038, .3, .6), front.x + .003, front.yc, zr * front.hw);
+    });
     g = newPart('windscreen', [0, 4.6, 0]);
     add(g, loft((t, p) => nTop(t, (p * 2 - 1) * (fz(t) + .07)), 24, 30, .17, .50, 0, 1, 1.004), NM.dark);                // black surround, including the LED-board band above the glass
     add(g, loft((t, p) => nTop(t, (p * 2 - 1) * fz(t)), 24, 30, .31, .475, 0, 1, 1.008), M.screen);
-    SIDES.forEach(sg => { add(g, loft((t, p) => nSide(t, .02 + .56 * p, sg), 12, 8, .02, .27, 0, 1, 1.012), NM.dark); add(g, loft((t, p) => nSide(t, .07 + .46 * p, sg), 12, 8, .045, .25, 0, 1, 1.016), M.screen); });
+    const wlo = t => .14 + .36 * Math.pow(Math.min(1, t / .34), 1.6), whi = t => .74 - .14 * Math.pow(Math.min(1, t / .34), 2);       // angular side window: tall at the door, narrowing forward
+    SIDES.forEach(sg => { add(g, loft((t, p) => nSide(t, wlo(t) - .05 + (whi(t) - wlo(t) + .1) * p, sg), 24, 10, .012, .345, 0, 1, 1.012), NM.dark); add(g, loft((t, p) => nSide(t, wlo(t) + (whi(t) - wlo(t)) * p, sg), 24, 10, .03, .33, 0, 1, 1.016), M.screen); });
     const fw = (t, p) => nTop(t, (p * 2 - 1) * fz(t));
     const gFl = newPart('flasher', [0, 1.2, 0]);                                                                                       // amber top lamp in the roof dome
     const fl = orient(add(gFl, new THREE.CircleGeometry(.11, 24), lampMat(0xFFB000, 0x4A3B16), 0, 0, 0, null, { noShadow: true }), (t, p) => nTop(t, (p * 2 - 1) * .8), .075, .5, .02, 0); fl.scale.x = 1.7;
@@ -516,7 +541,9 @@ function buildCoach(type) {
     SIDES.forEach(sg => {
       const f = (t, r) => nSide(t, r, sg);
       const hh = orient(add(g, new THREE.BoxGeometry(.5, .17, .05), dk(0x12161B, .4, .5)), f, .80, -.10, .012, sg * .75);
-      [-.1, .1].forEach(d => orient(add(g, new THREE.CircleGeometry(.062, 22), M.led, 0, 0, 0, null, { noShadow: true }), f, .80, -.10, .042, sg * .75).translateX(d * 1.4));
+      orient(add(g, new THREE.CircleGeometry(.1, 24), dk(0x05070A, .5, .4), 0, 0, 0, null, { noShadow: true }), f, .80, -.10, .03, sg * .75).translateX(-.15);
+      orient(add(g, new THREE.CircleGeometry(.078, 24), M.led, 0, 0, 0, null, { noShadow: true }), f, .80, -.10, .045, sg * .75).translateX(-.15);
+      orient(add(g, new THREE.CircleGeometry(.05, 20), M.led, 0, 0, 0, null, { noShadow: true }), f, .80, -.10, .045, sg * .75).translateX(.15);
       const hp = hh.position.clone(), sl = new THREE.SpotLight(0xFFF1D6, 0, 85, .36, .6, 1.2), tg = new THREE.Object3D();
       sl.position.set(hp.x + .1, hp.y, hp.z); tg.position.set(hp.x + 30, -.1, hp.z * .55); g.add(sl); g.add(tg); sl.target = tg; lights.push({ l: sl, base: 6, day: .15, head: true });
       headBeam(g, hp, sg); glowAt(g, hp.x + .14, hp.y, hp.z, 1.15, 0xFFF3D0, .1, .95, true);
@@ -528,6 +555,8 @@ function buildCoach(type) {
       const lm = orient(add(g, new THREE.CircleGeometry(.05, 18), mk, 0, 0, 0, null, { noShadow: true }), surf, .245, zr, .02, 0);
       markerRefs.glows.push(glowAt(g, lm.position.x + .07, lm.position.y, lm.position.z, .5, 0xFFFFFF, 0, .8));
     });
+    const nlg = mkDecal(560, 120, (c, w, h) => { c.textBaseline = 'middle'; c.fillStyle = '#FFFFFF'; c.font = `700 ${h * .55}px ${HI}`; c.fillText('वन्दे भारत', 10, h * .4); const tw = c.measureText('वन्दे भारत').width; c.lineWidth = h * .06; c.lineCap = 'round'; c.strokeStyle = '#FFFFFF'; c.beginPath(); c.moveTo(8, h * .8); c.quadraticCurveTo(tw * .6, h * 1.02, tw + 10, h * .5); c.stroke(); c.font = `700 ${h * .2}px Inter, Arial, sans-serif`; try { c.letterSpacing = (h * .05) + 'px'; } catch (e) { } c.fillText('EXPRESS', tw * .38, h * .86); });
+    SIDES.forEach(sg => orient(add(parts.find(q => q.id === 'nose').g, new THREE.PlaneGeometry(1.3, .28), decalMat(nlg), 0, 0, 0, null, { noShadow: true }), (t, r) => nSide(t, r, sg), .3, -.38, .016, -Math.PI / 2));
     g = newPart('cab_door', [0, 3.4, 1.4]); const cdB = newPart('cab_door', [0, 3.4, -1.4]);
     [[g, 1], [cdB, -1]].forEach(([gr, s]) => {
       add(gr, new THREE.BoxGeometry(1.0, 2.04, .04), std(0x1C2530, .6, .5), 7.3, 2.34, s * 1.6);
@@ -535,13 +564,21 @@ function buildCoach(type) {
       add(gr, new THREE.BoxGeometry(.5, .5, .055), M.glass, 7.15, 2.95, s * 1.63, null, { noShadow: true });
       add(gr, new THREE.BoxGeometry(.04, .2, .06), M.steel, 7.72, 2.3, s * 1.64); add(gr, new THREE.CylinderGeometry(.018, .018, 1.1, 8), M.steel, 7.9, 1.95, s * 1.68);
       add(gr, new THREE.BoxGeometry(.8, .05, .22), std(0x6C757F, .7, .45), 7.3, 1.3, s * 1.7);
+      add(gr, new THREE.CylinderGeometry(.016, .016, 1.1, 8), M.steel, 6.85, 2.0, s * 1.68);
+      [.98, 1.14].forEach(y => add(gr, new THREE.BoxGeometry(.5, .025, .18), M.steel, 7.3, y, s * 1.73));
     });
     g = newPart('front_coupler', [2.6, -0.9, 0]);                                    // sits inside the nose cone
-    add(g, new THREE.CylinderGeometry(.09, .09, 1.7, 16), std(0x6E7680, .8, .35), 11.2, .96, 0, [0, 0, Math.PI / 2]);
-    add(g, new THREE.BoxGeometry(.4, .3, .4), dk(0x3B4048, .7, .4), 11.95, .96, 0); add(g, new THREE.CylinderGeometry(.13, .13, .12, 20), dk(0x20252B, .6, .5), 12.15, .96, 0, [0, 0, Math.PI / 2]);
+    add(g, new THREE.CylinderGeometry(.09, .09, 1.4, 18), std(0x6E7680, .8, .35), 11.0, .96, 0, [0, 0, Math.PI / 2]);
+    add(g, rbox(.5, .36, .46, .05), dk(0x3B4048, .7, .4), 11.72, .96, 0);                                                         // coupler head body
+    add(g, new THREE.CylinderGeometry(.075, .17, .3, 22), dk(0x2A3038, .7, .4), 11.98, .96, 0, [0, 0, -Math.PI / 2]);              // centring cone, tip forward
+    [[.12, 0xC4302B], [-.12, 0xE9C84A]].forEach(([dy, col]) => add(g, new THREE.CylinderGeometry(.028, .028, .08, 10), std(col, .4, .5), 11.9, .96 + dy, .2, [0, 0, Math.PI / 2]));
+    add(g, new THREE.BoxGeometry(.12, .1, .2), dk(0x20252B, .5, .5), 11.88, .78, 0);                                              // electrical contact head
+    add(g, new THREE.CircleGeometry(.23, 30), NM.dark, 12.203, .96, 0, [0, Math.PI / 2, 0], { noShadow: true });                 // opening in the nose
+    add(g, new THREE.CircleGeometry(.15, 30), dk(0x59626C, .7, .4), 12.206, .96, 0, [0, Math.PI / 2, 0], { noShadow: true });
+    add(g, new THREE.CircleGeometry(.055, 20), dk(0x15181C, .5, .5), 12.208, .96, 0, [0, Math.PI / 2, 0], { noShadow: true });
     g = newPart('deflector', [1.4, -1.4, 0]);                                         // white cattle-guard apron with blue cheeks, as in the photographs
-    add(g, new THREE.BoxGeometry(1.15, .2, 1.75), NM.white, 11.75, .43, 0, [0, 0, -.2]);
-    SIDES.forEach(s => add(g, new THREE.BoxGeometry(1.15, .26, .08), NM.blue, 11.7, .5, s * .86, [0, s * .12, -.2]));
+    add(g, new THREE.BoxGeometry(1.4, .2, 1.8), NM.white, 11.95, .43, 0, [0, 0, -.2]);
+    SIDES.forEach(s => add(g, new THREE.BoxGeometry(1.4, .26, .08), NM.blue, 11.9, .5, s * .88, [0, s * .12, -.2]));
     g = newPart('horn', [0, 6.0, 0]);
     [-.14, .14].forEach(z => add(g, new THREE.CylinderGeometry(.08, .03, .4, 14), std(0xB9BEC4, .8, .35), 8.4, 4.1, z, [0, 0, Math.PI / 2 - .2]));
     const lF = newPart('led_board', [1.0, 4.0, 0]);
@@ -704,12 +741,20 @@ function buildCoach(type) {
     g = eq('water_tank', V); add(g, rbox(2.2, .5, 1.05, .1), std(0xAEB6BF, .85, .35), 3.85, .72, 0); cyl(g, .05, .1, dk(0x20252B), 3.3, .99, .2);
     g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [.9, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
     g = eq('reservoir', V); [1.7, 2.2].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+    g = eq('converter_cooler', V);
+    add(g, rbox(2.2, .42, .32, .04), std(0x5B6676, .55, .45), -2.6, .74, -.98); for (let i = 0; i < 14; i++) add(g, new THREE.BoxGeometry(.02, .36, .3), std(0x3B4452, .6, .5), -3.55 + i * .15, .74, -.98);
+    cyl(g, .1, .3, std(0x2B6A68, .5, .5), -1.2, .74, -.98, [0, 0, Math.PI / 2]); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-1.5, .78, -.98), new V3(-1.3, .9, -.8), new V3(-1.0, .8, -.62)]), 12, .025, 8, false), M.rubber, 0, 0, 0);
   }
   if (isT) {
     g = eq('transformer', V);
     add(g, rbox(3.4, .62, 1.5, .05), std(0x4A5A4E, .5, .5), -2.4, .66, 0); add(g, rbox(3.1, .05, 1.3, .03), std(0x657A6B, .5, .5), -2.4, .985, 0);
     for (let i = 0; i < 14; i++) add(g, new THREE.BoxGeometry(.035, .5, .26), std(0x3B483F, .6, .5), -3.85 + i * .22, .66, .88);
     [-3.0, -1.8].forEach(x => { cyl(g, .05, .22, std(0xC7B79A, .1, .4), x, 1.06, 0); cyl(g, .075, .03, std(0xC7B79A, .1, .4), x, 1.0, 0); });
+    g = eq('tx_conservator', V);
+    cyl(g, .16, 2.3, std(0x4A5A4E, .5, .5), -2.4, .76, .98, [0, 0, Math.PI / 2]); add(g, rbox(.16, .16, .18, .03), std(0xC4B27A, .3, .5), -1.5, .82, .84); cyl(g, .035, .22, std(0x20252B, .5, .5), -1.5, .9, .92, [Math.PI / 2, 0, 0]);
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-1.5, .8, .78), new V3(-1.5, .9, .84)]), 6, .03, 8, false), M.rubber, 0, 0, 0); cyl(g, .035, .06, std(0xE9ECEF, .1, .5), -3.2, .93, 1.08);
+    g = eq('tx_cooler', V);
+    for (let i = 0; i < 12; i++) add(g, new THREE.BoxGeometry(.03, .5, .32), std(0x4A5A4E, .5, .5), -3.6 + i * .17, .72, -.98); cyl(g, .09, .26, std(0x2B6A68, .5, .5), -1.4, .72, -.98, [0, 0, Math.PI / 2]);
     g = eq('acu', V);
     add(g, rbox(2.4, .55, 1.3, .05), std(0x5B6676, .55, .45), 1.7, .70, 0); for (let i = 0; i < 3; i++) { const f = add(g, new THREE.CircleGeometry(.18, 24), dk(0x1B2027, .4, .6), .95 + i * .75, .70, .66); }
     add(g, new THREE.BoxGeometry(2.2, .05, 1.1), std(0x7B8797, .55, .45), 1.7, .985, 0);
@@ -742,41 +787,65 @@ function buildCoach(type) {
     const root = new THREE.Group(); root.position.x = bx; coachGroup.add(root);
     const res = buildBogie(root, { trailer: !isM });
     res.comps.forEach(c => parts.push({ g: c.g, vec: new V3(c.vec[0], c.vec[1] - 2.55, c.vec[2]), layer: 5, id: c.id, bogieRoot: root }));
-    res.spin.forEach(s => spinners.push(s));
+    res.spin.forEach(s => { s.obj.userData.spin = true; spinners.push(s); });
   });
   redrawDecals();
+  oheParts.forEach(r => parts.push(r)); ohePicks.forEach(m => picks.push(m));
   scene.updateMatrixWorld(true);
   parts.forEach(p => { p.center = new THREE.Box3().setFromObject(p.g).getCenter(new V3()); });
 }
 
 function buildTrack() {
   trackGroup = new THREE.Group(); scene.add(trackGroup);
-  const gravel = tex(256, 256, (c, w, h) => { c.fillStyle = '#8B8C8C'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 90 + Math.random() * 110 | 0; c.fillStyle = `rgb(${v},${v},${v - 4})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.4, 0, TAU); c.fill(); } }, [60, 3]);
+  const gravel = tex(256, 256, (c, w, h) => { c.fillStyle = '#8B8C8C'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 90 + Math.random() * 110 | 0; c.fillStyle = `rgb(${v},${v},${v - 4})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.4, 0, TAU); c.fill(); } }, [200, 3]);
   gravelTex = gravel;
-  const bal = new THREE.Mesh(new THREE.BoxGeometry(120, .5, 4.4), new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 }));
+  const bal = new THREE.Mesh(new THREE.BoxGeometry(400, .5, 4.4), new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 }));
   bal.position.y = -.55; bal.receiveShadow = true; trackGroup.add(bal);
   const rm = std(0x8A9099, .9, .4);
   [-.838, .838].forEach(z => {
-    [[.04, .07, -.02], [.1, .02, -.09], [.025, .15, -.1595]].forEach(([h, w, y]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(120, h, w), rm); m.position.set(0, y, z); m.castShadow = true; m.receiveShadow = true; trackGroup.add(m); });
+    [[.04, .07, -.02], [.1, .02, -.09], [.025, .15, -.1595]].forEach(([h, w, y]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(400, h, w), rm); m.position.set(0, y, z); m.castShadow = true; m.receiveShadow = true; trackGroup.add(m); });
   });
-  const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, .2, 2.6), std(0x7C7F83, .1, .9), 200);
-  const mm = new THREE.Matrix4(); for (let i = 0; i < 200; i++) { mm.makeTranslation(-60 + i * .6, -.27, 0); sl.setMatrixAt(i, mm); } sl.receiveShadow = true; sl.castShadow = true; trackGroup.add(sl); sleepers = sl;
+  const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, .2, 2.6), std(0x7C7F83, .1, .9), 667);
+  const mm = new THREE.Matrix4(); for (let i = 0; i < 667; i++) { mm.makeTranslation(-200 + i * .6, -.27, 0); sl.setMatrixAt(i, mm); } sl.receiveShadow = true; sl.castShadow = true; trackGroup.add(sl); sleepers = sl;
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(160, 40), new THREE.ShadowMaterial({ opacity: .22 })); sh.rotation.x = -Math.PI / 2; sh.position.y = -.81; sh.receiveShadow = true; trackGroup.add(sh);
-  groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshStandardMaterial({ color: C(0x0A0E14), roughness: 1, metalness: 0 }));
+  groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: C(0x0A0E14), roughness: 1, metalness: 0 }));
   groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -.84; groundMesh.receiveShadow = true; groundMesh.visible = false; trackGroup.add(groundMesh);
   const mastM = std(0x6E7680, .6, .5);                                   // trackside scenery that scrolls past when the train runs
-  [15, 45, 75, 105].forEach(b => { const o = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .15, 8.4, 10), mastM); m.position.set(0, 3.6, -3.1); const a = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 3.2), mastM); a.position.set(0, 7.2, -1.55); m.castShadow = a.castShadow = true; o.add(m, a); trackGroup.add(o); scen.push({ o, base: b }); });
-  [30, 90].forEach((b, k) => { const o = new THREE.Group(), col = k ? 0xFF3B30 : 0x2ECC71; const pole = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3.4, 8), mastM); pole.position.set(0, 1.0, 3.5); const head = new THREE.Mesh(new THREE.BoxGeometry(.3, .8, .2), std(0x15181C, .3, .6)); head.position.set(0, 2.9, 3.5);
+  buildOHE();
+  [30, 130, 230, 330].forEach((b, k) => { const o = new THREE.Group(), col = k % 2 ? 0xFF3B30 : 0x2ECC71; const pole = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3.4, 8), mastM); pole.position.set(0, 1.0, 3.5); const head = new THREE.Mesh(new THREE.BoxGeometry(.3, .8, .2), std(0x15181C, .3, .6)); head.position.set(0, 2.9, 3.5);
     const lens = new THREE.Mesh(new THREE.CircleGeometry(.1, 16), new THREE.MeshBasicMaterial({ color: C(col) })); lens.position.set(0, 3.0, 3.4); lens.rotation.y = Math.PI; o.add(pole, head, lens);
     const gl = glowAt(o, 0, 3.0, 3.3, 1.2, col, .3, 1, false, scenGlows); gl.m.opacity = .3; trackGroup.add(o); scen.push({ o, base: b }); });
-  [0, 60].forEach(b => { const o = new THREE.Group(), km = new THREE.Mesh(new THREE.BoxGeometry(.14, .6, .34), std(0xE9ECEF, .1, .7)); km.position.set(0, 0, 3.2); km.castShadow = true; o.add(km); trackGroup.add(o); scen.push({ o, base: b }); });
+  [0, 100, 200, 300].forEach(b => { const o = new THREE.Group(), km = new THREE.Mesh(new THREE.BoxGeometry(.14, .6, .34), std(0xE9ECEF, .1, .7)); km.position.set(0, 0, 3.2); km.castShadow = true; o.add(km); trackGroup.add(o); scen.push({ o, base: b }); });
   stepScenery();
 }
+function buildOHE() {                                                      // overhead line: ten 40 m spans, each a mast, cantilever, contact and messenger wires, droppers and return wire
+  oheRoot = new THREE.Group(); scene.add(oheRoot);
+  const p0 = parts.length, k0 = picks.length, NS = { noShadow: true };
+  const steel = std(0x6E7680, .6, .5), cop = new THREE.MeshStandardMaterial({ color: C(0xB87333), metalness: .9, roughness: .4 }), ins = new THREE.MeshStandardMaterial({ color: C(0x9A5B2E), metalness: .1, roughness: .35 }), conc = std(0x8D9096, 0, .9), wire = std(0x8D959E, .8, .5);
+  const rod = (g, a, b, r, m, o) => { const d = b.clone().sub(a), mesh = addMesh(g, new THREE.CylinderGeometry(r, r, d.length(), 8), m, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, null, o); mesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize()); return mesh; };
+  for (let k = 0; k < 10; k++) {
+    const u = new THREE.Group(); oheRoot.add(u); scen.push({ o: u, base: k * 40 });
+    const st0 = k % 2 ? -.2 : .2, st1 = -st0, zc = x => st0 + (st1 - st0) * x / 40, my = x => 6.95 - 2 * (x / 40) * (1 - x / 40);
+    let g = newPart('ohe_mast', [0, 0, 0], u);
+    addMesh(g, new THREE.CylinderGeometry(.1, .14, 8.4, 10), steel, 0, 3.6, -3.1); addMesh(g, new THREE.BoxGeometry(.7, .6, .7), conc, 0, -.55, -3.1); addMesh(g, new THREE.BoxGeometry(.3, .04, .3), steel, 0, -.22, -3.1);
+    g = newPart('ohe_cantilever', [0, 0, 0], u);
+    rod(g, new V3(0, 7.2, -3.1), new V3(0, 7.2, -.2), .04, steel); rod(g, new V3(0, 6.3, -3.1), new V3(0, 7.15, -1.6), .03, steel);
+    addMesh(g, new THREE.CylinderGeometry(.07, .07, .5, 10), ins, 0, 6.95, -.35); for (let i = 0; i < 3; i++) addMesh(g, new THREE.CylinderGeometry(.11, .11, .012, 12), ins, 0, 6.85 + i * .1, -.35);
+    rod(g, new V3(0, 5.95, -3.1), new V3(0, 5.62, zc(0)), .028, steel); addMesh(g, new THREE.CylinderGeometry(.06, .06, .3, 10), ins, 0, 5.98, -2.8, [Math.PI / 2, 0, 0]);
+    g = newPart('ohe_catenary', [0, 0, 0], u);
+    const pts = []; for (let i = 0; i <= 8; i++) { const x = i * 5; pts.push(new V3(x, my(x), zc(x))); }
+    addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .012, 6, false), wire, 0, 0, 0, null, NS);
+    g = newPart('ohe_contact', [0, 0, 0], u); rod(g, new V3(0, 5.58, zc(0)), new V3(40, 5.58, zc(40)), .013, cop, NS);
+    g = newPart('ohe_dropper', [0, 0, 0], u); for (let x = 5; x <= 35; x += 5) rod(g, new V3(x, 5.58, zc(x)), new V3(x, my(x), zc(x)), .005, wire, NS);
+    g = newPart('ohe_return', [0, 0, 0], u); rod(g, new V3(0, 8.0, -3.4), new V3(40, 8.0, -3.4), .015, steel, NS); addMesh(g, new THREE.CylinderGeometry(.04, .04, .25, 8), ins, 0, 7.92, -3.25); rod(g, new V3(0, 7.8, -3.1), new V3(0, 7.95, -3.3), .02, steel, NS);
+  }
+  oheParts = parts.splice(p0); ohePicks = picks.splice(k0);
+}
 function stepScenery() {
-  const L = 120;
-  if (sleepers) { const mm = new THREE.Matrix4(); for (let i = 0; i < 200; i++) { mm.makeTranslation((((i * .6 - state.runX) % L) + L) % L - 60, -.27, 0); sleepers.setMatrixAt(i, mm); } sleepers.instanceMatrix.needsUpdate = true; }
+  const L = 400;
+  if (sleepers) { const mm = new THREE.Matrix4(); for (let i = 0; i < 667; i++) { mm.makeTranslation((((i * .6 - state.runX) % L) + L) % L - 200, -.27, 0); sleepers.setMatrixAt(i, mm); } sleepers.instanceMatrix.needsUpdate = true; }
   if (gravelTex) gravelTex.offset.x = (state.runX / 2) % 1;
-  scen.forEach(c => { c.o.position.x = (((c.base - state.runX) % L) + L) % L - 60; });
+  scen.forEach(c => { c.o.position.x = (((c.base - state.runX) % L) + L) % L - 200; });
 }
 
 /* ───────────────────────── materials per mode / selection ───────────────────────── */
@@ -816,6 +885,90 @@ function setMode(mode) {
   applyMaterials();
 }
 
+/* ───────────────────────── the whole train (run mode): 16 coaches in SSB formation, cloned from one build of each type ───────────────────────── */
+let consist = null, consistInfo = [], poolLights = [], lodNose = null, consistSig = '';
+const PITCH = 24.1;                                                // coach spacing: the two half-couplers meet at the joint
+function cloneTemplate(root) {
+  const src = []; root.traverse(o => src.push(o));
+  const saved = src.map(o => { const m = o.userData.m0; if (m) delete o.userData.m0; return m; });       // Object3D.clone would JSON-copy the material held here
+  const c = root.clone(true), dst = []; c.traverse(o => dst.push(o));
+  src.forEach((o, i) => { if (saved[i]) { o.userData.m0 = saved[i]; dst[i].userData.m0 = saved[i]; } });
+  return { c, map: new Map(src.map((o, i) => [o, dst[i]])) };
+}
+function makeLOD(T) {                                              // a few boxes stand in for coaches far from the camera
+  const g = new THREE.Group(), isD = T === 'DTC', L = isD ? NOSE.x0 + 11.55 : 23.1, cx = isD ? (NOSE.x0 - 11.55) / 2 : 0;
+  const bx = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  bx(L, 2.45, 3.2, M.white, cx, 2.32, 0); bx(L, .26, 3.24, M.blue, cx, 1.2, 0); bx(L, .13, 3.24, M.blue, cx, 3.52, 0); bx(L, .25, 2.8, M.roof, cx, 3.72, 0);
+  [1, -1].forEach(s => bx(L - 3, .9, .02, M.rubber, cx, 2.5, s * 1.615));
+  bx(22, .45, 2.6, M.dark, 0, 1.0, 0); [-7.45, 7.45].forEach(x => bx(3.4, .8, 2.3, M.dark, x, .48, 0));
+  if (isD) {
+    if (!lodNose) lodNose = { w: loft(nP, 28, 60, 0, 1, -Math.PI / 2, Math.PI * 1.5), b: [1, -1].map(sg => loft((t, p) => nSide(t, -1 + (fBL(t) + 1) * p, sg), 30, 30, 0, 1, 0, 1, 1.009)) };
+    g.add(new THREE.Mesh(lodNose.w, NM.white)); lodNose.b.forEach(b => g.add(new THREE.Mesh(b, NM.blue)));
+  }
+  return g;
+}
+function buildConsist() {
+  const keep = { type: state.type, variant: state.variant }, main = coachGroup, tpl = {}, allLamps = [];
+  try {
+    ['DTC', 'MC', 'TC', 'NDTC'].forEach(T => {
+      const holder = new THREE.Group(); coachGroup = holder; state.type = T; state.variant = 'cc';
+      clearCoach(); buildCoach(T);
+      tpl[T] = { root: holder, parts: parts.slice(), picks: picks.slice(), lights: lights.slice(), glows: glows.slice(), decals: decals.slice(), mk: { mats: markerRefs.mats.slice(), glows: markerRefs.glows.slice() }, flash: flashRefs.slice() };
+      allLamps.push(...lamps);
+    });
+  } finally { coachGroup = main; state.type = keep.type; state.variant = keep.variant; pan = null; seatParts = {}; }
+  consist = new THREE.Group(); scene.add(consist);
+  parts.length = 0; picks.length = 0; spinners.length = 0; fans.length = 0; lights.length = 0; glows.length = 0; decals.length = 0; lamps.length = 0; flashRefs.length = 0; markerRefs.mats.length = 0; markerRefs.glows.length = 0;
+  lamps.push(...allLamps); consistInfo = [];
+  FORMATION.forEach((T, i) => {
+    const t = tpl[T], rot = i >= 12, { c, map } = cloneTemplate(t.root), info = { i, T, root: c, picks: [], lod: makeLOD(T) };
+    c.position.x = info.lod.position.x = -i * PITCH; if (rot) c.rotation.y = info.lod.rotation.y = Math.PI;        // the rear Basic Unit is the mirror image
+    consist.add(c, info.lod);
+    t.parts.forEach(q => { if (q.id.startsWith('ohe_')) return; const cx = q.center ? q.center.clone() : new V3(); if (rot) { cx.x = -cx.x; cx.z = -cx.z; } cx.x += c.position.x; parts.push({ g: map.get(q.g), vec: q.vec, layer: q.layer, id: q.id, center: cx, hide: q.hide, coach: i }); });
+    t.picks.forEach(m => { if (m.userData.comp && m.userData.comp.startsWith('ohe_')) return; const cm = map.get(m); if (cm) info.picks.push(cm); });
+    c.traverse(o => { if (o.userData.spin) spinners.push({ obj: o }); if (o.userData.fan) fans.push(o); });
+    t.lights.forEach(x => { const cl = map.get(x.l); if (!cl) return; if (x.l.isSpotLight && i === 0) { cl.target = map.get(x.l.target) || cl.target; lights.push({ l: cl, base: x.base, day: x.day, head: true }); } else if (cl.parent) cl.parent.remove(cl); });   // headlights only on the leading cab; saloon lights come from a moving pool
+    t.glows.forEach(x => {
+      const co = map.get(x.o); if (!co) return;
+      if (t.mk.glows.includes(x)) {                                // marker lamps: white at the front, red at the rear
+        if (i === 0) { const e = { m: x.m, o: co, d: x.d, n: x.n, head: false }; glows.push(e); markerRefs.glows.push(e); }
+        else if (i === 15) { const m2 = x.m.clone(); m2.color.copy(C(0xFF2A1F)); co.material = m2; glows.push({ m: m2, o: co, d: 0, n: .8, head: false }); }
+        else if (co.parent) co.parent.remove(co);
+        return;
+      }
+      if (x.head) { if (i === 0) glows.push({ m: x.m, o: co, d: x.d, n: x.n, head: true }); else if (co.parent) co.parent.remove(co); return; }
+      glows.push({ m: x.m, o: co, d: x.d, n: x.n, head: false });
+    });
+    t.flash.forEach(x => { const co = map.get(x.o); if (!co) return; if (i === 0) flashRefs.push({ m: x.m, o: co }); else if (co.parent) co.parent.remove(co); });
+    if (i === 0) markerRefs.mats.push(...t.mk.mats);
+    if (i === 15) c.traverse(o => { if (o.isMesh && t.mk.mats.includes(o.material)) { const m2 = new THREE.MeshBasicMaterial({ color: C(0xFF2A1F) }); o.material = m2; lamps.push({ m: m2, on: C(0xFF2A1F), off: LAMP_OFF }); } });
+    const dm = new Map();                                          // every coach gets its own number boards
+    c.traverse(o => {
+      if (!o.isMesh || !o.material || !o.material.map) return; const d = t.decals.find(q => q.tex === o.material.map); if (!d) return;
+      let nd = dm.get(d); if (!nd) { const pos = i + 1; nd = mkDecal(d.cv.width, d.cv.height, (c2, w, h) => { const sp = state.pos, st = state.type, sv = state.variant; state.pos = pos; state.type = T; state.variant = 'cc'; try { d.draw(c2, w, h); } finally { state.pos = sp; state.type = st; state.variant = sv; } }); dm.set(d, nd); }
+      o.material = o.material.clone(); o.material.map = nd.tex;
+    });
+    consistInfo.push(info);
+  });
+  redrawDecals();
+  poolLights = []; for (let k = 0; k < 5; k++) { const pl = new THREE.PointLight(0xFFEBD0, 0, 16, 1.4); scene.add(pl); poolLights.push(pl); lights.push({ l: pl, base: 1.0, day: .45 }); }
+  oheParts.forEach(r => parts.push(r));
+  consist.position.x = (state.pos - 1) * PITCH; edgesBuilt = false; main.visible = false; consistSig = ''; updateConsist(0);
+}
+function updateConsist(dt) {
+  if (!consist) return;
+  const tx = (state.pos - 1) * PITCH; consist.position.x = dt ? consist.position.x + (tx - consist.position.x) * (1 - Math.exp(-3 * dt)) : tx;
+  let sig = '';
+  consistInfo.forEach(f => { const full = Math.abs(consist.position.x + f.root.position.x - cam.tgt.x) < 34; f.root.visible = full; f.lod.visible = !full; if (full) sig += f.i + ','; });
+  if (sig !== consistSig) { consistSig = sig; picks.length = 0; consistInfo.forEach(f => { if (f.root.visible) f.picks.forEach(m => picks.push(m)); }); ohePicks.forEach(m => picks.push(m)); applyMaterials(); }
+  poolLights.forEach((pl, k) => pl.position.set(cam.tgt.x + (k - 2) * 14, 3.1, 0));
+}
+function destroyConsist() {
+  if (!consist) return;
+  scene.remove(consist); consist.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  poolLights.forEach(pl => scene.remove(pl)); poolLights = []; consist = null; consistInfo = [];
+}
+
 /* ───────────────────────── lights, night scene, run mode ───────────────────────── */
 function applyLights() {
   const on = state.lights, lead = state.lead;
@@ -835,7 +988,7 @@ function applyScene() {
   scene.traverse(o => { if (o.material && !o.isSprite) (Array.isArray(o.material) ? o.material : [o.material]).forEach(setEnv); });
   derived.forEach(setEnv);
   const fogOn = n || state.run, wasFog = !!scene.fog;
-  scene.fog = fogOn ? new THREE.Fog(n ? 0x070D18 : 0xDDE5F0, 70, 200) : null;
+  scene.fog = fogOn ? new THREE.Fog(n ? 0x070D18 : 0xDDE5F0, 150, 700) : null;
   if (groundMesh) { groundMesh.visible = fogOn; groundMesh.material.color.copy(C(n ? 0x0A0E14 : 0xA3AAA0)); }
   applyLights();
 }
@@ -851,14 +1004,24 @@ function setScene(night) {
   applyScene();
 }
 function setRun(on) {
-  if (on === state.run) return;
-  if (on && state.ga) $('btnGA').click();
-  if (on) state.exBefore = state.target;
-  state.run = on; document.body.classList.toggle('running', on); $('btnRun').classList.toggle('on', on);
-  $('btnRun').innerHTML = on ? '&#9632; Stop train' : '&#9654; Run train (assembled view)';
-  if (on) { state.sim = true; $('tSim').checked = true; preset('assembled'); }
-  else { setExplode(state.exBefore); coachGroup.position.y = 0; coachGroup.rotation.z = 0; }
-  applyScene();
+  if (on === state.run || state.building) return;
+  const label = () => { $('btnRun').innerHTML = state.run ? '&#9632; Stop train' : '&#9654; Run train (assembled view)'; };
+  if (on) {
+    if (state.ga) $('btnGA').click();
+    state.building = true; $('btnRun').textContent = 'Building the 16-car train…';
+    setTimeout(() => {
+      try {
+        state.exBefore = state.target; state.run = true; buildConsist();
+        document.body.classList.add('running'); $('btnRun').classList.add('on'); state.sim = true; $('tSim').checked = true;
+        preset('assembled'); applyScene(); applyMaterials(); renderParts($('q').value || ''); select(state.sel);
+      } catch (e) { console.error(e); state.run = false; destroyConsist(); coachGroup.visible = true; setCoach(state.type, state.pos); }
+      state.building = false; label();
+    }, 40);
+  } else {
+    state.run = false; destroyConsist(); document.body.classList.remove('running'); $('btnRun').classList.remove('on'); label();
+    coachGroup.visible = true; coachGroup.position.y = 0; coachGroup.rotation.z = 0;
+    setCoach(state.type, state.pos); setExplode(state.exBefore); applyScene();
+  }
 }
 function toggleSide() { const c = document.body.classList.toggle('noside'); $('sideToggle').setAttribute('aria-label', c ? 'Show information panel' : 'Hide information panel'); }
 
@@ -875,7 +1038,7 @@ function attachOrbit(canvas, c, onHover, onClick) {
       else { c.tYaw -= dx * 0.006; c.tPitch = Math.max(-1.4, Math.min(1.5, c.tPitch + dy * 0.006)); }
     } else if (onHover) onHover(e);
   });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); c.tDist = Math.max(3, Math.min(70, c.tDist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); c.tDist = Math.max(3, Math.min(state.run && c === cam ? 320 : 70, c.tDist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
 }
 function stepCam(c, k) {
   c.yaw += (c.tYaw - c.yaw) * k; c.pitch += (c.tPitch - c.pitch) * k; c.dist += (c.tDist - c.dist) * k; c.tgt.lerp(c.tTgt, k);
@@ -915,7 +1078,7 @@ function select(id, scrollTab) {
     $('tab-inspect').innerHTML = `<div class="hd"><span class="tag">NOTHING SELECTED</span><div class="ttl">Click a part to explain it</div><div class="lyl">Click a part in the 3D view, a callout, or the Parts tab. Esc, or a click on empty space, clears the selection.</div></div>`;
     document.querySelectorAll('.pr').forEach(r => r.classList.remove('sel')); applyMaterials(); if (scrollTab) tab('inspect'); return;
   }
-  if (!COMP_MAP[id] || !onCoach(id, state.type)) id = DEFAULT_SEL[state.type];
+  if (!COMP_MAP[id] || (!state.run && !onCoach(id, state.type))) id = DEFAULT_SEL[state.type];
   state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][state.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][state.type];
   $('tab-inspect').innerHTML = `
     <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect &#10005;</button><span class="tag">${c.code}</span><span class="conf ${c.conf}" title="${CONF[c.conf].title}">${CONF[c.conf].label}</span>
@@ -1072,15 +1235,27 @@ function drawCallouts(w, h) {
   const cv = $('callouts'), dpr = Math.min(devicePixelRatio || 1, 2);
   if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-  if (!state.labels || state.ga) return;
+  if (!state.labels || state.ga || (state.run && cam.dist > 90)) return;
   const L = [], R = [];
   PINS[state.type].forEach(([id, label, side]) => {
-    const pt = parts.find(p => p.id === id && p.g.visible && state.vis[p.layer]); if (!pt) return;
-    tmp.copy(pt.center).addScaledVector(pt.vec, state.explode); if (pt.bogieRoot) { /* center already includes root offset */ }
+    const pt = parts.find(p => p.id === id && p.g.visible && state.vis[p.layer] && (p.coach === undefined || p.coach === state.pos - 1)); if (!pt) return;
+    tmp.copy(pt.center).addScaledVector(pt.vec, state.explode); if (pt.coach !== undefined && consist) tmp.x += consist.position.x; if (pt.bogieRoot) { /* center already includes root offset */ }
     tmp.project(camera); if (tmp.z > 1) return;
     const it = { id, label, sx: (tmp.x * .5 + .5) * w, sy: (-tmp.y * .5 + .5) * h };
     (it.sx < w / 2 ? L : R).push(it);
   });
+  if (!state.guides) {                                   // no guide lines: small tags sit on the parts themselves
+    c.font = '600 10.5px Inter, sans-serif'; const placed = [];
+    L.concat(R).sort((a, b) => a.sy - b.sy).forEach(it => {
+      const act = it.id === state.sel || it.id === state.hov, tw = c.measureText(it.label).width + 14; let bx = Math.max(8, Math.min(w - tw - 8, it.sx - tw / 2)), by = it.sy - 12, n = 0;
+      while (n++ < 16 && placed.some(r => bx < r.x + r.w + 3 && bx + tw + 3 > r.x && Math.abs(by - r.y) < 22)) by += 22;
+      placed.push({ x: bx, y: by, w: tw });
+      c.fillStyle = act ? '#FF6A00' : (state.dark ? 'rgba(16,28,48,.9)' : 'rgba(255,255,255,.9)'); c.strokeStyle = act ? '#FF6A00' : (state.dark ? '#2C456E' : '#C8D4E8');
+      c.beginPath(); c.roundRect ? c.roundRect(bx, by - 10, tw, 20, 3) : c.rect(bx, by - 10, tw, 20); c.fill(); c.stroke();
+      c.fillStyle = act ? '#fff' : (state.dark ? '#E6EEFB' : '#0B1A2E'); c.fillText(it.label, bx + 7, by + 3.6);
+    });
+    return;
+  }
   const lay = a => { a.sort((p, q) => p.sy - q.sy); let cur = 24; a.forEach(it => { it.ly = Math.max(cur, Math.min(h - 70, it.sy)); cur = it.ly + 24; }); };
   lay(L); lay(R); c.font = '600 10.5px Inter, sans-serif';
   const col = (a, left) => a.forEach(it => {
@@ -1207,10 +1382,10 @@ function frame(ts) {
     parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide && !(state.cut && (p.id === 'ceiling' || p.id === 'safety_roof')); p.g.position.set(p.vec.x * e, p.vec.y * e, p.vec.z * e); });
     trackGroup.position.y = -2.75 * e; trackGroup.visible = state.vis[5] && cam.pitch > -.1;
     if (pan) { const tk = state.panto ? 1 : 0; if (Math.abs(pan.k - tk) > .002) pan.set(pan.k + (tk - pan.k) * (1 - Math.exp(-3.5 * dt))); }
-    if (ohe) ohe.visible = state.explode < .12 && state.vis[1];
+    if (oheRoot) oheRoot.visible = state.explode < .12 || state.run;
     if (state.run) {
       state.runX += state.speed / 3.6 * dt; stepScenery(); const sw = Math.min(1, state.speed / 50);
-      coachGroup.position.y = Math.sin(state.t * 13) * .004 * sw; coachGroup.rotation.z = Math.sin(state.t * 6.1) * .0012 * sw;
+      const sg = consist || coachGroup; sg.position.y = Math.sin(state.t * 13) * .004 * sw; if (!consist) sg.rotation.z = Math.sin(state.t * 6.1) * .0012 * sw; updateConsist(dt);
     }
     if (state.sim || state.run) { const om = state.run ? state.speed / 3.6 / .476 : 6; spinners.forEach(s => s.obj.rotation.z -= dt * om); fans.forEach(f => f.rotation.y += dt * 14); }
     flashRefs.forEach(x => { const on = state.lights && state.lead && Math.sin(state.t * 7) > 0; x.m.opacity = on ? (state.night ? .9 : .3) : 0; x.o.visible = on; });
@@ -1240,6 +1415,7 @@ function frame(ts) {
 function setCoach(type, pos) {
   state.type = type; state.pos = pos || (FORMATION.indexOf(type) + 1);
   if (type !== 'MC' && type !== 'NDTC') state.variant = 'cc';
+  if (state.run) { renderParts($('q').value || ''); select(state.sel); updateCoachUI(); preset(state.preset); return; }          // the whole train is already built: just move the focus
   clearCoach(); buildCoach(type); state.hov = null;
   if (seatParts.ec) { seatParts.cc.hide = state.variant !== 'cc'; seatParts.ec.hide = state.variant !== 'ec'; }
   redrawDecals(); applyMaterials(); applyScene(); renderParts($('q').value || ''); select(state.sel); updateCoachUI(); preset(state.preset);
@@ -1298,6 +1474,7 @@ function init() {
   $('tEdges').onchange = e => { state.edges = e.target.checked; applyMaterials(); };
   $('tTheme').onchange = e => setDark(e.target.checked);
   document.querySelectorAll('#scene button').forEach(b => b.onclick = () => setScene(b.dataset.sc === 'night'));
+  $('tGuides').onchange = e => state.guides = e.target.checked;
   $('tLights').onchange = e => { state.lights = e.target.checked; applyLights(); };
   $('tLead').onchange = e => { state.lead = e.target.checked; applyLights(); };
   $('btnRun').onclick = () => setRun(!state.run);
@@ -1317,7 +1494,7 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .1, 250);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .3, 1800);
   scene.environment = makeEnv(renderer); key = addLights(scene, true);
   hemiL = scene.children.find(c => c.isHemisphereLight); fillL = scene.children.filter(c => c.isDirectionalLight)[1];
   coachGroup = new THREE.Group(); scene.add(coachGroup);
