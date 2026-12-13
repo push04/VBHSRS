@@ -79,3 +79,18 @@ a{color:var(--blue)}
 
 .form-t .cid{white-space:nowrap;font:500 10px var(--mono)}.form-t td{padding:3px 5px}
 .form select{font:500 12px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surf);color:var(--tx)}
+
+/* ── lights, night scene, run mode, collapsible info panel ── */
+#app{transition:grid-template-columns .2s}
+body.noside #app{grid-template-columns:1fr 0}body.noside #side{display:none}
+#rake{right:52px}
+#sideToggle{position:absolute;top:12px;right:12px;width:30px;height:30px;z-index:8;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 94%,transparent);color:var(--tx);border-radius:4px;font-size:13px;line-height:1;cursor:pointer;transition:transform .2s}
+#sideToggle:hover{border-color:var(--blue);color:var(--blue)}body.noside #sideToggle{transform:rotate(180deg)}
+#runctl{display:none}body.running #runctl{display:block}#runctl input{width:100%}
+#btnRun.on{background:#C2410C;border-color:#C2410C;color:#fff}
+#spd{display:none;position:absolute;top:52px;right:12px;z-index:6;text-align:right;font:600 11px var(--mono);color:var(--tx2);background:color-mix(in srgb,var(--surf) 92%,transparent);border:1px solid var(--line);border-radius:4px;padding:5px 10px;pointer-events:none}
+#spd b{font-size:22px;color:var(--tx);letter-spacing:.02em}#spd span{display:block;font:500 9px var(--sans);color:var(--tx3);margin-top:1px}
+body.running #spd{display:block}body.running #explode{opacity:.35;pointer-events:none}
+body.night{--stage:#02050B;--stage2:#0B1526}
+.desel{float:right;border:1px solid var(--line);background:var(--surf);color:var(--tx2);font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:3px;cursor:pointer;margin-left:8px}.desel:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:1000px){#sideToggle{display:none}}

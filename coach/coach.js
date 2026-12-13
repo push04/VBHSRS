@@ -12,7 +12,8 @@ const TAU = Math.PI * 2;
 /* ───────────────────────── state ───────────────────────── */
 const state = {
   explode: 0.8, target: 0.8, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false, type: 'DTC', pos: 1, zone: 'NR', base: 193472, trainNo: '22436', dest: 'NEW DELHI', panto: true, cut: false, preset: 'iso',
-  vis: { 1: true, 2: true, 3: true, 4: true, 5: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false
+  vis: { 1: true, 2: true, 3: true, 4: true, 5: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false,
+  run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
 };
 const mkCam = (yaw, pitch, dist, tx, ty, tz) => ({ yaw, pitch, dist, tgt: new V3(tx, ty, tz), tYaw: yaw, tPitch: pitch, tDist: dist, tTgt: new V3(tx, ty, tz) });
 const cam = mkCam(-0.62, 0.28, 50, -2.2, 2.2, 0);
@@ -97,6 +98,8 @@ const parts = [];            // {g, vec, layer, id, center}
 const picks = [];            // meshes that carry userData.comp
 const spinners = [];         // {obj, k}
 const fans = [];
+const lamps = [], lights = [], glows = [], scenGlows = [], flashRefs = [], markerRefs = { mats: [], glows: [] }, scen = [];
+let hemiL, fillL, groundMesh, sleepers, gravelTex;
 const seatSets = { cc: [], ec: [] };
 
 function addMesh(g, geo, mat, x = 0, y = 0, z = 0, rot, o = {}) {
@@ -136,6 +139,25 @@ function addLights(sc, shadows) {
   sc.add(k);
   const f = new THREE.DirectionalLight(0x9db8e6, 0.45); f.position.set(-18, 8, -14); sc.add(f);
   return k;
+}
+
+/* ───────────────────────── lamps, glows and beams (they switch with the Lights toggle and the Night scene) ───────────────────────── */
+const LAMP_ON = C(0xFFF6DC), LAMP_OFF = C(0x6E747B);
+const glowTex = tex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+const beamTex = tex(32, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,244,214,.9)'); g.addColorStop(.12, 'rgba(255,244,214,.42)'); g.addColorStop(1, 'rgba(255,244,214,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+function lampMat(on, off) { const m = new THREE.MeshBasicMaterial({ color: C(on) }); lamps.push({ m, on: C(on), off: C(off === undefined ? 0x3A3F46 : off) }); return m; }
+function glowAt(g, x, y, z, size, color, d, n, head, reg) {
+  const m = new THREE.SpriteMaterial({ map: glowTex, color: C(color), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(size, size, 1); g.add(sp);
+  const o = { m, o: sp, d, n, head: !!head }; (reg || glows).push(o); return o;
+}
+function headBeam(g, p, sg) {                                   // three nested cones give a soft-edged beam
+  const h = 42;
+  [[1.3, .2], [2.3, .16], [3.5, .12]].forEach(([r, n]) => {
+    const geo = new THREE.ConeGeometry(r, h, 24, 1, true); geo.translate(0, -h / 2, 0); geo.rotateZ(Math.PI / 2 - .045); geo.rotateY(-sg * .05);
+    const m = new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const mesh = new THREE.Mesh(geo, m); mesh.position.copy(p); mesh.renderOrder = 5; g.add(mesh); glows.push({ m, o: mesh, d: n * .12, n, head: true });
+  });
 }
 
 /* ───────────────────────── bogie (shared by main scene and the lab) ───────────────────────── */
@@ -233,6 +255,8 @@ function buildBogie(root, o) {
   });
   g = comp('earthing', [0, -0.5, 0.6]);
   AX.forEach(ax => { put(g, rbox(.16, .16, .14, .03), mat(0x3A3F46, .5, .5), ax, Y, 1.0); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax, Y + .08, 1.0), new V3(ax - .1, Y + .3, .9), new V3(ax - .1, .8, .72)]), 14, .012, 6, false), M.rubber, 0, 0, 0); });
+  g = comp('speed_sensor', [0, -0.5, -0.6]);
+  AX.forEach(ax => { put(g, new THREE.CylinderGeometry(.045, .045, .12, 12), mat(0x3A3F46, .5, .5), ax, Y, -1.0, [Math.PI / 2, 0, 0]); put(g, new THREE.CylinderGeometry(.03, .03, .04, 10), mat(0x2B6A68, .4, .5), ax, Y, -1.07, [Math.PI / 2, 0, 0]); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(ax, Y + .05, -1.07), new V3(ax + .1, Y + .3, -.95), new V3(ax + .1, .8, -.72)]), 14, .01, 6, false), M.rubber, 0, 0, 0); });
   // 5.3 motors + 5.4 gear drives (point-symmetric diagonal layout) - motor bogies only
   const gm = comp('motor', [0, 0.3, 0]), gg = comp('gearbox', [0, 0.1, 0]);
   if (o.trailer) { root.remove(gm, gg); comps.splice(comps.findIndex(c => c.id === 'motor'), 2); }
@@ -323,7 +347,7 @@ function irDraw(c, w, h) { c.fillStyle = inkCol(); c.textBaseline = 'middle'; tr
 /* ───────────────────────── main coach ───────────────────────── */
 let coachGroup, ohe = null, pan = null, seatParts = {};
 function clearCoach() {
-  parts.length = 0; picks.length = 0; spinners.length = 0; fans.length = 0; decals.length = 0; ohe = null; pan = null; seatParts = {}; edgesBuilt = false;
+  parts.length = 0; picks.length = 0; spinners.length = 0; fans.length = 0; decals.length = 0; lamps.length = 0; lights.length = 0; glows.length = 0; flashRefs.length = 0; markerRefs.mats.length = 0; markerRefs.glows.length = 0; ohe = null; pan = null; seatParts = {}; edgesBuilt = false;
   while (coachGroup.children.length) { const o = coachGroup.children[coachGroup.children.length - 1]; coachGroup.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
 }
 function buildCoach(type) {
@@ -337,8 +361,11 @@ function buildCoach(type) {
   g = newPart('roof_skin', [0, 5.0, 0]);
   if (isT) { add(g, exX(roofShape(.46), -11.55, 7.65), M.roof); add(g, exX(roofShape(.46), 3.9, 7.65), M.roof); [[-11.4, -3.95], [3.95, 11.4]].forEach(([a, b]) => SIDES.forEach(s => add(g, new THREE.BoxGeometry(b - a, .03, .035), M.steel, (a + b) / 2, 3.625, s * 1.375))); }
   else { add(g, exX(roofShape(.46), -11.55, XF + 11.55), M.roof); SIDES.forEach(s => add(g, new THREE.BoxGeometry(XF + 11.2, .03, .035), M.steel, (XF - 11.4) / 2 - .0, 3.625, s * 1.375)); }
+  g = newPart('antenna', [0, 6.6, 0]);
   add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), -6.2, 4.11, 0, [0, Math.PI / 4, 0]);     // GPS / Wi-Fi fin
   add(g, new THREE.SphereGeometry(.09, 12, 8, 0, TAU, 0, Math.PI / 2), dk(0xD6DADF, .3, .4), -5.6, 4.06, .3);
+  add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), -4.9, 4.11, -.35, [0, -Math.PI / 5, 0]);
+  add(g, new THREE.CylinderGeometry(.008, .012, .38, 8), dk(0x20252B, .4, .5), -5.2, 4.2, -.45);
   g = newPart('roof_frame', [0, 4.2, 0]);
   for (let x = -10.8; x <= Math.min(10.81, XF - .5); x += 1.8) if (!(isT && Math.abs(x) < 3.6)) add(g, new THREE.BoxGeometry(.08, .10, 2.7), std(0x7C8793, .7, .5), x, 3.58, 0);
   g = newPart('rmpu', [0, 6.4, 0]); const rx = isD ? 3.3 : 10.1;
@@ -391,7 +418,7 @@ function buildCoach(type) {
     const wire = (len, r, y, z, m) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), m); w.rotation.z = Math.PI / 2; w.position.set(0, y, z); ohe.add(w); };
     wire(140, .013, 5.58, 0, wm); wire(140, .02, 6.95, 0, sm);
     for (let x = -60; x <= 60; x += 6) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, 1.37, 5), sm); d.position.set(x, 6.27, 0); ohe.add(d); }
-    [-18, 18].forEach(x => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .15, 8.4, 10), std(0x6E7680, .6, .5)); m.position.set(x, 3.6, -3.1); m.castShadow = true; ohe.add(m); const arm = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 3.2), std(0x6E7680, .6, .5)); arm.position.set(x, 7.2, -1.55); ohe.add(arm); });
+    /* the OHE masts now belong to the scrolling scenery (see buildTrack) */
   }
 
   /* ── L2 shell ── */
@@ -414,7 +441,7 @@ function buildCoach(type) {
   [[gW, 1], [gW2, -1]].forEach(([gr, s]) => {
     for (let i = 0; i < nb; i++) {
       const x = -6.86 + i * 1.96;
-      add(gr, new THREE.BoxGeometry(1.58, .98, .03), M.rubber, x, 2.5, s * 1.606, null, { noShadow: true });
+      [[1.58, .04, 0, .47], [1.58, .04, 0, -.47], [.04, .98, .77, 0], [.04, .98, -.77, 0]].forEach(([w, h, dx, dy]) => add(gr, new THREE.BoxGeometry(w, h, .03), M.rubber, x + dx, 2.5 + dy, s * 1.606, null, { noShadow: true }));   // gasket frame: the saloon shows through the glass
       add(gr, new THREE.BoxGeometry(1.5, .9, .03), M.glass, x, 2.5, s * 1.622, null, { noShadow: true });
       add(gr, new THREE.BoxGeometry(1.52, .02, .04), std(0x9AA3AD, .8, .3), x, 1.99, s * 1.622);
       add(gr, new THREE.BoxGeometry(1.52, .02, .04), std(0x9AA3AD, .8, .3), x, 2.97, s * 1.622);
@@ -480,14 +507,26 @@ function buildCoach(type) {
     add(g, loft((t, p) => nTop(t, (p * 2 - 1) * fz(t)), 24, 30, .31, .475, 0, 1, 1.008), M.screen);
     SIDES.forEach(sg => { add(g, loft((t, p) => nSide(t, .02 + .56 * p, sg), 12, 8, .02, .27, 0, 1, 1.012), NM.dark); add(g, loft((t, p) => nSide(t, .07 + .46 * p, sg), 12, 8, .045, .25, 0, 1, 1.016), M.screen); });
     const fw = (t, p) => nTop(t, (p * 2 - 1) * fz(t));
-    orient(add(g, new THREE.CircleGeometry(.11, 24), M.led, 0, 0, 0, null, { noShadow: true }), (t, p) => nTop(t, (p * 2 - 1) * .8), .075, .5, .02, 0).scale.x = 1.7;       // top lamp in the roof dome
+    const gFl = newPart('flasher', [0, 1.2, 0]);                                                                                       // amber top lamp in the roof dome
+    const fl = orient(add(gFl, new THREE.CircleGeometry(.11, 24), lampMat(0xFFB000, 0x4A3B16), 0, 0, 0, null, { noShadow: true }), (t, p) => nTop(t, (p * 2 - 1) * .8), .075, .5, .02, 0); fl.scale.x = 1.7;
+    flashRefs.push(glowAt(gFl, fl.position.x, fl.position.y + .1, fl.position.z, 1.0, 0xFFB000, 0, .9, false, []));
     g = newPart('wipers', [0, 5.0, 0]);
     [-1, 1].forEach(sg => { orient(add(g, new THREE.BoxGeometry(.9, .022, .016), dk(0x15181C, .5, .5)), fw, .385, .5 + sg * .17, .03, .62 * sg); orient(add(g, new THREE.CylinderGeometry(.022, .022, .05, 8), dk(0x15181C, .5, .5), 0, 0, 0, [Math.PI / 2, 0, 0]), fw, .465, .5 + sg * .24, .03, 0); });
     g = newPart('headlight', [1.6, 3.0, 0]);
     SIDES.forEach(sg => {
       const f = (t, r) => nSide(t, r, sg);
-      orient(add(g, new THREE.BoxGeometry(.5, .17, .05), dk(0x12161B, .4, .5)), f, .80, -.10, .012, sg * .75);
+      const hh = orient(add(g, new THREE.BoxGeometry(.5, .17, .05), dk(0x12161B, .4, .5)), f, .80, -.10, .012, sg * .75);
       [-.1, .1].forEach(d => orient(add(g, new THREE.CircleGeometry(.062, 22), M.led, 0, 0, 0, null, { noShadow: true }), f, .80, -.10, .042, sg * .75).translateX(d * 1.4));
+      const hp = hh.position.clone(), sl = new THREE.SpotLight(0xFFF1D6, 0, 85, .36, .6, 1.2), tg = new THREE.Object3D();
+      sl.position.set(hp.x + .1, hp.y, hp.z); tg.position.set(hp.x + 30, -.1, hp.z * .55); g.add(sl); g.add(tg); sl.target = tg; lights.push({ l: sl, base: 6, day: .15, head: true });
+      headBeam(g, hp, sg); glowAt(g, hp.x + .14, hp.y, hp.z, 1.15, 0xFFF3D0, .1, .95, true);
+    });
+    g = newPart('marker_lamps', [1.0, 3.2, 0]);                                         // white at the leading end, red at the trailing end
+    [-.72, .72].forEach(zr => {
+      const mk = new THREE.MeshBasicMaterial({ color: C(0xFFFFFF) }); markerRefs.mats.push(mk); const surf = (t, p) => nTop(t, p);
+      orient(add(g, new THREE.CircleGeometry(.075, 18), dk(0x0E1114, .4, .5), 0, 0, 0, null, { noShadow: true }), surf, .245, zr, .012, 0);
+      const lm = orient(add(g, new THREE.CircleGeometry(.05, 18), mk, 0, 0, 0, null, { noShadow: true }), surf, .245, zr, .02, 0);
+      markerRefs.glows.push(glowAt(g, lm.position.x + .07, lm.position.y, lm.position.z, .5, 0xFFFFFF, 0, .8));
     });
     g = newPart('cab_door', [0, 3.4, 1.4]); const cdB = newPart('cab_door', [0, 3.4, -1.4]);
     [[g, 1], [cdB, -1]].forEach(([gr, s]) => {
@@ -523,6 +562,8 @@ function buildCoach(type) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new V3(1, 1, 1), tq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12));
     list.forEach((p, i) => { ic.setMatrixAt(i, m.compose(new V3(p[0], 1.80, p[1]), q.identity(), sc)); ib.setMatrixAt(i, m.compose(new V3(p[0] - .22, 2.14, p[1]), tq, sc)); ih.setMatrixAt(i, m.compose(new V3(p[0] - .27, 2.52, p[1]), tq, sc)); ip.setMatrixAt(i, m.compose(new V3(p[0] - .05, 1.57, p[1]), q.identity(), sc)); });
     [ic, ib, ih, ip].forEach(x => { x.instanceMatrix.needsUpdate = true; });
+    const ia = add(gr, new THREE.BoxGeometry(.36, .045, .05), std(0x3A4048, .6, .5), 0, 0, 0, null, { instances: n });          // one armrest per seat, shared with its neighbour
+    list.forEach((p, i) => ia.setMatrixAt(i, m.compose(new V3(p[0] - .02, 1.97, p[1] + .225), q.identity(), sc))); ia.instanceMatrix.needsUpdate = true;
   };
   const ccList = []; const rows = isD ? 8 : 15;
   for (let i = 0; i < rows; i++) { const x = -7.4 + i * 1.06;[.34, .79, 1.24, -.62, -1.07].forEach(z => ccList.push([x, z])); }
@@ -559,7 +600,8 @@ function buildCoach(type) {
   (isD ? [-7.6, 1.8] : [-7.6, 7.6]).forEach(x => { add(g, new THREE.SphereGeometry(.09, 14, 10, 0, TAU, 0, Math.PI / 2), dk(0x15181C, .3, .3), x, 3.385, .0, [Math.PI, 0, 0]); add(g, new THREE.CylinderGeometry(.11, .11, .02, 16), dk(0xB8BEC5, .6, .4), x, 3.395, 0); });
   g = newPart('fire_detect', [0, 0.9, 0]);
   (isD ? [-4, 3.2, 5.4] : [-4, 4]).forEach(x => { add(g, new THREE.CylinderGeometry(.075, .075, .035, 18), std(0xF2F4F6, .1, .5), x, 3.385, -.55); add(g, new THREE.CylinderGeometry(.03, .03, .012, 12), M.led, x, 3.37, -.55, null, { noShadow: true }); });
-  [-8.0, 8.0].forEach(x => { if (isD && x > 0) return; add(g, new THREE.CylinderGeometry(.09, .09, .5, 14), dk(0xC4302B, .3, .5), x, 1.7, -1.42); });
+  g = newPart('extinguisher', [0, 0.9, 0]);
+  [-8.0, 8.0].forEach(x => { if (isD && x > 0) return; add(g, new THREE.CylinderGeometry(.09, .09, .5, 14), dk(0xC4302B, .3, .5), x, 1.7, -1.42); add(g, new THREE.CylinderGeometry(.045, .045, .08, 10), dk(0x15181C, .3, .5), x, 1.98, -1.42); [1.52, 1.86].forEach(y => add(g, new THREE.BoxGeometry(.2, .03, .08), M.steel, x, y, -1.5)); add(g, new THREE.CylinderGeometry(.03, .03, .012, 12), dk(0xE9ECEF, .2, .5), x, 1.78, -1.33, [Math.PI / 2, 0, 0]); });
   const hexTex = tex(256, 256, (c, w, h) => {
     c.fillStyle = '#E7E9EC'; c.fillRect(0, 0, w, h); c.strokeStyle = '#A9AEB6'; c.fillStyle = '#C7CBD1'; c.lineWidth = 2;
     for (let r = -1; r < 8; r++) for (let q = -1; q < 8; q++) { const cx0 = q * 44 + (r % 2) * 22, cy = r * 38; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; c.lineTo(cx0 + 21 * Math.cos(a), cy + 21 * Math.sin(a)); } c.closePath(); if ((q + r) % 3 === 0) c.fill(); c.stroke(); }
@@ -606,7 +648,38 @@ function buildCoach(type) {
     [-.5, .5].forEach(z => { const sm = add(g, new THREE.PlaneGeometry(.5, .31), new THREE.MeshBasicMaterial({ map: screen }), 9.8, 2.3, z, [0, -Math.PI / 2, 0], { noShadow: true }); sm.rotateX(.32); sm.position.x = 9.78; });
     add(g, new THREE.CylinderGeometry(.04, .05, .2, 12), dk(0x15181C, .5, .5), 9.7, 2.3, -.8); add(g, new THREE.BoxGeometry(.06, .22, .05), dk(0xC4302B, .3, .5), 9.7, 2.48, -.8, [0, 0, .5]);
     add(g, rbox(.55, .1, .55, .06), dk(0x1F252C, .1, .9), 8.4, 1.78, 0); add(g, rbox(.1, .72, .52, .05), dk(0x1F252C, .1, .9), 8.15, 2.15, 0); add(g, new THREE.CylinderGeometry(.04, .04, .4, 10), M.steel, 8.4, 1.55, 0);
+    g = newPart('cab_light', [0.8, 1.3, 0]);
+    add(g, new THREE.CylinderGeometry(.13, .13, .03, 20), lampMat(0xFFF1D8, 0x8A8F94), 8.75, 3.72, 0, null, { noShadow: true });
+    add(g, new THREE.BoxGeometry(.02, .03, 1.7), lampMat(0xBFDFFF, 0x4C5560), 9.24, 2.13, 0, null, { noShadow: true });
+    glowAt(g, 8.75, 3.62, 0, .9, 0xFFE6BF, .05, .45);
+    [[0xFFE6BF, 6, 1.5, 8.6, 3.2, .5], [0x9CC8FF, 3.4, .9, 9.0, 2.4, .3]].forEach(([col, dist, base, x, y, day]) => { const pl = new THREE.PointLight(col, 0, dist, 1.5); pl.position.set(x, y, 0); g.add(pl); lights.push({ l: pl, base, day }); });
   }
+
+  /* ── lights, door gear and small fittings (all coaches) ── */
+  const lampWhite = lampMat(0xFFFBEF, 0x8A8F94), lampGreen = lampMat(0x2ECC71, 0x1B3A2A), lampRed = lampMat(0xFF3B30, 0x3A1B18), lampCool = lampMat(0xDDEEFF, 0x6E747B);
+  g = newPart('saloon_lights', [0, 0.9, 0]);
+  for (let i = 0; i < nb; i++) SIDES.forEach(s => add(g, new THREE.BoxGeometry(.9, .012, .2), lampWhite, -6.86 + i * 1.96, 3.372, s * .78, null, { noShadow: true }));
+  dX.forEach(x => add(g, new THREE.BoxGeometry(.6, .012, .5), lampWhite, x, 3.372, 0, null, { noShadow: true }));
+  (isD ? [-8, -4, 0, 3.2] : [-8, -4, 0, 4, 8]).forEach(x => { const pl = new THREE.PointLight(0xFFEBD0, 0, 6.5, 1.4); pl.position.set(x, 3.1, 0); g.add(pl); lights.push({ l: pl, base: 1.1, day: .45 }); });
+  const dlA = newPart('door_lamps', [0, 0.2, 1.4]), dlB = newPart('door_lamps', [0, 0.2, -1.4]), opA = newPart('door_operator', [0, 0.9, 0]), opB = newPart('door_operator', [0, 0.9, 0]);
+  [[dlA, opA, 1], [dlB, opB, -1]].forEach(([gr, op, s]) => dX.forEach(x => {
+    add(gr, new THREE.BoxGeometry(.22, .09, .03), dk(0x15181C, .3, .5), x, 3.2, s * 1.632);
+    add(gr, new THREE.BoxGeometry(.07, .05, .012), lampGreen, x - .05, 3.2, s * 1.65, null, { noShadow: true }); add(gr, new THREE.BoxGeometry(.07, .05, .012), lampRed, x + .05, 3.2, s * 1.65, null, { noShadow: true });
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.5), new THREE.MeshBasicMaterial({ map: glowTex, color: C(0xFFE9B8), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(x, -.28, s * 1.95); pool.renderOrder = 4; gr.add(pool); glows.push({ m: pool.material, o: pool, d: 0, n: .7 });
+    add(op, new THREE.BoxGeometry(1.5, .16, .1), dk(0x59626C, .5, .5), x, 3.25, s * 1.52);                                    // operator box above the door, inside
+    add(op, new THREE.CylinderGeometry(.05, .05, .16, 14), dk(0x20252B, .5, .5), x + .62, 3.25, s * 1.45, [Math.PI / 2, 0, 0]);
+    add(op, new THREE.BoxGeometry(1.3, .025, .03), M.steel, x, 3.16, s * 1.48); add(op, new THREE.BoxGeometry(.12, .07, .05), dk(0x3A4048, .6, .5), x - .2, 3.16, s * 1.46);
+  }));
+  g = newPart('handrails', [0, 0.2, 0]);
+  dX.forEach(x => SIDES.forEach(s => [-.55, .55].forEach(d => add(g, new THREE.CylinderGeometry(.022, .022, 1.95, 10), M.steel, x + d, 2.3, s * 1.3))));
+  g = newPart('pea_unit', [0, 0.2, 0]);
+  dX.forEach(x => SIDES.forEach(s => { add(g, new THREE.BoxGeometry(.12, .2, .04), std(0xC4302B, .3, .5), x + .8, 2.15, s * 1.53); add(g, new THREE.BoxGeometry(.03, .03, .01), lampGreen, x + .8, 2.23, s * 1.553, null, { noShadow: true }); add(g, new THREE.CylinderGeometry(.03, .03, .01, 12), dk(0x15181C, .4, .5), x + .8, 2.1, s * 1.553, [Math.PI / 2, 0, 0]); }));
+  g = newPart('charging_points', [0, 0.2, 0]);
+  for (let i = 0; i < nb; i++) SIDES.forEach(s => { add(g, new THREE.BoxGeometry(.13, .09, .03), dk(0x20252B, .4, .5), -6.86 + i * 1.96 + .35, 1.66, s * 1.545); add(g, new THREE.BoxGeometry(.02, .02, .01), lampGreen, -6.86 + i * 1.96 + .35, 1.7, s * 1.562, null, { noShadow: true }); });
+  g = newPart('emerg_light', [0, 0.3, 0]);
+  dX.forEach(x => SIDES.forEach(s => { [-.65, .65].forEach(d => add(g, new THREE.BoxGeometry(.16, .07, .03), lampCool, x + d, 1.55, s * 1.55, null, { noShadow: true })); }));
+  dX.forEach(x => add(g, new THREE.BoxGeometry(.3, .02, .1), lampCool, x, 3.37, .45, null, { noShadow: true }));
 
   /* ── L4 underframe + equipment ── */
   const uf1 = isD ? 7.5 : 11.4, ul = uf1 + 11.4, uc = (uf1 - 11.4) / 2;
@@ -679,6 +752,7 @@ function buildCoach(type) {
 function buildTrack() {
   trackGroup = new THREE.Group(); scene.add(trackGroup);
   const gravel = tex(256, 256, (c, w, h) => { c.fillStyle = '#8B8C8C'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 90 + Math.random() * 110 | 0; c.fillStyle = `rgb(${v},${v},${v - 4})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.4, 0, TAU); c.fill(); } }, [60, 3]);
+  gravelTex = gravel;
   const bal = new THREE.Mesh(new THREE.BoxGeometry(120, .5, 4.4), new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 }));
   bal.position.y = -.55; bal.receiveShadow = true; trackGroup.add(bal);
   const rm = std(0x8A9099, .9, .4);
@@ -686,8 +760,23 @@ function buildTrack() {
     [[.04, .07, -.02], [.1, .02, -.09], [.025, .15, -.1595]].forEach(([h, w, y]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(120, h, w), rm); m.position.set(0, y, z); m.castShadow = true; m.receiveShadow = true; trackGroup.add(m); });
   });
   const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(.26, .2, 2.6), std(0x7C7F83, .1, .9), 200);
-  const mm = new THREE.Matrix4(); for (let i = 0; i < 200; i++) { mm.makeTranslation(-60 + i * .6, -.27, 0); sl.setMatrixAt(i, mm); } sl.receiveShadow = true; sl.castShadow = true; trackGroup.add(sl);
+  const mm = new THREE.Matrix4(); for (let i = 0; i < 200; i++) { mm.makeTranslation(-60 + i * .6, -.27, 0); sl.setMatrixAt(i, mm); } sl.receiveShadow = true; sl.castShadow = true; trackGroup.add(sl); sleepers = sl;
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(160, 40), new THREE.ShadowMaterial({ opacity: .22 })); sh.rotation.x = -Math.PI / 2; sh.position.y = -.81; sh.receiveShadow = true; trackGroup.add(sh);
+  groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshStandardMaterial({ color: C(0x0A0E14), roughness: 1, metalness: 0 }));
+  groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -.84; groundMesh.receiveShadow = true; groundMesh.visible = false; trackGroup.add(groundMesh);
+  const mastM = std(0x6E7680, .6, .5);                                   // trackside scenery that scrolls past when the train runs
+  [15, 45, 75, 105].forEach(b => { const o = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .15, 8.4, 10), mastM); m.position.set(0, 3.6, -3.1); const a = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 3.2), mastM); a.position.set(0, 7.2, -1.55); m.castShadow = a.castShadow = true; o.add(m, a); trackGroup.add(o); scen.push({ o, base: b }); });
+  [30, 90].forEach((b, k) => { const o = new THREE.Group(), col = k ? 0xFF3B30 : 0x2ECC71; const pole = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3.4, 8), mastM); pole.position.set(0, 1.0, 3.5); const head = new THREE.Mesh(new THREE.BoxGeometry(.3, .8, .2), std(0x15181C, .3, .6)); head.position.set(0, 2.9, 3.5);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(.1, 16), new THREE.MeshBasicMaterial({ color: C(col) })); lens.position.set(0, 3.0, 3.4); lens.rotation.y = Math.PI; o.add(pole, head, lens);
+    const gl = glowAt(o, 0, 3.0, 3.3, 1.2, col, .3, 1, false, scenGlows); gl.m.opacity = .3; trackGroup.add(o); scen.push({ o, base: b }); });
+  [0, 60].forEach(b => { const o = new THREE.Group(), km = new THREE.Mesh(new THREE.BoxGeometry(.14, .6, .34), std(0xE9ECEF, .1, .7)); km.position.set(0, 0, 3.2); km.castShadow = true; o.add(km); trackGroup.add(o); scen.push({ o, base: b }); });
+  stepScenery();
+}
+function stepScenery() {
+  const L = 120;
+  if (sleepers) { const mm = new THREE.Matrix4(); for (let i = 0; i < 200; i++) { mm.makeTranslation((((i * .6 - state.runX) % L) + L) % L - 60, -.27, 0); sleepers.setMatrixAt(i, mm); } sleepers.instanceMatrix.needsUpdate = true; }
+  if (gravelTex) gravelTex.offset.x = (state.runX / 2) % 1;
+  scen.forEach(c => { c.o.position.x = (((c.base - state.runX) % L) + L) % L - 60; });
 }
 
 /* ───────────────────────── materials per mode / selection ───────────────────────── */
@@ -695,7 +784,7 @@ const derived = new Map();
 function variant(base, kind) {
   const k = base.uuid + kind; if (derived.has(k)) return derived.get(k);
   let m;
-  if (kind === 'hi' || kind === 'hv') { m = base.clone(); if (m.emissive) { m.emissive = C(kind === 'hi' ? 0xFF6A00 : 0x2D7BFF); m.emissiveIntensity = kind === 'hi' ? 0.55 : 0.4; } }
+  if (kind === 'hi' || kind === 'hv') { m = base.clone(); if (m.emissive) { m.emissive = base.color ? base.color.clone() : C(0xFFFFFF); m.emissiveIntensity = kind === 'hi' ? 0.55 : 0.3; } }   // glow in the part's own hue, so blue stays blue (an orange glow turned the blue swoosh pink)
   else if (kind === 'xr') { m = base.clone(); m.transparent = true; m.opacity = base.userData.isGlass ? 0.1 : 0.14; m.depthWrite = false; }
   else if (kind === 'bp') { m = new THREE.MeshStandardMaterial({ color: C(state.dark ? 0x17325E : 0xEAF0FA), roughness: .9, metalness: 0, transparent: !!base.transparent, opacity: base.transparent ? .35 : 1, side: base.side }); }
   derived.set(k, m); return m;
@@ -726,6 +815,52 @@ function setMode(mode) {
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   applyMaterials();
 }
+
+/* ───────────────────────── lights, night scene, run mode ───────────────────────── */
+function applyLights() {
+  const on = state.lights, lead = state.lead;
+  M.led.color.copy(on ? LAMP_ON : LAMP_OFF);
+  lamps.forEach(x => x.m.color.copy(on ? x.on : x.off));
+  const mk = C(lead ? 0xFFFFFF : 0xFF2A1F);
+  markerRefs.mats.forEach(m => m.color.copy(on ? mk : LAMP_OFF)); markerRefs.glows.forEach(x => x.m.color.copy(mk));
+  lights.forEach(x => { x.l.intensity = on && (lead || !x.head) ? x.base * (state.night ? 1 : x.day) : 0; });
+  glows.forEach(x => { const v = on && (lead || !x.head); x.m.opacity = v ? (state.night ? x.n : x.d) : 0; x.o.visible = v; });
+  scenGlows.forEach(x => { x.m.opacity = state.night ? x.n : x.d; });
+  M.glass.opacity = state.night && on ? .42 : .62;
+}
+function applyScene() {
+  const n = state.night;
+  if (hemiL) { hemiL.intensity = n ? .08 : .35; hemiL.color.setHex(n ? 0x6F88C0 : 0xffffff); key.intensity = n ? .2 : 1.5; key.color.setHex(n ? 0x8FA8E0 : 0xffffff); fillL.intensity = n ? .06 : .45; }
+  const f = n ? .1 : 1, setEnv = m => { if (m.envMapIntensity === undefined) return; if (m.userData.env0 === undefined) m.userData.env0 = m.envMapIntensity; m.envMapIntensity = m.userData.env0 * f; };
+  scene.traverse(o => { if (o.material && !o.isSprite) (Array.isArray(o.material) ? o.material : [o.material]).forEach(setEnv); });
+  derived.forEach(setEnv);
+  const fogOn = n || state.run, wasFog = !!scene.fog;
+  scene.fog = fogOn ? new THREE.Fog(n ? 0x070D18 : 0xDDE5F0, 70, 200) : null;
+  if (groundMesh) { groundMesh.visible = fogOn; groundMesh.material.color.copy(C(n ? 0x0A0E14 : 0xA3AAA0)); }
+  applyLights();
+}
+function setDark(v) {
+  state.dark = v; $('tTheme').checked = v; document.body.classList.toggle('dark', v);
+  derived.forEach((m, k) => { if (k.endsWith('bp')) m.color.copy(C(v ? 0x17325E : 0xEAF0FA)); }); applyMaterials();
+}
+function setScene(night) {
+  if (night === state.night) return;
+  state.night = night; document.body.classList.toggle('night', night);
+  if (night) { state.darkBefore = state.dark; setDark(true); } else setDark(state.darkBefore);
+  document.querySelectorAll('#scene button').forEach(b => b.classList.toggle('on', (b.dataset.sc === 'night') === night));
+  applyScene();
+}
+function setRun(on) {
+  if (on === state.run) return;
+  if (on && state.ga) $('btnGA').click();
+  if (on) state.exBefore = state.target;
+  state.run = on; document.body.classList.toggle('running', on); $('btnRun').classList.toggle('on', on);
+  $('btnRun').innerHTML = on ? '&#9632; Stop train' : '&#9654; Run train (assembled view)';
+  if (on) { state.sim = true; $('tSim').checked = true; preset('assembled'); }
+  else { setExplode(state.exBefore); coachGroup.position.y = 0; coachGroup.rotation.z = 0; }
+  applyScene();
+}
+function toggleSide() { const c = document.body.classList.toggle('noside'); $('sideToggle').setAttribute('aria-label', c ? 'Show information panel' : 'Hide information panel'); }
 
 /* ───────────────────────── orbit controls ───────────────────────── */
 function attachOrbit(canvas, c, onHover, onClick) {
@@ -762,7 +897,7 @@ function pickAt(e) {
   return null;
 }
 function onHover(e) { pendingHover = e; }
-function onClick(e) { const id = pickAt(e); if (id) select(id, true); }
+function onClick(e) { const id = pickAt(e); if (!id) { if (state.sel) deselect(); } else if (id === state.sel) deselect(); else select(id, true); }   // click empty space or the selected part again to clear
 function processHover() {
   if (!pendingHover) return; const e = pendingHover; pendingHover = null;
   const id = pickAt(e), tip = $('tip'), r = $('stage').getBoundingClientRect();
@@ -773,11 +908,17 @@ function processHover() {
 
 /* ───────────────────────── side panels ───────────────────────── */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function deselect() { select(null, false); }
 function select(id, scrollTab) {
+  if (id === null) {
+    state.sel = null;
+    $('tab-inspect').innerHTML = `<div class="hd"><span class="tag">NOTHING SELECTED</span><div class="ttl">Click a part to explain it</div><div class="lyl">Click a part in the 3D view, a callout, or the Parts tab. Esc, or a click on empty space, clears the selection.</div></div>`;
+    document.querySelectorAll('.pr').forEach(r => r.classList.remove('sel')); applyMaterials(); if (scrollTab) tab('inspect'); return;
+  }
   if (!COMP_MAP[id] || !onCoach(id, state.type)) id = DEFAULT_SEL[state.type];
   state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][state.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][state.type];
   $('tab-inspect').innerHTML = `
-    <div class="hd" style="border-left-color:${L.color}"><span class="tag">${c.code}</span><span class="conf ${c.conf}" title="${CONF[c.conf].title}">${CONF[c.conf].label}</span>
+    <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect &#10005;</button><span class="tag">${c.code}</span><span class="conf ${c.conf}" title="${CONF[c.conf].title}">${CONF[c.conf].label}</span>
     <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type} C${state.pos}</div></div>
     <h4>What it is</h4><p class="t">${esc(c.desc)}</p>
     <h4>How it works</h4><p class="t">${esc(c.how)}</p>
@@ -785,6 +926,7 @@ function select(id, scrollTab) {
     <h4>Key data</h4><div class="kv">${c.kv.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
     <h4>Sub-components</h4><ul class="pl">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
     ${c.note ? `<div class="note"><b>Depot field note.</b> ${esc(c.note)}</div>` : ''}`;
+  $('btnDesel').onclick = deselect;
   document.querySelectorAll('.pr').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
   if (!state.vis[c.layer]) { state.vis[c.layer] = true; renderLayers(); }
   applyMaterials(); if (scrollTab) tab('inspect');
@@ -845,6 +987,7 @@ const DEFAULT_SEL = { DTC: 'nose', MC: 'ltc', TC: 'pantograph', NDTC: 'seats' };
 function preset(p) {
   state.preset = p; const DX = state.type === 'DTC' ? 1.2 : 0;
   const set = (yaw, pitch, dist, x, y, z, e, layers, cut) => {
+    if (state.run) { e = 0; layers = null; cut = false; }           // while the train runs the view stays fully assembled
     Object.assign(cam, { tYaw: yaw, tPitch: pitch, tDist: dist }); cam.tTgt.set(x, y, z); setExplode(e); state.iso = null;
     LAYERS.forEach(L => state.vis[L.id] = layers ? layers.includes(L.id) : true);
     state.cut = !!cut; renderLayers();
@@ -854,7 +997,7 @@ function preset(p) {
   if (p === 'side') set(0, 0.03, state.type === 'DTC' ? 56 : 52, -2.2 + DX, 2.2, 0, 0.8);
   if (p === 'under') set(-0.5, -0.25, 24, -1.8, 0.3, 0, 0.35);
   if (p === 'bogie') set(-0.7, 0.3, 13, -8.6, -0.4, 0, 0.55);
-  if (p === 'interior') { set(-1.0, 0.55, 17, -1.0, 2.0, 0, 0, [3], true); state.iso = 3; renderLayers(); }
+  if (p === 'interior') { set(-1.0, 0.55, 17, -1.0, 2.0, 0, 0, [3], true); if (!state.run) { state.iso = 3; renderLayers(); } }
   if (p === 'nose') set(1.0, 0.1, 15, 9.0, 2.0, 2.2, 0);
   if (p === 'roof') set(-0.6, 0.42, state.type === 'TC' ? 15 : 24, state.type === 'TC' ? -0.2 : 1.0, 4.3, state.type === 'TC' ? 1.6 : 0, 0);
   if (p === 'plan') set(0, 1.5, 36, -1.5 + DX, 1.5, 0, 0.3);
@@ -1052,7 +1195,7 @@ $('modal').addEventListener('click', e => { if (e.target.id === 'modal') { $('mo
 let last = performance.now();
 function frame(ts) {
   const dt = Math.min(.05, (ts - last) / 1000); last = ts;
-  if (state.sim) state.t += dt;
+  if (state.sim || state.run) state.t += dt;
   const k = 1 - Math.exp(-9 * dt);
   state.explode += (state.target - state.explode) * k;
   if (renderer && !state.ga) {
@@ -1065,7 +1208,12 @@ function frame(ts) {
     trackGroup.position.y = -2.75 * e; trackGroup.visible = state.vis[5] && cam.pitch > -.1;
     if (pan) { const tk = state.panto ? 1 : 0; if (Math.abs(pan.k - tk) > .002) pan.set(pan.k + (tk - pan.k) * (1 - Math.exp(-3.5 * dt))); }
     if (ohe) ohe.visible = state.explode < .12 && state.vis[1];
-    if (state.sim) { spinners.forEach(s => s.obj.rotation.z -= dt * 6); fans.forEach(f => f.rotation.y += dt * 14); }
+    if (state.run) {
+      state.runX += state.speed / 3.6 * dt; stepScenery(); const sw = Math.min(1, state.speed / 50);
+      coachGroup.position.y = Math.sin(state.t * 13) * .004 * sw; coachGroup.rotation.z = Math.sin(state.t * 6.1) * .0012 * sw;
+    }
+    if (state.sim || state.run) { const om = state.run ? state.speed / 3.6 / .476 : 6; spinners.forEach(s => s.obj.rotation.z -= dt * om); fans.forEach(f => f.rotation.y += dt * 14); }
+    flashRefs.forEach(x => { const on = state.lights && state.lead && Math.sin(state.t * 7) > 0; x.m.opacity = on ? (state.night ? .9 : .3) : 0; x.o.visible = on; });
     processHover(); renderer.render(scene, camera); drawCallouts(w, h);
   }
   if (state.ga) drawGA();
@@ -1094,7 +1242,7 @@ function setCoach(type, pos) {
   if (type !== 'MC' && type !== 'NDTC') state.variant = 'cc';
   clearCoach(); buildCoach(type); state.hov = null;
   if (seatParts.ec) { seatParts.cc.hide = state.variant !== 'cc'; seatParts.ec.hide = state.variant !== 'ec'; }
-  redrawDecals(); applyMaterials(); renderParts($('q').value || ''); select(state.sel); updateCoachUI(); preset(state.preset);
+  redrawDecals(); applyMaterials(); applyScene(); renderParts($('q').value || ''); select(state.sel); updateCoachUI(); preset(state.preset);
 }
 function renderRake() {
   $('rake').innerHTML = FORMATION.map((t, i) => `<button class="rk ${COACH_TYPES[t].cls}${i + 1 === state.pos ? ' on' : ''}${i % 4 === 3 && i < 15 ? ' gap' : ''}" data-pos="${i + 1}" title="C${i + 1}: ${COACH_TYPES[t].name}"><b>C${i + 1}</b><span>${t}</span></button>`).join('');
@@ -1124,7 +1272,7 @@ function updateCoachUI() {
   const T = state.type, CT = COACH_TYPES[T], vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
   document.querySelectorAll('#coachSel button').forEach(b => b.classList.toggle('on', b.dataset.type === T));
   $('coachBlurb').innerHTML = `<b>${esc(CT.name)}</b> · ${esc(CT.qty)}`;
-  vis('variants', T === 'MC' || T === 'NDTC'); vis('varh', T === 'MC' || T === 'NDTC'); vis('lPanto', T === 'TC');
+  vis('lLead', T === 'DTC'); vis('variants', T === 'MC' || T === 'NDTC'); vis('varh', T === 'MC' || T === 'NDTC'); vis('lPanto', T === 'TC');
   document.querySelectorAll('#variants button').forEach(b => b.classList.toggle('on', b.dataset.var === state.variant));
   document.querySelector('[data-cam="nose"]').style.display = T === 'DTC' ? '' : 'none';
   vis('openGear', T === 'MC'); $('openBogie').querySelector('b').textContent = T === 'MC' ? 'Motor bogie lab' : 'Trailer bogie lab';
@@ -1148,7 +1296,18 @@ function init() {
   $('tLabels').onchange = e => state.labels = e.target.checked; $('tSim').onchange = e => state.sim = e.target.checked;
   $('tPanto').onchange = e => state.panto = e.target.checked;
   $('tEdges').onchange = e => { state.edges = e.target.checked; applyMaterials(); };
-  $('tTheme').onchange = e => { state.dark = e.target.checked; document.body.classList.toggle('dark', state.dark); derived.forEach((v, k) => { if (k.endsWith('bp')) v.color.copy(C(state.dark ? 0x17325E : 0xEAF0FA)); }); applyMaterials(); };
+  $('tTheme').onchange = e => setDark(e.target.checked);
+  document.querySelectorAll('#scene button').forEach(b => b.onclick = () => setScene(b.dataset.sc === 'night'));
+  $('tLights').onchange = e => { state.lights = e.target.checked; applyLights(); };
+  $('tLead').onchange = e => { state.lead = e.target.checked; applyLights(); };
+  $('btnRun').onclick = () => setRun(!state.run);
+  $('runSpeed').oninput = e => { state.speed = +e.target.value; $('spv').textContent = state.speed + ' km/h'; $('spdv').textContent = state.speed; };
+  $('sideToggle').onclick = toggleSide;
+  document.addEventListener('keydown', e => {
+    const t = e.target, typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox' && t.type !== 'range';
+    if (e.key === 'Escape') { if ($('modal').classList.contains('open')) return; if (typing) { t.blur(); return; } if (state.sel) deselect(); }
+    else if ((e.key === 'i' || e.key === 'I') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSide();
+  });
   $('btnGA').onclick = e => { state.ga = !state.ga; e.target.classList.toggle('on', state.ga); $('ga').classList.toggle('on', state.ga); $('callouts').style.display = state.ga ? 'none' : 'block'; };
   $('openBogie').onclick = () => openModal('bogie'); $('openGear').onclick = () => openModal('gear'); $('openNS').onclick = () => openModal('ns');
 
@@ -1160,11 +1319,12 @@ function init() {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .1, 250);
   scene.environment = makeEnv(renderer); key = addLights(scene, true);
+  hemiL = scene.children.find(c => c.isHemisphereLight); fillL = scene.children.filter(c => c.isDirectionalLight)[1];
   coachGroup = new THREE.Group(); scene.add(coachGroup);
   buildTrack(); attachOrbit($('gl'), cam, onHover, onClick);
   const q = new URLSearchParams(location.search), qt = (q.get('coach') || '').toUpperCase();
   setCoach(COACH_TYPES[qt] ? qt : 'DTC'); setMode('classic');
-  window.__coach = { state, parts, cam, select, preset, setMode, setCoach, scene, renderer };
+  window.__coach = { state, parts, cam, select, deselect, preset, setMode, setCoach, setScene, setRun, applyLights, scene, renderer };
   requestAnimationFrame(frame);
 }
 init();
