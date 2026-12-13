@@ -33,5 +33,5 @@
   const cost=energyC+crew+lease+access,rev=net*p.tariffPerNetTkm;
   return{energyC,crew,lease,access,cost,rev,margin:rev-cost,costPerNetTkm:net>0?cost/net:0};}
  const api={g,brake,coupler,hertz,archard,track,energy,ops,econ};
- if(typeof module!=='undefined')module.exports=api;else window.FL=api;
+ if(typeof module!=='undefined')module.exports=api;else (typeof window!=='undefined'?window:self).FL=api;
 })();

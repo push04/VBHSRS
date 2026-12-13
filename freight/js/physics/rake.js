@@ -18,5 +18,5 @@
   return{massT:t,lengthM:nL*p.locoLenM+nW*p.wagonLenM,R_davis,R_grade,R_total,TE_adh,TE_av,acc,axleLoadT,gMaxPct:gMax,
    limit:TE_adh<nL*p.locoMaxTEkN*1000?'adhesion':'motor',powerMW:TE_av*v/1e6};
  }
- if(typeof module!=='undefined')module.exports={rake};else window.RAKE={rake};
+ if(typeof module!=='undefined')module.exports={rake};else (typeof window!=='undefined'?window:self).RAKE={rake};
 })();

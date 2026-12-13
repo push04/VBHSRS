@@ -85,6 +85,7 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 <script src="learn/assets/rail.js"></script>
 <script src="freight/js/physics/freight.js"></script>
 <script src="freight/js/physics/dyn.js"></script>
+<script src="freight/js/physics/mc.js"></script>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -255,6 +256,7 @@ const PANELS=[
  {id:'track',title:'Track damage',g:['track'],out:c=>`Axle load <b>${f(c.r.axleLoadT,1)} t</b> vs reference ${c.p.refAxleT} t: relative damage per axle <b>${f(c.tk.relPerAxle,2)}</b><br>Whole-train damage index <b>${f(c.tk.trainIndex,1)}</b> (axle-equivalents of the reference load). Power-law rule of thumb, not a track-specific model.`},
  {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>. Currency is whatever you enter.`},
  {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return `At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
+ {id:'mc',title:'Uncertainty (Monte Carlo)',extra:'<p style="font-size:12px;margin:0 0 8px">You choose how uncertain each input is. This does not measure real variability; it shows how much your own stated uncertainty moves the results. Inputs marked verified are included only if you tick them.</p><div class="row"><label>Runs <input id="mc-n" type="number" value="2000" style="width:80px"></label><label>Uncertainty +/- <input id="mc-rel" type="number" value="10" style="width:60px"> %</label><label>Shape <select id="mc-dist"><option value="uniform">uniform</option><option value="normal">bell-shaped</option></select></label><label>Seed <input id="mc-seed" type="number" value="1" style="width:60px"></label><label>Show <select id="mc-out"><option value="margin">margin per trip</option><option value="costPerNetTkm">cost per net tkm</option><option value="kWhKm">energy kWh/km</option><option value="stopM">stopping distance</option><option value="acc">acceleration</option><option value="fleet">rakes needed</option></select></label><button id="mc-run">Run</button></div><div id="mc-keys" style="font-size:12px;margin:6px 0"></div><div class="out" id="mc-res"></div><canvas id="mc-ch"></canvas><h2 style="margin-top:14px">Sensitivity (one input at a time, +/- the same %)</h2><div class="out" id="mc-tor"></div>'},
  {id:'scen',title:'Scenarios and compare'},{id:'rep',title:'Report'}];
 const SCK='freight.scen.v1';let SC=[];try{SC=JSON.parse(localStorage.getItem(SCK)||'[]');}catch(e){}
 function key(c){return{massT:c.r.massT,TE:c.r.TE_av/1000,acc:c.r.acc,stopM:c.b.stopM,kWhKm:c.e.kWhPerKm,fleet:c.o.fleet,tPerDay:c.o.tonnesPerDayPerDir,pmax:c.h.pmaxMPa,trackIdx:c.tk.trainIndex,costTkm:c.ec.costPerNetTkm,margin:c.ec.margin};}
@@ -281,6 +283,7 @@ function rakeCalc(){const c=calc();
  PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
   if(P.move){d.innerHTML='<div id="mv"></div>';}
   else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">placeholder inputs</span></h2><p style="font-size:12px;margin:0 0 8px">Rake inputs are edited on the Rake tab. Enter value, source and confidence for each row below.</p>${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}</div>`;
+  else if(P.extra&&!P.g)d.innerHTML=`<div class="card"><h2>${P.title}</h2>${P.extra}</div>`;
   else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
   else d.innerHTML=`<div class="card"><h2>Report</h2><div class="row"><button id="rp-view">Build report</button><button id="rp-dl">Download HTML</button><button id="rp-print">Print or save PDF</button></div><div id="rp-out" class="out"></div></div>`;
   pn.appendChild(d);});
@@ -374,6 +377,22 @@ function geoFit(){function solve(A,b){const n=3,M=A.map((r,i)=>[...r,b[i]]);for(
  return{rms:Math.sqrt(sum/ST.length),max:mx};}
 function showGeo(){const g=geoFit();const el=document.createElement('div');el.style.cssText='font-size:12px;margin-top:6px';el.id='geo';el.innerHTML=`Georeference check: a straight affine fit from map pixels to lat/lon leaves an RMS error of <b>${g.rms.toFixed(0)} km</b> (max ${g.max.toFixed(0)} km) at the 16 stations, because the map is a stylised projection. The OpenStreetMap view therefore draws lines from the station coordinates, not from map pixels.`;const o=$('geo');if(o)o.remove();$('status').after(el);}
 showGeo();
+
+// ---- Monte Carlo tab ----
+const MCG=['rake','energy','ops','brake','econ'];
+function mcKeys(){const el=$('mc-keys');if(el.dataset.built)return;el.dataset.built=1;el.innerHTML=RKD.filter(r=>MCG.includes(r[4])&&!['speedKmh','locos','wagons','wagonAxles','locoAxles'].includes(r[0])).map(r=>`<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-mck="${r[0]}" ${REG[r[0]].confidence==='verified'?'':'checked'}> ${r[1]}</label>`).join('');}
+function mcSpec(){return{keys:[...document.querySelectorAll('[data-mck]:checked')].map(x=>x.dataset.mck),rel:(+$('mc-rel').value)/100,dist:$('mc-dist').value};}
+function mcShow(st,spec){const k=$('mc-out').value,x=st[k],fmt=v=>Math.abs(v)>=1000?v.toFixed(0):v.toPrecision(4);
+ $('mc-res').innerHTML=`<b>${$('mc-out').selectedOptions[0].text}</b>: base <b>${fmt(x.base)}</b>, mean ${fmt(x.mean)}, 5th percentile <b>${fmt(x.p5)}</b>, median ${fmt(x.p50)}, 95th percentile <b>${fmt(x.p95)}</b> over ${x.n} runs and ${spec.keys.length} uncertain inputs`;
+ const a=x.samples.filter(isFinite),mn=Math.min(...a),mxv=Math.max(...a),B=30,h=new Array(B).fill(0);a.forEach(v=>h[Math.min(B-1,Math.floor((v-mn)/((mxv-mn)||1)*B))]++);
+ if(CH['mc-ch'])CH['mc-ch'].destroy();CH['mc-ch']=new Chart($('mc-ch'),{type:'bar',data:{labels:h.map((_,i)=>fmt(mn+(i+.5)*(mxv-mn)/B)),datasets:[{label:'Runs',data:h,backgroundColor:'#003FA5'}]},options:{animation:false,plugins:{legend:{display:false}}}});
+ const t=MC.tornado(P0(),spec.keys,spec.rel,k).slice(0,10);
+ $('mc-tor').innerHTML='<table class="ptab"><tr><th>Input</th><th>Output at -%</th><th>Output at +%</th><th>Swing</th></tr>'+t.map(r=>`<tr><td>${(RKD.find(q=>q[0]===r.key)||[0,r.key])[1]}</td><td>${fmt(r.lo)}</td><td>${fmt(r.hi)}</td><td>${fmt(r.swing)}</td></tr>`).join('')+'</table>';}
+function mcRun(){const spec=mcSpec(),p=P0(),n=Math.max(10,Math.min(20000,+$('mc-n').value||2000)),seed=+$('mc-seed').value||1;
+ $('mc-res').textContent='Running…';let done=false;
+ const inline=()=>{if(done)return;done=true;setTimeout(()=>mcShow(MC.run(p,spec,n,seed),spec),20);};
+ try{const w=new Worker('freight/js/workers/mc.worker.js');w.onmessage=e=>{done=true;mcShow(e.data,spec);w.terminate();};w.onerror=()=>{w.terminate();inline();};setTimeout(inline,1500);}catch(e){inline();}}
+document.addEventListener('click',e=>{if(e.target.id==='mc-run')mcRun();if(e.target.dataset&&e.target.dataset.t==='mc')mcKeys();});
 rkBuild();rakeCalc();
 
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
