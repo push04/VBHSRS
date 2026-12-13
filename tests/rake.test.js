@@ -1,0 +1,14 @@
+const {rake}=require('../freight/js/physics/rake.js');let f=0;
+const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)f=1;};
+const base={locos:1,locoMassT:100,wagons:0,wagonTareT:0,payloadT:0,A:0,B:0,C:0,mu:0.3,locoMaxTEkN:1e6,rotFrac:0,speedKmh:0,gradePct:0,locoLenM:20,wagonLenM:10,wagonAxles:4};
+let r=rake(base);
+ok('adhesion TE = mu*m*g',Math.abs(r.TE_adh-0.3*100000*9.80665)<1e-6);
+ok('limit is adhesion',r.limit==='adhesion');
+r=rake({...base,wagons:2,wagonTareT:20,payloadT:60,gradePct:1,locoMaxTEkN:1e6});
+ok('mass 260 t',Math.abs(r.massT-260)<1e-9);
+ok('grade resistance = m g G',Math.abs(r.R_grade-260000*9.80665*0.01)<1e-6);
+ok('axle load 20 t',Math.abs(r.axleLoadT-20)<1e-9);
+ok('length 40 m',r.lengthM===40);
+ok('gMax gives zero acc',Math.abs(rake({...r&&base,wagons:2,wagonTareT:20,payloadT:60,gradePct:rake({...base,wagons:2,wagonTareT:20,payloadT:60}).gMaxPct}).acc)<1e-9);
+r=rake({...base,A:2,B:0,C:0,wagons:1,wagonTareT:20,payloadT:0});ok('Davis constant term N = t*A',Math.abs(r.R_davis-240)<1e-9);
+process.exit(f);

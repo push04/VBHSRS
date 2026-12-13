@@ -56,6 +56,10 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
       </div>
     </div>
     <div class="card" style="margin-top:12px"><h2>Live speed profile</h2><canvas id="ch"></canvas></div>
+    <div class="card" style="margin-top:12px"><h2>Rake builder <span class="badge">placeholder</span></h2>
+ <p style="font-size:12px;margin:0 0 8px">Every input below is a placeholder I typed in, not a sourced locomotive, wagon or resistance figure. Replace with cited values before drawing any conclusion.</p>
+ <div id="rk-in" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-size:12px"><label>Locomotives<input id="rk-locos" type="number" step="any" value="2"></label><label>Loco mass (t)<input id="rk-locoMassT" type="number" step="any" value="126"></label><label>Loco max TE each (kN)<input id="rk-locoMaxTEkN" type="number" step="any" value="460"></label><label>Loco length (m)<input id="rk-locoLenM" type="number" step="any" value="22"></label><label>Wagons<input id="rk-wagons" type="number" step="any" value="50"></label><label>Wagon tare (t)<input id="rk-wagonTareT" type="number" step="any" value="22"></label><label>Payload per wagon (t)<input id="rk-payloadT" type="number" step="any" value="60"></label><label>Wagon length (m)<input id="rk-wagonLenM" type="number" step="any" value="13"></label><label>Axles per wagon<input id="rk-wagonAxles" type="number" step="any" value="4"></label><label>Speed (km/h)<input id="rk-speedKmh" type="number" step="any" value="60"></label><label>Gradient (%)<input id="rk-gradePct" type="number" step="any" value="0.5"></label><label>Adhesion mu<input id="rk-mu" type="number" step="any" value="0.3"></label><label>Davis A (N/t)<input id="rk-A" type="number" step="any" value="20"></label><label>Davis B (N/t per m/s)<input id="rk-B" type="number" step="any" value="0.3"></label><label>Davis C (N/t per (m/s)^2)<input id="rk-C" type="number" step="any" value="0.005"></label><label>Rotating mass fraction<input id="rk-rotFrac" type="number" step="any" value="0.05"></label></div>
+ <div id="rk-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div></div>
     <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2>
       <div style="font-size:12.5px;color:var(--tx2)">Rain &gt; 0 mm/h: adhesion x0.80, speed x0.85. Wind &ge; 15 m/s: limit 60 km/h. Visibility &lt; 1000 m: limit 50 km/h. Temperature &ge; 45 &deg;C: limit 60 km/h.
       These thresholds are my own illustrative values, not railway rules. They will be replaced by cited rules in the Environment tab.</div>
@@ -63,6 +67,7 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
   </section>
 </main>
 <footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
+<script src="freight/js/physics/rake.js"></script>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -171,6 +176,14 @@ function showMap(o){$('osm').style.display=o?'block':'none';$('mapwrap').style.d
   if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
     osmDraw();setTimeout(()=>lm.invalidateSize(),50);}}
 $('vs').onclick=()=>showMap(false);$('vo').onclick=()=>showMap(true);
+
+const RK=['locos','locoMassT','locoMaxTEkN','locoLenM','wagons','wagonTareT','payloadT','wagonLenM','wagonAxles','speedKmh','gradePct','mu','A','B','C','rotFrac'];
+function rakeCalc(){const p={};RK.forEach(k=>p[k]=parseFloat($('rk-'+k).value)||0);const r=RAKE.rake(p),f=(x,n)=>x.toFixed(n);
+  $('rk-out').innerHTML=`Train mass <b>${f(r.massT,0)} t</b>, length <b>${f(r.lengthM,0)} m</b>, axle load <b>${f(r.axleLoadT,1)} t</b><br>
+  Resistance: Davis <b>${f(r.R_davis/1000,1)} kN</b> + grade <b>${f(r.R_grade/1000,1)} kN</b> = <b>${f(r.R_total/1000,1)} kN</b><br>
+  Tractive effort available <b>${f(r.TE_av/1000,1)} kN</b> (limited by ${r.limit}), power at wheel <b>${f(r.powerMW,2)} MW</b><br>
+  Acceleration <b>${f(r.acc,3)} m/s²</b>${r.acc<0?' <span class="badge bad">cannot hold this speed</span>':''}; steepest gradient holdable <b>${f(r.gMaxPct,2)} %</b>`;}
+$('rk-in').oninput=rakeCalc;rakeCalc();
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
 </script>
 </body>
