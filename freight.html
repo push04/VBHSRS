@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freight Lab: DFC Network (live) | VBHSRS</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="freight/vendor/chart.min.js"></script>
 <style>
 :root{--ir-blue:#003FA5;--amber:#E8920A;--ok:#00875A;--warn:#D97706;--bad:#B91C1C;--bg:#F0F4F8;--panel:#fff;--bd:#C8D4E8;--tx:#0A1628;--tx2:#3A5270}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 header{background:var(--ir-blue);color:#fff;padding:10px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0}header a{color:#fff;margin-left:auto}
+header h1{font-size:17px;margin:0}header a{color:#fff}header h1{margin-right:auto}
 .note{background:#FEF3E2;border-bottom:1px solid #F0C98A;color:#6b3f00;padding:6px 18px;font-size:12.5px}
 main{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
 @media(max-width:980px){main{grid-template-columns:1fr}}
@@ -34,13 +34,19 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 .out{font-size:13px;line-height:1.7;margin-top:10px}.out b{font-variant-numeric:tabular-nums}
 .ptab{border-collapse:collapse;font-size:12px;width:100%}.ptab td,.ptab th{padding:2px 3px;text-align:left}.ptab th{border-bottom:1px solid #ccd}
 .grid2{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:14px}@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.simple table[data-g] :is(th,td):nth-child(n+3){display:none}
+.simple #st-tab :is(th,td):nth-child(n+4){display:none}
+.simple #pr-tab :is(th,td):nth-child(n+6):not(:last-child){display:none}
+.simple .srcnote{display:none}.guide{max-width:1500px;margin:auto;padding:8px 14px 0;font-size:13px;color:var(--tx2)}
+header button{margin-left:12px;background:#fff;color:var(--ir-blue)}
 </style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="freight/vendor/leaflet.css">
+<script src="freight/vendor/leaflet.js"></script>
 </head>
 <body>
-<header><h1>Freight Lab &middot; Dedicated Freight Corridors (live)</h1><a href="index.html">&larr; Platform</a></header>
+<header><h1>Freight Lab &middot; Dedicated Freight Corridors (live)</h1><button id="viewtog">Show sources and confidence</button><a href="index.html" style="margin-left:14px">&larr; Platform</a></header>
 <div class="note">Student led research project at IRIMEE</div>
+<div class="guide"><b>How to use:</b> 1. Pick a tab. 2. Change the numbers in the table if you have better data. 3. Read the results and graphs under it. Numbers are <b>sample values</b> until you replace them. Click "Show sources and confidence" at the top to record where each number comes from.</div>
 <div id="tabs"></div>
 <div id="p-net" class="panel on" style="padding:0">
 <main>
@@ -66,12 +72,12 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
       </div>
     </div>
     <div class="card" style="margin-top:12px"><h2>Live speed profile</h2><canvas id="ch"></canvas></div>
-    <div class="card" id="rkcard" style="margin-top:12px"><h2>Rake builder <span class="badge">placeholder</span></h2>
- <p style="font-size:12px;margin:0 0 8px">Defaults are placeholders I typed in, not sourced figures. Enter your own value, source URL, source date and confidence in each row.</p>
+    <div class="card" id="rkcard" style="margin-top:12px"><h2>Rake builder <span class="badge">sample values</span></h2>
+ <p style="font-size:12px;margin:0 0 8px">These are sample values, not sourced figures. Type your own values in the Value column.</p>
  <div style="overflow-x:auto"><table class="ptab" data-g="rake"></table></div>
  <div style="margin:8px 0"><button class="btn" id="rk-exp">Export JSON</button> <button class="btn" id="rk-imp">Import JSON</button> <button class="btn" id="rk-rst">Reset</button> <input type="file" id="rk-file" accept=".json" style="display:none"> <span style="font-size:12px">Saved in this browser only. Export to keep or share. Confidence: verified and secondary need a source URL and source date.</span></div>
  <div id="rk-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div></div>
-    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are my own illustrative values, not railway rules.</div></div>
+    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">sample values</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are my own illustrative values, not railway rules.</div></div>
   </section>
 </main>
 <div style="max-width:1500px;margin:auto;padding:0 14px 14px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div>
@@ -86,6 +92,7 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 <script src="freight/js/physics/freight.js"></script>
 <script src="freight/js/physics/dyn.js"></script>
 <script src="freight/js/physics/mc.js"></script>
+<script src="freight/js/physics/opt.js"></script>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -135,6 +142,7 @@ async function loadWeather(){
 // nearest-station weather for a map point
 function wxAt(x,y){let b=null,d=1e9;ST.forEach(s=>{const q=(s[1]-x)**2+(s[2]-y)**2;if(q<d&&W[s[0]]){d=q;b=s[0];}});return b?{name:b,w:W[b]}:null;}
 function limits(w,vmax){let v=vmax,mu=1,why='none';const e=k=>REG[k].value;
+  if(window.FORCERAIN)w={...(w||{}),rain1h:Math.max(1,(w||{}).rain1h||0),wind:(w||{}).wind||0,visibility:(w||{}).visibility||1e5,temp:(w||{}).temp||20};
   if(!w)return{v,mu,why:'no weather data'};
   if(w.rain1h>0){mu=e('rainMu');v=Math.min(v,vmax*e('rainSpd'));why='rain';}
   if(w.wind>=e('windMs')&&v>e('windSpd')){v=e('windSpd');why='high wind';}
@@ -203,7 +211,11 @@ const RKD=[
 ['corrW','Western DFC length',1506,'km','net'],['corrE','Eastern DFC length',1875,'km','net'],['tripKm','Trip length for energy, ops, cost',1000,'km','net'],
 ['rainMu','Rain: adhesion factor',0.8,'','env'],['rainSpd','Rain: speed factor',0.85,'','env'],['windMs','Wind limit threshold',15,'m/s','env'],['windSpd','Speed under high wind',60,'km/h','env'],
 ['visM','Low visibility below',1000,'m','env'],['visSpd','Speed in low visibility',50,'km/h','env'],['tempC','Heat threshold',45,'°C','env'],['tempSpd','Speed in heat',60,'km/h','env'],
-['driveEff','Drivetrain efficiency',0.85,'','energy'],['regenFrac','Regeneration fraction on downhill',0,'','energy'],['powerMW','Power limit at wheel (0 = none)',0,'MW','energy'],['stopDwellMin','Dwell at intermediate stations',10,'min','ops'],
+['driveEff','Drivetrain efficiency',0.85,'','energy'],['avgFrac','Average / peak speed ratio',0.8,'','opt'],['wearLimit','Wear limit per wheel',1e6,'mm³ per km','opt'],['stopLimitM','Max stopping distance',1500,'m','opt'],['timeLimitH','Max transit time',48,'h','opt'],['axleLimitT','Axle load limit',25,'t','opt'],['lengthLimitM','Max train length',1500,'m','opt'],['trackLimit','Track damage limit per axle (relative)',1.5,'','opt'],['latLimit','Max unbalanced lateral acceleration',1.0,'m/s²','opt'],
+['reprofileCm3','Wear volume that triggers reprofiling',50,'cm³ per wheel','life'],['weibullBeta','Weibull shape',2,'','life'],['weibullEtaKm','Weibull scale (scrap life)',600000,'km','life'],['wheelCost','Wheel replacement cost',100000,'','life'],['reprofileCost','Reprofiling cost',5000,'','life'],['maxReprofiles','Max reprofilings per wheel',4,'','life'],['tripsPerYear','Trips per wheel per year',150,'','life'],
+['blockKm','Signal block length',5,'km','cap'],['capTrains','Trains simulated',24,'','cap'],['capHeadway','Departure spacing',20,'min','cap'],['capSlowKmh','Slow train speed',45,'km/h','cap'],['capFastKmh','Fast train speed',80,'km/h','cap'],
+['battWhKg','Battery energy density',160,'Wh/kg','alt'],['battUsable','Battery usable fraction',0.8,'','alt'],['battEff','Battery to wheel efficiency',0.85,'','alt'],['fcEff','Fuel cell efficiency (to electricity)',0.5,'','alt'],['h2TankKgPerKgH2','Tank mass per kg hydrogen',15,'kg','alt'],['dieselEff','Diesel engine efficiency',0.38,'','alt'],['engineMassT','Diesel engine and tank mass',12,'t','alt'],['dieselPrice','Diesel price',90,'per litre','alt'],['h2Price','Hydrogen price',300,'per kg','alt'],['battPrice','Battery price',12000,'per kWh capacity','alt'],['telTolKmh','Digital twin tolerance',8,'km/h','twin'],['flatSigma','Wheel flat threshold',4,'x std dev','twin'],['huntRms','Hunting onset lateral rms',1.5,'m/s²','twin'],
+['regenFrac','Regeneration fraction on downhill',0,'','energy'],['powerMW','Power limit at wheel (0 = none)',0,'MW','energy'],['stopDwellMin','Dwell at intermediate stations',10,'min','ops'],
 ['kcN','Coupler stiffness',5e7,'N/m','slack'],['ccN','Coupler damping',1e5,'N s/m','slack'],['slackM','Free play each way',0.05,'m','slack'],['tractRampS','Traction build-up time',3,'s','slack'],['brakeWaveS','Brake wave delay per wagon',0.05,'s','slack'],['brakeRiseS','Brake force rise time',2,'s','slack'],
 ['polachMu0','Polach friction coefficient',0.5,'','contact'],['polachA','Polach A',0.4,'','contact'],['polachB','Polach B',0.6,'s/m','contact'],
 ['gaugeM','Track gauge',1.676,'m','curve'],['cantMm','Cant',100,'mm','curve'],['curveRadiusM','Curve radius',1000,'m','curve'],['curveSpeedKmh','Speed in curve',75,'km/h','curve'],['b0','Half contact gauge',0.75,'m','curve'],['conicity','Equivalent conicity',0.15,'','curve'],['muFlange','Flange friction',0.3,'','curve'],['flangeDeg','Flange angle',70,'deg','curve'],['bogieWbM','Bogie wheelbase',2.0,'m','curve'],
@@ -256,7 +268,23 @@ const PANELS=[
  {id:'track',title:'Track damage',g:['track'],out:c=>`Axle load <b>${f(c.r.axleLoadT,1)} t</b> vs reference ${c.p.refAxleT} t: relative damage per axle <b>${f(c.tk.relPerAxle,2)}</b><br>Whole-train damage index <b>${f(c.tk.trainIndex,1)}</b> (axle-equivalents of the reference load). Power-law rule of thumb, not a track-specific model.`},
  {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>. Currency is whatever you enter.`},
  {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return `At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
- {id:'mc',title:'Uncertainty (Monte Carlo)',extra:'<p style="font-size:12px;margin:0 0 8px">You choose how uncertain each input is. This does not measure real variability; it shows how much your own stated uncertainty moves the results. Inputs marked verified are included only if you tick them.</p><div class="row"><label>Runs <input id="mc-n" type="number" value="2000" style="width:80px"></label><label>Uncertainty +/- <input id="mc-rel" type="number" value="10" style="width:60px"> %</label><label>Shape <select id="mc-dist"><option value="uniform">uniform</option><option value="normal">bell-shaped</option></select></label><label>Seed <input id="mc-seed" type="number" value="1" style="width:60px"></label><label>Show <select id="mc-out"><option value="margin">margin per trip</option><option value="costPerNetTkm">cost per net tkm</option><option value="kWhKm">energy kWh/km</option><option value="stopM">stopping distance</option><option value="acc">acceleration</option><option value="fleet">rakes needed</option></select></label><button id="mc-run">Run</button></div><div id="mc-keys" style="font-size:12px;margin:6px 0"></div><div class="out" id="mc-res"></div><canvas id="mc-ch"></canvas><h2 style="margin-top:14px">Sensitivity (one input at a time, +/- the same %)</h2><div class="out" id="mc-tor"></div>'},
+ {id:'mc',title:'Uncertainty (Monte Carlo)',extra:'<p style="font-size:12px;margin:0 0 8px">You choose how uncertain each input is. This does not measure real variability; it shows how much your own stated uncertainty moves the results. Inputs marked verified are included only if you tick them.</p><div class="row"><label>Runs <input id="mc-n" type="number" value="2000" style="width:80px"></label><label>Uncertainty +/- <input id="mc-rel" type="number" value="10" style="width:60px"> %</label><label>Shape <select id="mc-dist"><option value="uniform">uniform</option><option value="normal">bell-shaped</option></select></label><label>Seed <input id="mc-seed" type="number" value="1" style="width:60px"></label><label>Show <select id="mc-out"><option value="margin">margin per trip</option><option value="costPerNetTkm">cost per net tkm</option><option value="kWhKm">energy kWh/km</option><option value="stopM">stopping distance</option><option value="acc">acceleration</option><option value="fleet">rakes needed</option></select></label><button id="mc-run">Run</button><button id="mc-sobol">Sobol indices</button></div><div id="mc-keys" style="font-size:12px;margin:6px 0"></div><div class="out" id="mc-res"></div><canvas id="mc-ch"></canvas><h2 style="margin-top:14px">Sensitivity (one input at a time, +/- the same %)</h2><div class="out" id="mc-tor"></div>'},
+ {id:'opt',title:'Optimiser',g:['opt'],extra:'<div class="row" style="margin-top:10px"><label>Axle load t <input id="op-a0" type="number" value="16" style="width:60px">-<input id="op-a1" type="number" value="25" style="width:60px"></label><label>Speed km/h <input id="op-v0" type="number" value="30" style="width:60px">-<input id="op-v1" type="number" value="100" style="width:60px"></label><label>Wagons <input id="op-w0" type="number" value="20" style="width:60px">-<input id="op-w1" type="number" value="100" style="width:60px"></label><label>Locos <input id="op-l0" type="number" value="1" style="width:50px">-<input id="op-l1" type="number" value="4" style="width:50px"></label><label>Samples <input id="op-n" type="number" value="4000" style="width:70px"></label><button id="op-run">Optimise cost per net tkm</button></div><div class="out" id="op-out"></div><canvas id="op-ch"></canvas>'},
+ {id:'life',title:'Wheel and rail life',g:['life'],out:c=>{const w=OPT.wheelLife(c.p,c.ar.volMm3PerKm);const yrs=w.lifeKm/(c.p.tripKm*c.p.tripsPerYear);return `Wear per wheel <b>${f(c.ar.volMm3PerKm,1)} mm³/km</b>, reprofile every <b>${f(w.reprofileKm,0)} km</b> (${f(w.reprofileKm/(c.p.tripKm*c.p.tripsPerYear)*12,1)} months)<br>Weibull scrap life: B10 <b>${f(w.B10Km,0)} km</b>, mean <b>${f(w.meanKm,0)} km</b>; expected life with the reprofile cap <b>${f(w.lifeKm,0)} km</b> (~${f(yrs,1)} years)<br>Wheel cost per km <b>${f(w.costPerKm,3)}</b>`;},extra:'<canvas id="lf-ch"></canvas><div class="out" id="lf-cal"></div>'},
+ {id:'cal',title:'Calibration',extra:'<p style="font-size:12px;margin:0 0 8px">Paste measured data (one row per line, comma separated, no header), fit, then optionally apply the fitted value to the inputs (marked estimate with a note).</p><div class="grid2"><div><b>Brake test</b> (speed km/h, stopping distance m)<br><textarea id="ca-b" rows="6" style="width:100%"></textarea><button id="ca-bf">Fit delay and deceleration</button><div class="out" id="ca-bo"></div></div><div><b>Running resistance</b> (speed km/h, N per tonne)<br><textarea id="ca-d" rows="6" style="width:100%"></textarea><button id="ca-df">Fit Davis A, B, C</button><div class="out" id="ca-do"></div></div><div><b>Wear</b> (distance km, wear volume mm³ per wheel)<br><textarea id="ca-w" rows="6" style="width:100%"></textarea><button id="ca-wf">Fit Archard coefficient</button><div class="out" id="ca-wo"></div></div></div>'},
+ {id:'cap',title:'Network capacity',g:['cap'],extra:'<div class="row" style="margin-top:10px"><button id="cp-run">Simulate trains on the corridor</button></div><div class="out" id="cp-out"></div><canvas id="cp-ch"></canvas>'},
+ {id:'alt',title:'Alternative traction',g:['alt'],out:c=>{const kWh=c.e.tripKWh,m=c.r.massT,rows=[];const bm=kWh/c.p.battEff/(c.p.battWhKg/1000*c.p.battUsable)/1000;rows.push(['Electric (overhead, baseline)',kWh/c.p.driveEff*c.p.driveEff,0,c.ec.cost]);
+  const fcE=kWh/c.p.battEff/c.p.fcEff,h2=fcE/33.3,h2m=(h2*(1+c.p.h2TankKgPerKgH2))/1000;const dsl=kWh/c.p.dieselEff,dl=dsl/9.8,dm=c.p.engineMassT;
+  const net=c.e.netTkm,pen=x=>x/(c.p.wagons*c.p.payloadT)*100;
+  return `<table class="ptab"><tr><th>Mode</th><th>Energy at source per trip</th><th>Added mass t</th><th>Payload penalty if axle load fixed</th><th>Energy cost per trip</th></tr>
+  <tr><td>Electric (baseline)</td><td>${f(kWh,0)} kWh</td><td>0</td><td>0 %</td><td>${f(c.ec.energyC,0)}</td></tr>
+  <tr><td>Battery</td><td>${f(kWh/c.p.battEff,0)} kWh</td><td>${f(bm,0)}</td><td>${f(pen(bm),1)} %</td><td>${f(kWh/c.p.battEff*c.p.energyPrice,0)} + battery ${f(kWh/c.p.battEff/c.p.battUsable*c.p.battPrice,0)} to buy</td></tr>
+  <tr><td>Hydrogen fuel cell</td><td>${f(fcE,0)} kWh = ${f(h2,0)} kg H2</td><td>${f(h2m,1)}</td><td>${f(pen(h2m),1)} %</td><td>${f(h2*c.p.h2Price,0)}</td></tr>
+  <tr><td>Bi-mode diesel</td><td>${f(dsl,0)} kWh fuel = ${f(dl,0)} L</td><td>${f(dm,1)}</td><td>${f(pen(dm),1)} %</td><td>${f(dl*c.p.dieselPrice,0)}</td></tr></table>Energy contents used: hydrogen 33.3 kWh/kg, diesel 9.8 kWh/L (lower heating values, rounded). Mass penalties assume the whole trip runs on that source, no regeneration.`;}},
+ {id:'wag',title:'Wagon design explorer',extra:'<div class="row"><label>Vary <select id="wg-k"></select></label><label>from <input id="wg-a" type="number" value="40" style="width:80px"></label><label>to <input id="wg-b" type="number" value="80" style="width:80px"></label><label>Plot <select id="wg-o"><option value="costPerNetTkm">cost per net tkm</option><option value="axleT">axle load</option><option value="stopM">stopping distance</option><option value="wear">wear mm³/km</option><option value="trackIdx">track damage index</option><option value="kWhKm">energy kWh/km</option></select></label><button id="wg-run">Sweep</button></div><p style="font-size:12px">Only inputs that exist in the model can be varied. Bogie spacing, spring rate and wedge angle are not modelled.</p><div class="out" id="wg-out"></div><canvas id="wg-ch"></canvas>'},
+ {id:'env',title:'Safety envelope',extra:'<div class="row"><button id="en-run">Draw envelope for the current inputs</button></div><canvas id="en-cv" width="760" height="420" style="max-height:none;width:100%;max-width:760px"></canvas><div class="out" id="en-out"></div>'},
+ {id:'twin',title:'Digital twin and maintenance flags',g:['twin'],extra:'<p style="font-size:12px">Upload CSV with columns <code>km,speed_kmh</code> and optionally <code>lat_acc,vert_acc</code> (m/s²), with a header row. Run a trip on the Traction and energy tab first. The synthetic option is generated by this page, not measured.</p><div class="row"><input type="file" id="tw-file" accept=".csv"><button id="tw-syn">Use synthetic telemetry</button></div><div class="out" id="tw-out"></div><canvas id="tw-ch"></canvas>'},
+ {id:'nl',title:'Scenario builder',extra:'<p style="font-size:12px">Type a scenario, for example: <i>25 t axle load, 90 km/h, Dadri to JNPT, monsoon, 60 wagons</i>. A simple rule parser fills the inputs; check the result before using it.</p><div class="row"><input id="nl-t" style="flex:1;min-width:300px" value="25 t axle load, 90 km/h, Dadri to JNPT, monsoon, 60 wagons"><button id="nl-go">Apply</button></div><div class="out" id="nl-out"></div>'},
  {id:'scen',title:'Scenarios and compare'},{id:'rep',title:'Report'}];
 const SCK='freight.scen.v1';let SC=[];try{SC=JSON.parse(localStorage.getItem(SCK)||'[]');}catch(e){}
 function key(c){return{massT:c.r.massT,TE:c.r.TE_av/1000,acc:c.r.acc,stopM:c.b.stopM,kWhKm:c.e.kWhPerKm,fleet:c.o.fleet,tPerDay:c.o.tonnesPerDayPerDir,pmax:c.h.pmaxMPa,trackIdx:c.tk.trainIndex,costTkm:c.ec.costPerNetTkm,margin:c.ec.margin};}
@@ -268,7 +296,7 @@ function renderRep(){const c=calc(),k=key(c);const rows=RKD.map(r=>{const e=REG[
 <h2>Results</h2><ul>${Object.entries(k).map(([a,b])=>`<li>${a}: ${f(b,3)}</li>`).join('')}</ul><h2>Inputs and provenance</h2><table border="1" cellpadding="3" style="border-collapse:collapse;font-size:12px"><tr><th>Parameter</th><th>Value</th><th>Confidence</th><th>Source</th><th>Source date</th></tr>${rows}</table>
 <p>Weather: Open-Meteo.com (CC BY 4.0). Map tiles: OpenStreetMap contributors (ODbL).</p>`;}
 function rakeCalc(){const c=calc();
- RKD.forEach(r=>{const w=$('rw-'+r[0]);if(w)w.textContent=rkCheck(r[0])?'needs source URL and date':'';});
+ RKD.forEach(r=>{const w=$('rw-'+r[0]);if(w)w.className='srcnote',w.textContent=rkCheck(r[0])?'needs source URL and date':'';});
  $('rk-out').innerHTML=`Train mass <b>${f(c.r.massT,0)} t</b>, length <b>${f(c.r.lengthM,0)} m</b>, axle load <b>${f(c.r.axleLoadT,1)} t</b><br>
   Resistance: Davis <b>${f(c.r.R_davis/1000,1)} kN</b> + grade <b>${f(c.r.R_grade/1000,1)} kN</b> = <b>${f(c.r.R_total/1000,1)} kN</b><br>
   Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limited by ${c.r.limit}), power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>
@@ -282,9 +310,9 @@ function rakeCalc(){const c=calc();
  tb.innerHTML=all.map((P,i)=>`<button data-t="${P.id}" class="${i?'':'on'}">${P.title}</button>`).join('');
  PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
   if(P.move){d.innerHTML='<div id="mv"></div>';}
-  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">placeholder inputs</span></h2><p style="font-size:12px;margin:0 0 8px">Rake inputs are edited on the Rake tab. Enter value, source and confidence for each row below.</p>${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}</div>`;
+  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">sample values</span></h2><p style="font-size:12px;margin:0 0 8px">Type your own values in the Value column.</p>${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}</div>`;
   else if(P.extra&&!P.g)d.innerHTML=`<div class="card"><h2>${P.title}</h2>${P.extra}</div>`;
-  else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
+  else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button><button id="sc-json">Download scenario JSON</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
   else d.innerHTML=`<div class="card"><h2>Report</h2><div class="row"><button id="rp-view">Build report</button><button id="rp-dl">Download HTML</button><button id="rp-print">Print or save PDF</button></div><div id="rp-out" class="out"></div></div>`;
   pn.appendChild(d);});
  $('mv').appendChild($('rkcard'));$('rkcard').style.marginTop='0';
@@ -349,7 +377,7 @@ let LASTTRIP=null;
 function runTrip(){const cor=$('cor').value,km=cor==='W'?REG.corrW.value:REG.corrE.value,p=P0(),stns=stationKm(cor);
  const use=$('tr-stops').checked,inner=stns.filter(x=>x.km>1&&x.km<km-1);
  const route={km,secs:PROF[cor].map(r=>({from:r.from,to:r.to,grad:r.grad,vlim:r.vlim,radius:r.radius})),stops:use?inner.map(x=>({km:x.km,dwellMin:p.stopDwellMin})):[],vmaxKmh:+$('vmax').value};
- const r=DYN.trip(p,route,{dt:1,log:true,powerMW:p.powerMW||0});LASTTRIP={r,stns,use,cor,km};
+ const r=DYN.trip(p,route,{dt:1,log:true,powerMW:p.powerMW||0});if(r.log.length>3000){const k=Math.ceil(r.log.length/3000);r.log=r.log.filter((_,i)=>i%k===0);}LASTTRIP={r,stns,use,cor,km};
  const h=x=>{const m=Math.round(x/60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
  $('tr-out').innerHTML=(r.stalled?'<span class="badge bad">train cannot climb the grade with this tractive effort</span><br>':'')+`${cor==='W'?'Western':'Eastern'} corridor, ${km} km: total time <b>${f(r.timeS/3600,1)} h</b> (running ${f(r.runS/3600,1)} h), average <b>${f(km/(r.runS/3600),1)} km/h</b><br>Traction energy <b>${f(r.kWhGross,0)} kWh</b>, regenerated <b>${f(r.kWhRegen,0)} kWh</b>, net <b>${f(r.kWhNet,0)} kWh</b> = <b>${f(r.kWhNet/km,1)} kWh/km</b>`;
  mkChart('tr-ch',[{label:'Speed (km/h)',data:r.log.map(x=>({x:x[0],y:x[1]})),borderColor:'#003FA5',borderWidth:1.5}],'Distance (km)','km/h');
@@ -393,6 +421,72 @@ function mcRun(){const spec=mcSpec(),p=P0(),n=Math.max(10,Math.min(20000,+$('mc-
  const inline=()=>{if(done)return;done=true;setTimeout(()=>mcShow(MC.run(p,spec,n,seed),spec),20);};
  try{const w=new Worker('freight/js/workers/mc.worker.js');w.onmessage=e=>{done=true;mcShow(e.data,spec);w.terminate();};w.onerror=()=>{w.terminate();inline();};setTimeout(inline,1500);}catch(e){inline();}}
 document.addEventListener('click',e=>{if(e.target.id==='mc-run')mcRun();if(e.target.dataset&&e.target.dataset.t==='mc')mcKeys();});
+
+// ---- Tier B/C handlers ----
+const num=t=>t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[,;\t]/).map(parseFloat));
+function applyVal(k,v,note){REG[k]={...REG[k],value:v,confidence:'estimate',note,source_date:new Date().toISOString().slice(0,10),retrieved:new Date().toISOString().slice(0,10)};rkSave();rkBuild();rakeCalc();}
+function trackAll(){return calc();}
+document.addEventListener('click',e=>{const id=e.target.id;if(!id)return;let c;
+ if(id==='op-run'){const p=P0(),vars={axleLoadT:[+$('op-a0').value,+$('op-a1').value],speedKmh:[+$('op-v0').value,+$('op-v1').value],wagons:[+$('op-w0').value,+$('op-w1').value,true],locos:[+$('op-l0').value,+$('op-l1').value,true]};
+  $('op-out').textContent='Running…';setTimeout(()=>{const o=OPT.optimise(p,vars,+$('op-n').value||4000,1),b=OPT.evalDesign(p,{});
+   $('op-out').innerHTML=(o.best?`Best feasible design: axle load <b>${f(o.best.x.axleLoadT,1)} t</b>, speed <b>${f(o.best.x.speedKmh,0)} km/h</b>, <b>${o.best.x.wagons}</b> wagons, <b>${o.best.x.locos}</b> locomotives<br>Cost per net tkm <b>${f(o.best.cost,3)}</b> (current inputs: ${f(b.cost,3)}${Object.values(b.c).every(v=>v<=1)?'':', which breaks a constraint'}), transit <b>${f(o.best.timeH,1)} h</b>, wear <b>${f(o.best.wear,0)} mm³/km</b>`:'<span class="badge bad">no feasible design found in these ranges</span>')+`<br>${o.feasibleCount} of ${o.total} samples satisfied every constraint (wear, coupler force, stopping distance, transit time, axle load, length, ability to hold speed)`;
+   mkChart('op-ch',[{label:'Feasible samples (cost vs time)',data:o.pareto.map(a=>({x:a.timeH,y:a.cost})),borderColor:'#D97706',backgroundColor:'#D97706',showLine:false,pointRadius:4}],'Transit time (h)','Cost per net tkm');$('op-ch') && (CH['op-ch'].data.datasets[0].label='Pareto front (cost, time and wear)');CH['op-ch'].update();},30);}
+ if(id==='ca-bf'){const r=OPT.fitBrake(num($('ca-b').value).map(a=>({v:a[0]/3.6,d:a[1]})));$('ca-bo').innerHTML=`Delay <b>${f(r.delayS,2)} s</b>, deceleration <b>${f(r.decel,3)} m/s²</b>, RMS residual ${f(r.rmse,2)} m <button data-ap="brake">Apply</button>`;window._fb=r;}
+ if(id==='ca-df'){const r=OPT.fitDavis(num($('ca-d').value).map(a=>({v:a[0]/3.6,r:a[1]})));$('ca-do').innerHTML=`A <b>${f(r.A,3)}</b>, B <b>${f(r.B,4)}</b>, C <b>${f(r.C,5)}</b> (N/t, speed in m/s), RMS residual ${f(r.rmse,2)} <button data-ap="davis">Apply</button>`;window._fd=r;}
+ if(id==='ca-wf'){c=calc();const r=OPT.fitArchard(num($('ca-w').value).map(a=>({km:a[0],vol:a[1]})),c.h.Q,c.p.slideMperKm,c.p.hardnessPa);$('ca-wo').innerHTML=`Archard k <b>${r.k.toExponential(3)}</b>, RMS residual ${f(r.rmse,2)} mm³ <button data-ap="wear">Apply</button>`;window._fw=r;}
+ if(e.target.dataset.ap==='brake'){applyVal('brakeDecel',window._fb.decel,'calibrated from pasted brake test');applyVal('brakeDelayS',window._fb.delayS,'calibrated from pasted brake test');}
+ if(e.target.dataset.ap==='davis'){['A','B','C'].forEach(k=>applyVal(k,window._fd[k],'calibrated from pasted resistance data'));}
+ if(e.target.dataset.ap==='wear'){applyVal('archardK',window._fw.k,'calibrated from pasted wear data');}
+ if(id==='cp-run'){const p=P0(),r=OPT.capacity({blockKm:p.blockKm,trains:Math.round(p.capTrains),headwayMin:p.capHeadway,routeKm:Math.min(p.tripKm,600),speedsKmh:[p.capSlowKmh,p.capFastKmh],dt:10,seed:1});
+  $('cp-out').innerHTML=`${Math.round(p.capTrains)} trains, mix of ${p.capSlowKmh} and ${p.capFastKmh} km/h, ${p.capHeadway} min apart, ${f(Math.min(p.tripKm,600),0)} km double line with ${p.blockKm} km blocks: mean delay <b>${f(r.meanDelayMin,0)} min</b>, worst <b>${f(r.maxDelayMin,0)} min</b>, throughput <b>${f(r.throughputPerH,2)} trains/h</b>${r.finished?'':' <span class="badge bad">did not finish within a week</span>'}<br>Fixed-block following only. No crossings, loops or single-line meets, no signalling aspects.`;
+  mkChart('cp-ch',[{label:'Delay per train (min), in departure order',data:r.delaysMin.map((d,i)=>({x:i+1,y:d})),borderColor:'#B00020',borderWidth:1.5}],'Train number','min');}
+ if(id==='wg-run'){const k=$('wg-k').value,o=$('wg-o').value,a=+$('wg-a').value,b=+$('wg-b').value,pts=[];c=P0();for(let i=0;i<=20;i++){const v=a+(b-a)*i/20,q={...c,[k]:v},r=RAKE.rake(q),en=FL.energy(q,r),op=FL.ops(q,q.wagons*q.payloadT),ec=FL.econ(q,en,op,r),h=FL.hertz(q,r.axleLoadT),ar=FL.archard(q,h.Q),tk=FL.track(q,r.axleLoadT),br=FL.brake(q,r.massT);
+   const m={costPerNetTkm:ec.costPerNetTkm,axleT:r.axleLoadT,stopM:br.stopM,wear:ar.volMm3PerKm,trackIdx:tk.trainIndex,kWhKm:en.kWhPerKm};pts.push({x:v,y:m[o]});}
+  mkChart('wg-ch',[{label:$('wg-o').selectedOptions[0].text,data:pts,borderColor:'#003FA5',borderWidth:2}],(RKD.find(r=>r[0]===k)||[0,k])[1],$('wg-o').selectedOptions[0].text);$('wg-out').textContent='Other inputs held at their current values.';}
+ if(id==='en-run')drawEnvelope();
+ if(id==='tw-syn'){c=P0();if(!LASTTRIP){alert('Run a trip first (Traction and energy tab).');return;}const rows=LASTTRIP.r.log.map((x,i)=>({km:x[0],v:x[1]*(1+0.04*Math.sin(i/7))+(i>40&&i<60?-12:0),lat:0.4+0.3*Math.random()+(i>80&&i<100?2.2:0),vert:1+0.3*Math.random()+(i===120||i===121?9:0)}));twin(rows);}
+ if(id==='nl-go')nlApply($('nl-t').value);
+ if(id==='mc-sobol'){const spec=mcSpec(),p=P0(),keys=spec.keys.slice(0,12);$('mc-tor').textContent='Computing Sobol indices…';setTimeout(()=>{const sb=MC.sobol(p,keys,spec.rel,$('mc-out').value,300,1),idx=keys.map((k,i)=>({k,s1:sb.S1[i],st:sb.ST[i]})).sort((a,b)=>b.st-a.st);
+  $('mc-tor').innerHTML='<table class="ptab"><tr><th>Input</th><th>First-order S1</th><th>Total ST</th></tr>'+idx.map(r=>`<tr><td>${(RKD.find(q=>q[0]===r.k)||[0,r.k])[1]}</td><td>${f(r.s1,3)}</td><td>${f(r.st,3)}</td></tr>`).join('')+'</table>Sobol indices (Saltelli sampling, 300 base samples, first 12 ticked inputs). Noisy at this sample size.';},30);}
+ if(id==='sc-json'){const b=new Blob([JSON.stringify({schema:'freight-scenario-v1',created:new Date().toISOString(),register:REG,stations:SREG,profile:PROF,results:key(calc())},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='freight-scenario.json';a.click();}
+});
+document.addEventListener('DOMContentLoaded',()=>{});
+(function(){const sel=$('wg-k');if(sel)sel.innerHTML=RKD.filter(r=>['rake','econ','brake','energy'].includes(r[4])).map(r=>`<option value="${r[0]}"${r[0]==='payloadT'?' selected':''}>${r[1]}</option>`).join('');})();
+function drawEnvelope(){const cv=$('en-cv'),x=cv.getContext('2d'),p=P0(),W=cv.width,H=cv.height,pad=44,vmin=20,vmax=120,amin=14,amax=30;x.clearRect(0,0,W,H);
+ let vc=null;try{vc=DYN.critical(p).vcritKmh;}catch(e){}const huntLim=vc||360;const cells=[];const nx=48,ny=30;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const v=vmin+(vmax-vmin)*(i+.5)/nx,a=amin+(amax-amin)*(j+.5)/ny;const q={...p,speedKmh:v,payloadT:a*p.wagonAxles-p.wagonTareT};
+  const r=RAKE.rake(q),br=FL.brake(q,r.massT),h=FL.hertz(q,a),ar=FL.archard(q,h.Q),tk=FL.track(q,a),cu=DYN.curving(q,v,p.curveRadiusM);
+  const bad=[];if(br.stopM>p.stopLimitM)bad.push('braking');if(ar.volMm3PerKm>p.wearLimit)bad.push('wear');if(tk.relPerAxle>p.trackLimit)bad.push('track');if(Math.abs(cu.aLat)>p.latLimit)bad.push('derailment/lateral');if(v>huntLim)bad.push('hunting');if(a>p.axleLimitT)bad.push('axle limit');
+  const col=!bad.length?'#9fdcb4':bad[0]==='braking'?'#f2b8b5':bad[0]==='wear'?'#f6d28b':bad[0]==='track'?'#c9b6e8':bad[0]==='hunting'?'#9ec5f0':'#f2a0a0';x.fillStyle=col;x.fillRect(pad+i*(W-pad-10)/nx,10+(ny-1-j)*(H-pad-10)/ny,(W-pad-10)/nx+1,(H-pad-10)/ny+1);}
+ x.fillStyle='#000';x.font='12px sans-serif';x.fillText('Speed (km/h)',W/2-30,H-6);for(let v=vmin;v<=vmax;v+=20)x.fillText(v,pad+(v-vmin)/(vmax-vmin)*(W-pad-10)-8,H-pad+14);
+ x.save();x.translate(12,H/2+30);x.rotate(-Math.PI/2);x.fillText('Axle load (t)',0,0);x.restore();for(let a=amin;a<=amax;a+=4)x.fillText(a,8,10+(1-(a-amin)/(amax-amin))*(H-pad-10)+4);
+ const px=pad+(p.speedKmh-vmin)/(vmax-vmin)*(W-pad-10),py=10+(1-(RAKE.rake(p).axleLoadT-amin)/(amax-amin))*(H-pad-10);x.beginPath();x.arc(px,py,7,0,7);x.fillStyle='#000';x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();
+ $('en-out').innerHTML='<span style="background:#9fdcb4;padding:0 8px">safe</span> <span style="background:#f2b8b5;padding:0 8px">braking</span> <span style="background:#f6d28b;padding:0 8px">wear</span> <span style="background:#c9b6e8;padding:0 8px">track damage</span> <span style="background:#9ec5f0;padding:0 8px">hunting</span> <span style="background:#f2a0a0;padding:0 8px">lateral / axle limit</span> black dot = your scenario. Colour shows the first limit broken. Limits come from the Optimiser tab inputs; the hunting limit is '+(vc?f(vc,0)+' km/h from the lateral model':'not reached below 360 km/h')+'.';}
+function twin(rows){const p=P0(),tol=p.telTolKmh,L=LASTTRIP;let flags=[],dev=[],mod=[];
+ const modelAt=km=>{if(!L)return null;const lg=L.r.log;let lo=0;for(let i=0;i<lg.length;i++){if(lg[i][0]<=km)lo=i;else break;}return lg[lo]?lg[lo][1]:null;};
+ rows.forEach(r=>{const m=modelAt(r.km);dev.push({x:r.km,y:r.v});if(m!=null){mod.push({x:r.km,y:m});if(Math.abs(r.v-m)>tol)flags.push(`${f(r.km,0)} km: measured ${f(r.v,0)} vs model ${f(m,0)} km/h`);}});
+ const va=rows.filter(r=>r.vert!=null),mean=va.reduce((a,r)=>a+r.vert,0)/(va.length||1),sd=Math.sqrt(va.reduce((a,r)=>a+(r.vert-mean)**2,0)/(va.length||1));
+ const flat=va.filter(r=>r.vert>mean+p.flatSigma*sd).map(r=>f(r.km,0)+' km');
+ let hunt=[];const W=15;for(let i=0;i+W<=rows.length;i+=W){const w=rows.slice(i,i+W).filter(r=>r.lat!=null);if(!w.length)continue;const rms=Math.sqrt(w.reduce((a,r)=>a+r.lat*r.lat,0)/w.length);if(rms>p.huntRms)hunt.push(f(w[0].km,0)+' to '+f(w[w.length-1].km,0)+' km (rms '+f(rms,2)+')');}
+ $('tw-out').innerHTML=`${rows.length} samples. Speed deviations beyond ${tol} km/h: <b>${flags.length}</b>${flags.length?' (first: '+flags[0]+')':''}${L?'':' <span class="badge bad">no model trip run yet</span>'}<br>Possible wheel flat (vertical spikes above ${p.flatSigma} sigma): <b>${flat.length?flat.join(', '):'none'}</b><br>Possible hunting onset (lateral rms above ${p.huntRms} m/s²): <b>${hunt.length?hunt.join('; '):'none'}</b><br>Rule-based flags only, not a diagnosis.`;
+ mkChart('tw-ch',[{label:'Measured speed (km/h)',data:dev,borderColor:'#B00020',borderWidth:1.5},{label:'Model speed (km/h)',data:mod,borderColor:'#003FA5',borderWidth:1.5}],'Distance (km)','km/h');}
+$('tw-file') && ($('tw-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{const rows=parseCSV(fr.result.replace(/^\ufeff/,''));const h=rows.shift().map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n);twin(rows.map(r=>({km:parseFloat(r[ix('km')]),v:parseFloat(r[ix('speed_kmh')]),lat:ix('lat_acc')>=0?parseFloat(r[ix('lat_acc')]):null,vert:ix('vert_acc')>=0?parseFloat(r[ix('vert_acc')]):null})).filter(r=>!isNaN(r.km)&&!isNaN(r.v)));};fr.readAsText(e.target.files[0]);});
+function nlApply(t){const l=t.toLowerCase(),out=[],p=P0();let m;
+ if(m=l.match(/(\d+(?:\.\d+)?)\s*t\b(?:\s*axle)?/)){const a=+m[1];applyVal('payloadT',a*p.wagonAxles-p.wagonTareT,'from scenario text');out.push(`axle load ${a} t, so payload per wagon ${f(a*p.wagonAxles-p.wagonTareT,1)} t`);}
+ if(m=l.match(/(\d+(?:\.\d+)?)\s*km\/?h/)){applyVal('speedKmh',+m[1],'from scenario text');$('vmax').value=Math.min(100,+m[1]);out.push(`speed ${m[1]} km/h`);}
+ if(m=l.match(/(\d+)\s*wagons?/)){applyVal('wagons',+m[1],'from scenario text');out.push(`${m[1]} wagons`);}
+ if(m=l.match(/(\d+)\s*(?:loco|locos|locomotives?)/)){applyVal('locos',+m[1],'from scenario text');out.push(`${m[1]} locomotives`);}
+ const names=ST.map(s=>s[0]),found=names.filter(n=>l.includes(n.toLowerCase())).sort((a,b)=>l.indexOf(a.toLowerCase())-l.indexOf(b.toLowerCase()));
+ if(found.length>=2){const cor=['W','E'].find(c=>{const k=stationKm(c).map(x=>x.name);return found.every(n=>k.includes(n));});
+  if(cor){const k=stationKm(cor),a=k.find(x=>x.name===found[0]),b=k.find(x=>x.name===found[found.length-1]);$('cor').value=cor;applyVal('tripKm',Math.round(Math.abs(b.km-a.km)),'from scenario text and map position');start();out.push(`${found[0]} to ${found[found.length-1]} on the ${cor==='W'?'Western':'Eastern'} corridor, about ${Math.round(Math.abs(b.km-a.km))} km (position along the schematic path, approximate)`);}
+  else out.push(`could not find one corridor containing ${found.join(' and ')}`);}
+ if(/monsoon|rain/.test(l)){applyVal('rainMu',0.7,'monsoon scenario');applyVal('rainSpd',0.8,'monsoon scenario');window.FORCERAIN=true;out.push('rain: adhesion factor 0.7 and speed factor 0.8 applied (placeholder values), simulation forces rain at every station');}
+ $('nl-out').innerHTML=out.length?'Applied: '+out.join('; '):'Nothing recognised. Try numbers followed by t, km/h, wagons, locos, and two station names.';}
+
+// simple / detailed view
+(function(){const b=document.getElementById('viewtog');function set(d){document.body.classList.toggle('simple',!d);b.textContent=d?'Hide sources and confidence':'Show sources and confidence';try{localStorage.setItem('freight.detail',d?'1':'0');}catch(e){}}
+ let d=false;try{d=localStorage.getItem('freight.detail')==='1';}catch(e){}set(d);b.onclick=()=>set(document.body.classList.contains('simple'));})();
+if(typeof Chart==='undefined')document.getElementById('status').innerHTML='<span class="badge bad">Charts failed to load</span> freight/vendor/chart.min.js is missing.';
 rkBuild();rakeCalc();
 
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);

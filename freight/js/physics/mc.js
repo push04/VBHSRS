@@ -16,6 +16,12 @@
  // one-at-a-time: change each key by +-rel and report the swing in each output
  function tornado(p,keys,rel,outKey){const rows=[];const b=evalKeys(p)[outKey];keys.forEach(k=>{if(!p[k])return;const lo=evalKeys({...p,[k]:p[k]*(1-rel)})[outKey],hi=evalKeys({...p,[k]:p[k]*(1+rel)})[outKey];rows.push({key:k,lo,hi,swing:Math.abs(hi-lo),base:b});});
   return rows.sort((a,c)=>c.swing-a.swing);}
- const api={rng,evalKeys,run,tornado,quant};
+ // Sobol indices (Saltelli sampling, Jansen estimators) on one output; each key varies uniformly +-rel.
+ function sobol(p,keys,rel,outKey,N,seed){const R=rng(seed||1),k=keys.length;const mk=()=>keys.map(()=>R()*2-1);const A=[],B=[];for(let i=0;i<N;i++){A.push(mk());B.push(mk());}
+  const ev=u=>{const q={...p};keys.forEach((kk,j)=>q[kk]=p[kk]*(1+rel*u[j]));return evalKeys(q)[outKey];};
+  const fA=A.map(ev),fB=B.map(ev),all=fA.concat(fB),mean=all.reduce((a,b)=>a+b,0)/all.length,V=all.reduce((a,b)=>a+(b-mean)*(b-mean),0)/all.length;
+  const S1=[],ST=[];keys.forEach((kk,j)=>{let s1=0,st=0;for(let i=0;i<N;i++){const AB=A[i].slice();AB[j]=B[i][j];const f=ev(AB);s1+=fB[i]*(f-fA[i]);st+=(fA[i]-f)*(fA[i]-f);}S1.push(V>0?s1/N/V:0);ST.push(V>0?st/(2*N)/V:0);});
+  return{keys,S1,ST,variance:V,mean};}
+ const api={rng,evalKeys,run,tornado,quant,sobol};
  if(typeof module!=='undefined')module.exports=api;else S.MC=api;
 })();
