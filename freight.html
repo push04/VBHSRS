@@ -27,13 +27,22 @@ button{background:var(--ir-blue);color:#fff;border:0;cursor:pointer}
 .ok{background:var(--ok)}.bad{background:var(--bad)}
 #status{font-size:12.5px}canvas{max-height:230px}
 footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
+#tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px 0;max-width:1500px;margin:auto}
+#tabs button{background:#fff;color:var(--ir-blue);border:1px solid var(--bd);border-bottom:0;border-radius:6px 6px 0 0;padding:6px 12px}
+#tabs button.on{background:var(--ir-blue);color:#fff}
+.panel{display:none;max-width:1500px;margin:auto;padding:14px}.panel.on{display:block}
+.out{font-size:13px;line-height:1.7;margin-top:10px}.out b{font-variant-numeric:tabular-nums}
+.ptab{border-collapse:collapse;font-size:12px;width:100%}.ptab td,.ptab th{padding:2px 3px;text-align:left}.ptab th{border-bottom:1px solid #ccd}
+.grid2{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:14px}@media(max-width:980px){.grid2{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 <header><h1>Freight Lab &middot; Dedicated Freight Corridors (live)</h1><a href="index.html">&larr; Platform</a></header>
-<div class="note">Educational and research model. Not an RDSO-certified analysis. Do not use for operational or safety decisions.</div>
+<div class="note">Student led research project at IRIMEE</div>
+<div id="tabs"></div>
+<div id="p-net" class="panel on" style="padding:0">
 <main>
   <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
     <div style="margin-bottom:8px"><button class="btn" id="vs">Schematic</button> <button class="btn" id="vo">OpenStreetMap</button></div>
@@ -57,19 +66,20 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
       </div>
     </div>
     <div class="card" style="margin-top:12px"><h2>Live speed profile</h2><canvas id="ch"></canvas></div>
-    <div class="card" style="margin-top:12px"><h2>Rake builder <span class="badge">placeholder</span></h2>
+    <div class="card" id="rkcard" style="margin-top:12px"><h2>Rake builder <span class="badge">placeholder</span></h2>
  <p style="font-size:12px;margin:0 0 8px">Defaults are placeholders I typed in, not sourced figures. Enter your own value, source URL, source date and confidence in each row.</p>
- <div style="overflow-x:auto"><table id="rk-tab" style="border-collapse:collapse;font-size:12px;width:100%"></table></div>
+ <div style="overflow-x:auto"><table class="ptab" data-g="rake"></table></div>
  <div style="margin:8px 0"><button class="btn" id="rk-exp">Export JSON</button> <button class="btn" id="rk-imp">Import JSON</button> <button class="btn" id="rk-rst">Reset</button> <input type="file" id="rk-file" accept=".json" style="display:none"> <span style="font-size:12px">Saved in this browser only. Export to keep or share. Confidence: verified and secondary need a source URL and source date.</span></div>
  <div id="rk-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div></div>
-    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2>
-      <div style="font-size:12.5px;color:var(--tx2)">Rain &gt; 0 mm/h: adhesion x0.80, speed x0.85. Wind &ge; 15 m/s: limit 60 km/h. Visibility &lt; 1000 m: limit 50 km/h. Temperature &ge; 45 &deg;C: limit 60 km/h.
-      These thresholds are my own illustrative values, not railway rules. They will be replaced by cited rules in the Environment tab.</div>
-    </div>
+    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are my own illustrative values, not railway rules.</div></div>
   </section>
 </main>
+<div style="max-width:1500px;margin:auto;padding:0 14px 14px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div></div>
+</div>
+<div id="panels"></div>
 <footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
 <script src="freight/js/physics/rake.js"></script>
+<script src="freight/js/physics/freight.js"></script>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -118,18 +128,18 @@ async function loadWeather(){
 }
 // nearest-station weather for a map point
 function wxAt(x,y){let b=null,d=1e9;ST.forEach(s=>{const q=(s[1]-x)**2+(s[2]-y)**2;if(q<d&&W[s[0]]){d=q;b=s[0];}});return b?{name:b,w:W[b]}:null;}
-function limits(w,vmax){let v=vmax,mu=1,why='none';
+function limits(w,vmax){let v=vmax,mu=1,why='none';const e=k=>REG[k].value;
   if(!w)return{v,mu,why:'no weather data'};
-  if(w.rain1h>0){mu=.8;v=Math.min(v,vmax*.85);why='rain';}
-  if(w.wind>=15&&v>60){v=60;why='high wind';}
-  if(w.visibility<1000&&v>50){v=50;why='low visibility';}
-  if(w.temp>=45&&v>60){v=60;why='heat';}
+  if(w.rain1h>0){mu=e('rainMu');v=Math.min(v,vmax*e('rainSpd'));why='rain';}
+  if(w.wind>=e('windMs')&&v>e('windSpd')){v=e('windSpd');why='high wind';}
+  if(w.visibility<e('visM')&&v>e('visSpd')){v=e('visSpd');why='low visibility';}
+  if(w.temp>=e('tempC')&&v>e('tempSpd')){v=e('tempSpd');why='heat';}
   return{v,mu,why};}
 
 let chart,sim;
 function lens(p){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L;}
 function start(){
-  const P=PATHS[$('cor').value],L=lens(P.pts);
+  const P=PATHS[$('cor').value],L=lens(P.pts);P.km=REG[$('cor').value==='W'?'corrW':'corrE'].value;
   sim={P,L,total:L[L.length-1],s:0,t:0,v:0,last:performance.now()};
   chart.data.labels=[];chart.data.datasets.forEach(d=>d.data=[]);chart.update();
 }
@@ -138,7 +148,7 @@ function frame(now){
     const dt=Math.min((now-sim.last)/1000,.2)*Math.max(1,+$('warp').value);sim.last=now;
     const kmPerPx=sim.P.km/sim.total, x0=pos(sim.s);
     const wx=wxAt(x0[0],x0[1]),lim=limits(wx&&wx.w,+$('vmax').value);
-    const target=lim.v/3.6, a=0.04*lim.mu;           // m/s, accel limited by adhesion (illustrative)
+    const target=lim.v/3.6;const rp=P0();rp.speedKmh=Math.max(1,sim.v*3.6);rp.mu=rp.mu*lim.mu;const a=Math.max(0.001,RAKE.rake(rp).acc);   // acceleration from the Rake Builder inputs
     sim.v+=Math.sign(target-sim.v)*Math.min(Math.abs(target-sim.v),(target>sim.v?a:0.3)*dt);
     sim.s+=sim.v*dt/1000/kmPerPx; sim.t+=dt;
     if(sim.s>=sim.total){sim.s=sim.total;sim.v=0;}
@@ -179,31 +189,102 @@ function showMap(o){$('osm').style.display=o?'block':'none';$('mapwrap').style.d
     osmDraw();setTimeout(()=>lm.invalidateSize(),50);}}
 $('vs').onclick=()=>showMap(false);$('vo').onclick=()=>showMap(true);
 
-const RKD=[['locos','Locomotives',2,''],['locoMassT','Loco mass',126,'t'],['locoMaxTEkN','Loco max TE each',460,'kN'],['locoLenM','Loco length',22,'m'],['wagons','Wagons',50,''],['wagonTareT','Wagon tare',22,'t'],['payloadT','Payload per wagon',60,'t'],['wagonLenM','Wagon length',13,'m'],['wagonAxles','Axles per wagon',4,''],['speedKmh','Speed',60,'km/h'],['gradePct','Gradient',0.5,'%'],['mu','Adhesion mu',0.3,''],['A','Davis A',20,'N/t'],['B','Davis B',0.3,'N/t per m/s'],['C','Davis C',0.005,'N/t per (m/s)^2'],['rotFrac','Rotating mass fraction',0.05,'']];
-const RK=RKD.map(r=>r[0]),KEY='freight.register.v1';
-function rkDefault(){const o={};RKD.forEach(r=>o[r[0]]={value:r[2],source_url:'',source_date:'',retrieved:new Date().toISOString().slice(0,10),confidence:'placeholder',note:''});return o;}
+const RKD=[
+['locos','Locomotives',2,'','rake'],['locoMassT','Loco mass',126,'t','rake'],['locoMaxTEkN','Loco max TE each',460,'kN','rake'],['locoLenM','Loco length',22,'m','rake'],['locoAxles','Loco axles',6,'','rake'],
+['wagons','Wagons',50,'','rake'],['wagonTareT','Wagon tare',22,'t','rake'],['payloadT','Payload per wagon',60,'t','rake'],['wagonLenM','Wagon length',13,'m','rake'],['wagonAxles','Axles per wagon',4,'','rake'],
+['speedKmh','Speed',60,'km/h','rake'],['gradePct','Gradient',0.5,'%','rake'],['mu','Adhesion mu',0.3,'','rake'],['A','Davis A',20,'N/t','rake'],['B','Davis B',0.3,'N/t per m/s','rake'],['C','Davis C',0.005,'N/t per (m/s)^2','rake'],['rotFrac','Rotating mass fraction',0.05,'','rake'],
+['corrW','Western DFC length',1506,'km','net'],['corrE','Eastern DFC length',1875,'km','net'],['tripKm','Trip length for energy, ops, cost',1000,'km','net'],
+['rainMu','Rain: adhesion factor',0.8,'','env'],['rainSpd','Rain: speed factor',0.85,'','env'],['windMs','Wind limit threshold',15,'m/s','env'],['windSpd','Speed under high wind',60,'km/h','env'],
+['visM','Low visibility below',1000,'m','env'],['visSpd','Speed in low visibility',50,'km/h','env'],['tempC','Heat threshold',45,'°C','env'],['tempSpd','Speed in heat',60,'km/h','env'],
+['driveEff','Drivetrain efficiency',0.85,'','energy'],
+['avgSpeedKmh','Average running speed',50,'km/h','ops'],['dwellH','Dwell at each end',1,'h','ops'],['turnH','Turnaround',2,'h','ops'],['headwayMin','Headway',30,'min','ops'],
+['brakeDecel','Braking deceleration',0.5,'m/s²','brake'],['brakeDelayS','Brake build-up delay',10,'s','brake'],['couplerLimitKN','Coupler strength limit',1000,'kN','brake'],
+['wheelRadiusM','Wheel radius',0.46,'m','contact'],['railCrownRadiusM','Rail crown radius',0.3,'m','contact'],['E','Young modulus',2.1e11,'Pa','contact'],['nu','Poisson ratio',0.3,'','contact'],['dynFactor','Dynamic load factor',1.3,'','contact'],
+['archardK','Archard wear coefficient',1e-4,'','contact'],['hardnessPa','Hardness',2.5e9,'Pa','contact'],['slideMperKm','Sliding distance',20,'m per km','contact'],
+['refAxleT','Reference axle load',20,'t','track'],['damageExp','Damage exponent',4,'','track'],
+['energyPrice','Energy price',7,'per kWh','econ'],['crewPerH','Crew cost',1500,'per h','econ'],['leasePerDay','Rake lease',3000,'per day','econ'],['accessPerGtkm','Track access charge',0.05,'per gross tkm','econ'],['tariffPerNetTkm','Tariff',1.2,'per net tkm','econ']];
+const RK=RKD.filter(r=>r[4]==='rake').map(r=>r[0]),KEY='freight.register.v1';
+function rkDefault(){const o={};RKD.forEach(r=>o[r[0]]={value:r[2],source_url:'',source_date:'',retrieved:new Date().toISOString().slice(0,10),confidence:r[0]==='corrW'||r[0]==='corrE'?'secondary':'placeholder',note:r[0]==='corrW'||r[0]==='corrE'?'DFCCIL map 9 May 2023':''});return o;}
 let REG;try{REG=Object.assign(rkDefault(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){REG=rkDefault();}
 function rkSave(){try{localStorage.setItem(KEY,JSON.stringify(REG));}catch(e){}}
 function rkCheck(k){const e=REG[k];return(e.confidence==='verified'||e.confidence==='secondary')&&(!e.source_url||!e.source_date);}
-function rkBuild(){const th='style="text-align:left;padding:3px;border-bottom:1px solid #ccd"',td='style="padding:2px"';
- $('rk-tab').innerHTML='<tr><th '+th+'>Parameter</th><th '+th+'>Value</th><th '+th+'>Source URL</th><th '+th+'>Source date</th><th '+th+'>Confidence</th></tr>'+RKD.map(r=>{const e=REG[r[0]];
-  return `<tr><td ${td}>${r[1]}${r[3]?' ('+r[3]+')':''}</td><td ${td}><input data-k="${r[0]}" data-f="value" type="number" step="any" value="${e.value}" style="width:80px"></td>
-  <td ${td}><input data-k="${r[0]}" data-f="source_url" value="${e.source_url}" placeholder="https://" style="width:100%;min-width:140px"></td>
-  <td ${td}><input data-k="${r[0]}" data-f="source_date" type="date" value="${e.source_date}"></td>
-  <td ${td}><select data-k="${r[0]}" data-f="confidence">${['verified','secondary','estimate','placeholder'].map(c=>`<option${c===e.confidence?' selected':''}>${c}</option>`).join('')}</select> <span id="rw-${r[0]}" style="color:#B00020"></span></td></tr>`;}).join('');}
-function rakeCalc(){const p={};RK.forEach(k=>p[k]=parseFloat(REG[k].value)||0);const r=RAKE.rake(p),f=(x,n)=>x.toFixed(n);
-  RK.forEach(k=>{const w=$('rw-'+k);if(w)w.textContent=rkCheck(k)?'needs source URL and date':'';});
-  const lo=RK.filter(k=>REG[k].confidence==='placeholder'||REG[k].confidence==='estimate').length;
-  $('rk-out').innerHTML=`Train mass <b>${f(r.massT,0)} t</b>, length <b>${f(r.lengthM,0)} m</b>, axle load <b>${f(r.axleLoadT,1)} t</b><br>
-  Resistance: Davis <b>${f(r.R_davis/1000,1)} kN</b> + grade <b>${f(r.R_grade/1000,1)} kN</b> = <b>${f(r.R_total/1000,1)} kN</b><br>
-  Tractive effort available <b>${f(r.TE_av/1000,1)} kN</b> (limited by ${r.limit}), power at wheel <b>${f(r.powerMW,2)} MW</b><br>
-  Acceleration <b>${f(r.acc,3)} m/s²</b>${r.acc<0?' <span class="badge bad">cannot hold this speed</span>':''}; steepest gradient holdable <b>${f(r.gMaxPct,2)} %</b><br>
-  <span class="badge">${lo} of ${RK.length} inputs are still estimate or placeholder</span>`;}
-$('rk-tab').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;REG[k][t.dataset.f]=t.dataset.f==='value'?parseFloat(t.value):t.value;REG[k].retrieved=new Date().toISOString().slice(0,10);rkSave();rakeCalc();});
-$('rk-exp').onclick=()=>{const b=new Blob([JSON.stringify({schema:'freight-data-v1',rake:REG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='freight-register.json';a.click();};
+function P0(){const p={};RKD.forEach(r=>p[r[0]]=parseFloat(REG[r[0]].value)||0);return p;}
+function rkBuild(){const th=t=>'<th>'+t+'</th>';
+ document.querySelectorAll('table[data-g]').forEach(tb=>{const g=tb.dataset.g;
+ tb.innerHTML='<tr>'+['Parameter','Value','Source URL','Source date','Confidence'].map(th).join('')+'</tr>'+RKD.filter(r=>r[4]===g).map(r=>{const e=REG[r[0]];
+  return `<tr><td>${r[1]}${r[3]?' ('+r[3]+')':''}</td><td><input data-k="${r[0]}" data-f="value" type="number" step="any" value="${e.value}" style="width:90px"></td>
+  <td><input data-k="${r[0]}" data-f="source_url" value="${e.source_url}" placeholder="https://" style="width:100%;min-width:130px"></td>
+  <td><input data-k="${r[0]}" data-f="source_date" type="date" value="${e.source_date}"></td>
+  <td><select data-k="${r[0]}" data-f="confidence">${['verified','secondary','estimate','placeholder'].map(c=>`<option${c===e.confidence?' selected':''}>${c}</option>`).join('')}</select> <span id="rw-${r[0]}" style="color:#B00020"></span></td></tr>`;}).join('');});
+ stBuild();}
+// Station register (lat/lon editable with source)
+const SKEY='freight.stations.v1';let SREG={};try{SREG=JSON.parse(localStorage.getItem(SKEY)||'{}');}catch(e){}
+ST.forEach(s=>{const o=SREG[s[0]];if(o){s[3]=o.lat;s[4]=o.lon;}});
+function stBuild(){const t=$('st-tab');t.innerHTML='<tr><th>Station</th><th>Lat</th><th>Lon</th><th>Source URL</th><th>Confidence</th></tr>'+ST.map((s,i)=>{const o=SREG[s[0]]||{};
+ return `<tr><td>${s[0]}</td><td><input data-s="${i}" data-f="lat" type="number" step="any" value="${s[3]}" style="width:80px"></td><td><input data-s="${i}" data-f="lon" type="number" step="any" value="${s[4]}" style="width:80px"></td>
+ <td><input data-s="${i}" data-f="src" value="${o.src||''}" placeholder="https://" style="width:100%;min-width:100px"></td>
+ <td><select data-s="${i}" data-f="conf">${['verified','secondary','estimate','placeholder'].map(c=>`<option${c===(o.conf||'estimate')?' selected':''}>${c}</option>`).join('')}</select></td></tr>`;}).join('');}
+$('st-tab').addEventListener('input',e=>{const t=e.target,i=t.dataset.s;if(i==null)return;const s=ST[i],o=SREG[s[0]]=SREG[s[0]]||{lat:s[3],lon:s[4],src:'',conf:'estimate'};
+ if(t.dataset.f==='lat'){s[3]=o.lat=parseFloat(t.value);}else if(t.dataset.f==='lon'){s[4]=o.lon=parseFloat(t.value);}else o[t.dataset.f]=t.value;
+ try{localStorage.setItem(SKEY,JSON.stringify(SREG));}catch(x){}loadWeatherSoon();osmDraw();});
+let lwT;function loadWeatherSoon(){clearTimeout(lwT);lwT=setTimeout(loadWeather,1200);}
+
+// All calculations from the register
+function calc(){const p=P0(),r=RAKE.rake(p),e=FL.energy(p,r),payT=p.wagons*p.payloadT,o=FL.ops(p,payT),b=FL.brake(p,r.massT),cp=FL.coupler(p,Math.max(0,r.acc)),
+  h=FL.hertz(p,r.axleLoadT),ar=FL.archard(p,h.Q),tk=FL.track(p,r.axleLoadT),ec=FL.econ(p,e,o,r);return{p,r,e,o,b,cp,h,ar,tk,ec,payT};}
+const f=(x,n)=>isFinite(x)?x.toFixed(n):'no stop (deceleration not positive)';
+const PANELS=[
+ {id:'rake',title:'Rake',move:'rkcard'},
+ {id:'energy',title:'Traction and energy',g:['energy'],out:c=>`Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limit: ${c.r.limit}); power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>Energy at steady speed: <b>${f(c.e.kWhPerKm,1)} kWh/km</b>, trip <b>${f(c.e.tripKWh,0)} kWh</b>, <b>${f(c.e.kWhPer1000Gtkm,2)} kWh per 1000 gross tkm</b><br>Net tonne-km per trip <b>${f(c.e.netTkm,0)}</b>. Steady speed, no regeneration, no stops, so this is a lower bound.`},
+ {id:'ops',title:'Time and operations',g:['ops'],out:c=>`Running time <b>${f(c.o.runH,1)} h</b>, cycle <b>${f(c.o.cycleH,1)} h</b><br>Trains per direction per day <b>${c.o.trainsPerDirPerDay}</b>, rakes needed <b>${c.o.fleet}</b><br>Net tonnes moved per day per direction <b>${f(c.o.tonnesPerDayPerDir,0)}</b>`},
+ {id:'brake',title:'Braking and train dynamics',g:['brake'],out:c=>`Stopping distance from ${c.p.speedKmh} km/h: <b>${f(c.b.stopM,0)} m</b> (delay ${f(c.b.delayM,0)} m + braking ${f(c.b.brakeM,0)} m), time <b>${f(c.b.stopS,0)} s</b><br>Total brake force <b>${f(c.b.brakeForceKN,0)} kN</b>, effective deceleration ${f(c.b.aEff,3)} m/s²<br>Coupler force at first wagon <b>${f(c.cp.forceKN,0)} kN</b> of ${f(c.cp.limitKN,0)} kN limit = <b>${f(c.cp.ratio*100,0)} %</b>${c.cp.ratio>1?' <span class="badge bad">over limit</span>':''}<br>Lumped-mass model only: no slack action or in-train longitudinal wave.`},
+ {id:'contact',title:'Contact and wear',g:['contact'],out:c=>`Wheel load <b>${f(c.h.Q/1000,1)} kN</b> (axle ${f(c.r.axleLoadT,1)} t x dynamic factor)<br>Hertz contact radius <b>${f(c.h.a*1000,2)} mm</b>, peak pressure <b>${f(c.h.pmaxMPa,0)} MPa</b> (sphere approximation, not the real elliptical patch)<br>Archard wear volume <b>${f(c.ar.volMm3PerKm,3)} mm³ per km</b> per wheel`},
+ {id:'track',title:'Track damage',g:['track'],out:c=>`Axle load <b>${f(c.r.axleLoadT,1)} t</b> vs reference ${c.p.refAxleT} t: relative damage per axle <b>${f(c.tk.relPerAxle,2)}</b><br>Whole-train damage index <b>${f(c.tk.trainIndex,1)}</b> (axle-equivalents of the reference load). Power-law rule of thumb, not a track-specific model.`},
+ {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>. Currency is whatever you enter.`},
+ {id:'scen',title:'Scenarios and compare'},{id:'rep',title:'Report'}];
+const SCK='freight.scen.v1';let SC=[];try{SC=JSON.parse(localStorage.getItem(SCK)||'[]');}catch(e){}
+function key(c){return{massT:c.r.massT,TE:c.r.TE_av/1000,acc:c.r.acc,stopM:c.b.stopM,kWhKm:c.e.kWhPerKm,fleet:c.o.fleet,tPerDay:c.o.tonnesPerDayPerDir,pmax:c.h.pmaxMPa,trackIdx:c.tk.trainIndex,costTkm:c.ec.costPerNetTkm,margin:c.ec.margin};}
+function lowCount(){return RKD.filter(r=>{const c=REG[r[0]].confidence;return c==='placeholder'||c==='estimate';}).length;}
+function renderScen(){const c=calc(),k=key(c),cols=[['massT','Mass t',0],['TE','TE kN',0],['acc','Accel m/s²',3],['stopM','Stop m',0],['kWhKm','kWh/km',1],['fleet','Rakes',0],['tPerDay','t/day/dir',0],['pmax','Peak MPa',0],['trackIdx','Track idx',1],['costTkm','Cost/tkm',3],['margin','Margin/trip',0]];
+ $('sc-out').innerHTML='<table class="ptab"><tr><th>Scenario</th>'+cols.map(x=>'<th>'+x[1]+'</th>').join('')+'<th></th></tr>'+[{name:'(current)',k},...SC].map((s,i)=>'<tr><td>'+s.name+'</td>'+cols.map(x=>'<td>'+f(s.k[x[0]],x[2])+'</td>').join('')+'<td>'+(i?'<button data-del="'+(i-1)+'">x</button>':'')+'</td></tr>').join('')+'</table>';}
+function renderRep(){const c=calc(),k=key(c);const rows=RKD.map(r=>{const e=REG[r[0]];return`<tr><td>${r[1]}</td><td>${e.value} ${r[3]}</td><td>${e.confidence}</td><td>${e.source_url?`<a href="${e.source_url}">${e.source_url}</a>`:'none'}</td><td>${e.source_date||''}</td></tr>`;}).join('');
+ return`<h1>Freight Lab report</h1><p><b>Student led research project at IRIMEE</b></p><p>Generated ${new Date().toISOString().slice(0,16)} UTC. ${lowCount()} of ${RKD.length} inputs are still estimate or placeholder.</p>
+<h2>Results</h2><ul>${Object.entries(k).map(([a,b])=>`<li>${a}: ${f(b,3)}</li>`).join('')}</ul><h2>Inputs and provenance</h2><table border="1" cellpadding="3" style="border-collapse:collapse;font-size:12px"><tr><th>Parameter</th><th>Value</th><th>Confidence</th><th>Source</th><th>Source date</th></tr>${rows}</table>
+<p>Weather: Open-Meteo.com (CC BY 4.0). Map tiles: OpenStreetMap contributors (ODbL).</p>`;}
+function rakeCalc(){const c=calc();
+ RKD.forEach(r=>{const w=$('rw-'+r[0]);if(w)w.textContent=rkCheck(r[0])?'needs source URL and date':'';});
+ $('rk-out').innerHTML=`Train mass <b>${f(c.r.massT,0)} t</b>, length <b>${f(c.r.lengthM,0)} m</b>, axle load <b>${f(c.r.axleLoadT,1)} t</b><br>
+  Resistance: Davis <b>${f(c.r.R_davis/1000,1)} kN</b> + grade <b>${f(c.r.R_grade/1000,1)} kN</b> = <b>${f(c.r.R_total/1000,1)} kN</b><br>
+  Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limited by ${c.r.limit}), power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>
+  Acceleration <b>${f(c.r.acc,3)} m/s²</b>${c.r.acc<0?' <span class="badge bad">cannot hold this speed</span>':''}; steepest gradient holdable <b>${f(c.r.gMaxPct,2)} %</b><br>
+  <span class="badge">${lowCount()} of ${RKD.length} inputs are still estimate or placeholder</span>`;
+ PANELS.forEach(P=>{if(P.out){const el=$('o-'+P.id);if(el)el.innerHTML=P.out(c);}});
+ if($('sc-out'))renderScen();}
+// build tabs
+(function(){const tb=$('tabs'),pn=$('panels');
+ const all=[{id:'net',title:'Network and simulation'},...PANELS];
+ tb.innerHTML=all.map((P,i)=>`<button data-t="${P.id}" class="${i?'':'on'}">${P.title}</button>`).join('');
+ PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
+  if(P.move){d.innerHTML='<div id="mv"></div>';}
+  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">placeholder inputs</span></h2><p style="font-size:12px;margin:0 0 8px">Rake inputs are edited on the Rake tab. Enter value, source and confidence for each row below.</p>${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div></div>`;
+  else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
+  else d.innerHTML=`<div class="card"><h2>Report</h2><div class="row"><button id="rp-view">Build report</button><button id="rp-dl">Download HTML</button><button id="rp-print">Print or save PDF</button></div><div id="rp-out" class="out"></div></div>`;
+  pn.appendChild(d);});
+ $('mv').appendChild($('rkcard'));$('rkcard').style.marginTop='0';
+ tb.onclick=e=>{const t=e.target.dataset.t;if(!t)return;tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='net'&&lm)lm.invalidateSize();};
+ document.addEventListener('click',e=>{const t=e.target;
+  if(t.id==='sc-save'){SC.push({name:$('sc-name').value||('Scenario '+(SC.length+1)),k:key(calc()),reg:JSON.parse(JSON.stringify(REG))});localStorage.setItem(SCK,JSON.stringify(SC));renderScen();}
+  if(t.dataset&&t.dataset.del!=null){SC.splice(+t.dataset.del,1);localStorage.setItem(SCK,JSON.stringify(SC));renderScen();}
+  if(t.id==='rp-view')$('rp-out').innerHTML=renderRep();
+  if(t.id==='rp-dl'){const b=new Blob(['<!DOCTYPE html><meta charset="utf-8"><title>Freight Lab report</title>'+renderRep()],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='freight-report.html';a.click();}
+  if(t.id==='rp-print'){$('rp-out').innerHTML=renderRep();window.print();}});
+})();
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;REG[k][t.dataset.f]=t.dataset.f==='value'?parseFloat(t.value):t.value;REG[k].retrieved=new Date().toISOString().slice(0,10);rkSave();rakeCalc();if(['corrW','corrE'].includes(k))start();});
+$('rk-exp').onclick=()=>{const b=new Blob([JSON.stringify({schema:'freight-data-v1',rake:REG,stations:SREG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='freight-register.json';a.click();};
 $('rk-imp').onclick=()=>$('rk-file').click();
-$('rk-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);REG=Object.assign(rkDefault(),j.rake||{});rkSave();rkBuild();rakeCalc();}catch(x){alert('Not a valid register file');}};fr.readAsText(e.target.files[0]);};
-$('rk-rst').onclick=()=>{if(confirm('Reset all rake inputs to the placeholder defaults?')){REG=rkDefault();rkSave();rkBuild();rakeCalc();}};
+$('rk-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);REG=Object.assign(rkDefault(),j.rake||{});rkSave();if(j.stations){SREG=j.stations;localStorage.setItem(SKEY,JSON.stringify(SREG));ST.forEach(s=>{const o=SREG[s[0]];if(o){s[3]=o.lat;s[4]=o.lon;}});}rkBuild();rakeCalc();}catch(x){alert('Not a valid register file');}};fr.readAsText(e.target.files[0]);};
+$('rk-rst').onclick=()=>{if(confirm('Reset all inputs to the placeholder defaults?')){REG=rkDefault();rkSave();rkBuild();rakeCalc();}};
 rkBuild();rakeCalc();
 
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
