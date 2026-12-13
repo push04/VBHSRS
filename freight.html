@@ -8,9 +8,26 @@
 <style>
 :root{--ir-blue:#003FA5;--amber:#E8920A;--ok:#00875A;--warn:#D97706;--bad:#B91C1C;--bg:#F0F4F8;--panel:#fff;--bd:#C8D4E8;--tx:#0A1628;--tx2:#3A5270}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header{background:var(--ir-blue);color:#fff;padding:10px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0}header a{color:#fff}
-.note{background:#FEF3E2;border-bottom:1px solid #F0C98A;color:#6b3f00;padding:6px 18px;font-size:12.5px}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--ir-blue-light:#1A7FD4;--ir-blue-pale:rgba(0,63,165,.08);--bd2:#DDE4EF;--muted:#6B849E}
+html{scroll-behavior:smooth}
+#hdr{position:sticky;top:0;z-index:200;height:56px;background:#fff;border-bottom:1px solid var(--bd);border-top:3px solid var(--ir-blue);display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 2px 8px rgba(0,63,165,.08)}
+#hdr .hdr-l{display:flex;align-items:center;flex-shrink:0}
+#hdr .hdr-logos{display:flex;align-items:center;gap:10px;padding-right:16px;margin-right:16px;border-right:1px solid var(--bd)}
+#hdr .hdr-logo{height:36px;object-fit:contain}
+#hdr .hdr-title .main{font-weight:700;font-size:17px;color:var(--ir-blue);letter-spacing:.01em;line-height:1.1;white-space:nowrap}
+#hdr .hdr-title .sub{font-weight:400;font-size:9px;line-height:1.3;white-space:nowrap;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+#hdr .hdr-r{display:flex;height:56px;align-items:stretch}
+#hdr .hbtn{font:600 11px Inter,sans-serif;padding:0 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--tx2);cursor:pointer;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;white-space:nowrap;text-decoration:none;border-radius:0;transition:background-color .15s,color .15s}
+#hdr .hbtn:hover{color:var(--tx);background:#E8EEF6}
+#hdr .hbtn.on{color:var(--ir-blue);border-bottom-color:var(--ir-blue-light);background:var(--ir-blue-pale)}
+@media(max-width:1250px){#hdr .hdr-title .main{font-size:13.5px}#hdr .hdr-title .sub{font-size:8px}#hdr .hbtn{padding:0 8px;font-size:10px}}
+@media(max-width:820px){#hdr{padding:0 8px}#hdr .hdr-logos{display:none}#hdr .hdr-title .sub{display:none}#hdr .hbtn:not(.on){display:none}}
+.bar{background:#fff;border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:18px;margin:0;color:var(--tx)}.bar p{margin:2px 0 0;font-size:12.5px;color:var(--tx2);max-width:760px}
+.bar .tools{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px}
+.bar .tools label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.bar .tools button{background:#fff;color:var(--ir-blue);border:1px solid var(--bd)}.bar .tools button:hover{background:var(--ir-blue-pale)}
 main{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
 @media(max-width:980px){main{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:12px}
@@ -28,8 +45,19 @@ button{background:var(--ir-blue);color:#fff;border:0;cursor:pointer}
 #status{font-size:12.5px}canvas{max-height:230px}
 footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 #tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px 0;max-width:1500px;margin:auto}
-#tabs button{background:#fff;color:var(--ir-blue);border:1px solid var(--bd);border-bottom:0;border-radius:6px 6px 0 0;padding:6px 12px}
-#tabs button.on{background:var(--ir-blue);color:#fff}
+#tabs{scrollbar-width:thin;overflow-x:auto;flex-wrap:nowrap;gap:2px;padding:0 14px;margin:0 auto;border-bottom:1px solid var(--bd);background:#fff;max-width:none}
+#tabs button{background:transparent;color:var(--tx2);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;font-weight:500;white-space:nowrap}
+#tabs button:hover{background:var(--ir-blue-pale);color:var(--ir-blue)}
+#tabs button.on{background:transparent;color:var(--ir-blue);border-bottom-color:var(--ir-blue);font-weight:600}
+.card{box-shadow:0 1px 2px rgba(0,63,165,.05)}
+button{transition:background-color .15s,box-shadow .15s,transform .05s}button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}
+input:focus,select:focus{outline:2px solid var(--ir-blue-light);outline-offset:0;border-color:var(--ir-blue-light)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{background:#fff;color:var(--ir-blue);border:1px solid var(--bd);border-radius:14px;padding:3px 11px;font-size:12px}.chips button:hover{background:var(--ir-blue-pale)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px;align-items:end}.qgrid label{display:flex;flex-direction:column;font-size:12px;color:var(--tx2);gap:3px}.qgrid select,.qgrid input{font-size:14px;color:var(--tx);width:100%}
+.verdict{background:#F2F6FF;border:1px solid #C9D8F5;border-left:4px solid var(--ir-blue);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
+.mcard{flex:1;min-width:170px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 14px}.mcard small{color:var(--tx2);font-size:12px}.mcard b.big{font-size:20px;display:block}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0A1628;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:.95}
+
 .panel{display:none;max-width:1500px;margin:auto;padding:14px}.panel.on{display:block}
 .out{font-size:13px;line-height:1.7;margin-top:10px}.out b{font-variant-numeric:tabular-nums}
 .ptab{border-collapse:collapse;font-size:12px;width:100%}.ptab td,.ptab th{padding:2px 3px;text-align:left}.ptab th{border-bottom:1px solid #ccd}
@@ -38,7 +66,6 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 .simple #st-tab :is(th,td):nth-child(n+4){display:none}
 .simple #pr-tab :is(th,td):nth-child(n+6):not(:last-child){display:none}
 .simple .srcnote{display:none}.guide{max-width:1500px;margin:auto;padding:8px 14px 0;font-size:13px;color:var(--tx2)}
-header button{margin-left:12px;background:#fff;color:var(--ir-blue)}
 .gcard{position:relative;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;background:#fff;margin-top:10px}
 .gbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;margin-bottom:4px}.gbar b{flex:1;color:var(--tx2)}
 .gbar button{padding:2px 8px;font-size:12px}.gvars{display:none;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;font-size:12px;padding:6px 0}
@@ -51,11 +78,17 @@ header button{margin-left:12px;background:#fff;color:var(--ir-blue)}
 <script src="freight/vendor/leaflet.js"></script>
 </head>
 <body>
-<header><h1>Freight Lab &middot; Dedicated Freight Corridors (live)</h1><label style="margin-left:auto;font-size:13px"><span class="livebadge" id="lvb"></span><input type="checkbox" id="livetog"> Live: graphs follow the simulated train</label><button id="viewtog">Show sources and confidence</button><a href="index.html" style="margin-left:14px">&larr; Platform</a></header>
-<div class="note">Student led research project at IRIMEE</div>
-<div class="guide"><b>How to use:</b> 1. Pick a tab. 2. Change the numbers in the table if you have better data. 3. Read the results and graphs under it. Numbers are <b>sample values</b> until you replace them. Click "Show sources and confidence" at the top to record where each number comes from.</div>
+<div id="hdr">
+ <div class="hdr-l">
+  <div class="hdr-logos"><img src="images/indian-railways-logo.png" class="hdr-logo" alt="Indian Railways"><div style="width:1px;height:24px;background:#C8D4E8"></div><img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" class="hdr-logo" alt="Emblem of India" style="height:36px"></div>
+  <div class="hdr-title"><div class="main">High Speed Rolling Stock Analysis Platform</div><div class="sub">Ministry of Railways, Government of India<br>Student led research project at IRIMEE</div></div>
+ </div>
+ <div class="hdr-r"><a href="documentation.html" target="_blank" class="hbtn">Docs</a><a href="learn/index.html" class="hbtn">Learning Modules</a><a href="coach.html" class="hbtn">Coach 3D</a><a href="freight.html" class="hbtn on">Freight Lab</a><a href="index.html" class="hbtn">Simulator</a></div>
+</div>
+<div class="bar"><div><h1>Freight Lab</h1><p>Compare rail, road and air for a consignment: every cost line, total time and CO2. Numbers come from published sources and are filled in for you. Open the assumptions only if you have better data.</p></div>
+ <div class="tools"><label><span class="livebadge" id="lvb"></span><input type="checkbox" id="livetog"> Live: graphs follow the simulated train</label><button id="viewtog">Show sources and confidence</button></div></div>
 <div id="tabs"></div>
-<div id="p-net" class="panel on" style="padding:0">
+<div id="p-net" class="panel" style="padding:0">
 <main>
   <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
     <div style="margin-bottom:8px"><button class="btn" id="vs">Schematic</button> <button class="btn" id="vo">OpenStreetMap</button></div>
@@ -84,7 +117,7 @@ header button{margin-left:12px;background:#fff;color:var(--ir-blue)}
  <div style="overflow-x:auto"><table class="ptab" data-g="rake"></table></div>
  <div style="margin:8px 0"><button class="btn" id="rk-exp">Export JSON</button> <button class="btn" id="rk-imp">Import JSON</button> <button class="btn" id="rk-rst">Reset</button> <input type="file" id="rk-file" accept=".json" style="display:none"> <span style="font-size:12px">Saved in this browser only. Export to keep or share. Confidence: verified and secondary need a source URL and source date.</span></div>
  <div id="rk-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div></div>
-    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">sample values</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are my own illustrative values, not railway rules.</div></div>
+    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">sample values</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are working assumptions, not railway rules.</div></div>
   </section>
 </main>
 <div style="max-width:1500px;margin:auto;padding:0 14px 14px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div>
@@ -93,7 +126,7 @@ header button{margin-left:12px;background:#fff;color:var(--ir-blue)}
 </div>
 <div id="panels"></div>
 <div id="modal"><div id="mbox"><div class="gbar"><b id="mtitle"></b><button id="mpng">Save PNG</button><button id="mclose">Close (Esc)</button></div><div class="gvars on" id="mvars"></div><div id="mcv"></div></div></div>
-<footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
+<footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 minutes). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
 <script src="freight/js/physics/rake.js"></script>
 <script src="learn/assets/mathlib.js"></script>
 <script src="learn/assets/rail.js"></script>
@@ -281,8 +314,8 @@ const PANELS=[
  {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>, break-even tariff <b>${f(c.ec.costPerNetTkm,3)}</b> per net tkm<br>Per year (${c.p.tripsPerYear} trips): margin <b>${f(c.ec.margin*c.p.tripsPerYear,0)}</b>; simple payback on ${f(c.p.capex,0)} purchase: <b>${c.ec.margin>0?f(c.p.capex/(c.ec.margin*c.p.tripsPerYear),1)+' years':'never at these inputs'}</b>; net present value over ${c.p.lifeYears} years at ${f(c.p.discount*100,0)} %: <b>${f(npv(c),0)}</b>. Currency is whatever you enter.`},
  {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return `At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
  {id:'mc',title:'Uncertainty (Monte Carlo)',extra:'<p style="font-size:12px;margin:0 0 8px">You choose how uncertain each input is. This does not measure real variability; it shows how much your own stated uncertainty moves the results. Inputs marked verified are included only if you tick them.</p><div class="row"><label>Runs <input id="mc-n" type="number" value="2000" style="width:80px"></label><label>Uncertainty +/- <input id="mc-rel" type="number" value="10" style="width:60px"> %</label><label>Shape <select id="mc-dist"><option value="uniform">uniform</option><option value="normal">bell-shaped</option></select></label><label>Seed <input id="mc-seed" type="number" value="1" style="width:60px"></label><label>Show <select id="mc-out"><option value="margin">margin per trip</option><option value="costPerNetTkm">cost per net tkm</option><option value="kWhKm">energy kWh/km</option><option value="stopM">stopping distance</option><option value="acc">acceleration</option><option value="fleet">rakes needed</option></select></label><button id="mc-run">Run</button><button id="mc-sobol">Sobol indices</button></div><div id="mc-keys" style="font-size:12px;margin:6px 0"></div><div class="out" id="mc-res"></div><canvas id="mc-ch"></canvas><h2 style="margin-top:14px">Sensitivity (one input at a time, +/- the same %)</h2><canvas id="mc-tch"></canvas><div class="out" id="mc-tor"></div>'},
- {id:'mm',title:'Multimodal compare (rail, road, air)',badge:'sourced where marked',note:'Hover a parameter name to see where its number comes from. Turn on "Show sources and confidence" at the top for the source columns. Values marked placeholder or estimate must be replaced with your own data.',g:['general','rail','road','air','emis'],collapse:true,
-  pre:'<div class="grid2" id="mm-sel"><div><label>Cargo type <select id="mm-kind"></select></label><br><label>From <select id="mm-from"></select></label><br><label>To <select id="mm-to"></select></label></div><div><label>Rail wagon or trainset <select id="mm-wagon"></select></label><div id="mm-wagonv" style="font-size:12px"></div><label>Truck <select id="mm-truck"></select></label><br><label>Aircraft <select id="mm-air"></select></label></div></div><div class="out" id="mm-dist"></div>',
+ {id:'mm',title:'Cost and time compare',badge:'sourced where marked',note:'Pick the cargo and the route and the rest is worked out for you. Hover any assumption name to see where its number comes from. Values marked placeholder or estimate are the weakest, so replace them if you have better data.',g:['general','rail','road','air','emis'],collapse:true,
+  pre:'<div class="qgrid" id="mm-sel"><label>Cargo type<select id="mm-kind"></select></label><label>From<select id="mm-from"></select></label><label>To<select id="mm-to"></select></label><label>Quantity (tonnes)<input type="number" min="1" step="any" data-k="mmTonnes" data-f="value" id="mm-t"></label><label>Cargo value (per tonne, optional)<input type="number" min="0" step="any" data-k="mmValuePerT" data-f="value" id="mm-v"></label><div><button id="mm-swap" title="Swap origin and destination">Swap from and to</button></div></div><div class="chips" id="mm-chips"><span style="font-size:12px;color:var(--tx2);align-self:center">Try:</span></div><details style="margin:6px 0"><summary style="cursor:pointer;font-size:13px;color:var(--ir-blue)">Vehicle choices (picked automatically from the cargo type)</summary><div class="qgrid" style="margin-top:8px"><label>Rail wagon or trainset<select id="mm-wagon"></select></label><label>Truck<select id="mm-truck"></select></label><label>Aircraft<select id="mm-air"></select></label></div><div id="mm-wagonv" style="font-size:12px;margin-top:6px"></div></details><div class="out" id="mm-dist"></div>',
   out:c=>mmRender(c)},
  {id:'apt',title:'Airport data (India)',extra:'<p style="font-size:12px">Scheduled-service airports with an IATA code, from OurAirports (public domain, community maintained). Cargo tonnage is shown only where a published figure was found; blank means not found, not zero.</p><div class="row"><input id="ap-q" placeholder="Search city, name or code" style="width:260px"><button id="ap-csv">Download CSV</button><span id="ap-n"></span></div><div style="max-height:520px;overflow:auto"><table class="ptab" id="ap-tab"></table></div>'},
  {id:'opt',title:'Optimiser',g:['opt'],extra:'<div class="row" style="margin-top:10px"><label>Axle load t <input id="op-a0" type="number" value="16" style="width:60px">-<input id="op-a1" type="number" value="25" style="width:60px"></label><label>Speed km/h <input id="op-v0" type="number" value="30" style="width:60px">-<input id="op-v1" type="number" value="100" style="width:60px"></label><label>Wagons <input id="op-w0" type="number" value="20" style="width:60px">-<input id="op-w1" type="number" value="100" style="width:60px"></label><label>Locos <input id="op-l0" type="number" value="1" style="width:50px">-<input id="op-l1" type="number" value="4" style="width:50px"></label><label>Samples <input id="op-n" type="number" value="4000" style="width:70px"></label><button id="op-run">Optimise cost per net tkm</button></div><div class="out" id="op-out"></div><canvas id="op-ch"></canvas>'},
@@ -315,8 +348,8 @@ function rakeCalc(){const c=calc(true);
  if($('sc-out'))renderScen();}
 // build tabs
 (function(){const tb=$('tabs'),pn=$('panels');
- const all=[{id:'net',title:'Network and simulation'},...PANELS];
- tb.innerHTML=all.map((P,i)=>`<button data-t="${P.id}" class="${i?'':'on'}">${P.title}</button>`).join('');
+ const _mm=PANELS.find(x=>x.id==='mm');const all=[_mm,{id:'net',title:'Network and simulation'},...PANELS.filter(x=>x!==_mm)];
+ tb.innerHTML=all.map((P,i)=>`<button data-t="${P.id}" class="${P.id==='mm'?'on':''}">${P.title}</button>`).join('');
  PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
   if(P.move){d.innerHTML='<div id="mv"></div>';}
   else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">${P.badge||'sample values'}</span></h2>${P.pre||''}<p style="font-size:12px;margin:0 0 8px">${P.note||'Type your own values in the Value column.'}</p>${P.collapse?`<div class="out" id="o-${P.id}"></div>${P.extra||''}<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Assumptions behind these numbers (click to open and edit)</summary>${P.g.map(g=>`<h3 style="font-size:13px;margin:12px 0 4px">${({general:'Cargo, distances and general',rail:'Rail',road:'Road',air:'Air',emis:'Emissions'})[g]||g}</h3><table class="ptab" data-g="${g}"></table>`).join('')}</details>`:`${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}`}</div>`;
@@ -324,7 +357,7 @@ function rakeCalc(){const c=calc(true);
   else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button><button id="sc-json">Download scenario JSON</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
   else d.innerHTML=`<div class="card"><h2>Report</h2><div class="row"><button id="rp-view">Build report</button><button id="rp-dl">Download HTML</button><button id="rp-print">Print or save PDF</button></div><div id="rp-out" class="out"></div></div>`;
   pn.appendChild(d);});
- $('mv').appendChild($('rkcard'));$('rkcard').style.marginTop='0';
+ $('p-mm').classList.add('on');$('mv').appendChild($('rkcard'));$('rkcard').style.marginTop='0';
  tb.onclick=e=>{const t=e.target.dataset.t;if(!t)return;tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='net'&&lm)lm.invalidateSize();};
  document.addEventListener('click',e=>{const t=e.target;
@@ -571,7 +604,7 @@ GR.mm=[['g-mm1','Cost by mode and component',()=>{const C=mmCtx();if(!C)return;c
  ['g-mm7','Rail cost per tonne vs traction electricity price',()=>{const C=mmCtx();if(!C)return;const {p,m}=C;mk('g-mm7',{xt:'Electricity price per kWh',yt:'Rail cost per tonne',datasets:[{label:'Rail',data:sweep(3,15,24,e=>MM.compare({...p,elecPrice:e},m).rail.perT)},{label:'Road (for reference)',data:[{x:3,y:C.r.road.perT},{x:15,y:C.r.road.perT}],borderDash:[5,4]}],mark:p.elecPrice});}],
  ['g-mm8','Cost per tonne vs truck diesel price',()=>{const C=mmCtx();if(!C)return;const {p,m}=C;mk('g-mm8',{xt:'Diesel price per litre',yt:'Road cost per tonne',datasets:[{label:'Road',data:sweep(60,130,24,d=>MM.compare({...p,truckDiesel:d},m).road.perT)},{label:'Rail (for reference)',data:[{x:60,y:C.r.rail.perT},{x:130,y:C.r.rail.perT}],borderDash:[5,4]}],mark:p.truckDiesel});}]];
 addCanvases();
-let ACTIVE='net';document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;ACTIVE=t;setTimeout(()=>{renderGraphs(t);if(t==='net'&&lm)lm.invalidateSize();},30);});
+let ACTIVE='mm';document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;ACTIVE=t;setTimeout(()=>{renderGraphs(t);if(t==='net'&&lm)lm.invalidateSize();},30);});
 let gT;const _rc2=rakeCalc;rakeCalc=function(){_rc2();clearTimeout(gT);gT=setTimeout(()=>renderGraphs(ACTIVE),LIVE.on?0:150);};
 
 // ======== expandable, live, multi-input graph cards ========
@@ -618,14 +651,20 @@ decorate();
 const MSK='freight.mm.sel.v1';let MSEL={kind:'general',from:'A:DEL',to:'A:BOM',wagon:'BOXNHL',truck:'T18',air:'A321',ov:{}};try{MSEL=Object.assign(MSEL,JSON.parse(localStorage.getItem(MSK)||'{}'));}catch(e){}
 function msave(){try{localStorage.setItem(MSK,JSON.stringify(MSEL));}catch(e){}}
 function place(code){if(code.startsWith('A:')){const a=MMDATA.airports.find(x=>x.iata===code.slice(2));return a?{name:a.city+' ('+a.iata+')',lat:a.lat,lon:a.lon,iata:a.iata}:null;}const st=ST.find(s=>s[0]===code.slice(2));return st?{name:st[0]+' (DFC station)',lat:st[3],lon:st[4],station:st[0]}:null;}
-function mmBuild(){const o=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
+function mmBuild(){if($('mm-t')){$('mm-t').value=REG.mmTonnes.value;$('mm-v').value=REG.mmValuePerT.value;$('mm-chips').innerHTML='<span style="font-size:12px;color:var(--tx2);align-self:center">Try:</span>'+EX.map((x,i)=>`<button data-ex="${i}">${x[0]}</button>`).join('');}const o=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
  $('mm-kind').innerHTML=Object.entries(MM.KINDS).map(([k,v])=>o(k,v.label,k===MSEL.kind)).join('');
  const pl=MMDATA.airports.slice().sort((a,b)=>a.city.localeCompare(b.city)).map(a=>['A:'+a.iata,a.city+' - '+a.name+' ('+a.iata+')']).concat(ST.map(s=>['S:'+s[0],s[0]+' (DFC station)']));
  $('mm-from').innerHTML=pl.map(x=>o(x[0],x[1],x[0]===MSEL.from)).join('');$('mm-to').innerHTML=pl.map(x=>o(x[0],x[1],x[0]===MSEL.to)).join('');
  $('mm-wagon').innerHTML=MMDATA.wagons.map(w=>o(w.id,w.name,w.id===MSEL.wagon)).join('');$('mm-truck').innerHTML=MMDATA.trucks.map(w=>o(w.id,w.name+' ('+w.payloadT+' t)',w.id===MSEL.truck)).join('');$('mm-air').innerHTML=MMDATA.aircraft.map(w=>o(w.id,w.name+' ('+w.payloadT+' t)',w.id===MSEL.air)).join('');}
+const AUTO={general:['BOXNHL','T18'],container:['CRT','T18'],bulk:['BOXNHL','T18'],liquid:['TANK','T18'],auto:['AUTO','T18'],chilled:['REEFER','T12'],frozen:['REEFER','T12'],hazardous:['TANK','T12'],highvalue:['CRT','T10']};
+function autoVeh(){const a=AUTO[MSEL.kind];if(!a)return;const w=MMDATA.wagons.find(x=>x.id===a[0]),t=MMDATA.trucks.find(x=>x.id===a[1]);if(w)MSEL.wagon=w.id;if(t)MSEL.truck=t.id;}
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200);}
+const EX=[['Chilled: Delhi to Bengaluru','chilled','A:DEL','A:BLR',20],['Containers: Mumbai to Delhi','container','A:BOM','A:DEL',500],['Bulk: Kolkata to Delhi','bulk','A:CCU','A:DEL',3000],['High value: Chennai to Mumbai','highvalue','A:MAA','A:BOM',5],['Cars: Pune to Kolkata','auto','A:PNQ','A:CCU',120]];
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='mm-swap'){const x=MSEL.from;MSEL.from=MSEL.to;MSEL.to=x;msave();mmBuild();rakeCalc();}
+ if(t.dataset&&t.dataset.ex!=null){const x=EX[+t.dataset.ex];MSEL.kind=x[1];MSEL.from=x[2];MSEL.to=x[3];autoVeh();msave();REG.mmTonnes.value=x[4];rkSave();mmBuild();rkBuild();rakeCalc();toast('Loaded: '+x[0]);}});
 function wagonSel(){const w=MMDATA.wagons.find(x=>x.id===MSEL.wagon),ov=MSEL.ov[w.id]||{};return{...w,tareT:ov.tareT??w.tareT,payloadT:ov.payloadT??w.payloadT,axles:w.axles,lenM:w.lenM};}
 function mmInputs(){const p=P0(true),K=MM.KINDS[MSEL.kind],A=place(MSEL.from),B=place(MSEL.to);if(!A||!B)return null;
- const gc=MM.haversine(A.lat,A.lon,B.lat,B.lon);let rail=gc*p.railCircuity,railSrc='straight-line distance x '+p.railCircuity+' (placeholder factor)';
+ const gc=MM.haversine(A.lat,A.lon,B.lat,B.lon);let rail=gc*p.railCircuity,railSrc='straight-line distance x '+p.railCircuity+', a placeholder factor';
  if(A.station&&B.station){const cor=['W','E'].find(c=>{const k=stationKm(c).map(x=>x.name);return k.includes(A.station)&&k.includes(B.station);});if(cor){const k=stationKm(cor),a=k.find(x=>x.name===A.station),b=k.find(x=>x.name===B.station);rail=Math.abs(a.km-b.km);railSrc='position along the '+(cor==='W'?'Western':'Eastern')+' DFC (schematic, approximate)';}}
  const m={kind:MSEL.kind,tonnes:p.mmTonnes,valuePerT:p.mmValuePerT,roadKm:p.mmRoadKmOv||gc*p.roadCircuity,railKm:p.mmRailKmOv||rail,airKm:p.mmAirKmOv||gc,wagon:wagonSel(),truck:MMDATA.trucks.find(x=>x.id===MSEL.truck),aircraft:MMDATA.aircraft.find(x=>x.id===MSEL.air)};
  return{p,m,A,B,gc,railSrc};}
@@ -639,8 +678,9 @@ function mmRender(c){const I=mmInputs();if(!I)return '';const{p,m,A,B,gc,railSrc
  const cell=(k,fn)=>r[k].feasible?fn(r[k]):'<td style="color:#888">not practical</td>';
  const tr=(lab,fn,b)=>`<tr${b?' style="font-weight:700;background:#F2F6FF"':''}><td>${lab}</td>${modes.map(k=>r[k].feasible?'<td style="text-align:right">'+fn(r[k])+'</td>':'<td style="color:#888;text-align:right">-</td>').join('')}</tr>`;
  const get=(o,arr,l)=>{const x=o[arr].find(y=>y[0]===l);return x?x[1]:null;};
- let h=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">${[['Cheapest',cheap,f0(r[cheap].cost)+' total'],['Fastest',fast,f0(r[fast].hoursTotal/24,1)+' days'],['Lowest CO2',green,f0(r[green].co2Kg/1000,1)+' t CO2']].map(x=>`<div style="background:#F8FAFC;border:1px solid var(--bd);border-radius:6px;padding:6px 12px"><span style="font-size:12px">${x[0]}</span><br><b style="font-size:18px">${name[x[1]]}</b> <span style="font-size:12px">${x[2]}</span></div>`).join('')}</div>`;
- h+=`<table class="ptab" style="max-width:900px"><tr><th></th>${modes.map(k=>`<th style="text-align:right">${name[k]}</th>`).join('')}</tr><tr><td colspan="4"><b>Cost, in the currency of your inputs</b></td></tr>`+labels.map(l=>tr(l,o=>{const v=get(o,'lines',l);return v==null?'-':f0(v);})).join('')+tr('Total cost',o=>f0(o.cost),1)+tr('Cost per tonne',o=>f0(o.perT))+tr('Cost per tonne-km',o=>o.perTkm.toFixed(2))+`<tr><td colspan="4"><b>Time, hours</b></td></tr>`+hl.map(l=>tr(l,o=>{const v=get(o,'hours',l);return v==null?'-':v.toFixed(1);})).join('')+tr('Total time (hours)',o=>o.hoursTotal.toFixed(1),1)+tr('Total time (days)',o=>(o.hoursTotal/24).toFixed(1))+`<tr><td colspan="4"><b>Other</b></td></tr>`+tr('CO2 (tonnes)',o=>(o.co2Kg/1000).toFixed(1))+
+ const dt=(a,b,fn)=>Math.abs(fn(r[a])-fn(r[b]));const pct=(a,b,fn)=>fn(r[b])?Math.round((1-fn(r[a])/fn(r[b]))*100):0;const others=ok.filter(k=>k!==cheap);
+ let h=`<div class="verdict"><b>${name[cheap]}</b> is the cheapest way to move ${f0(m.tonnes)} t of ${K.label.toLowerCase()} from ${A.name} to ${B.name}, at about <b>₹${f0(r[cheap].perT)} per tonne</b>`+(others.length?` (${others.map(k=>name[k].toLowerCase()+' costs '+(r[cheap].cost?(r[k].cost/r[cheap].cost).toFixed(1):'-')+' times as much').join(', ')})`:'')+`. <b>${name[fast]}</b> is the quickest at ${f0(r[fast].hoursTotal/24,1)} days door to door`+(fast!==cheap?`, ${(r[cheap].hoursTotal/r[fast].hoursTotal).toFixed(1)} times faster than ${name[cheap].toLowerCase()}`:'')+`.</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">${[['Cheapest',cheap,'₹'+f0(r[cheap].cost)+' total'],['Fastest',fast,f0(r[fast].hoursTotal/24,1)+' days'],['Lowest CO2',green,f0(r[green].co2Kg/1000,1)+' t CO2']].map(x=>`<div class="mcard"><small>${x[0]}</small><b class="big">${name[x[1]]}</b><small>${x[2]}</small></div>`).join('')}</div>`;
+ h+=`<table class="ptab" style="max-width:900px"><tr><th></th>${modes.map(k=>`<th style="text-align:right">${name[k]}</th>`).join('')}</tr><tr><td colspan="4"><b>Cost (₹)</b></td></tr>`+labels.map(l=>tr(l,o=>{const v=get(o,'lines',l);return v==null?'-':f0(v);})).join('')+tr('Total cost',o=>f0(o.cost),1)+tr('Cost per tonne',o=>f0(o.perT))+tr('Cost per tonne-km',o=>o.perTkm.toFixed(2))+`<tr><td colspan="4"><b>Time, hours</b></td></tr>`+hl.map(l=>tr(l,o=>{const v=get(o,'hours',l);return v==null?'-':v.toFixed(1);})).join('')+tr('Total time (hours)',o=>o.hoursTotal.toFixed(1),1)+tr('Total time (days)',o=>(o.hoursTotal/24).toFixed(1))+`<tr><td colspan="4"><b>Other</b></td></tr>`+tr('CO2 (tonnes)',o=>(o.co2Kg/1000).toFixed(1))+
   `<tr><td>Vehicles</td>${modes.map(k=>r[k].feasible?'<td style="text-align:right">'+(k==='rail'?r.rail.wagons+' wagons ('+r.rail.trains+' train'+(r.rail.trains>1?'s':'')+', '+(r.rail.share*100).toFixed(0)+'% of a '+Math.round(p.wagons)+'-wagon rake)':k==='road'?r.road.trucks+' trucks':r.air.flights+' flight'+(r.air.flights>1?'s':'')+' of '+m.aircraft.name)+'</td>':'<td>-</td>').join('')}</tr></table>`;
  const w=[];modes.forEach(k=>{if(!r[k].feasible)w.push(name[k]+': '+r[k].reason);else if(r[k].warn)w.push(name[k]+': '+r[k].warn);});if(r.rail.hold===false)w.push('Rail: the locomotives cannot hold speed on the gradient in the rake inputs.');
  h+=(w.length?'<p><span class="badge bad">Check</span> '+w.join(' ')+'</p>':'');
@@ -650,12 +690,12 @@ function mmRender(c){const I=mmInputs();if(!I)return '';const{p,m,A,B,gc,railSrc
 function mmCtx(){const I=mmInputs();return I?{...I,r:MM.compare(I.p,I.m)}:null;}
 // graphs
 PV.mm=['mmTonnes','mmValuePerT','elecPrice','railSpeed','truckDiesel','truckKmPerDay','airBase','firstLastKm','emptyReturn','tollPerKm'];
-document.addEventListener('change',e=>{const t=e.target,m={ 'mm-kind':'kind','mm-from':'from','mm-to':'to','mm-wagon':'wagon','mm-truck':'truck','mm-air':'air'}[t.id];if(m){MSEL[m]=t.value;msave();rakeCalc();}});
+document.addEventListener('change',e=>{const t=e.target,m={ 'mm-kind':'kind','mm-from':'from','mm-to':'to','mm-wagon':'wagon','mm-truck':'truck','mm-air':'air'}[t.id];if(m){MSEL[m]=t.value;if(m==='kind')autoVeh();msave();mmBuild();rakeCalc();}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='mmw-t'||t.id==='mmw-p'){const w=MMDATA.wagons.find(x=>x.id===MSEL.wagon);MSEL.ov[w.id]=MSEL.ov[w.id]||{};MSEL.ov[w.id][t.id==='mmw-t'?'tareT':'payloadT']=parseFloat(t.value);msave();clearTimeout(window._mwT);window._mwT=setTimeout(rakeCalc,300);}});
 // airports table
 function apBuild(){const q=($('ap-q').value||'').toLowerCase(),rows=MMDATA.airports.filter(a=>!q||(a.city+' '+a.name+' '+a.iata+' '+a.state).toLowerCase().includes(q));
  $('ap-tab').innerHTML='<tr><th>IATA</th><th>City</th><th>Airport</th><th>State</th><th>Latitude</th><th>Longitude</th><th>Cargo (tonnes per year)</th></tr>'+rows.map(a=>`<tr><td>${a.iata}</td><td>${a.city}</td><td>${a.name}</td><td>${a.state}</td><td>${a.lat.toFixed(4)}</td><td>${a.lon.toFixed(4)}</td><td>${a.cargo!=null?f0(a.cargo):''}</td></tr>`).join('');$('ap-n').textContent=rows.length+' of '+MMDATA.airports.length+' airports';}
-document.addEventListener('input',e=>{if(e.target.id==='ap-q')apBuild();});
+document.addEventListener('input',e=>{if(e.target.id==='ap-q')apBuild();const k=e.target.dataset&&e.target.dataset.k;if(k&&e.target.dataset.f==='value')document.querySelectorAll('input[data-k="'+k+'"][data-f="value"]').forEach(x=>{if(x!==e.target)x.value=e.target.value;});});
 document.addEventListener('click',e=>{if(e.target.id==='ap-csv'){const rows=[['iata','city','airport','state','latitude','longitude','cargo_tonnes_per_year','source']].concat(MMDATA.airports.map(a=>[a.iata,a.city,a.name,a.state,a.lat,a.lon,a.cargo??'','OurAirports (public domain) https://davidmegginson.github.io/ourairports-data/airports.csv']));const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='india-airports.csv';a.click();}});
 mmBuild();apBuild();
 rkBuild();rakeCalc();
