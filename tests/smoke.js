@@ -9,4 +9,4 @@ fs.writeFileSync(tmp,h);
 let out='';try{out=cp.execFileSync(chrome,['--headless','--disable-gpu','--virtual-time-budget=60000','--dump-dom','file:///'+tmp.replace(/\\/g,'/')],{encoding:'utf8',maxBuffer:1e8,stdio:['ignore','pipe','ignore']});}finally{fs.unlinkSync(tmp);}
 const m=out.match(/<title>SMOKE(.*?)<\/title>/);if(!m){console.log('FAIL page did not finish');process.exit(1);}
 const r=JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'));console.log(r);
-const bad=!r.csvRoundTrip||!r.rake||!r.trip||!r.slack||!r.report||!r.mc||!r.mcTornado||r.badGraphs.length||r.nGraphs<30||r.tabs<12||r.errors.length;console.log(bad?'FAIL':'PASS');process.exit(bad?1:0);
+const bad=!r.csvRoundTrip||!r.rake||!r.trip||!r.slack||!r.report||!r.mc||!r.mcTornado||!r.sliderUpdatesGraph||!r.modalOpen||!r.modalRedraw||!r.modalClosed||!r.liveSpeed||r.cards<30||r.badGraphs.length||r.nGraphs<30||r.tabs<12||r.errors.length;console.log(bad?'FAIL':'PASS');process.exit(bad?1:0);

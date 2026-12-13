@@ -24,3 +24,6 @@ Every input has a value, source URL, source date and confidence tag (`verified`,
 
 ## Limits
 Simplified models: steady or look-ahead trip simulation, lumped-mass train, sphere or ellipse Hertz contact, linear passenger-vehicle lateral model, power-law track damage. Station coordinates are approximate. Live train positions from NTES are not imported (no public API).
+
+## Graphs
+Every graph has three buttons: **Inputs** (sliders and number boxes for several variables that drive that graph; they change the same values as the tables), **Expand** (full-screen view that keeps updating while you move the sliders; Esc closes) and **PNG**. A yellow diamond marks the current operating point. The **Live** switch at the top makes every result and graph follow the simulated train (its speed, adhesion and gradient) once a second.
