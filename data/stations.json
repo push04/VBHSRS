@@ -1,0 +1,413 @@
+{
+ "schema": "freight-data-v1",
+ "items": [
+  {
+   "id": "station:ludhiana",
+   "name": "Ludhiana",
+   "map_px": [
+    509,
+    463
+   ],
+   "lat": {
+    "value": 30.9,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 75.85,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:pirthala",
+   "name": "Pirthala",
+   "map_px": [
+    585,
+    606
+   ],
+   "lat": {
+    "value": 28.15,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 77.33,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:dadri",
+   "name": "Dadri",
+   "map_px": [
+    619,
+    632
+   ],
+   "lat": {
+    "value": 28.55,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 77.55,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:kanpur",
+   "name": "Kanpur",
+   "map_px": [
+    727,
+    737
+   ],
+   "lat": {
+    "value": 26.45,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 80.35,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:mughalsarai",
+   "name": "Mughalsarai",
+   "map_px": [
+    904,
+    806
+   ],
+   "lat": {
+    "value": 25.28,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 83.12,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:andal",
+   "name": "Andal",
+   "map_px": [
+    1144,
+    914
+   ],
+   "lat": {
+    "value": 23.6,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 87.2,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:dankuni",
+   "name": "Dankuni",
+   "map_px": [
+    1198,
+    967
+   ],
+   "lat": {
+    "value": 22.68,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 88.29,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:kharagpur",
+   "name": "Kharagpur",
+   "map_px": [
+    1144,
+    996
+   ],
+   "lat": {
+    "value": 22.35,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 87.32,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:ahmedabad",
+   "name": "Ahmedabad",
+   "map_px": [
+    303,
+    904
+   ],
+   "lat": {
+    "value": 23.02,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 72.57,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:palghar",
+   "name": "Palghar",
+   "map_px": [
+    318,
+    1104
+   ],
+   "lat": {
+    "value": 19.7,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 72.77,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:jnpt",
+   "name": "JNPT",
+   "map_px": [
+    307,
+    1143
+   ],
+   "lat": {
+    "value": 18.95,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 72.95,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:bhusaval",
+   "name": "Bhusaval",
+   "map_px": [
+    469,
+    1070
+   ],
+   "lat": {
+    "value": 21.05,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 75.78,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:nagpur",
+   "name": "Nagpur",
+   "map_px": [
+    645,
+    1061
+   ],
+   "lat": {
+    "value": 21.15,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 79.09,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:itarsi",
+   "name": "Itarsi",
+   "map_px": [
+    580,
+    941
+   ],
+   "lat": {
+    "value": 22.61,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 77.76,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:vijayawada",
+   "name": "Vijayawada",
+   "map_px": [
+    736,
+    1349
+   ],
+   "lat": {
+    "value": 16.52,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 80.62,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "station:renigunta",
+   "name": "Renigunta",
+   "map_px": [
+    680,
+    1524
+   ],
+   "lat": {
+    "value": 13.63,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   },
+   "lon": {
+    "value": 79.52,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Approximate coordinate set by hand, not surveyed. Replace with a cited value."
+   }
+  },
+  {
+   "id": "corridor:western",
+   "name": "Western DFC length_km",
+   "length_km": {
+    "value": 1506,
+    "source_url": "https://dfccil.com",
+    "source_date": "2023-05-09",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Length as printed on the DFCCIL map; not re-checked against a primary page."
+   }
+  },
+  {
+   "id": "corridor:eastern",
+   "name": "Eastern DFC length_km",
+   "length_km": {
+    "value": 1875,
+    "source_url": "https://dfccil.com",
+    "source_date": "2023-05-09",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Length as printed on the DFCCIL map; not re-checked against a primary page."
+   }
+  }
+ ]
+}
