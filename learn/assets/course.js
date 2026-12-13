@@ -21,7 +21,7 @@
     const main = document.querySelector('main.content');
     const isIndex = !m;
     const nav = (cur) => '<a href="' + BASE + 'index.html" class="' + (cur === 'idx' ? 'cur' : '') + '">Course Index</a>' +
-      '<a href="' + BASE + '../index.html">Analysis Platform</a><a href="' + BASE + '../documentation.html">Documentation</a>';
+      '<a href="' + BASE + '../index.html">Analysis Platform</a><a href="' + BASE + '../documentation.html">Documentation</a><a href="' + BASE + '../coach.html">Coach 3D</a>';
     const top = document.createElement('div'); top.className = 'topbar';
     top.innerHTML = '<div class="topbar-in"><div class="brandwrap"><img class="brandlogo" src="' + BASE + '../images/indian-railways-logo.png" alt="Indian Railways"><div class="brand"><b>Rail Vehicle Dynamics</b><span>RS-HSRA Learning Modules &middot; Kinetics and Dynamics of Rail Vehicles</span></div></div><nav class="topnav">' + nav(isIndex ? 'idx' : '') + '</nav></div>';
     document.body.insertBefore(top, document.body.firstChild);
