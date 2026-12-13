@@ -78,3 +78,4 @@ a{color:var(--blue)}
 @media(max-width:1000px){#app{grid-template-columns:1fr 0}#side{display:none}#insets,#hint{display:none}}
 
 .form-t .cid{white-space:nowrap;font:500 10px var(--mono)}.form-t td{padding:3px 5px}
+.form select{font:500 12px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surf);color:var(--tx)}

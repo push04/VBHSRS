@@ -85,10 +85,10 @@ const EXTRA = [
 /* ───────────── LAYER 2 · EXTERIOR ───────────── */
 { id: 'nose', code: 'VB-2.9', layer: 2, qty: '1 cab nose', conf: 'G',
   name: 'Streamlined cab nose (front fairing)',
-  kv: [['Where', 'Front of the DTC (C1 and C16)'], ['Shape', 'Tapered in plan and in side view; this model is an approximation'], ['Material', 'Not stated in the PDFs; composite fairings are typical for a nose of this shape'], ['Colour', 'Body colour on top, accent band along the lower part']],
-  desc: 'The pointed front end of the train. A blunt end at 160 km/h pushes a wall of air; the long taper lets air slide past with less drag, less noise in tunnels and less pressure shock at crossings.',
-  how: 'The straight stainless-steel tube of the coach ends and the nose takes over. The nose is a shell with its own frame, carrying the windscreen, lights, wipers, the coupler cover and the obstacle deflector, and it is bolted to the front of the underframe so a collision force passes into the strong sole bar.',
-  parts: ['Outer fairing panels', 'Internal frame bolted to the headstock', 'Windscreen frame', 'Lower accent band', 'Coupler cover flap opening', 'Light and sensor pockets'] },
+  kv: [['Where', 'Front of the DTC (C1 and C16)'], ['Shape', 'Short, blunt, rounded nose with a split front: designed with computational flow dynamics (public reports); this model follows photographs'], ['Material', 'Fibre-reinforced plastic cover, replaceable (public reports on the nose cone); not stated in the two PDFs'], ['Made by', 'Composite nose cones for ICF are supplied by an Indian composites firm (public reports)'], ['Colour', 'Body colour with a wide accent "swoosh" over the cheeks']],
+  desc: 'The rounded front of the train. The nose cone is a fibre-reinforced plastic cover: smooth enough to cut drag and tunnel noise at 160 km/h, and sacrificial, so if the train hits cattle the cover takes the damage and is replaced instead of the structure behind it.',
+  how: 'The straight stainless-steel tube of the coach ends and the nose takes over. Public reports say the cone is designed to crumple and absorb impact energy without passing it to working parts, and that it can be made in two or three pieces so a damaged piece can be changed at a local depot. The split line down the middle of the front in the photographs is the join between those pieces. A cattle guard below deflects obstructions.',
+  parts: ['Outer FRP cover pieces (split down the middle)', 'Internal frame bolted to the headstock', 'Windscreen frame and black surround', 'Blue cheek swoosh panels', 'Roundel emblem on the hood', 'Top lamp, headlight and sensor pockets'] },
 { id: 'windscreen', code: 'VB-2.10', layer: 2, qty: '1 + 2 side', conf: 'G',
   name: 'Cab windscreen and side cab windows',
   kv: [['Glass', 'Laminated, tinted, heated glass is typical (not stated in PDFs)'], ['Rake', 'Sloped back to reduce glare and drag'], ['Frame', 'Black surround flush with the nose']],
@@ -114,23 +114,23 @@ const EXTRA = [
   how: 'The door is locked from the outside by key. A bulkhead door also connects the cab to the saloon. Both are monitored by the train control so the train cannot be moved with a cab door open.',
   parts: ['Door leaf and frame', 'Lock and external handle', 'Footstep and grab rail', 'Door position switch'] },
 { id: 'front_coupler', code: 'VB-2.14', layer: 2, qty: '1 with cover', conf: 'G',
-  name: 'Front coupler and cover flap',
+  name: 'Front coupler (behind the nose cone)',
   kv: [['Type', 'Automatic coupler with a cover; not detailed in the PDFs'], ['Use', 'Rescue and joining two trainsets'], ['Cover', 'Opens when coupling']],
-  desc: 'Hidden in the middle of the nose is a coupler for rescue, so another train or locomotive can pull the set if it fails on the line. A flap keeps it clean and streamlined at speed.',
-  how: 'Before coupling the cover flap swings or slides open and the coupler head extends. The driver of the rescue train closes up slowly; the head latches mechanically, then air and electrical connections are made.',
+  desc: 'Hidden behind the nose cone is a coupler for rescue, so another train or locomotive can pull the set if it fails on the line. The nose cone itself is the cover that keeps it clean and streamlined at speed.',
+  how: 'Before coupling the nose-cone cover is opened or removed and the coupler head extends. The driver of the rescue train closes up slowly; the head latches mechanically, then air and electrical connections are made.',
   parts: ['Coupler head', 'Shaft and energy absorber', 'Cover flap and linkage', 'Air and electrical connector'] },
 { id: 'deflector', code: 'VB-2.15', layer: 2, qty: '1', conf: 'G',
-  name: 'Obstacle deflector (front skirt)',
+  name: 'Cattle guard / obstacle deflector (front apron)',
   kv: [['Position', 'Below the nose, just above the rail'], ['Job', 'Push light obstacles aside; protect bogie and coupler']],
-  desc: 'A sloped steel plate across the front, low down. If an animal or object is on the track it is pushed aside rather than running under the bogie.',
+  desc: 'The sloped white apron across the very front, low down, with blue cheeks. If an animal or object is on the track it is pushed aside rather than running under the bogie.',
   how: 'It is bolted to the headstock under the nose; the angle is a compromise between deflecting objects and staying clear of the rail at platforms and over crossings.',
   parts: ['Steel plate', 'Mounting brackets to the headstock', 'Replaceable wear edge'] },
 { id: 'livery', code: 'VB-2.16', layer: 2, qty: 'decal set', conf: 'G',
-  name: 'Livery and coach identification',
-  kv: [['Formation (SSB)', 'DTC-MC-TC-MC · NDTC-MC-TC-MC · NDTC-MC-TC-MC · MC-TC-MC-DTC'], ['Numbering shown', 'Position C1 to C16, type code, trainset ID: editable in the Train tab'], ['Service no.', 'Shown on the LED destination boards'], ['Note', 'Real coach numbers are not given in the PDFs; the numbers here are illustrative']],
-  desc: 'The brand name, coach position, coach type and class painted or stuck on the body side. Passengers use the position letter and number (C5) to find their coach; staff use the type (DTC, MC, TC, NDTC) to know what is under the floor.',
-  how: 'The train is 16 coaches long, so each coach has a position number counted from one end. Because every coach looks alike, the type code is what tells you whether to expect a cab, a pantograph or motors. Edit the trainset ID, train number and destination in the Train tab and the decals and boards update.',
-  parts: ['Brand name plate', 'Coach position and type plate', 'Class marking', 'Door-side coach number', 'LED service number board'] },
+  name: 'Side markings and coach identification',
+  kv: [['Formation (SSB)', 'DTC-MC-TC-MC · NDTC-MC-TC-MC · NDTC-MC-TC-MC · MC-TC-MC-DTC'], ['Top left of the body side', 'Owner zone in Hindi and English (e.g. उरे NR) and a six-digit coach number'], ['Top right', 'LED board: coach code (C for chair car, E for executive) and "Vande Bharat"'], ['Lower body', 'वंदे भारत EXPRESS logo and INDIAN RAILWAYS lettering'], ['Front', 'LED destination board in the black band above the windscreen'], ['Note', 'Copied from photographs; the numbers and zone are illustrative and editable in the Train tab']],
+  desc: 'The lettering on the body side. Passengers find their coach by the code on the LED board (C for chair car, E for executive); the zone code and six-digit number identify the vehicle for maintenance and records.',
+  how: 'Every coach looks alike from the platform, so the board code is how a passenger knows where to stand. The coach type (DTC, MC, TC, NDTC) is not painted on the side; it is in the maintenance records. Edit the zone, coach number, train number and destination in the Train tab and the decals and boards update.',
+  parts: ['Owner-zone code and coach number (top left)', 'LED side board: coach code and Vande Bharat', 'वंदे भारत EXPRESS logo', 'INDIAN RAILWAYS lettering', 'Front LED destination board'] },
 
 /* ───────────── LAYER 3 · INTERIOR ───────────── */
 { id: 'cab_desk', code: 'VB-3.11', layer: 3, qty: '1 cab', conf: 'S',
@@ -230,3 +230,7 @@ COMPONENTS.push(...EXTRA);
 EXTRA.forEach(c => { COMP_MAP[c.id] = c; });
 LAYERS[4].name = 'Bogies';
 const onCoach = (id, type) => !ONLY[id] || ONLY[id].includes(type);
+
+SOURCES.push({ t: 'Vande Bharat nose cone: FRP, sacrificial and replaceable (The Print)', u: 'https://theprint.in/india/unfenced-tracks-stray-cattle-why-nose-cone-covers-were-designed-to-shield-vande-bharat-trains/1160502' });
+SOURCES.push({ t: 'Kineco delivers 100th nose cone for Vande Bharat (Machinist)', u: 'https://machinist.in/2025/06/kineco-delivers-100th-nose-cone-for-vande-bharat-express-trains/' });
+SOURCES.push({ t: 'Vande Bharat trainset: public overview (Wikipedia)', u: 'https://en.wikipedia.org/wiki/Vande_Bharat_(trainset)' });
