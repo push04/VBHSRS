@@ -74,7 +74,9 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
     <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are my own illustrative values, not railway rules.</div></div>
   </section>
 </main>
-<div style="max-width:1500px;margin:auto;padding:0 14px 14px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div></div>
+<div style="max-width:1500px;margin:auto;padding:0 14px 14px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div>
+<div class="card" style="margin-top:12px"><h2>Route profile: gradient and speed limit by section <span class="badge">enter your data</span></h2><div class="row"><label>Corridor <select id="pr-cor"><option value="W">Western</option><option value="E">Eastern</option></select></label><button id="pr-add">Add section</button><span style="font-size:12px">Empty means flat with no section limit. The simulation uses the gradient and limit at the train's position.</span></div><table class="ptab" id="pr-tab"></table></div>
+<div class="card" style="margin-top:12px"><h2>Data in and out (CSV)</h2><div class="row"><button id="csv-dl">Download all data as CSV</button><button id="csv-up">Upload CSV</button><input type="file" id="csv-file" accept=".csv" style="display:none"><span id="savestat" class="badge ok">Entries save automatically in this browser</span> <span style="font-size:12px">One file with parameters, stations and route sections. Edit in a spreadsheet and upload it back.</span></div></div></div>
 </div>
 <div id="panels"></div>
 <footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
@@ -147,8 +149,9 @@ function frame(now){
   if(sim){
     const dt=Math.min((now-sim.last)/1000,.2)*Math.max(1,+$('warp').value);sim.last=now;
     const kmPerPx=sim.P.km/sim.total, x0=pos(sim.s);
-    const wx=wxAt(x0[0],x0[1]),lim=limits(wx&&wx.w,+$('vmax').value);
-    const target=lim.v/3.6;const rp=P0();rp.speedKmh=Math.max(1,sim.v*3.6);rp.mu=rp.mu*lim.mu;const a=Math.max(0.001,RAKE.rake(rp).acc);   // acceleration from the Rake Builder inputs
+    const kmNow=sim.s*kmPerPx,sec=secAt(kmNow),wx=wxAt(x0[0],x0[1]);let lim=limits(wx&&wx.w,+$('vmax').value);
+    if(sec&&sec.vlim&&sec.vlim<lim.v){lim={...lim,v:sec.vlim,why:'section limit'};}
+    const target=lim.v/3.6;const rp=P0();if(sec&&sec.grad!=null)rp.gradePct=sec.grad;rp.speedKmh=Math.max(1,sim.v*3.6);rp.mu=rp.mu*lim.mu;const a=Math.max(0.001,RAKE.rake(rp).acc);   // acceleration from the Rake Builder inputs
     sim.v+=Math.sign(target-sim.v)*Math.min(Math.abs(target-sim.v),(target>sim.v?a:0.3)*dt);
     sim.s+=sim.v*dt/1000/kmPerPx; sim.t+=dt;
     if(sim.s>=sim.total){sim.s=sim.total;sim.v=0;}
@@ -206,7 +209,9 @@ const RKD=[
 const RK=RKD.filter(r=>r[4]==='rake').map(r=>r[0]),KEY='freight.register.v1';
 function rkDefault(){const o={};RKD.forEach(r=>o[r[0]]={value:r[2],source_url:'',source_date:'',retrieved:new Date().toISOString().slice(0,10),confidence:r[0]==='corrW'||r[0]==='corrE'?'secondary':'placeholder',note:r[0]==='corrW'||r[0]==='corrE'?'DFCCIL map 9 May 2023':''});return o;}
 let REG;try{REG=Object.assign(rkDefault(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){REG=rkDefault();}
-function rkSave(){try{localStorage.setItem(KEY,JSON.stringify(REG));}catch(e){}}
+let saveT;function stamp(ok){const el=document.getElementById('savestat');if(el)el.textContent=ok?'Saved in this browser at '+new Date().toLocaleTimeString():'Could not save: browser storage is blocked or full. Download the CSV to keep your data.';}
+function rkSave(){try{localStorage.setItem(KEY,JSON.stringify(REG));stamp(true);}catch(e){stamp(false);}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 function rkCheck(k){const e=REG[k];return(e.confidence==='verified'||e.confidence==='secondary')&&(!e.source_url||!e.source_date);}
 function P0(){const p={};RKD.forEach(r=>p[r[0]]=parseFloat(REG[r[0]].value)||0);return p;}
 function rkBuild(){const th=t=>'<th>'+t+'</th>';
@@ -285,6 +290,43 @@ $('rk-exp').onclick=()=>{const b=new Blob([JSON.stringify({schema:'freight-data-
 $('rk-imp').onclick=()=>$('rk-file').click();
 $('rk-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);REG=Object.assign(rkDefault(),j.rake||{});rkSave();if(j.stations){SREG=j.stations;localStorage.setItem(SKEY,JSON.stringify(SREG));ST.forEach(s=>{const o=SREG[s[0]];if(o){s[3]=o.lat;s[4]=o.lon;}});}rkBuild();rakeCalc();}catch(x){alert('Not a valid register file');}};fr.readAsText(e.target.files[0]);};
 $('rk-rst').onclick=()=>{if(confirm('Reset all inputs to the placeholder defaults?')){REG=rkDefault();rkSave();rkBuild();rakeCalc();}};
+
+// ---- route profile ----
+const PKEY='freight.profile.v1';let PROF={W:[],E:[]};try{PROF=Object.assign(PROF,JSON.parse(localStorage.getItem(PKEY)||'{}'));}catch(e){}
+function profSave(){try{localStorage.setItem(PKEY,JSON.stringify(PROF));}catch(e){}}
+function profBuild(){const c=$('pr-cor').value,t=$('pr-tab');
+ t.innerHTML='<tr><th>From km</th><th>To km</th><th>Gradient % (+ up)</th><th>Speed limit km/h</th><th>Source URL</th><th>Source date</th><th>Confidence</th><th></th></tr>'+PROF[c].map((r,i)=>{
+  const inp=(f,ty,w)=>`<td><input data-p="${i}" data-f="${f}" type="${ty}" ${ty==='number'?'step="any"':''} value="${r[f]??''}" style="width:${w}"></td>`;
+  return '<tr>'+inp('from','number','70px')+inp('to','number','70px')+inp('grad','number','80px')+inp('vlim','number','80px')+inp('src','text','100%')+inp('date','date','130px')+
+  `<td><select data-p="${i}" data-f="conf">${['verified','secondary','estimate','placeholder'].map(x=>`<option${x===(r.conf||'placeholder')?' selected':''}>${x}</option>`).join('')}</select></td><td><button data-pd="${i}">x</button></td></tr>`;}).join('');}
+function secAt(km){const c=$('cor').value;return PROF[c].find(r=>km>=r.from&&km<r.to)||null;}
+$('pr-tab').addEventListener('input',e=>{const t=e.target,i=t.dataset.p;if(i==null)return;const r=PROF[$('pr-cor').value][i],f=t.dataset.f;r[f]=t.type==='number'?(t.value===''?null:parseFloat(t.value)):t.value;profSave();});
+$('pr-tab').addEventListener('click',e=>{const i=e.target.dataset.pd;if(i==null)return;PROF[$('pr-cor').value].splice(+i,1);profSave();profBuild();});
+$('pr-add').onclick=()=>{const a=PROF[$('pr-cor').value];const last=a.length?a[a.length-1].to:0;a.push({from:last,to:last+100,grad:0,vlim:null,src:'',date:'',conf:'placeholder'});profSave();profBuild();};
+$('pr-cor').onchange=profBuild;profBuild();
+// ---- CSV ----
+const CSVH=['group','key','label','unit','value','source_url','source_date','confidence','note','from_km','to_km','speed_limit_kmh'];
+const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+function toCSV(){const rows=[CSVH];
+ RKD.forEach(r=>{const e=REG[r[0]];rows.push([r[4],r[0],r[1],r[3],e.value,e.source_url,e.source_date,e.confidence,e.note||'','','','']);});
+ ST.forEach(s=>{const o=SREG[s[0]]||{};['lat','lon'].forEach((f,j)=>rows.push(['station',s[0]+'.'+f,s[0]+' '+f,'deg',s[3+j],o.src||'',o.date||'',o.conf||'estimate','','','','']));});
+ ['W','E'].forEach(c=>PROF[c].forEach((r,i)=>rows.push(['profile',c+':'+i,'gradient %','%',r.grad??'',r.src||'',r.date||'',r.conf||'placeholder','',r.from??'',r.to??'',r.vlim??''])));
+ return rows.map(r=>r.map(q).join(',')).join('\r\n');}
+function parseCSV(t){const out=[];let row=[],f='',inq=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else inq=false;}else f+=c;}
+  else if(c==='"')inq=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))out.push(row);row=[];}else f+=c;}
+ if(f!==''||row.length){row.push(f);out.push(row);}return out;}
+function fromCSV(t){const rows=parseCSV(t);const h=rows.shift();if(!h||h[0]!=='group'||h[4]!=='value')throw new Error('Header must start with the columns from a downloaded file');
+ const ix=n=>h.indexOf(n);let np=0,ns=0,nr=0;PROF={W:[],E:[]};
+ rows.forEach(r=>{const g=r[ix('group')],k=r[ix('key')],v=r[ix('value')];
+  if(g==='station'){const [nm,fd]=k.split('.');const st=ST.find(s=>s[0]===nm);if(!st||isNaN(parseFloat(v)))return;const o=SREG[nm]=SREG[nm]||{lat:st[3],lon:st[4]};
+   if(fd==='lat'){st[3]=o.lat=parseFloat(v);}else{st[4]=o.lon=parseFloat(v);}o.src=r[ix('source_url')];o.date=r[ix('source_date')];o.conf=r[ix('confidence')]||'estimate';ns++;}
+  else if(g==='profile'){const c=k.split(':')[0];if(!PROF[c])return;const n=x=>r[ix(x)]===''?null:parseFloat(r[ix(x)]);PROF[c].push({from:n('from_km'),to:n('to_km'),grad:n('value'),vlim:n('speed_limit_kmh'),src:r[ix('source_url')],date:r[ix('source_date')],conf:r[ix('confidence')]||'placeholder'});nr++;}
+  else if(REG[k]){const x=parseFloat(v);if(isNaN(x))return;REG[k]={value:x,source_url:r[ix('source_url')],source_date:r[ix('source_date')],retrieved:new Date().toISOString().slice(0,10),confidence:r[ix('confidence')]||'placeholder',note:r[ix('note')]||''};np++;}});
+ rkSave();profSave();localStorage.setItem(SKEY,JSON.stringify(SREG));rkBuild();profBuild();rakeCalc();loadWeatherSoon();osmDraw();return{np,ns,nr};}
+$('csv-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+toCSV()],{type:'text/csv'}));a.download='freight-data.csv';a.click();};
+$('csv-up').onclick=()=>$('csv-file').click();
+$('csv-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const n=fromCSV(fr.result.replace(/^\ufeff/,''));alert('Loaded '+n.np+' parameters, '+n.ns+' station values, '+n.nr+' route sections');}catch(x){alert('CSV not loaded: '+x.message);}};fr.readAsText(e.target.files[0]);};
 rkBuild();rakeCalc();
 
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
