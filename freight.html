@@ -58,7 +58,7 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
     </div>
   </section>
 </main>
-<footer>Weather: OpenWeatherMap (current conditions, refreshed every 10 min). Map: DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
+<footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -76,21 +76,30 @@ const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 
 function drawStations(){
   const ov=$('ov');ov.querySelectorAll('.st').forEach(n=>n.remove());
+  const placed=[];const CAND=[[18,6],[-18,6,'end'],[18,-18],[-18,-18,'end'],[18,32],[-18,32,'end'],[18,-44],[-18,-44,'end']];
   ST.forEach(s=>{const w=W[s[0]];const g=document.createElementNS(NS,'g');g.setAttribute('class','st');
     const c=document.createElementNS(NS,'circle');c.setAttribute('cx',s[1]);c.setAttribute('cy',s[2]);c.setAttribute('r',w?13:8);
     c.setAttribute('fill',!w?'#999':w.rain1h>0?'#1A7FD4':w.wind>=15?'#D97706':w.visibility<1000?'#6B849E':'#00875A');
-    const t=document.createElementNS(NS,'text');t.setAttribute('x',s[1]+18);t.setAttribute('y',s[2]+34);
-    t.textContent=w?Math.round(w.temp)+'° '+w.wind.toFixed(0)+'m/s':'';
+    const t=document.createElementNS(NS,'text');t.textContent=w?Math.round(w.temp)+'° '+w.wind.toFixed(0)+'m/s':'';
+    let pick=CAND[0];for(const k of CAND){const x=s[1]+k[0],y=s[2]+k[1];const x0=k[2]?x-110:x;
+      if(!placed.some(p=>Math.abs(p[0]-x0)<115&&Math.abs(p[1]-y)<26)){pick=k;break;}}
+    const px=s[1]+pick[0],py=s[2]+pick[1];placed.push([pick[2]?px-110:px,py]);
+    t.setAttribute('x',px);t.setAttribute('y',py);if(pick[2])t.setAttribute('text-anchor','end');
+    t.setAttribute('style','paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;font-weight:700');
     const ti=document.createElementNS(NS,'title');ti.textContent=s[0]+(w?`: ${w.desc}, ${w.temp}°C, RH ${w.humidity}%, wind ${w.wind} m/s, rain ${w.rain1h} mm/h, vis ${w.visibility} m`:'');
     g.append(ti,c,t);ov.appendChild(g);});
 }
+const WMO={0:'clear',1:'mainly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'rime fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',61:'light rain',63:'rain',65:'heavy rain',80:'rain showers',81:'rain showers',82:'violent showers',95:'thunderstorm',96:'thunderstorm, hail',99:'thunderstorm, hail'};
 async function loadWeather(){
-  const pts=ST.map(s=>s[3]+','+s[4]).join(';');
+  const la=ST.map(s=>s[3]).join(','),lo=ST.map(s=>s[4]).join(',');
   try{
-    const r=await fetch('/api/weather?points='+encodeURIComponent(pts));const j=await r.json();
-    if(!r.ok)throw new Error(j.error||r.status);
-    ST.forEach((s,i)=>W[s[0]]=j.data[i]);
-    $('status').innerHTML='<span class="badge ok">live</span> OpenWeatherMap, updated '+new Date(j.fetched).toLocaleTimeString();
+    // Open-Meteo: no key, CORS enabled, CC BY 4.0, free for non-commercial use. One batched request for all stations.
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,visibility,weather_code&wind_speed_unit=ms';
+    const r=await fetch(u);const j=await r.json();
+    if(!r.ok)throw new Error(j.reason||r.status);
+    ST.forEach((s,i)=>{const c=j[i].current;W[s[0]]={temp:c.temperature_2m,humidity:c.relative_humidity_2m,wind:c.wind_speed_10m,gust:c.wind_gusts_10m,
+      rain1h:c.precipitation*4,/* mm in last 15 min, scaled to mm/h */visibility:c.visibility,desc:WMO[c.weather_code]||('code '+c.weather_code)};});
+    $('status').innerHTML='<span class="badge ok">live</span> Open-Meteo (CC BY 4.0), model time '+j[0].current.time+' UTC, checked '+new Date().toLocaleTimeString();
   }catch(e){
     W={};$('status').innerHTML='<span class="badge bad">no weather</span> '+e.message+'. The train still runs with clear-weather assumptions.';
   }
@@ -128,8 +137,8 @@ function frame(now){
     $('k-pos').textContent=(sim.s*kmPerPx).toFixed(0)+' / '+sim.P.km+' km';$('k-v').textContent=(sim.v*3.6).toFixed(0)+' km/h';
     $('k-mu').textContent=lim.mu.toFixed(2);$('k-why').textContent=lim.why;$('k-w').textContent=wx?wx.name+': '+wx.w.desc:'n/a';
     $('k-t').textContent=(sim.t/3600).toFixed(2)+' h';
-    if(!sim.lc||now-sim.lc>250){sim.lc=now;const c=chart.data;c.labels.push((sim.s*kmPerPx).toFixed(0));c.datasets[0].data.push(sim.v*3.6);c.datasets[1].data.push(lim.v);c.datasets[2].data.push(lim.mu*100);
-      if(c.labels.length>400){c.labels.shift();c.datasets.forEach(d=>d.data.shift());}chart.update('none');}
+    if(!sim.lc||now-sim.lc>250){sim.lc=now;const c=chart.data;const kx=sim.s*kmPerPx;c.datasets[0].data.push({x:kx,y:sim.v*3.6});c.datasets[1].data.push({x:kx,y:lim.v});c.datasets[2].data.push({x:kx,y:lim.mu*100});
+      if(c.datasets[0].data.length>400){c.datasets.forEach(d=>d.data.shift());}chart.update('none');}
   }
   requestAnimationFrame(frame);
 }
@@ -139,7 +148,7 @@ chart=new Chart($('ch'),{type:'line',data:{labels:[],datasets:[
  {label:'Train speed (km/h)',data:[],borderColor:'#003FA5',pointRadius:0,borderWidth:2},
  {label:'Weather speed limit (km/h)',data:[],borderColor:'#D97706',borderDash:[6,4],pointRadius:0,borderWidth:2},
  {label:'Adhesion factor (%)',data:[],borderColor:'#00875A',pointRadius:0,borderWidth:1.5}]},
- options:{animation:false,scales:{x:{title:{display:true,text:'Nominal distance (km)'}},y:{min:0,max:110}}}});
+ options:{animation:false,parsing:false,scales:{x:{type:'linear',ticks:{maxTicksLimit:10},title:{display:true,text:'Nominal distance (km)'}},y:{min:0,max:110}}}});
 $('go').onclick=start;$('cor').onchange=start;
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
 </script>
