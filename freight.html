@@ -58,8 +58,9 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
     </div>
     <div class="card" style="margin-top:12px"><h2>Live speed profile</h2><canvas id="ch"></canvas></div>
     <div class="card" style="margin-top:12px"><h2>Rake builder <span class="badge">placeholder</span></h2>
- <p style="font-size:12px;margin:0 0 8px">Every input below is a placeholder I typed in, not a sourced locomotive, wagon or resistance figure. Replace with cited values before drawing any conclusion.</p>
- <div id="rk-in" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-size:12px"><label>Locomotives<input id="rk-locos" type="number" step="any" value="2"></label><label>Loco mass (t)<input id="rk-locoMassT" type="number" step="any" value="126"></label><label>Loco max TE each (kN)<input id="rk-locoMaxTEkN" type="number" step="any" value="460"></label><label>Loco length (m)<input id="rk-locoLenM" type="number" step="any" value="22"></label><label>Wagons<input id="rk-wagons" type="number" step="any" value="50"></label><label>Wagon tare (t)<input id="rk-wagonTareT" type="number" step="any" value="22"></label><label>Payload per wagon (t)<input id="rk-payloadT" type="number" step="any" value="60"></label><label>Wagon length (m)<input id="rk-wagonLenM" type="number" step="any" value="13"></label><label>Axles per wagon<input id="rk-wagonAxles" type="number" step="any" value="4"></label><label>Speed (km/h)<input id="rk-speedKmh" type="number" step="any" value="60"></label><label>Gradient (%)<input id="rk-gradePct" type="number" step="any" value="0.5"></label><label>Adhesion mu<input id="rk-mu" type="number" step="any" value="0.3"></label><label>Davis A (N/t)<input id="rk-A" type="number" step="any" value="20"></label><label>Davis B (N/t per m/s)<input id="rk-B" type="number" step="any" value="0.3"></label><label>Davis C (N/t per (m/s)^2)<input id="rk-C" type="number" step="any" value="0.005"></label><label>Rotating mass fraction<input id="rk-rotFrac" type="number" step="any" value="0.05"></label></div>
+ <p style="font-size:12px;margin:0 0 8px">Defaults are placeholders I typed in, not sourced figures. Enter your own value, source URL, source date and confidence in each row.</p>
+ <div style="overflow-x:auto"><table id="rk-tab" style="border-collapse:collapse;font-size:12px;width:100%"></table></div>
+ <div style="margin:8px 0"><button class="btn" id="rk-exp">Export JSON</button> <button class="btn" id="rk-imp">Import JSON</button> <button class="btn" id="rk-rst">Reset</button> <input type="file" id="rk-file" accept=".json" style="display:none"> <span style="font-size:12px">Saved in this browser only. Export to keep or share. Confidence: verified and secondary need a source URL and source date.</span></div>
  <div id="rk-out" style="margin-top:10px;font-size:13px;line-height:1.6"></div></div>
     <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2>
       <div style="font-size:12.5px;color:var(--tx2)">Rain &gt; 0 mm/h: adhesion x0.80, speed x0.85. Wind &ge; 15 m/s: limit 60 km/h. Visibility &lt; 1000 m: limit 50 km/h. Temperature &ge; 45 &deg;C: limit 60 km/h.
@@ -178,13 +179,33 @@ function showMap(o){$('osm').style.display=o?'block':'none';$('mapwrap').style.d
     osmDraw();setTimeout(()=>lm.invalidateSize(),50);}}
 $('vs').onclick=()=>showMap(false);$('vo').onclick=()=>showMap(true);
 
-const RK=['locos','locoMassT','locoMaxTEkN','locoLenM','wagons','wagonTareT','payloadT','wagonLenM','wagonAxles','speedKmh','gradePct','mu','A','B','C','rotFrac'];
-function rakeCalc(){const p={};RK.forEach(k=>p[k]=parseFloat($('rk-'+k).value)||0);const r=RAKE.rake(p),f=(x,n)=>x.toFixed(n);
+const RKD=[['locos','Locomotives',2,''],['locoMassT','Loco mass',126,'t'],['locoMaxTEkN','Loco max TE each',460,'kN'],['locoLenM','Loco length',22,'m'],['wagons','Wagons',50,''],['wagonTareT','Wagon tare',22,'t'],['payloadT','Payload per wagon',60,'t'],['wagonLenM','Wagon length',13,'m'],['wagonAxles','Axles per wagon',4,''],['speedKmh','Speed',60,'km/h'],['gradePct','Gradient',0.5,'%'],['mu','Adhesion mu',0.3,''],['A','Davis A',20,'N/t'],['B','Davis B',0.3,'N/t per m/s'],['C','Davis C',0.005,'N/t per (m/s)^2'],['rotFrac','Rotating mass fraction',0.05,'']];
+const RK=RKD.map(r=>r[0]),KEY='freight.register.v1';
+function rkDefault(){const o={};RKD.forEach(r=>o[r[0]]={value:r[2],source_url:'',source_date:'',retrieved:new Date().toISOString().slice(0,10),confidence:'placeholder',note:''});return o;}
+let REG;try{REG=Object.assign(rkDefault(),JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){REG=rkDefault();}
+function rkSave(){try{localStorage.setItem(KEY,JSON.stringify(REG));}catch(e){}}
+function rkCheck(k){const e=REG[k];return(e.confidence==='verified'||e.confidence==='secondary')&&(!e.source_url||!e.source_date);}
+function rkBuild(){const th='style="text-align:left;padding:3px;border-bottom:1px solid #ccd"',td='style="padding:2px"';
+ $('rk-tab').innerHTML='<tr><th '+th+'>Parameter</th><th '+th+'>Value</th><th '+th+'>Source URL</th><th '+th+'>Source date</th><th '+th+'>Confidence</th></tr>'+RKD.map(r=>{const e=REG[r[0]];
+  return `<tr><td ${td}>${r[1]}${r[3]?' ('+r[3]+')':''}</td><td ${td}><input data-k="${r[0]}" data-f="value" type="number" step="any" value="${e.value}" style="width:80px"></td>
+  <td ${td}><input data-k="${r[0]}" data-f="source_url" value="${e.source_url}" placeholder="https://" style="width:100%;min-width:140px"></td>
+  <td ${td}><input data-k="${r[0]}" data-f="source_date" type="date" value="${e.source_date}"></td>
+  <td ${td}><select data-k="${r[0]}" data-f="confidence">${['verified','secondary','estimate','placeholder'].map(c=>`<option${c===e.confidence?' selected':''}>${c}</option>`).join('')}</select> <span id="rw-${r[0]}" style="color:#B00020"></span></td></tr>`;}).join('');}
+function rakeCalc(){const p={};RK.forEach(k=>p[k]=parseFloat(REG[k].value)||0);const r=RAKE.rake(p),f=(x,n)=>x.toFixed(n);
+  RK.forEach(k=>{const w=$('rw-'+k);if(w)w.textContent=rkCheck(k)?'needs source URL and date':'';});
+  const lo=RK.filter(k=>REG[k].confidence==='placeholder'||REG[k].confidence==='estimate').length;
   $('rk-out').innerHTML=`Train mass <b>${f(r.massT,0)} t</b>, length <b>${f(r.lengthM,0)} m</b>, axle load <b>${f(r.axleLoadT,1)} t</b><br>
   Resistance: Davis <b>${f(r.R_davis/1000,1)} kN</b> + grade <b>${f(r.R_grade/1000,1)} kN</b> = <b>${f(r.R_total/1000,1)} kN</b><br>
   Tractive effort available <b>${f(r.TE_av/1000,1)} kN</b> (limited by ${r.limit}), power at wheel <b>${f(r.powerMW,2)} MW</b><br>
-  Acceleration <b>${f(r.acc,3)} m/s²</b>${r.acc<0?' <span class="badge bad">cannot hold this speed</span>':''}; steepest gradient holdable <b>${f(r.gMaxPct,2)} %</b>`;}
-$('rk-in').oninput=rakeCalc;rakeCalc();
+  Acceleration <b>${f(r.acc,3)} m/s²</b>${r.acc<0?' <span class="badge bad">cannot hold this speed</span>':''}; steepest gradient holdable <b>${f(r.gMaxPct,2)} %</b><br>
+  <span class="badge">${lo} of ${RK.length} inputs are still estimate or placeholder</span>`;}
+$('rk-tab').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;REG[k][t.dataset.f]=t.dataset.f==='value'?parseFloat(t.value):t.value;REG[k].retrieved=new Date().toISOString().slice(0,10);rkSave();rakeCalc();});
+$('rk-exp').onclick=()=>{const b=new Blob([JSON.stringify({schema:'freight-data-v1',rake:REG},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='freight-register.json';a.click();};
+$('rk-imp').onclick=()=>$('rk-file').click();
+$('rk-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);REG=Object.assign(rkDefault(),j.rake||{});rkSave();rkBuild();rakeCalc();}catch(x){alert('Not a valid register file');}};fr.readAsText(e.target.files[0]);};
+$('rk-rst').onclick=()=>{if(confirm('Reset all rake inputs to the placeholder defaults?')){REG=rkDefault();rkSave();rkBuild();rakeCalc();}};
+rkBuild();rakeCalc();
+
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
 </script>
 </body>
