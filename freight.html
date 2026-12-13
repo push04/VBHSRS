@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight Lab: DFC Network (live) | VBHSRS</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<style>
+:root{--ir-blue:#003FA5;--amber:#E8920A;--ok:#00875A;--warn:#D97706;--bad:#B91C1C;--bg:#F0F4F8;--panel:#fff;--bd:#C8D4E8;--tx:#0A1628;--tx2:#3A5270}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--ir-blue);color:#fff;padding:10px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header a{color:#fff;margin-left:auto}
+.note{background:#FEF3E2;border-bottom:1px solid #F0C98A;color:#6b3f00;padding:6px 18px;font-size:12.5px}
+main{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:12px}
+.card h2{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);margin:0 0 8px}
+#mapwrap{position:relative;width:100%}#mapwrap img{width:100%;display:block;border-radius:6px}
+#mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.st{cursor:pointer}.st circle{stroke:#fff;stroke-width:3}.st text{font:600 24px Inter,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+select,button,input{font:inherit;padding:5px 8px;border:1px solid var(--bd);border-radius:5px;background:#fff}
+button{background:var(--ir-blue);color:#fff;border:0;cursor:pointer}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kv div{background:#F8FAFC;border:1px solid var(--bd);border-radius:6px;padding:6px 8px}.kv b{display:block;font-size:18px}
+.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;color:#fff;background:var(--warn);vertical-align:middle}
+.ok{background:var(--ok)}.bad{background:var(--bad)}
+#status{font-size:12.5px}canvas{max-height:230px}
+footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
+</style>
+</head>
+<body>
+<header><h1>Freight Lab &middot; Dedicated Freight Corridors (live)</h1><a href="index.html">&larr; Platform</a></header>
+<div class="note">Educational and research model. Not an RDSO-certified analysis. Do not use for operational or safety decisions.</div>
+<main>
+  <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
+    <div id="mapwrap"><img src="freight/assets/dfc-map.jpg" alt="Dedicated freight corridors of India"><svg id="ov" viewBox="0 0 1708 2175"></svg></div>
+    <div id="status" style="margin-top:8px">Loading weather&hellip;</div>
+  </section>
+  <section>
+    <div class="card"><h2>Simulated train (not a real train position)</h2>
+      <div class="row">
+        <label>Corridor <select id="cor"><option value="W">Western: Dadri to JNPT</option><option value="E">Eastern: Ludhiana to Dankuni (map extent)</option></select></label>
+        <label>Max speed <input id="vmax" type="number" value="75" min="20" max="100" style="width:70px"> km/h</label>
+        <label>Speed-up <input id="warp" type="number" value="600" min="1" max="5000" style="width:70px">x</label>
+        <button id="go">Restart</button>
+      </div>
+      <div class="kv">
+        <div>Position<b id="k-pos">-</b></div><div>Speed<b id="k-v">-</b></div>
+        <div>Adhesion factor<b id="k-mu">-</b></div><div>Limit reason<b id="k-why" style="font-size:13px">-</b></div>
+        <div>Weather here<b id="k-w" style="font-size:13px">-</b></div><div>Elapsed<b id="k-t">-</b></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Live speed profile</h2><canvas id="ch"></canvas></div>
+    <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">placeholder</span></h2>
+      <div style="font-size:12.5px;color:var(--tx2)">Rain &gt; 0 mm/h: adhesion x0.80, speed x0.85. Wind &ge; 15 m/s: limit 60 km/h. Visibility &lt; 1000 m: limit 50 km/h. Temperature &ge; 45 &deg;C: limit 60 km/h.
+      These thresholds are my own illustrative values, not railway rules. They will be replaced by cited rules in the Environment tab.</div>
+    </div>
+  </section>
+</main>
+<footer>Weather: OpenWeatherMap (current conditions, refreshed every 10 min). Map: DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
+<script>
+'use strict';
+// Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
+const ST=[
+['Ludhiana',509,463,30.90,75.85],['Pirthala',585,606,28.15,77.33],['Dadri',619,632,28.55,77.55],['Kanpur',727,737,26.45,80.35],
+['Mughalsarai',904,806,25.28,83.12],['Andal',1144,914,23.60,87.20],['Dankuni',1198,967,22.68,88.29],['Kharagpur',1144,996,22.35,87.32],
+['Ahmedabad',303,904,23.02,72.57],['Palghar',318,1104,19.70,72.77],['JNPT',307,1143,18.95,72.95],['Bhusaval',469,1070,21.05,75.78],
+['Nagpur',645,1061,21.15,79.09],['Itarsi',580,941,22.61,77.76],['Vijayawada',736,1349,16.52,80.62],['Renigunta',680,1524,13.63,79.52]];
+// Schematic corridor paths traced by eye from the map: [x,y] and nominal total km (published lengths, see FREIGHT_P0_PLAN).
+const PATHS={
+ W:{km:1506,pts:[[619,632],[585,606],[520,630],[480,690],[420,730],[350,775],[305,820],[296,880],[303,904],[322,960],[318,1040],[318,1104],[307,1143]]},
+ E:{km:1875,pts:[[509,463],[545,470],[585,510],[615,600],[619,632],[640,690],[727,737],[800,790],[860,820],[904,806],[1010,825],[1050,860],[1100,890],[1144,914],[1198,967]]}};
+let W={};   // station name -> weather
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+
+function drawStations(){
+  const ov=$('ov');ov.querySelectorAll('.st').forEach(n=>n.remove());
+  ST.forEach(s=>{const w=W[s[0]];const g=document.createElementNS(NS,'g');g.setAttribute('class','st');
+    const c=document.createElementNS(NS,'circle');c.setAttribute('cx',s[1]);c.setAttribute('cy',s[2]);c.setAttribute('r',w?13:8);
+    c.setAttribute('fill',!w?'#999':w.rain1h>0?'#1A7FD4':w.wind>=15?'#D97706':w.visibility<1000?'#6B849E':'#00875A');
+    const t=document.createElementNS(NS,'text');t.setAttribute('x',s[1]+18);t.setAttribute('y',s[2]+34);
+    t.textContent=w?Math.round(w.temp)+'° '+w.wind.toFixed(0)+'m/s':'';
+    const ti=document.createElementNS(NS,'title');ti.textContent=s[0]+(w?`: ${w.desc}, ${w.temp}°C, RH ${w.humidity}%, wind ${w.wind} m/s, rain ${w.rain1h} mm/h, vis ${w.visibility} m`:'');
+    g.append(ti,c,t);ov.appendChild(g);});
+}
+async function loadWeather(){
+  const pts=ST.map(s=>s[3]+','+s[4]).join(';');
+  try{
+    const r=await fetch('/api/weather?points='+encodeURIComponent(pts));const j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);
+    ST.forEach((s,i)=>W[s[0]]=j.data[i]);
+    $('status').innerHTML='<span class="badge ok">live</span> OpenWeatherMap, updated '+new Date(j.fetched).toLocaleTimeString();
+  }catch(e){
+    W={};$('status').innerHTML='<span class="badge bad">no weather</span> '+e.message+'. The train still runs with clear-weather assumptions.';
+  }
+  drawStations();
+}
+// nearest-station weather for a map point
+function wxAt(x,y){let b=null,d=1e9;ST.forEach(s=>{const q=(s[1]-x)**2+(s[2]-y)**2;if(q<d&&W[s[0]]){d=q;b=s[0];}});return b?{name:b,w:W[b]}:null;}
+function limits(w,vmax){let v=vmax,mu=1,why='none';
+  if(!w)return{v,mu,why:'no weather data'};
+  if(w.rain1h>0){mu=.8;v=Math.min(v,vmax*.85);why='rain';}
+  if(w.wind>=15&&v>60){v=60;why='high wind';}
+  if(w.visibility<1000&&v>50){v=50;why='low visibility';}
+  if(w.temp>=45&&v>60){v=60;why='heat';}
+  return{v,mu,why};}
+
+let chart,sim;
+function lens(p){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L;}
+function start(){
+  const P=PATHS[$('cor').value],L=lens(P.pts);
+  sim={P,L,total:L[L.length-1],s:0,t:0,v:0,last:performance.now()};
+  chart.data.labels=[];chart.data.datasets.forEach(d=>d.data=[]);chart.update();
+}
+function frame(now){
+  if(sim){
+    const dt=Math.min((now-sim.last)/1000,.2)*Math.max(1,+$('warp').value);sim.last=now;
+    const kmPerPx=sim.P.km/sim.total, x0=pos(sim.s);
+    const wx=wxAt(x0[0],x0[1]),lim=limits(wx&&wx.w,+$('vmax').value);
+    const target=lim.v/3.6, a=0.04*lim.mu;           // m/s, accel limited by adhesion (illustrative)
+    sim.v+=Math.sign(target-sim.v)*Math.min(Math.abs(target-sim.v),(target>sim.v?a:0.3)*dt);
+    sim.s+=sim.v*dt/1000/kmPerPx; sim.t+=dt;
+    if(sim.s>=sim.total){sim.s=sim.total;sim.v=0;}
+    const p=pos(sim.s);
+    let tr=$('ov').querySelector('#train');if(!tr){tr=document.createElementNS(NS,'circle');tr.id='train';tr.setAttribute('r',11);tr.setAttribute('fill','#000');tr.setAttribute('stroke','#fff');tr.setAttribute('stroke-width',4);$('ov').appendChild(tr);}
+    tr.setAttribute('cx',p[0]);tr.setAttribute('cy',p[1]);
+    $('k-pos').textContent=(sim.s*kmPerPx).toFixed(0)+' / '+sim.P.km+' km';$('k-v').textContent=(sim.v*3.6).toFixed(0)+' km/h';
+    $('k-mu').textContent=lim.mu.toFixed(2);$('k-why').textContent=lim.why;$('k-w').textContent=wx?wx.name+': '+wx.w.desc:'n/a';
+    $('k-t').textContent=(sim.t/3600).toFixed(2)+' h';
+    if(!sim.lc||now-sim.lc>250){sim.lc=now;const c=chart.data;c.labels.push((sim.s*kmPerPx).toFixed(0));c.datasets[0].data.push(sim.v*3.6);c.datasets[1].data.push(lim.v);c.datasets[2].data.push(lim.mu*100);
+      if(c.labels.length>400){c.labels.shift();c.datasets.forEach(d=>d.data.shift());}chart.update('none');}
+  }
+  requestAnimationFrame(frame);
+}
+function pos(s){const {P,L}=sim;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/(L[i]-L[i-1]||1);return[P.pts[i-1][0]+f*(P.pts[i][0]-P.pts[i-1][0]),P.pts[i-1][1]+f*(P.pts[i][1]-P.pts[i-1][1])];}
+
+chart=new Chart($('ch'),{type:'line',data:{labels:[],datasets:[
+ {label:'Train speed (km/h)',data:[],borderColor:'#003FA5',pointRadius:0,borderWidth:2},
+ {label:'Weather speed limit (km/h)',data:[],borderColor:'#D97706',borderDash:[6,4],pointRadius:0,borderWidth:2},
+ {label:'Adhesion factor (%)',data:[],borderColor:'#00875A',pointRadius:0,borderWidth:1.5}]},
+ options:{animation:false,scales:{x:{title:{display:true,text:'Nominal distance (km)'}},y:{min:0,max:110}}}});
+$('go').onclick=start;$('cor').onchange=start;
+start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
+</script>
+</body>
+</html>
