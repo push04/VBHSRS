@@ -25,7 +25,7 @@
     const acc=(F-R)/me;let vn=Math.max(0,v+acc*dt);
     const vm=0.5*(v+vn);s+=vm*dt;
     if(F>0)E+=F*vm*dt/p.driveEff/3.6e6;else{Eregen+=Math.abs(F)*vm*dt*p.driveEff*(p.regenFrac||0)/3.6e6;}
-    v=vn;t+=dt;if(steps>=199999)stalled=true;if(opt.log&&steps%5===0)log.push([a+s/1000,v*3.6,t]);}
+    v=vn;t+=dt;if(steps>=199999)stalled=true;if(opt.log&&steps%5===0)log.push([a+s/1000,v*3.6,t,E-Eregen]);}
    legs.push({fromKm:a,toKm:b,timeS:t-t0,kWh:E-E0});t+=(dwell[b]||0)*60;}
   return{timeS:t,runS:t-(pts.slice(1,-1).reduce((x,k)=>x+(dwell[k]||0)*60,0)),kWhGross:E,kWhRegen:Eregen,kWhNet:E-Eregen,legs,log,stalled};}
  // ---- longitudinal slack action: chain of masses, loco at index 0, coupler with free play ----
