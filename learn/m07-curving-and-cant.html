@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 07 - Curving, Cant and Quasi-static Limits | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="07">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>calculate equilibrium cant, cant deficiency, cant excess and unbalanced lateral acceleration for a curve;</li>
+<li>state the Indian Railways broad-gauge limits for cant and cant deficiency and use them to determine permitted speed;</li>
+<li>determine minimum transition length from cant gradient and rate criteria;</li>
+<li>describe how the carbody roll response to a transition affects passenger comfort;</li>
+<li>apply the Nadal criterion and a quasi-static wheel-unloading criterion for crosswind.</li>
+</ul>
+</section>
+
+<section id="cant">
+<h2>2. Cant and Cant Deficiency</h2>
+<p>On a curve the vehicle experiences a centripetal acceleration $v^2/R$. The outer rail is raised (cant) so that the resultant of gravity and centrifugal force is perpendicular to the track plane at one speed, the <em>equilibrium speed</em>. For rail-centre spacing $G$ the required cant is:</p>
+<div class="eq"><div class="eq-t">Equilibrium cant</div>
+<div class="f">$$e_{eq}=\frac{G\,V^{2}}{127\,R}\qquad (e\ \text{in m},\ V\ \text{in km/h},\ R\ \text{in m})$$</div>
+<div class="where">Indian Railways uses $G=1.750$ m for broad gauge. A train that runs faster than the equilibrium speed has a <em>cant deficiency</em> $D = e_{eq}-e$, and a slow train a <em>cant excess</em>. The residual lateral acceleration in the track plane is</div>
+<div class="f">$$a_{u}=\frac{v^2}{R}-g\,\frac{e}{G}\;\approx\; g\,\frac{D}{G}$$</div></div>
+<p>The permitted speed on a curve is therefore set by the maximum cant and the permitted cant deficiency:</p>
+<div class="eq"><div class="eq-t">Maximum speed on a curve</div>
+<div class="f">$$V_{max}=\sqrt{\frac{(e+D_{max})\,127\,R}{G}}$$</div></div>
+<div class="callout std"><b class="lbl">Indian Railways limits (broad gauge)</b>Maximum cant 165 mm; maximum cant deficiency 75 mm, and 100 mm for specially nominated rolling stock above 100 km/h. Limits for rate of change of cant and cant deficiency are laid down in the Indian Railways Permanent Way Manual and Schedule of Dimensions (indicatively 35 mm/s for cant). The current rules, including any amendments, must be taken from the Permanent Way Manual and RDSO instructions in force.</div>
+<h3>2.1 Transition curves</h3>
+<p>Between the straight and the circular curve a transition curve introduces the curvature and the cant gradually. The minimum length is the largest of three values:</p>
+<ul>
+<li>$L_1 = $ cant $\times$ cant gradient (for example 1 in 720);</li>
+<li>$L_2 = (e / \dot e_{max})\,v$, from the permitted rate of change of cant;</li>
+<li>$L_3 = (D / \dot D_{max})\,v$, from the permitted rate of change of cant deficiency.</li>
+</ul>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 7.1 &mdash; Cant, deficiency and speed limit calculator</b><span>Closed-form</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>For a 600 m curve find the maximum speed with 165 mm cant and 75 mm deficiency, and with 100 mm deficiency. Express the difference as a percentage.</li>
+<li>For a 1500 m curve at 130 km/h, find the minimum cant for a 75 mm deficiency. Check the result on the first chart.</li>
+<li>Examine which of the three criteria governs transition length at 60, 100 and 160 km/h.</li>
+<li>Reduce speed to 60 km/h on the 800 m curve with 100 mm applied cant. Which is the greater concern: deficiency or cant excess?</li>
+</ol></div>
+</div>
+<p class="sim-note">The transition criteria are indicative values adjustable by the user. Published rules differ between railway administrations and between editions of the same manual; calculations for design must use the rule set in force.</p>
+</section>
+
+<section id="dynamics">
+<h2>3. Passage of a Transition</h2>
+<p>When a vehicle enters a transition the lateral acceleration in the track plane rises over a time $T = L_t/v$. The carbody rolls on its suspension, so the acceleration felt by passengers includes a component from carbody roll $\varphi$:</p>
+<div class="eq"><div class="eq-t">Felt lateral acceleration</div>
+<div class="f">$$a_p = a_u + g\,\varphi,\qquad \ddot\varphi + 2\zeta\omega_r\dot\varphi + \omega_r^2\varphi = \omega_r^2\, s_r\,\frac{a_u}{g}$$</div>
+<div class="where">$s_r$ is the roll flexibility (static roll angle per $g$ of lateral acceleration), $\omega_r$ the roll natural frequency (about 0.5 - 0.8 Hz) and $\zeta$ the damping ratio. A short transition excites the roll mode and the felt acceleration overshoots the steady value; a long one follows the quasi-static value.</div></div>
+
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 7.2 &mdash; Vehicle entering a curve through a transition</b><span>Time-stepped, 10 ms</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<canvas class="cv anim h220" id="a2"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p5"></canvas></div>
+<div class="chartbox h260"><canvas id="p6"></canvas></div>
+<div class="chartbox h260"><canvas id="p7"></canvas></div>
+<div class="chartbox h260"><canvas id="p8"></canvas></div>
+</div>
+<div class="btnrow" id="b2"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Shorten the transition to 20 m at 120 km/h. Compare the peak felt acceleration and jerk with the 100 m case, and note the overshoot of the felt acceleration over the steady value.</li>
+<li>Set the cant to the equilibrium value for the speed. What is the steady unbalanced acceleration? Does a transition still excite roll?</li>
+<li>Lower the roll frequency to 0.4 Hz. Does the overshoot grow or fall? Interpret in terms of the ratio of transition time to roll period.</li>
+</ol></div>
+</div>
+<p class="sim-note">The carbody is represented by a single-degree-of-freedom roll model driven by the quasi-static roll angle; a full model also includes lateral motion and the interaction with the bogies. The vertical dashed lines on the charts mark the start and end of the transition. The rear-view animation exaggerates angles.</p>
+</section>
+
+<section id="limits">
+<h2>4. Derailment and Overturning Criteria</h2>
+<p>Two quasi-static criteria are frequently used as checks. The Nadal criterion gives the limit of the ratio of lateral to vertical force on a climbing flange:</p>
+<div class="eq"><div class="eq-t">Nadal limit</div>
+<div class="f">$$\left(\frac{Y}{Q}\right)_{lim}=\frac{\tan\delta-\mu}{1+\mu\tan\delta}$$</div>
+<div class="where">$\delta$ is the flange angle and $\mu$ the friction coefficient at the flange contact. Lower flange angles and higher friction reduce the margin. EN 14363 uses a related limit on $Y/Q$ over a short window as a test criterion.</div></div>
+<p>Crosswind effects are assessed by the load transfer between leeward and windward wheels. The overturning moment about the rail contacts consists of the moment of the unbalanced acceleration and of the aerodynamic side force:</p>
+<div class="eq"><div class="eq-t">Wheel unloading</div>
+<div class="f">$$\frac{\Delta Q}{Q}=\frac{2}{s\,m g}\Big[m\,a_u\,h_{cg}(1+s_r)+F_y\,h_w\Big],\qquad F_y=\tfrac12\rho\,C_y\,A\,v_r\,W$$</div>
+<div class="where">$s$ is the lateral spacing of the contact points, $h_{cg}$ the height of the centre of gravity, $A$ the side area and $h_w$ the height of the wind-load centre. An acceptance limit near $\Delta Q/Q \le 0.9$ is used here (the windward wheel retains some load). A real safety assessment uses wind-tunnel characteristic wind curves, as in EN 14067-6.</div></div>
+
+<div class="lab" id="lab3">
+<div class="lab-hdr"><b>Simulation 7.3 &mdash; Nadal limit and crosswind load transfer</b><span>Closed-form</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c3"></div>
+<div class="lab-main">
+<div class="readouts" id="r3"></div>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p9"></canvas></div>
+<div class="chartbox h260"><canvas id="p10"></canvas></div>
+<div class="chartbox h260"><canvas id="p11"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>For a flange angle of 68 degrees determine the Nadal limit for friction of 0.2 and 0.5. Comment on the use of flange lubrication.</li>
+<li>Find the critical wind speed for 120 km/h and 300 km/h and explain why it falls with train speed.</li>
+<li>Increase the centre-of-gravity height by 0.3 m and observe the effect on the critical wind speed.</li>
+</ol></div>
+</div>
+<p class="sim-note">The vehicle used in the crosswind calculation is a generic 45 t passenger car with a 70 m² side area, a rail-contact spacing of 1.5 m and a wind-load height of 1.6 m. The side-force coefficient is taken as proportional to the sine of the yaw angle of the apparent wind. These values are indicative; characteristic wind curves for a real vehicle come from wind-tunnel data.</p>
+</section>
+
+<section id="review">
+<h2>5. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>6. References</h2>
+<ol class="refs">
+<li>Indian Railways, <em>Indian Railways Permanent Way Manual</em>, and Schedule of Dimensions (current edition).</li>
+<li>Esveld, C., <em>Modern Railway Track</em>, 2nd ed., MRT Productions, 2001.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006.</li>
+<li>EN 13803:2017, <em>Railway applications - Track - Track alignment design parameters</em>.</li>
+<li>EN 14363:2016, and EN 14067-6:2018 (cross wind assessment).</li>
+<li>Nadal, M.J., <em>Th&eacute;orie de la stabilit&eacute; des locomotives. Part II: Mouvement de lacet</em>, Annales des Mines, 1896.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m07-core.js"></script>
+<script src="js/m07.js"></script>
+</body>
+</html>

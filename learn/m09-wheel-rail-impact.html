@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 09 - Wheel-Rail Impact and Track Loading | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="09">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>explain the non-linear Hertzian relation between wheel-rail approach and contact force;</li>
+<li>describe the origin of the P1 and P2 forces produced by a wheel flat and the factors that control each;</li>
+<li>estimate flat depth from flat length and predict the speed at which wheel-rail contact is lost;</li>
+<li>relate peak wheel load to rail bending stress using the beam-on-elastic-foundation model;</li>
+<li>discuss the influence of unsprung mass, rail pads and track stiffness on impact loads.</li>
+</ul>
+</section>
+
+<section id="contact">
+<h2>2. Non-linear Contact and Track Support</h2>
+<p>The vertical contact between wheel and rail is a non-linear spring. For a wheel of radius $R$ rolling on a rail head the approach $\delta$ and force $P$ are related by the Hertz relation, which for the combination of a wheel and a rail head is conveniently written as:</p>
+<div class="eq"><div class="eq-t">Hertz contact (Esveld)</div>
+<div class="f">$$\delta = G\,P^{2/3},\qquad G = 4.57\,R^{-0.149}\times 10^{-8}\ \text{m/N}^{2/3}$$</div>
+<div class="where">The linearised stiffness at a load $P$ is $k_c = \tfrac{3}{2}P^{1/3}/G$, about 1 GN/m at a static wheel load of 50 kN. The contact cannot carry tension: if $\delta$ becomes negative the wheel loses contact and the force is zero.</div></div>
+<p>The wheel is carried on the rail, which rests on pads, sleepers and ballast. A lumped model of the rail (mass $m_r$), the sleeper (mass $m_s$) and the stiffness and damping of pad and ballast gives the track receptance at the wheel. A wheel flat acts as a prescribed irregularity $r(t)$ on the approach:</p>
+<div class="eq"><div class="eq-t">Flat depth and passage time</div>
+<div class="f">$$d \approx \frac{L^{2}}{8R}\ \text{(chordal)},\ \ \frac{L^{2}}{16R}\ \text{(rounded)},\qquad T = \frac{L}{v},\qquad \delta(t)=\delta_0 + z_w - z_r - r(t)$$</div></div>
+<p>Two force peaks arise. The first, P1, is a high-frequency (500 - 1000 Hz) peak that is controlled by the contact stiffness and the effective mass of the rail and wheel locally; it is transmitted to the rail and fastenings and attenuated by pads. The second, P2, at 30 - 100 Hz, involves the whole unsprung mass moving on the track stiffness and is the load passed into sleepers and ballast. At speed the flat leaves the wheel airborne for a short time, and the force on re-contact increases with speed until the loss-of-contact time is long enough for the force to saturate or fall.</p>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 9.1 &mdash; Wheel flat impact</b><span>RK4, 40 &micro;s</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<canvas class="cv anim h180" id="a1"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>At 100 km/h compare P1 and P2 for flat lengths of 20, 40 and 80 mm. Note when the contact is lost.</li>
+<li>Reduce the pad stiffness from 200 to 60 MN/m. Observe the change in P1 and P2, and in the force on the support.</li>
+<li>Increase the unsprung mass by 300 kg (heavier gearbox or axle-hung motor). How does the peak change? Why do axle-hung traction motors increase track damage?</li>
+<li>Examine the speed sweep. Identify the speed at which the peak force is highest for the selected flat length.</li>
+</ol></div>
+</div>
+<p class="sim-note">The flat is represented by a prescribed smooth irregularity, not by a detailed wheel profile. The track is a single lumped section at one wheel position; a moving-load, multi-sleeper model would add the distribution of the load between adjacent sleepers and the pinned-pinned resonance. Parameter values are indicative and the magnitudes of the peaks should not be read as predictions for a specific track or vehicle.</p>
+</section>
+
+<section id="rail">
+<h2>3. Rail Stress from the Peak Load</h2>
+<p>The rail head and foot stresses depend on the load and on how the track supports the rail. Modelled as an infinite beam on a continuous elastic (Winkler) foundation of modulus $u$ per unit length, the response to a point load $P$ is</p>
+<div class="eq"><div class="eq-t">Beam on elastic foundation</div>
+<div class="f">$$\beta=\left(\frac{u}{4EI}\right)^{1/4},\quad y(x)=\frac{P\beta}{2u}e^{-\beta |x|}(\cos\beta x+\sin\beta |x|),\quad M(x)=\frac{P}{4\beta}e^{-\beta |x|}(\cos\beta x-\sin\beta |x|)$$</div>
+<div class="where">The maximum bending moment is $M_0 = P/(4\beta)$. The bending stress in the foot is $\sigma = M_0 / W$ with $W$ the section modulus. A wheel load increased by an impact factor therefore raises the rail stress in the same ratio (the model is linear).</div></div>
+
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 9.2 &mdash; Rail on an elastic foundation</b><span>Closed-form</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p5"></canvas></div>
+<div class="chartbox h260"><canvas id="p6"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Enter the peak wheel load from Simulation 9.1 and read the foot stress. Compare with the stress under the static load.</li>
+<li>Soften the foundation to 15 MN/m<sup>2</sup> (soft ballast). Explain the effect on deflection and bending moment.</li>
+<li>Note the distance over which the rail is uplifted next to the loaded point, and relate it to the sleeper spacing.</li>
+</ol></div>
+</div>
+<p class="sim-note">The stress figure includes bending only. It neglects the effect of the wheel-rail contact stress, residual stress, temperature stress, and the shift of the load to adjacent sleepers. The 150 MPa highlighting threshold is only a screen marker for the reader and is not a design limit.</p>
+</section>
+
+<section id="review">
+<h2>4. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>5. References</h2>
+<ol class="refs">
+<li>Esveld, C., <em>Modern Railway Track</em>, 2nd ed., MRT Productions, 2001.</li>
+<li>Jenkins, H.H. et al., "The effect of track and vehicle parameters on wheel/rail vertical dynamic forces", <em>Railway Engineering Journal</em>, 3(1), 1974, pp. 2-16.</li>
+<li>Johansson, A. and Nielsen, J.C.O., "Out-of-round railway wheels - wheel-rail contact forces and track response derived from field tests and numerical simulations", <em>Proc. IMechE Part F</em>, 217, 2003.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapter 10 (track).</li>
+<li>UIC Code 510-2 and EN 15313 on in-service wheelset operation requirements.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/rail.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m09-core.js"></script>
+<script src="js/m09.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 05 - Wheelset Hunting and Stability | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="05">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>write the linearised equations of a single wheelset with creep forces and suspension restraint;</li>
+<li>determine the critical speed from the eigenvalues and explain the physical mechanism of the instability;</li>
+<li>describe the dependence of the critical speed on conicity, creep coefficients and restraint stiffness;</li>
+<li>explain the difference between supercritical and subcritical hunting and the significance of a non-linear wheel profile;</li>
+<li>identify the compromise between high-speed stability and curving performance.</li>
+</ul>
+</section>
+
+<section id="eom">
+<h2>2. Wheelset Equations with Creep</h2>
+<p>Kinematic oscillation (Module 04) has constant amplitude. In reality the wheel-rail contact generates creep forces that depend on the lateral and yaw velocity of the wheelset. For small motions and linear (Kalker) creep, the lateral and yaw equations of a wheelset with elastic restraint are:</p>
+<div class="eq"><div class="eq-t">Linearised wheelset equations</div>
+<div class="f">$$\begin{aligned} m\ddot y + \frac{2f_{22}}{v}\dot y - 2f_{22}\psi + k_y\, y &= 0\\ I_z\ddot\psi + \frac{2 f_{11} b^2}{v}\dot\psi + \frac{2 f_{11}\lambda b}{r_0}\, y + k_\psi\, \psi &= 0 \end{aligned}$$</div>
+<div class="where">$f_{11}$, $f_{22}$ are longitudinal and lateral creep coefficients; $k_y$, $k_\psi$ the lateral and yaw stiffness with which the frame restrains the wheelset. The creep terms provide both the steering action and, at higher speed, negative damping.</div></div>
+<p>The system has four eigenvalues, two of which form a lightly damped oscillatory pair associated with hunting. As speed rises, the real part of this pair increases and crosses zero at the <em>critical speed</em> $V_c$. Beyond this point any disturbance grows. The frequency of the unstable motion is close to the kinematic frequency $v/L$.</p>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 5.1 &mdash; Linear stability of a restrained wheelset</b><span>Eigenvalue analysis</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Locate the critical speed on the stability chart. Verify that the frequency in the readout is close to the kinematic frequency.</li>
+<li>Double the conicity and note the reduction in critical speed. Compare with the curve of critical speed against conicity.</li>
+<li>Reduce the yaw stiffness gradually. Where does the critical speed fall below 200 km/h? What does this say about the design of the primary suspension?</li>
+<li>Reduce the creep coefficients to 4 MN (a contaminated rail or a wet condition). Is the critical speed raised or lowered?</li>
+</ol></div>
+</div>
+<p class="sim-note">The model has four states and is a teaching idealisation of a wheelset restrained by an infinitely heavy frame. The interaction of the wheelsets, frame and carbody is covered in Module 06. The stiffness and creep values are indicative and not taken from any specific vehicle.</p>
+</section>
+
+<section id="nonlinear">
+<h2>3. Non-linear Behaviour</h2>
+<p>The linear result predicts only whether small disturbances grow or decay. The final amplitude depends on non-linearities: creep-force saturation, a wheel profile whose conicity changes with lateral shift, and flange contact. Two typical situations arise:</p>
+<ul>
+<li><b>Supercritical.</b> The effective conicity falls with amplitude or creep saturation limits the energy input. Above $V_c$ a limit cycle of finite size appears and grows continuously with speed. Below $V_c$ all disturbances decay.</li>
+<li><b>Subcritical.</b> The equivalent conicity rises with amplitude (as happens with worn treads whose conicity is higher near the flange root). A limit cycle then exists at speeds below $V_c$, reached only if the disturbance is large enough. This is the usual cause of hunting observed on vehicles that pass acceptance tests on new profiles but hunt later in service.</li>
+</ul>
+<div class="callout std"><b class="lbl">Practice</b>Acceptance testing of running stability is based on measured bogie-frame lateral accelerations and guiding forces filtered in a band around the hunting frequency; see EN 14363 for the international procedure. Indian Railways trials follow RDSO oscillation-trial procedures for the specific stock. The simulations in this module reproduce the instability itself and not the test procedure.</div>
+
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 5.2 &mdash; Non-linear response and bifurcation diagram</b><span>RK4, 0.5 ms</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<canvas class="cv anim h180" id="a2"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p5"></canvas></div>
+<div class="chartbox h260"><canvas id="p6"></canvas></div>
+<div class="chartbox h260"><canvas id="p7"></canvas></div>
+</div>
+<div class="btnrow" id="b2"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Set the non-linearity to zero and the speed to 330 km/h. Observe the growth and the limit cycle. Reduce speed to 300 km/h and show that the motion decays.</li>
+<li>Set the non-linearity to +0.5 and the speed to 300 km/h. Compare the response to a 0.3 mm and to a 5 mm initial offset. Locate the two branches in the amplitude-speed diagram.</li>
+<li>Use a negative non-linearity and observe the growth of the limit cycle with speed above Vc.</li>
+<li>Reduce the friction coefficient. How does the creep saturation change the amplitude?</li>
+</ol></div>
+</div>
+<p class="sim-note">The saturating creep force is the tanh form with limit $\mu N$ and the flange is a one-sided spring of 60 MN/m with damping on penetration. The lateral gravitational stiffness is not included. The bifurcation diagram is computed from six-second runs at 25 speeds and may differ slightly from a long-time steady state.</p>
+</section>
+
+<section id="review">
+<h2>4. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>5. References</h2>
+<ol class="refs">
+<li>Wickens, A.H., "The dynamics of railway vehicles from Stephenson to Carter", <em>Proc. IMechE Part F</em>, 212, 1998, pp. 209-217.</li>
+<li>True, H., "On the theory of nonlinear dynamics and its applications in vehicle systems dynamics", <em>Vehicle System Dynamics</em>, 31, 1999, pp. 393-421.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapter 3.</li>
+<li>Polach, O., "Characteristic parameters of nonlinear wheel/rail contact geometry", <em>Vehicle System Dynamics</em>, 48 (Supplement), 2010, pp. 19-36.</li>
+<li>EN 14363:2016, <em>Railway applications - Testing and simulation for the acceptance of running characteristics of railway vehicles</em>.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/rail.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m05-core.js"></script>
+<script src="js/m05.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 01 - Mechanical Vibration Fundamentals | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="01">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<p>On completion of this module the reader should be able to:</p>
+<ul>
+<li>write the equation of motion of a single degree-of-freedom suspension and extract the natural frequency, damping ratio and static deflection;</li>
+<li>explain resonance and vibration isolation using the base-excitation transmissibility, and state the isolation boundary $f/f_n=\sqrt{2}$;</li>
+<li>set up a two degree-of-freedom carbody-bogie model and obtain its natural frequencies, damping ratios and mode shapes from an eigenvalue problem;</li>
+<li>relate the computed frequencies to the frequency bands that govern ride comfort and track loading in service.</li>
+</ul>
+</section>
+
+<section id="context">
+<h2>2. Vibration in Rail Vehicles</h2>
+<p>A railway vehicle is a chain of masses connected by springs and dampers: wheelsets, bogie frames, carbody and, in a train, adjacent vehicles. Track irregularity, wheel-rail geometry and traction forces excite this chain over a wide frequency range. The design task is to place natural frequencies away from dominant excitation, and to provide damping where resonance cannot be avoided. Typical ranges are given below.</p>
+<table class="data">
+<tr><th>Motion</th><th class="n">Typical frequency</th><th>Governing parameters</th></tr>
+<tr><td>Carbody bounce, pitch, roll (on secondary suspension)</td><td class="n">0.5 - 1.5 Hz</td><td>Secondary stiffness, carbody mass and inertia</td></tr>
+<tr><td>Carbody lateral and yaw (on secondary suspension)</td><td class="n">0.5 - 1.2 Hz</td><td>Lateral secondary stiffness, yaw damper</td></tr>
+<tr><td>Bogie bounce and pitch (on primary suspension)</td><td class="n">4 - 9 Hz</td><td>Primary stiffness, bogie mass</td></tr>
+<tr><td>Bogie hunting (lateral and yaw)</td><td class="n">3 - 10 Hz</td><td>Conicity, creep coefficients, primary yaw stiffness (Module 05, 06)</td></tr>
+<tr><td>Carbody first bending</td><td class="n">8 - 12 Hz</td><td>Structural stiffness, equipment mass</td></tr>
+<tr><td>Wheelset on track (P2 resonance)</td><td class="n">50 - 100 Hz</td><td>Hertz contact stiffness, unsprung mass, rail pad (Module 09)</td></tr>
+</table>
+<p>Human response to vertical vibration is greatest between about 4 and 8 Hz (ISO 2631-1), which coincides with the bogie bounce range. Secondary suspension design therefore aims to give low transmissibility in this band while limiting carbody motion at its own, lower resonance.</p>
+</section>
+
+<section id="sdof">
+<h2>3. Single Degree-of-Freedom System</h2>
+<p>Consider a mass $m$ supported on a spring of stiffness $k$ and a viscous damper $c$, with the support (rail, bogie) moving by $z(t)$. With $x$ the absolute displacement of the mass:</p>
+<div class="eq"><div class="eq-t">Equation of motion (base excitation)</div>
+<div class="f">$$m\ddot{x} + c(\dot{x}-\dot{z}) + k(x-z) = 0$$</div>
+<div class="where">The relative displacement is $u=x-z$, so that $m\ddot{u}+c\dot{u}+ku=-m\ddot{z}$.</div></div>
+<div class="eq"><div class="eq-t">Characteristic quantities</div>
+<div class="f">$$\omega_n=\sqrt{\frac{k}{m}},\qquad \zeta=\frac{c}{2\sqrt{km}},\qquad \omega_d=\omega_n\sqrt{1-\zeta^2},\qquad f_n=\frac{\omega_n}{2\pi}\approx\frac{0.498}{\sqrt{\delta_{st}}}\ \ (\delta_{st}\ \text{in m})$$</div>
+<div class="where">$\delta_{st}=mg/k$ is the static deflection. A secondary suspension with $f_n=1$ Hz has $\delta_{st}\approx 248$ mm; this is why soft suspensions require large travel and why air springs with levelling valves are used.</div></div>
+<p>For harmonic base motion $z=Z\sin\omega t$ the steady-state amplitude ratio (transmissibility) depends only on the frequency ratio $r=\omega/\omega_n$ and the damping ratio:</p>
+<div class="eq"><div class="eq-t">Displacement transmissibility</div>
+<div class="f">$$T(r,\zeta)=\left|\frac{X}{Z}\right|=\sqrt{\frac{1+(2\zeta r)^2}{(1-r^2)^2+(2\zeta r)^2}}$$</div>
+<div class="where">$T=1$ at $r=\sqrt{2}$ for every $\zeta$. For $r>\sqrt{2}$ the suspension isolates, and damping <em>increases</em> transmissibility there. For $r<\sqrt{2}$ damping reduces the resonant peak. This is the basic conflict in passive suspension design.</div></div>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 1.1 &mdash; Single degree-of-freedom suspension under base excitation</b><span>Time domain and frequency response</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<canvas class="cv anim h180" id="a1"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1a"></canvas></div>
+<div class="chartbox h260"><canvas id="p1b"></canvas></div>
+</div>
+<div class="btnrow" id="b1"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Select <em>Harmonic</em> excitation at 1 Hz with $\zeta=0.05$. Note the amplitude growth when the excitation frequency matches $f_n$, and compare the measured ratio with the analytical $T$ shown in the readout.</li>
+<li>Set the excitation frequency to $2\,f_n$ and increase $\zeta$ from 0.05 to 0.6. Observe that the response amplitude increases, in agreement with the isolation region of the transmissibility curve.</li>
+<li>Select <em>Initial displacement</em> and read the logarithmic decrement from the decay of successive peaks. It should equal $2\pi\zeta/\sqrt{1-\zeta^2}$.</li>
+<li>Select <em>Frequency sweep</em> and note how the peak response occurs at $f_n$ and is attenuated beyond $\sqrt{2}f_n$.</li>
+</ol></div>
+</div>
+</section>
+
+<section id="tdof">
+<h2>4. Two Degree-of-Freedom Model: Carbody and Bogie</h2>
+<p>A vertical quarter-vehicle model has a sprung mass $m_c$ (the carbody share carried by one bogie) on the secondary suspension $(k_s,c_s)$, and an unsprung or semi-sprung mass $m_b$ (bogie and wheelsets) on the primary suspension $(k_p,c_p)$. Writing $q=[z_c,\ z_b]^T$:</p>
+<div class="eq"><div class="eq-t">Equations of motion</div>
+<div class="f">$$\begin{bmatrix}m_c&0\\0&m_b\end{bmatrix}\ddot q+\begin{bmatrix}c_s&-c_s\\-c_s&c_s+c_p\end{bmatrix}\dot q+\begin{bmatrix}k_s&-k_s\\-k_s&k_s+k_p\end{bmatrix}q=\begin{bmatrix}0\\k_p z+c_p\dot z\end{bmatrix}$$</div>
+<div class="where">The free-vibration modes follow from the eigenvalues $\lambda$ of the first-order system matrix $A=\begin{bmatrix}0&I\\-M^{-1}K&-M^{-1}C\end{bmatrix}$. Each complex pair $\lambda=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}$ gives a natural frequency and damping ratio, and the corresponding eigenvector is the mode shape.</div></div>
+<p>The low-frequency mode is dominated by carbody motion with the bogie moving almost in phase with it. The high-frequency mode has the bogie moving against the carbody, with the carbody nearly stationary. The first mode determines low-frequency ride; the second determines how much 4 - 8 Hz excitation reaches the passenger.</p>
+
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 1.2 &mdash; Carbody-bogie vertical model: modes and frequency response</b><span>Eigenvalue analysis</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<div class="grid2">
+<div class="chartbox h220"><canvas id="a2a" class="anim"></canvas></div>
+<div class="chartbox h220"><canvas id="a2b" class="anim"></canvas></div>
+</div>
+<div class="grid1"><div class="chartbox h320"><canvas id="p2"></canvas></div></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Increase the secondary damping $c_s$ from 20 to 80 kNs/m. The first-mode peak falls, but transmissibility in the 4 - 8 Hz band rises. State the cause using the $T(r,\zeta)$ expression.</li>
+<li>Reduce the primary stiffness $k_p$. The bogie mode moves to a lower frequency and approaches the human-sensitive band.</li>
+<li>Increase the bogie mass $m_b$ and note the effect on the second-mode frequency and on the carbody response near it.</li>
+</ol></div>
+</div>
+</section>
+
+<section id="design">
+<h2>5. Design Implications</h2>
+<ul>
+<li><strong>Frequency separation.</strong> Carbody and bogie natural frequencies should differ by at least a factor of 4 so the modes remain decoupled and the isolation condition $r>\sqrt{2}$ holds for the carbody over the whole bogie-mode range.</li>
+<li><strong>Damping ratio.</strong> Secondary vertical damping of $\zeta\approx0.2$ - $0.3$ is a common compromise between resonant peak and high-frequency isolation. Semi-active control (Module 08) reduces this compromise.</li>
+<li><strong>Static deflection and height control.</strong> Low $f_n$ means large static deflection; air springs with levelling valves maintain floor height under load changes.</li>
+<li><strong>Unsprung mass.</strong> Lower unsprung mass reduces wheel-rail dynamic force at higher frequencies (Module 09).</li>
+</ul>
+</section>
+
+<section id="review">
+<h2>6. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>7. References</h2>
+<ol class="refs">
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapters 1 and 3.</li>
+<li>Garg, V.K. and Dukkipati, R.V., <em>Dynamics of Railway Vehicle Systems</em>, Academic Press, 1984.</li>
+<li>Rao, S.S., <em>Mechanical Vibrations</em>, Pearson, 5th ed. (transmissibility and modal analysis).</li>
+<li>ISO 2631-1:1997, <em>Mechanical vibration and shock - Evaluation of human exposure to whole-body vibration - Part 1: General requirements</em>.</li>
+<li>EN 12299:2009, <em>Railway applications - Ride comfort for passengers - Measurement and evaluation</em>.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m01.js"></script>
+</body>
+</html>

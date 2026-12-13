@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 04 - Wheelset Kinematics | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="04">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>explain how a coned wheelset steers itself on a straight track and on a curve;</li>
+<li>derive the rolling-radius difference and conicity relation and the Klingel wavelength;</li>
+<li>calculate the lateral shift of a free wheelset on a curve and the radius below which flange contact occurs;</li>
+<li>distinguish nominal conicity from equivalent conicity for a non-linear profile;</li>
+<li>relate the kinematic frequency to speed and wavelength.</li>
+</ul>
+</section>
+
+<section id="geometry">
+<h2>2. Wheelset Geometry</h2>
+<p>The wheels of a railway wheelset are rigidly fixed to one axle, so both turn at the same angular speed. If the left and right wheels have different rolling radii at the points of contact, they travel different distances per revolution. A coned or worn profile provides that difference when the wheelset is displaced laterally from the track centre:</p>
+<div class="eq"><div class="eq-t">Rolling-radius difference</div>
+<div class="f">$$r_L - r_R = \Delta r = 2\lambda\, y$$</div>
+<div class="where">$\lambda$ is the conicity (tangent of the effective cone angle), $y$ the lateral displacement. For a worn or non-conical profile $\Delta r(y)$ is non-linear and the equivalent conicity depends on the amplitude of oscillation.</div></div>
+<p>When a wheelset rolls without slip the path it follows is a curve of radius</p>
+<div class="eq"><div class="eq-t">Path curvature of a free wheelset</div>
+<div class="f">$$\frac{1}{R_{path}} = \frac{\Delta r}{2\, b\, r_0} = \frac{\lambda\, y}{b\, r_0}$$</div>
+<div class="where">$b$ is half the distance between the contact points and $r_0$ the nominal rolling radius. The path curves toward the side on which the radius is smaller, which steers the wheelset back toward the centreline.</div></div>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 4.1 &mdash; Rolling radius and equivalent conicity</b><span>Static geometry</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<canvas class="cv anim h220" id="a1"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Set the non-linearity to zero. Move the wheelset 3 mm and check that the radius difference equals 2λy. Read the path radius and compare with the curve radii found on your route.</li>
+<li>Choose a negative non-linearity (worn-tread behaviour). Observe how the equivalent conicity falls as amplitude grows and how it changes at the flange.</li>
+<li>Increase the flange clearance. What happens to the range of displacement over which the wheelset can steer on its tread?</li>
+</ol></div>
+</div>
+<p class="sim-note">The flange is represented by a steep, finite Δr slope beyond the clearance so that the equation can be integrated in the following simulation. Real wheel-rail profiles should be taken from measured or standard (e.g. UIC 60 rail with S1002 wheel) geometry.</p>
+</section>
+
+<section id="klingel">
+<h2>3. Kinematic Oscillation</h2>
+<p>If a wheelset is displaced and then rolls without creep, its lateral motion is governed by the geometric condition that the path curvature is given by the above relation. For small angles $\dot y = v\psi$ and the yaw rate follows from the path curvature:</p>
+<div class="eq"><div class="eq-t">Klingel (1883) result</div>
+<div class="f">$$\ddot y + \frac{\lambda\, v^{2}}{b\, r_0}\, y = 0 \;\Rightarrow\; L = 2\pi\sqrt{\frac{b\, r_0}{\lambda}},\qquad f = \frac{v}{L}$$</div>
+<div class="where">The wavelength $L$ is independent of speed; the frequency is proportional to speed. The amplitude is constant in this idealisation. In a real wheelset, creep forces and suspension restraint determine whether the motion grows or decays, which is the subject of the next module.</div></div>
+<p>On a curve of radius $R$, the equilibrium position of the wheelset is the point at which $\Delta r$ gives exactly the curvature of the track. The corresponding steady lateral shift is</p>
+<div class="eq"><div class="eq-t">Steady shift on a curve</div>
+<div class="f">$$y_c = \frac{b\, r_0}{\lambda\, R}$$</div>
+<div class="where">Flange contact occurs when $y_c > \delta$, so the smallest radius which can be negotiated without flange contact is $R_{min}= b\,r_0/(\lambda\,\delta)$. Below this radius the wheelset runs with the flange in contact and the remaining path-length difference is supplied by creep. Higher conicity allows a smaller radius but, as shown in Module 05, reduces the stability limit.</div></div>
+
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 4.2 &mdash; Free rolling wheelset on straight and curved track</b><span>Distance-domain RK4</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<canvas class="cv anim h180" id="a2"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+<div class="chartbox h260"><canvas id="p5"></canvas></div>
+</div>
+<div class="btnrow" id="b2"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>On straight track with a 3 mm offset, read the wavelength from the displacement plot and compare with the Klingel value. Double the conicity and repeat.</li>
+<li>Select a curve of 600 m radius. Compare the settled displacement with $b r_0/(\lambda R)$. Reduce the radius until the flange clearance is reached and compare with the radius shown in the readouts.</li>
+<li>On a tight curve with an initial offset, note that the wheelset oscillates about the shifted equilibrium and the flange limits its excursion.</li>
+<li>Set a non-linearity of +0.5 and compare the wavelength at large and small amplitudes.</li>
+</ol></div>
+</div>
+<p class="sim-note">The motion is computed in the distance domain so the result does not depend on speed; speed enters only the frequency readout and the animation rate. The animation exaggerates lateral displacement and yaw. Creep forces are excluded; see Module 05.</p>
+</section>
+
+<section id="review">
+<h2>4. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>5. References</h2>
+<ol class="refs">
+<li>Klingel, J., "Ueber den Lauf der Eisenbahnwagen auf gerader Bahn", <em>Organ f&uuml;r die Fortschritte des Eisenbahnwesens</em>, 38, 1883, pp. 113-123.</li>
+<li>Wickens, A.H., <em>Fundamentals of Rail Vehicle Dynamics</em>, Swets &amp; Zeitlinger, 2003, Chapter 3.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapter 2.</li>
+<li>EN 15302:2008, <em>Railway applications - Method for determining the equivalent conicity</em>.</li>
+<li>UIC Leaflet 519, <em>Method for determining the equivalent conicity</em>.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/rail.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m04-core.js"></script>
+<script src="js/m04.js"></script>
+</body>
+</html>

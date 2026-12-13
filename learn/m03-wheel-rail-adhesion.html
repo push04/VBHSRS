@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 03 - Wheel-Rail Adhesion and Creep | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="03">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>define creepage and relate it to the tangential force transmitted at the wheel-rail contact;</li>
+<li>describe the shape of the creep curve and the effect of load, speed and surface contamination on it;</li>
+<li>explain why adhesion limits traction and braking and why it falls with speed;</li>
+<li>describe how a wheel-slip protection system holds the wheelset near the peak of the curve;</li>
+<li>interpret the difference between a torque-controlled wheelset with and without slip control on a low-adhesion patch.</li>
+</ul>
+</section>
+
+<section id="creepage">
+<h2>2. Creepage and Tangential Contact Force</h2>
+<p>A wheel rolling under torque does not roll without slip. The elastic deformation of wheel and rail in the contact patch produces a small relative velocity between the surfaces, expressed as creepage:</p>
+<div class="eq"><div class="eq-t">Longitudinal creepage</div>
+<div class="f">$$\xi=\frac{\omega r - v}{v}=\frac{w}{v}$$</div>
+<div class="where">$\omega$ wheel angular speed, $r$ rolling radius, $v$ vehicle speed and $w=\omega r-v$ the slip velocity. Traction gives $\xi>0$, braking $\xi<0$.</div></div>
+<p>For small creepage the force is proportional to $\xi$ (Kalker's linear theory), $F = f_{11}\,\xi$, where $f_{11}$ depends on the contact ellipse, Poisson ratio and shear modulus. As creepage increases the force saturates at a limit set by the friction coefficient and the normal load, $F \le \mu Q$. The Polach formulation reproduces the whole curve, including the peak and the fall that follows, through a friction coefficient that depends on slip velocity:</p>
+<div class="eq"><div class="eq-t">Polach tangential force (single direction)</div>
+<div class="f">$$F=\frac{2Q\mu}{\pi}\left(\frac{k_A\varepsilon}{1+(k_A\varepsilon)^2}+\arctan(k_S\varepsilon)\right),\qquad \mu=\mu_0\big[(1-A)e^{-Bw}+A\big]$$</div>
+<div class="where">$\varepsilon$ is a gradient parameter proportional to $f_{11}\xi/(Q\mu)$; $k_A$ and $k_S$ reduce the area of adhesion and the slip area; $\mu_0$ is the friction at zero slip velocity, $A$ the ratio of friction at infinite slip velocity to $\mu_0$ and $B$ the exponential decrease coefficient. A small $B$ gives a flat characteristic; a large $B$ gives a pronounced peak.</div></div>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 3.1 &mdash; Creep curve explorer</b><span>Closed-form, updates on input</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>With all three conditions overlaid, record the peak value and the creepage at which it occurs for each. Note that the peak moves little with contamination, while its height falls strongly.</li>
+<li>Increase speed from 20 to 80 m/s. Which surface condition shows the greatest relative loss of peak adhesion? Relate this to the slip velocity at the peak.</li>
+<li>Reduce $B$ to its minimum and observe the change in the shape beyond the peak. Explain what this means for the stability of a torque-controlled wheelset.</li>
+<li>Raise the wheel load from 50 to 120 kN. The curve is plotted as $F/Q$; why does the peak coefficient change only slightly while the initial slope changes more?</li>
+</ol></div>
+</div>
+<p class="sim-note">Contact semi-axes are computed from a Hertz estimate scaled with the cube root of load about a reference of 80 kN. Friction-law parameters are indicative values representing dry, wet and contaminated conditions and are not measured data for any particular track.</p>
+</section>
+
+<section id="adhesion">
+<h2>3. Adhesion Limits in Service</h2>
+<p>The peak of the creep curve defines the adhesion that can be used for traction or braking. Design practice uses an empirical value lower than the peak so that operation stays on the rising part of the curve. A widely used speed-dependent relation for dry rail is the Curtius-Kniffler expression:</p>
+<div class="eq"><div class="eq-t">Curtius-Kniffler (dry rail)</div>
+<div class="f">$$\mu(V)=\frac{7.5}{V+44}+0.161\qquad (V\ \text{in km/h})$$</div></div>
+<p>Values for wet rail are commonly taken at about 60 - 70 per cent of dry rail, and for contaminated rail (leaf film, oil, wet frost) can fall below 0.1. Contamination is the main cause of failure to start, of increased braking distance, and of wheel flats and rail burns where slip is not controlled.</p>
+<div class="callout"><b class="lbl">Operational note</b>Autumn leaf fall is the best-known cause of low adhesion in service. Leaf residue is compressed into a thin film that adheres to the rail head. Sanding, traction control, and cleaning with specially equipped vehicles are the usual mitigations.</div>
+</section>
+
+<section id="wsp">
+<h2>4. Wheelset Slip Dynamics and Control</h2>
+<p>Consider one driven wheelset with moment of inertia $J$ carrying a share of the train mass $m$. The equations of motion are:</p>
+<div class="eq"><div class="eq-t">Wheelset and body</div>
+<div class="f">$$J\dot\omega = M - r\,F(\xi,\mu),\qquad m\,\dot v = F(\xi,\mu) - R$$</div>
+<div class="where">$M$ is the motor torque and $R$ the running resistance. $F$ depends on the slip velocity through $\xi$ and $\mu$.</div></div>
+<p>The wheelset inertia is small compared with the train mass, so the wheelset responds quickly. On the rising part of the curve, an increase in slip raises $F$ and the system settles to a steady state. Beyond the peak, $F$ falls as slip increases: the net torque on the wheelset becomes positive and the slip accelerates. This is the mechanism of a spin. Wheel-slip protection monitors the slip velocity or the wheel acceleration and reduces torque when a threshold is exceeded, then restores it gradually.</p>
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 3.2 &mdash; Low-adhesion patch, with and without slip limiter</b><span>RK4, 10 ms</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<canvas class="cv anim h220" id="a2"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p5"></canvas></div>
+<div class="chartbox h260"><canvas id="p6"></canvas></div>
+<div class="chartbox h260"><canvas id="p7"></canvas></div>
+<div class="chartbox h260"><canvas id="p8"></canvas></div>
+</div>
+<div class="btnrow" id="b2"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Run the default case. When the patch begins, compare the force available with the force demanded. Identify the moment from which the uncontrolled wheelset begins to slip away from the train.</li>
+<li>Reduce the demanded force below the force available on wet rail and repeat. Explain why neither wheelset slips.</li>
+<li>Change to the leaf film condition. Observe how much torque the limiter must remove and compare the transmitted force with the demand.</li>
+<li>Raise the torque reduction gain to its maximum, then lower the permitted slip velocity to its minimum. Describe the effect on the transmitted force and on the smoothness of the torque trace.</li>
+</ol></div>
+</div>
+<p class="sim-note">The simulation models one axle with a share of 120 t of train mass at a constant demanded force. The limiter is a simple proportional reduction while the slip velocity exceeds the permitted value and a first-order recovery otherwise. Production wheel-slip protection systems also use wheel-acceleration and rate-of-change criteria, which are not represented here. The uncontrolled wheelset is stopped by the simulation at a slip velocity of 25 m/s, standing in for overspeed protection.</p>
+</section>
+
+<section id="review">
+<h2>5. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>6. References</h2>
+<ol class="refs">
+<li>Kalker, J.J., <em>Three-Dimensional Elastic Bodies in Rolling Contact</em>, Kluwer, 1990.</li>
+<li>Polach, O., "A fast wheel-rail forces calculation computer code", <em>Vehicle System Dynamics</em>, 33 (Supplement), 1999, pp. 728-739.</li>
+<li>Polach, O., "Creep forces in simulations of traction vehicles running on adhesion limit", <em>Wear</em>, 258, 2005, pp. 992-1000.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapters 2 and 8.</li>
+<li>Lewis, R. and Olofsson, U. (eds.), <em>Wheel-Rail Interface Handbook</em>, Woodhead, 2009.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/rail.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m03-core.js"></script>
+<script src="js/m03.js"></script>
+</body>
+</html>

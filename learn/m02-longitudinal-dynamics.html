@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 02 - Longitudinal Train Dynamics | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="02">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>write the longitudinal equation of motion of a train and identify each force acting on it;</li>
+<li>evaluate running resistance (rolling, aerodynamic, gradient, curve) and construct a traction-resistance diagram;</li>
+<li>determine the balancing speed on a given gradient and the starting limit set by adhesion;</li>
+<li>explain how a braking-curve driver model produces a run-time and energy figure over a route with speed restrictions and stops;</li>
+<li>estimate the benefit of regenerative braking and the sensitivity of energy use to mass, resistance and stopping pattern.</li>
+</ul>
+</section>
+
+<section id="eom">
+<h2>2. Equation of Motion</h2>
+<p>Treat the train as a rigid mass with an allowance for rotating inertia. Along the track:</p>
+<div class="eq"><div class="eq-t">Longitudinal equation of motion</div>
+<div class="f">$$\rho\, m\,\dot v = F_t(v) - F_b - R(v) - m g\,\frac{G}{1000} - m g\,\frac{700}{r}\cdot\frac{1}{1000}$$</div>
+<div class="where">$m$ train mass, $\rho$ rotating-mass factor (1.03 - 1.10; wheelsets, gearboxes and rotors add effective inertia), $F_t$ tractive effort, $F_b$ braking force, $R$ running resistance, $G$ gradient in permille (positive uphill), $r$ curve radius in metres. The last term is the curve resistance used in Indian practice (about 700/$r$ N per kN of weight for broad gauge).</div></div>
+
+<h3>2.1 Running resistance</h3>
+<div class="eq"><div class="eq-t">Davis-type resistance</div>
+<div class="f">$$R(v)= m g\,\frac{a + b\,V}{1000} \;+\; \tfrac12 \rho_a\, C_dA\, v^2 \qquad (V\ \text{in km/h},\ v\ \text{in m/s})$$</div>
+<div class="where">$a$ and $b$ are expressed in N per kN of weight. The aerodynamic term uses the drag area $C_dA$ of the whole train (nose, tail, skin friction, bogies, pantograph); the platform's main page shows the breakdown by source. For high-speed trains the $v^2$ term dominates above about 200 km/h.</div></div>
+
+<h3>2.2 Tractive effort envelope</h3>
+<p>The available tractive effort at the wheel rim is limited by three mechanisms, and the lowest applies at each speed:</p>
+<div class="eq"><div class="eq-t">Tractive effort limits</div>
+<div class="f">$$F_t(v)=\min\!\left\{F_{start},\ \frac{P}{v},\ \mu(v)\,m_{ad}\,g\right\}$$</div>
+<div class="where">$F_{start}$ is the current or torque limit of the drive, $P$ the power at rail, $\mu(v)$ the adhesion coefficient and $m_{ad}$ the mass on driven axles. A common design expression for dry rail is the Curtius-Kniffler relation $\mu = 7.5/(V+44)+0.161$ ($V$ in km/h). Adhesion governs starting performance for locomotive-hauled trains, where $m_{ad}$ is a small fraction of $m$; it rarely governs a fully motored multiple unit.</div></div>
+<p>The intersection of the tractive effort curve with the resistance curve gives the <em>balancing speed</em>: the speed at which acceleration is zero. On a gradient the resistance curve is shifted upward by $m g G/1000$ and the balancing speed falls.</p>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 2.1 &mdash; Train run over a route profile</b><span>Time-stepped, 0.2 s</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<canvas class="cv anim h180" id="a1"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+</div>
+<div class="btnrow" id="b1"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Select the locomotive-hauled express on the hill section. In the traction-resistance diagram read the balancing speed on the ruling gradient, then check it against the speed reached on the climb in the speed profile.</li>
+<li>Reduce the rail condition from dry to leaf film. Identify the speed range over which the limiting factor changes to adhesion and the effect on run time.</li>
+<li>Switch regenerative braking off and compare net energy for the suburban EMU on the suburban route with that of the express on the plain route. Explain the difference in terms of stopping frequency.</li>
+<li>Double the aerodynamic drag area and compare the energy increase at 130 km/h with that of the high-speed EMU. Note which resistance term dominates in each case.</li>
+</ol></div>
+</div>
+<p class="sim-note">The parameter sets are indicative values for classroom use and are not official specifications of any class of locomotive or multiple unit. The driver model follows a precomputed braking curve ($v^2 = v_{next}^2 + 2 b\,\Delta s$ evaluated backward from every stop and speed restriction), accelerates at the available tractive effort up to the restriction, and applies braking proportionally.</p>
+</section>
+
+<section id="energy">
+<h2>3. Energy and Run Time</h2>
+<p>Net energy drawn from the supply is the integral of traction power divided by drive efficiency, less the regenerated fraction of braking power:</p>
+<div class="eq"><div class="eq-t">Net energy</div>
+<div class="f">$$E=\int \frac{F_t v}{\eta}\,dt\;-\;\int \varepsilon\,\eta\,F_b^{el} v\,dt$$</div>
+<div class="where">$\eta$ is the drive-chain efficiency (about 0.85 - 0.90 including transformer, converter, motor and gear) and $\varepsilon$ the share of braking effort delivered electrically and accepted by the supply. Specific energy is quoted in Wh per tonne-km.</div></div>
+<p>Typical specific energy ranges from about 15 - 30 Wh/t-km for long-distance electric services to 50 - 100 Wh/t-km for suburban services with stops every few kilometres. The latter is dominated by repeated acceleration, so mass reduction and regeneration have the greatest effect. For high-speed services above 250 km/h the aerodynamic term dominates and reduction of $C_dA$ is the main lever.</p>
+<div class="callout std"><b class="lbl">Standards</b>EN 14067 covers railway aerodynamics; UIC 544-1 covers braking performance; EN 50163 and EN 50388 define supply voltage and power-supply compatibility. Resistance formulae used by Indian Railways for specific rolling stock are issued by RDSO and should be used for design calculations in place of the generic expressions in this module.</div>
+</section>
+
+<section id="review">
+<h2>4. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>5. References</h2>
+<ol class="refs">
+<li>Lukaszewicz, P., <em>Energy Consumption and Running Time for Trains</em>, KTH Doctoral Thesis, 2001.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapter 8 (Traction and braking).</li>
+<li>Rochard, B.P. and Schmid, F., "A review of methods to measure and calculate train resistances", <em>Proc. IMechE Part F</em>, 214(4), 2000.</li>
+<li>Indian Railways Permanent Way Manual, Chapter IV (curve resistance and track geometry).</li>
+<li>EN 14067-4:2013, <em>Railway applications - Aerodynamics - Part 4: Requirements and test procedures for aerodynamics on open track</em>.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m02-core.js"></script>
+<script src="js/m02.js"></script>
+</body>
+</html>

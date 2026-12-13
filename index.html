@@ -1421,7 +1421,7 @@
       <!-- Logos Container -->
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
         <div class="mb-logo-wrap" style="margin-bottom:0;width:52px;height:52px;">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/Indian_railways_18_star_logo.jpg" class="mb-logo" alt="Indian Railways" style="height:100%;object-fit:contain;">
+          <img src="images/indian-railways-logo.png" class="mb-logo" alt="Indian Railways" style="height:100%;object-fit:contain;">
         </div>
         <div style="width:1px;height:32px;background:#C8D4E8;"></div>
         <div class="mb-logo-wrap" style="margin-bottom:0;width:52px;height:52px;">
@@ -1458,7 +1458,7 @@
   <div id="hdr">
     <div class="hdr-l">
       <div class="hdr-logos" style="display:flex;align-items:center;gap:10px;">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/d/de/Indian_railways_18_star_logo.jpg" class="hdr-logo" alt="Indian Railways">
+        <img src="images/indian-railways-logo.png" class="hdr-logo" alt="Indian Railways">
         <div style="width:1px;height:24px;background:#C8D4E8;"></div>
         <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" class="hdr-logo" alt="Emblem of India" style="height:36px;object-fit:contain;">
       </div>
@@ -1475,6 +1475,7 @@
     </div>
     <div class="hdr-r">
       <a href="documentation.html" target="_blank" class="btn" style="text-decoration:none;">Docs</a>
+      <a href="learn/index.html" target="_blank" class="btn" style="text-decoration:none;">Learning Modules</a>
       <button class="btn" id="bMatSci">Material Science</button>
       <button class="btn" id="bWire">Wireframe</button>
       <button class="btn" id="bReset">Camera</button>
@@ -1965,18 +1966,7 @@
       </div>
 
       <!-- SCROLLABLE CHART COLUMN - click any chart to expand fullscreen -->
-      <div id="graph-area">
-        <div class="chart-block" id="cb0"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">01</span>Speed (km/h) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb0')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-spd"></canvas></div></div>
-        <div class="chart-block" id="cb1"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">02</span>Net Accel (m/s²) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb1')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-accel"></canvas></div></div>
-        <div class="chart-block" id="cb2"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">03</span>Tractive Effort (kN) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb2')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-te"></canvas></div></div>
-        <div class="chart-block" id="cb3"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">04</span>Adhesion Coefficient (μ) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb3')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-mu"></canvas></div></div>
-        <div class="chart-block" id="cb4"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">05</span>Hertz Contact p0 (MPa) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb4')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-p0"></canvas></div></div>
-        <div class="chart-block" id="cb5"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">06</span>Hunting Crit. Vc (km/h) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb5')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-vc"></canvas></div></div>
-        <div class="chart-block" id="cb6"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">07</span>Creep Force (kN) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb6')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-creep"></canvas></div></div>
-        <div class="chart-block" id="cb7"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">08</span>Archard Wear Vol (mm³/km) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb7')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-wear"></canvas></div></div>
-        <div class="chart-block" id="cb8"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">09</span>Sperling Wz (Ride) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb8')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-wz"></canvas></div></div>
-        <div class="chart-block" id="cb9"><div class="chart-hdr"><div class="chart-hdr-left"><span class="chart-num">10</span>Brake Disc Temp (°C) <span class="live-dot" style="display:inline-block;margin-left:8px"></span></div><button class="chart-expand-btn" onclick="expandChart('cb9')"> EXPAND</button></div><div class="chart-body"><canvas id="rc-temp"></canvas></div></div>
-</div>
+      <div id="graph-area"><!-- populated by analytics.js --></div>
     </div>
 
     <button id="btn-tele-toggle">TELEMETRY CHARTS</button>
@@ -5345,7 +5335,7 @@
 .bk-kpi-lbl{font-size:7.5px;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;}
 .bk-kpi-val{font-size:12px;font-weight:700;color:var(--txt);margin-top:1px;}
 .bk-section-hdr{
-  padding:8px 16px;background:linear-gradient(90deg,#B71C1C,#D32F2F);
+  padding:8px 16px;background:#1A4A8A;
   color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;
   letter-spacing:1px;display:flex;align-items:center;gap:10px;
 }
@@ -5386,7 +5376,7 @@
       <small>Rail-Wheel Tribology · Real-Time</small>
     </div>
     <div id="lap-tabs">
-      <button class="lap-tab active" data-lap="live">LIVE TELEMETRY</button>
+      <button class="lap-tab active" data-lap="live">LIVE ENGINEERING ANALYSIS</button>
       <button class="lap-tab" data-lap="physics" style="border-color:#003FA5;color:#003FA5;font-weight:700;">PHYSICS ANALYSIS (10 CHARTS)</button>
       <button class="lap-tab" data-lap="contact">CONTACT MECHANICS</button>
       <button class="lap-tab" data-lap="material">RAIL-WHEEL MATERIALS</button>
@@ -5415,18 +5405,7 @@
   <div id="lap-content">
     <!-- Live Telemetry -->
     <div id="lap-live" class="lap-page active">
-      <div class="lap-chart-grid">
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Speed (km/h)</span><div class="live-dot"></div></div><canvas id="lc-spd"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Acceleration (m/s²)</span><div class="live-dot"></div></div><canvas id="lc-accel"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Tractive Effort (kN)</span><div class="live-dot"></div></div><canvas id="lc-te"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Hertz Contact p₀ (MPa)</span><div class="live-dot"></div></div><canvas id="lc-p0"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Creep Force (kN)</span><div class="live-dot"></div></div><canvas id="lc-creep"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Wheel Wear (mm³/km)</span><div class="live-dot"></div></div><canvas id="lc-wear"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Sperling Wz (Ride)</span><div class="live-dot"></div></div><canvas id="lc-wz"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Brake Disc Temp (°C)</span><div class="live-dot"></div></div><canvas id="lc-temp"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Hunting Crit. Vc (km/h)</span><div class="live-dot"></div></div><canvas id="lc-vc"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><span>Adhesion Coefficient µ</span><div class="live-dot"></div></div><canvas id="lc-mu"></canvas></div>
-      </div>
+      <div class="lap-chart-grid" style="grid-template-columns:repeat(auto-fill,minmax(420px,1fr));"><!-- populated by analytics.js --></div>
     </div>
 
     <!-- Physics Parametric Analysis - VB Baseline vs Current Config vs MAHSR Target -->
@@ -5656,11 +5635,8 @@
       <!-- LIVE CHARTS SECTION -->
       <div class="bk-section-hdr"><span class="bk-sec-num">LIVE</span> REAL-TIME MONITORING - updates every 200ms</div>
       <div class="lap-chart-grid">
-        <div class="lap-cc" id="bk-cc-0"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L1</span>Speed &amp; Phase (km/h)<div class="live-dot" style="margin-left:6px"></div></div><button class="rw-expand-btn" onclick="expandRWChart('bk-cc-0','blc-spd')"></button></div><canvas id="blc-spd"></canvas></div>
-        <div class="lap-cc" id="bk-cc-1"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L2</span>Force Breakdown (kN)<div class="live-dot" style="margin-left:6px"></div></div><button class="rw-expand-btn" onclick="expandRWChart('bk-cc-1','blc-force')"></button></div><canvas id="blc-force"></canvas></div>
-        <div class="lap-cc" id="bk-cc-2"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L3</span>Deceleration (m/s²)<div class="live-dot" style="margin-left:6px"></div></div><button class="rw-expand-btn" onclick="expandRWChart('bk-cc-2','blc-decel')"></button></div><canvas id="blc-decel"></canvas></div>
-        <div class="lap-cc" id="bk-cc-3"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L4</span>Regen Power → OHE (kW)<div class="live-dot" style="margin-left:6px"></div></div><button class="rw-expand-btn" onclick="expandRWChart('bk-cc-3','blc-regen')"></button></div><canvas id="blc-regen"></canvas></div>
-        <div class="lap-cc" id="bk-cc-4"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L5</span>Disc Temperature (°C)<div class="live-dot" style="margin-left:6px"></div></div><button class="rw-expand-btn" onclick="expandRWChart('bk-cc-4','blc-temp')"></button></div><canvas id="blc-temp"></canvas></div>
+        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L1</span>Braking trajectory: speed against distance<div class="live-dot" style="margin-left:6px"></div></div></div><canvas id="an-b1"></canvas></div>
+        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L2</span>Cumulative brake energy by system (kWh)<div class="live-dot" style="margin-left:6px"></div></div></div><canvas id="an-b2"></canvas></div>
       </div>
 
       <!-- ANALYSIS CHARTS SECTION -->
@@ -5724,22 +5700,18 @@
       </div>
 
       <!-- LIVE VIBRATION CHARTS (6) -->
-      <div class="vib-section-hdr" style="background:linear-gradient(90deg,#004D40,#00796B);">
+      <div class="vib-section-hdr" style="background:#1A4A8A;">
         <span class="vib-sec-num" style="color:#00796B;">LIVE</span>
         VIBRATION TYPES - REAL-TIME MULTI-AXIS MONITORING
         <span style="font-size:8px;opacity:.8;margin-left:auto;">ISO 2631-1 · EN 12299 · UIC 513</span>
       </div>
       <div class="lap-chart-grid">
-        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num" style="background:#00796B;">L1</span>Vertical Bounce az (m/s²)</div><div class="live-dot"></div></div><canvas id="vlc-az"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num" style="background:#1565C0;">L2</span>Lateral Sway / Hunting ay (m/s²)</div><div class="live-dot"></div></div><canvas id="vlc-ay"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num" style="background:#F57F17;">L3</span>Longitudinal Lurch / Jerk (m/s³)</div><div class="live-dot"></div></div><canvas id="vlc-jerk"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num" style="background:#6A1B9A;">L4</span>Bogie Yaw Rate - Hunting (°/s)</div><div class="live-dot"></div></div><canvas id="vlc-yaw"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num" style="background:#C62828;">L5</span>Car Body Roll (mrad)</div><div class="live-dot"></div></div><canvas id="vlc-roll"></canvas></div>
-        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num" style="background:#4E342E;">L6</span>Car Body Pitch - TE/BE (mrad)</div><div class="live-dot"></div></div><canvas id="vlc-pitch"></canvas></div>
+        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L1</span>Lateral against vertical acceleration (last 60 s)<div class="live-dot" style="margin-left:6px"></div></div></div><canvas id="an-v1"></canvas></div>
+        <div class="lap-cc"><div class="lap-cc-hdr"><div class="lap-cc-hdr-l"><span class="chart-num">L2</span>Body roll against pitch (last 60 s)<div class="live-dot" style="margin-left:6px"></div></div></div><canvas id="an-v2"></canvas></div>
       </div>
 
       <!-- ANALYSIS CHARTS vs SPEED (4) -->
-      <div class="vib-section-hdr" style="background:linear-gradient(90deg,#1B5E20,#2E7D32);">
+      <div class="vib-section-hdr" style="background:#1A4A8A;">
         <span class="vib-sec-num" style="color:#1B5E20;">ANALYSIS</span>
         VIBRATION vs SPEED - VB BASELINE (BLUE) vs MAHSR TARGET (GREEN) vs CURRENT (RED)
       </div>
@@ -5833,7 +5805,7 @@
       </div>
 
       <!-- BEARING TEMPERATURE SECTION -->
-      <div class="vib-section-hdr" style="background:linear-gradient(90deg,#B71C1C,#C62828);">
+      <div class="vib-section-hdr" style="background:#1A4A8A;">
         <span class="vib-sec-num" style="color:#B71C1C;">BEARING</span>
         AXLE BOX BEARING TEMPERATURE - EN 12082 HOTBOX DETECTION
         <span style="font-size:8px;opacity:.8;margin-left:auto;">UIC 515-3 · SKF CTSD · TACHO-based</span>
@@ -8710,6 +8682,7 @@
   })();
   </script>
 
+  <script src="analytics.js"></script>
 </body>
 
 </html>

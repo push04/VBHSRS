@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rail Vehicle Dynamics - Learning Modules | RS-HSRA</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="content" style="max-width:1120px;margin:0 auto;padding:28px 24px 20px">
+
+<h1 style="font-size:24px;color:var(--blue-dk);margin:0 0 6px">Kinetics and Dynamics of Rail Vehicles</h1>
+<p style="font-size:14px;color:var(--tx2);max-width:820px;margin-bottom:18px">A ten-module course with interactive calculations on the dynamics of railway vehicles: vibration, traction and braking, wheel-rail contact, stability, curving, ride comfort, track loading and train handling. Each module has a short theory section, one or more working simulations, suggested exercises and review questions.</p>
+
+<div class="callout"><b class="lbl">How to use these modules</b>The simulations run in the browser and use the same physical models as the analysis platform where those exist. Change the inputs in the left panel of each simulation and observe the charts. Parameter sets are indicative values for instruction; they are not specifications of any class of rolling stock, and calculations for design or safety assessment must use the data and standards applicable to the project.</div>
+
+<h2 style="margin:22px 0 10px">Modules</h2>
+<div class="idx-grid" id="grid"></div>
+
+<h2 style="margin:26px 0 10px">Suggested Sequence</h2>
+<table class="data">
+<thead><tr><th>Track</th><th>Modules</th><th>Focus</th></tr></thead>
+<tbody>
+<tr><td>Traction and operation</td><td>01, 02, 03, 10</td><td>Vibration basics, resistance and energy, adhesion and wheel-slip control, in-train forces</td></tr>
+<tr><td>Running stability</td><td>01, 04, 05, 06</td><td>Conicity, wheelset hunting, vehicle critical speed, yaw dampers</td></tr>
+<tr><td>Curving and track interaction</td><td>04, 07, 09</td><td>Cant and transitions, quasi-static limits, impact loads and rail stress</td></tr>
+<tr><td>Comfort</td><td>01, 07, 08</td><td>Carbody dynamics, curve transitions, ride index</td></tr>
+</tbody>
+</table>
+
+<h2 style="margin:26px 0 10px">Notes</h2>
+<ul style="font-size:13px;color:var(--tx2);max-width:860px">
+<li>Mathematical expressions are typeset with KaTeX loaded from a public content-delivery network; without network access the formulae appear as plain text and the simulations remain available.</li>
+<li>Indian Railways limits quoted in the modules are summarised from published practice. The Indian Railways Permanent Way Manual, Schedule of Dimensions and RDSO instructions in force are the authoritative sources.</li>
+<li>Return to the <a href="../index.html">analysis platform</a> for live rolling-stock analysis, or read the <a href="../documentation.html">platform documentation</a>.</li>
+</ul>
+</main>
+<script src="assets/course.js"></script>
+<script>
+(function () {
+  const g = document.getElementById('grid');
+  COURSE.modules.forEach(m => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<div class="no">Module ' + m.id + ' &middot; ' + m.lvl + '</div><h3>' + m.title + '</h3><p>' + m.sub + '</p>' +
+      '<div class="tags"><span>' + m.dur + ' &middot; Prerequisite: ' + m.pre + '</span><a class="go" href="' + m.file + '">Open</a></div>';
+    g.appendChild(c);
+  });
+})();
+</script>
+</body>
+</html>

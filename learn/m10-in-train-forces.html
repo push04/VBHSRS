@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 10 - In-train Forces and Coupler Slack | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="10">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>model a long train as a chain of masses connected by couplers with free slack and draft-gear stiffness;</li>
+<li>explain slack run-out in traction and slack run-in in braking and their effect on coupler force;</li>
+<li>identify why forces build up along the train and where the largest values occur;</li>
+<li>compare the effect of brake signal propagation delay, electronic brake control and distributed power;</li>
+<li>relate coupler force to train handling and to the strength of couplers and draw gear.</li>
+</ul>
+</section>
+
+<section id="model">
+<h2>2. Chain Model with Coupler Slack</h2>
+<p>A train of $N$ vehicles of mass $m_i$ is treated as point masses moving along the track. Vehicle $i$ is joined to vehicle $i+1$ by a coupler which has free slack $s$ in each direction and a draft-gear spring and damper beyond it. With gap $x_i = u_i - u_{i+1}$ (positive when stretched), the coupler force (positive in tension) is:</p>
+<div class="eq"><div class="eq-t">Coupler characteristic</div>
+<div class="f">$$F_i=\begin{cases} k\,(x_i-s)+c\,\dot x_i & x_i>s\\ 0 & |x_i|\le s\\ k\,(x_i+s)+c\,\dot x_i & x_i<-s\end{cases}$$</div>
+<div class="where">The spring stiffens at the end of the draft-gear travel (solid stop). The equation of motion of vehicle $i$ is $m_i\ddot u_i = F^{ext}_i - R_i - F_i + F_{i-1}$, where $F^{ext}$ is traction or braking force and $R_i$ the running resistance.</div></div>
+<p>Because the couplers are loose, relative motion can accumulate over the slack. When the slack is taken up, the relative speed is suddenly resisted by the draft gear. The resulting force is much greater than the force that would be needed to accelerate or retard the vehicles behind the coupler at a steady rate. These shocks travel along the train as stress waves.</p>
+<ul>
+<li><b>Starting:</b> the locomotive moves first and each coupler in turn takes up its slack ("run-out"). The draft force at later couplers can exceed the steady value.</li>
+<li><b>Braking:</b> if the brake signal reaches the rear later than the front, the rear vehicles continue at speed and push into the front ("run-in"), giving large buff forces.</li>
+</ul>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 10.1 &mdash; Long train with coupler slack</b><span>RK4, 1 ms</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<canvas class="cv anim" id="a2" style="height:70px"></canvas>
+<canvas class="cv anim h260" id="a1"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+</div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>In the braking manoeuvre set the signal delay per vehicle to 0.15 s, then to zero, and compare the maximum buff force and where along the train it occurs.</li>
+<li>Place a second locomotive in the middle of a 40-vehicle train and compare maximum buff and draft forces.</li>
+<li>Reduce the slack to 5 mm in the starting manoeuvre. How do the draft forces behind the first vehicle change? Is the change monotonic?</li>
+<li>Raise the braking deceleration to 0.8 m/s<sup>2</sup>. Estimate from the first-coupler force how it compares with the force in a train with no slack.</li>
+</ol></div>
+</div>
+<p class="sim-note">The draft gear is represented with an elastic stiffness, viscous damping, and a stiffer solid stop 75 mm beyond the slack; real friction draft gears dissipate energy by friction with hysteresis and are not represented. The braking force is a constant deceleration per vehicle after a delay, with a linear rise of two seconds. The model is longitudinal only, on level track, and does not include lateral coupler force components which, in a curve, may cause wheel climb or rail rollover. Vehicle and coupler data are generic and not those of any specific stock.</p>
+</section>
+
+<section id="review">
+<h2>3. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>4. References</h2>
+<ol class="refs">
+<li>Cole, C., "Longitudinal train dynamics", in Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapter 9.</li>
+<li>Garg, V.K. and Dukkipati, R.V., <em>Dynamics of Railway Vehicle Systems</em>, Academic Press, 1984.</li>
+<li>UIC Leaflet 526 and EN 15551 (railway applications: buffers) and EN 15566 (draw gear).</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m10-core.js"></script>
+<script src="js/m10.js"></script>
+</body>
+</html>

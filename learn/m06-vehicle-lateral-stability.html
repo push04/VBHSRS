@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 06 - Lateral Stability of the Vehicle | Rail Vehicle Dynamics</title>
+<link rel="stylesheet" href="assets/learn.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</head>
+<body data-mod="06">
+<main class="content">
+
+<section id="outcomes">
+<h2>1. Learning Outcomes</h2>
+<ul>
+<li>describe the 14-degree-of-freedom lateral model of a bogie vehicle and the role of each suspension element;</li>
+<li>obtain critical speed and mode shapes from the eigenvalues of the first-order state matrix;</li>
+<li>explain how yaw dampers, primary longitudinal stiffness and conicity change the stability limit;</li>
+<li>identify the compromise between stability at high speed and curving behaviour;</li>
+<li>distinguish carbody, bogie and wheelset hunting modes by their frequency and mode shape.</li>
+</ul>
+</section>
+
+<section id="model">
+<h2>2. The Lateral Vehicle Model</h2>
+<p>A complete two-bogie vehicle has a carbody, two bogie frames and four wheelsets. Lateral and yaw motion of each body gives 14 degrees of freedom: 2 for the carbody, 4 for the bogie frames and 8 for the wheelsets. With first-order velocity states the system has 28 eigenvalues.</p>
+<div class="eq"><div class="eq-t">Equation of motion</div>
+<div class="f">$$\mathbf{M}\ddot{\mathbf q} + \big(\mathbf{C}_s+\mathbf{C}_{creep}(v)\big)\dot{\mathbf q} + \big(\mathbf{K}_s+\mathbf{K}_{creep}(\lambda)\big)\mathbf{q}=\mathbf{0}$$</div>
+<div class="where">$\mathbf{K}_s$ and $\mathbf{C}_s$ come from the primary suspension (lateral $k_{py}$ and longitudinal $k_{px}$ springs at each axlebox), the secondary suspension (lateral spring $k_{sy}$ and damper $c_{sy}$) and the yaw dampers $c_{yd}$ between carbody and bogie. $\mathbf{C}_{creep}\propto 1/v$ and $\mathbf{K}_{creep}\propto\lambda$ are the linearised creep terms of each wheelset, as in Module 05.</div></div>
+<p>The stability limit is the lowest speed at which an eigenvalue crosses the imaginary axis. Examining the corresponding eigenvector shows which bodies take part in the motion. Near the critical speed the mode is normally a bogie hunting mode at roughly 3 - 9 Hz in which wheelsets and frames yaw and shift together, with a small carbody contribution.</p>
+<div class="callout"><b class="lbl">Design consequence</b>Raising the yaw restraint increases the critical speed, but a stiff wheelset also resists the yaw rotation needed to follow a curve and gives high curving forces and wear. The usual solution is moderate primary stiffness for steering and yaw dampers to control hunting at speed.</div>
+
+<div class="lab" id="lab1">
+<div class="lab-hdr"><b>Simulation 6.1 &mdash; Stability map of a two-bogie vehicle</b><span>28 eigenvalues, recomputed on change</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c1"></div>
+<div class="lab-main">
+<div class="readouts" id="r1"></div>
+<canvas class="cv anim h180" id="a1"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p1"></canvas></div>
+<div class="chartbox h260"><canvas id="p2"></canvas></div>
+<div class="chartbox h260"><canvas id="p3"></canvas></div>
+<div class="chartbox h260"><canvas id="p4"></canvas></div>
+<div class="chartbox h260"><canvas id="p5"></canvas></div>
+</div>
+<div class="btnrow" id="b1"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>With the default parameters find the critical speed. Remove the yaw dampers and note the change in critical speed and in the type of unstable mode.</li>
+<li>Set the speed for mode analysis just above the critical speed and watch the animation: which bodies move most? Compare the frequency with the kinematic frequency at that speed from Module 04.</li>
+<li>Increase conicity to 0.30 and read the critical speed. Restore the yaw dampers and find the damper coefficient that restores a margin of 1.2 over a 200 km/h operating speed.</li>
+<li>Sweep the primary longitudinal stiffness. Explain the maximum seen for the undamped case.</li>
+</ol></div>
+</div>
+<p class="sim-note">The parameter values are representative of a passenger bogie but are not those of any specific vehicle. The model is linear and with constant creep coefficients; it gives the linear critical speed. The non-linear critical speed with a worn profile can be lower (Module 05). The sweeps have a speed limit of 720 km/h and show that limit where no instability is found.</p>
+<div class="lab" id="lab2">
+<div class="lab-hdr"><b>Simulation 6.2 &mdash; Time response after a disturbance</b><span>Linear model, RK4, 2 ms</span></div>
+<div class="lab-body">
+<div class="lab-ctl" id="c2"></div>
+<div class="lab-main">
+<div class="readouts" id="r2"></div>
+<canvas class="cv anim h180" id="a2"></canvas>
+<div class="grid2">
+<div class="chartbox h260"><canvas id="p6"></canvas></div>
+<div class="chartbox h260"><canvas id="p7"></canvas></div>
+<div class="chartbox h260"><canvas id="p8"></canvas></div>
+</div>
+<div class="btnrow" id="b2"></div>
+</div>
+</div>
+<div class="obs"><b>Suggested exercises</b>
+<ol>
+<li>Run at a speed below the critical speed found in Simulation 6.1 and note the decay. Run just above it and compare the growth rate with the real part of the eigenvalue.</li>
+<li>Remove the yaw dampers in Simulation 6.1 and repeat at 300 km/h.</li>
+<li>Compare the frequency of the oscillation in the plots with the frequency shown in Simulation 6.1.</li>
+</ol></div>
+</div>
+<p class="sim-note">The model is linear, so in the unstable case the motion grows without limit; in a real vehicle flange contact and creep saturation limit it to a finite amplitude (Module 05).</p>
+</section>
+
+<section id="review">
+<h2>3. Review Questions</h2>
+<div id="quiz1"></div>
+</section>
+
+<section id="refs">
+<h2>4. References</h2>
+<ol class="refs">
+<li>Wickens, A.H., <em>Fundamentals of Rail Vehicle Dynamics</em>, Swets &amp; Zeitlinger, 2003, Chapters 6 and 7.</li>
+<li>Garg, V.K. and Dukkipati, R.V., <em>Dynamics of Railway Vehicle Systems</em>, Academic Press, 1984.</li>
+<li>Iwnicki, S. (ed.), <em>Handbook of Railway Vehicle Dynamics</em>, CRC Press, 2006, Chapters 3 and 4.</li>
+<li>EN 14363:2016, <em>Railway applications - Testing and simulation for the acceptance of running characteristics of railway vehicles</em>.</li>
+</ol>
+</section>
+
+</main>
+<script src="assets/mathlib.js"></script>
+<script src="assets/plot.js"></script>
+<script src="assets/rail.js"></script>
+<script src="assets/course.js"></script>
+<script src="js/m06.js"></script>
+</body>
+</html>
