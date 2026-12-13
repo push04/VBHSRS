@@ -27,3 +27,6 @@ Simplified models: steady or look-ahead trip simulation, lumped-mass train, sphe
 
 ## Graphs
 Every graph has three buttons: **Inputs** (sliders and number boxes for several variables that drive that graph; they change the same values as the tables), **Expand** (full-screen view that keeps updating while you move the sliders; Esc closes) and **PNG**. A yellow diamond marks the current operating point. The **Live** switch at the top makes every result and graph follow the simulated train (its speed, adhesion and gradient) once a second.
+
+## Multimodal compare (rail, road, air)
+Pick cargo type, quantity, origin and destination (116 Indian airports plus the DFC stations), a wagon or trainset, a truck type and an aircraft. The tab prices and times each mode door to door, with every cost line (electricity, crew, wagon hire, wheel wear, track wear, terminals, trucks to and from terminals, diesel, tolls, tyres, driver, refrigeration, hazardous surcharge, air rate, handling, financing of cargo in transit), CO2, and checks against the reference figures found in research. Data and sources are in `data/multimodal.json` and `data/airports_in.json`; run `node tests/build_mm.js` after editing them. Many inputs are placeholders or estimates, labelled as such; hover a parameter name to see its source note.

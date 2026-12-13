@@ -1,0 +1,770 @@
+{
+ "schema": "freight-multimodal-v1",
+ "params": [
+  {
+   "key": "elecPrice",
+   "label": "Traction electricity price",
+   "unit": "per kWh",
+   "group": "rail",
+   "v": {
+    "value": 5.87,
+    "source_url": "https://cag.gov.in/uploads/download_audit_report/2024/Report-No.-6-of-2024-English,-Union-Government-(Railways)Digitally-signed-066b4b9529c0039.73417482.pdf",
+    "source_date": "2024-07-19",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "CAG Report 6 of 2024: average rate under open access in 11 states was 5.87 per unit. State discoms charged 6.25 (SER) to 12.96 (NWR) per unit before open access. Year to March 2022. Read through a search summary; confirm in the PDF."
+   },
+   "lo": 5.87,
+   "hi": 12.96
+  },
+  {
+   "key": "railSpeed",
+   "label": "Average freight train speed (end to end)",
+   "unit": "km/h",
+   "group": "rail",
+   "v": {
+    "value": 45,
+    "source_url": "https://www.businesstoday.in/amp/magazine/deep-dive/story/heres-why-the-indian-railways-dedicated-freight-corridors-could-prove-to-be-a-game-changer-430819-2024-05-27",
+    "source_date": "2024-05-27",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Business Today: average 45 km/h on both DFCs, against about 25 km/h on the wider network. Other sources quote 24 km/h (IBEF, FY24 network) and 75 to 80 km/h for some DFC trains. Use 24 for ordinary routes."
+   },
+   "lo": 24,
+   "hi": 80
+  },
+  {
+   "key": "railCruiseKmh",
+   "label": "Train cruising speed for energy calculation",
+   "unit": "km/h",
+   "group": "rail",
+   "v": {
+    "value": 75,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Used only to compute resistance and energy per km."
+   }
+  },
+  {
+   "key": "railTerminalH",
+   "label": "Rail terminal time, both ends together (loading, marshalling, release)",
+   "unit": "h",
+   "group": "rail",
+   "v": {
+    "value": 12,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found. Replace with terminal data."
+   }
+  },
+  {
+   "key": "terminalPerRake",
+   "label": "Terminal access charge",
+   "unit": "per rake per terminal",
+   "group": "rail",
+   "v": {
+    "value": 160000,
+    "source_url": "https://indianrailways.gov.in/railwayboard/uploads/directorate/mgt_ser/2024/Compendium_CRT-Haulage%20Charge-HubSpoke_December%202024.pdf",
+    "source_date": "2024-12",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Railway Board compendium on container haulage charges (December 2024) cites a terminal access charge of Rs 1,60,000 per rake per terminal. Read through a search summary; confirm in the PDF."
+   }
+  },
+  {
+   "key": "handlingPerT",
+   "label": "Cargo handling at each terminal",
+   "unit": "per tonne",
+   "group": "rail",
+   "v": {
+    "value": 50,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "reeferRailPerTDay",
+   "label": "Refrigerated container hire and power on rail",
+   "unit": "per tonne per day",
+   "group": "rail",
+   "v": {
+    "value": 150,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found. CONCOR reefer tariff not retrieved."
+   }
+  },
+  {
+   "key": "truckKmpl",
+   "label": "Truck diesel mileage",
+   "unit": "km per litre",
+   "group": "road",
+   "v": {
+    "value": 5,
+    "source_url": "https://www.fr8.in/blog/truck-transport-charges-in-india/",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Trade blog: about 5 km/L for a multi-axle truck. Other blogs: 3.5 to 7 km/L."
+   },
+   "lo": 3.5,
+   "hi": 7
+  },
+  {
+   "key": "truckDiesel",
+   "label": "Diesel price",
+   "unit": "per litre",
+   "group": "road",
+   "v": {
+    "value": 93,
+    "source_url": "https://www.fr8.in/blog/truck-transport-charges-in-india/",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Trade blog quotes about 93 per litre."
+   }
+  },
+  {
+   "key": "tollPerKm",
+   "label": "Highway tolls",
+   "unit": "per km",
+   "group": "road",
+   "v": {
+    "value": 5,
+    "source_url": "https://www.fr8.in/blog/truck-transport-charges-in-india/",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Trade blog: 3 to 7 per km."
+   },
+   "lo": 3,
+   "hi": 7
+  },
+  {
+   "key": "tyreMaintPerKm",
+   "label": "Tyres and maintenance",
+   "unit": "per km",
+   "group": "road",
+   "v": {
+    "value": 4.5,
+    "source_url": "https://www.fr8.in/blog/truck-transport-charges-in-india/",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Trade blog: 3.5 to 5.5 per km."
+   },
+   "lo": 3.5,
+   "hi": 5.5
+  },
+  {
+   "key": "truckFixedPerKm",
+   "label": "Truck depreciation, insurance, permits",
+   "unit": "per km",
+   "group": "road",
+   "v": {
+    "value": 10,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No direct source. Chosen so the total cost for a 25 to 35 t truck falls inside the 38 to 48 per km band quoted by https://www.freightfox.ai/blog/truck-cost-calculator-understand-the-real-cost-of-running-a-truck-in-india. Replace with real fleet data."
+   }
+  },
+  {
+   "key": "driverPerDay",
+   "label": "Driver cost per day",
+   "unit": "per day",
+   "group": "road",
+   "v": {
+    "value": 1500,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "truckKmPerDay",
+   "label": "Truck distance per day, long haul",
+   "unit": "km per day",
+   "group": "road",
+   "v": {
+    "value": 350,
+    "source_url": "https://www.pressreader.com/india/the-free-press-journal/20180101/282024737641466",
+    "source_date": "2018",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Trade press 2018: 300 to 325 km/day after GST; other claims 400 to 450 km/day. One 2016 account: about 45 km/h driving."
+   },
+   "lo": 300,
+   "hi": 450
+  },
+  {
+   "key": "emptyReturn",
+   "label": "Empty return running as share of loaded distance",
+   "unit": "",
+   "group": "road",
+   "v": {
+    "value": 0.3,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found. Return loads are common in India; use your lane data."
+   }
+  },
+  {
+   "key": "reeferPerKm",
+   "label": "Refrigeration unit premium on a truck",
+   "unit": "per km",
+   "group": "road",
+   "v": {
+    "value": 8,
+    "source_url": "https://agrospectrumindia.com/news/88/34121/why-indias-fruits-and-vegetables-are-dying-on-road.html",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Reefer trucks typically cost about 6 to 10 more per km than non-refrigerated trucks. Year not stated."
+   },
+   "lo": 6,
+   "hi": 10
+  },
+  {
+   "key": "hazSurcharge",
+   "label": "Hazardous goods surcharge (share of base cost)",
+   "unit": "",
+   "group": "road",
+   "v": {
+    "value": 0.25,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "dieselCO2PerL",
+   "label": "CO2 from burning one litre of diesel",
+   "unit": "kg per litre",
+   "group": "road",
+   "v": {
+    "value": 2.68,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Commonly used combustion factor; add a citation (for example the national GHG inventory guidelines)."
+   }
+  },
+  {
+   "key": "truckLoadH",
+   "label": "Truck loading and unloading time",
+   "unit": "h",
+   "group": "road",
+   "v": {
+    "value": 8,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "A government study (reported in the press) found drivers can spend up to a day each on loading and unloading."
+   }
+  },
+  {
+   "key": "firstLastKm",
+   "label": "Truck distance from origin to terminal or airport (each end)",
+   "unit": "km",
+   "group": "general",
+   "v": {
+    "value": 30,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "drayageSpeed",
+   "label": "Average truck speed for short terminal runs",
+   "unit": "km/h",
+   "group": "general",
+   "v": {
+    "value": 25,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "airBase",
+   "label": "Air freight rate, fixed part",
+   "unit": "per kg",
+   "group": "air",
+   "v": {
+    "value": 9.8,
+    "source_url": "https://insights.tciexpress.in/domestic-air-cargo-charges-india",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Derived: line through Mumbai to Bangalore (25 to 35 per kg, about 840 km) and Delhi to Mumbai (30 to 45 per kg, about 1,150 km) midpoints. Two data points from blogs; attribution of each to this page not confirmed."
+   }
+  },
+  {
+   "key": "airSlope",
+   "label": "Air freight rate, per km part",
+   "unit": "per kg per km",
+   "group": "air",
+   "v": {
+    "value": 0.024,
+    "source_url": "https://insights.tciexpress.in/domestic-air-cargo-charges-india",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Derived from the same two points. Not a published tariff."
+   }
+  },
+  {
+   "key": "airHandling",
+   "label": "Airport cargo handling, each end",
+   "unit": "per kg",
+   "group": "air",
+   "v": {
+    "value": 1.48,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "An aggregator cites 0.74 to 2.22 per kg for domestic handling. Midpoint used."
+   },
+   "lo": 0.74,
+   "hi": 2.22
+  },
+  {
+   "key": "airSpeed",
+   "label": "Aircraft block speed (flight time basis)",
+   "unit": "km/h",
+   "group": "air",
+   "v": {
+    "value": 780,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Typical narrow-body figure; replace with operator data."
+   }
+  },
+  {
+   "key": "airGroundH",
+   "label": "Air cargo acceptance, handling and release time (both ends)",
+   "unit": "h",
+   "group": "air",
+   "v": {
+    "value": 10,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "airReeferFactor",
+   "label": "Air rate multiplier for temperature controlled cargo",
+   "unit": "",
+   "group": "air",
+   "v": {
+    "value": 1.3,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found."
+   }
+  },
+  {
+   "key": "efRail",
+   "label": "Rail emission factor",
+   "unit": "g CO2 per tonne-km",
+   "group": "emis",
+   "v": {
+    "value": 9.96,
+    "source_url": "https://indiaghgp.org/sites/default/files/Rail%20Transport%20Emission.pdf",
+    "source_date": "2015",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "India GHG Program rail paper: 0.00996 kg CO2 per tonne-km. Unclear whether CO2 or CO2e. Consultation version, 2015."
+   }
+  },
+  {
+   "key": "efAir",
+   "label": "Air freight emission factor (freighter, under 1,500 km, tank to wheel)",
+   "unit": "g CO2e per tonne-km",
+   "group": "emis",
+   "v": {
+    "value": 1255,
+    "source_url": "https://www.climatiq.io/data/emission-factor/0f6afd0f-548f-899f-812f-83dc617a588c",
+    "source_date": "2024",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "GLEC Framework v3.1 value as listed by a data aggregator (1.255 kg per tonne-km). Well to wheel 1.516. Attribution to this exact listing not confirmed."
+   }
+  },
+  {
+   "key": "carryRate",
+   "label": "Cost of money for cargo in transit",
+   "unit": "% per year",
+   "group": "general",
+   "v": {
+    "value": 10,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Applies only if you enter a cargo value."
+   }
+  },
+  {
+   "key": "roadCircuity",
+   "label": "Road distance as multiple of straight-line distance",
+   "unit": "",
+   "group": "general",
+   "v": {
+    "value": 1.25,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found. Enter the road distance directly in the route section if you know it."
+   }
+  },
+  {
+   "key": "railCircuity",
+   "label": "Rail distance as multiple of straight-line distance",
+   "unit": "",
+   "group": "general",
+   "v": {
+    "value": 1.2,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "No source found. Enter the rail distance directly if you know it."
+   }
+  },
+  {
+   "key": "mmTonnes",
+   "label": "Cargo quantity",
+   "unit": "tonnes",
+   "group": "general",
+   "v": {
+    "value": 1000,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Your scenario input."
+   }
+  },
+  {
+   "key": "mmValuePerT",
+   "label": "Cargo value (0 = ignore financing cost)",
+   "unit": "per tonne",
+   "group": "general",
+   "v": {
+    "value": 0,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Your scenario input."
+   }
+  },
+  {
+   "key": "mmRoadKmOv",
+   "label": "Road distance override (0 = automatic)",
+   "unit": "km",
+   "group": "general",
+   "v": {
+    "value": 0,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Your scenario input."
+   }
+  },
+  {
+   "key": "mmRailKmOv",
+   "label": "Rail distance override (0 = automatic)",
+   "unit": "km",
+   "group": "general",
+   "v": {
+    "value": 0,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Your scenario input."
+   }
+  },
+  {
+   "key": "mmAirKmOv",
+   "label": "Air distance override (0 = automatic)",
+   "unit": "km",
+   "group": "general",
+   "v": {
+    "value": 0,
+    "source_url": "",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "placeholder",
+    "note": "Your scenario input."
+   }
+  }
+ ],
+ "bench": [
+  {
+   "key": "irYield",
+   "label": "Indian Railways freight earning per net tonne-km, 2023-24",
+   "unit": "paise",
+   "group": "bench",
+   "v": {
+    "value": 170.31,
+    "source_url": "https://rb.indianrailways.gov.in/public/cms/pdf/reports/Indian_Railways_Annual_Statistical_Statements,_2024-25_(Bilingual)/Indian_Railways_Annual_Report_&_Accounts,_2024-25_(English)/2026/06/1782386716259INDIAN_RAILWAYS_ANNUAL_REPORT__ACCOUNTS,_2024-25_(ENGLISH)_(1).pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Annual Report 2024-25, as read in a search summary. A price (earnings), not a cost. Use only as a reference."
+   }
+  },
+  {
+   "key": "truckFullLo",
+   "label": "Full truck operating cost, 25 to 35 t, low",
+   "unit": "per km",
+   "group": "bench",
+   "v": {
+    "value": 38,
+    "source_url": "https://www.freightfox.ai/blog/truck-cost-calculator-understand-the-real-cost-of-running-a-truck-in-india",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Calculator blog. Reference band for the road model."
+   }
+  },
+  {
+   "key": "truckFullHi",
+   "label": "Full truck operating cost, 25 to 35 t, high",
+   "unit": "per km",
+   "group": "bench",
+   "v": {
+    "value": 48,
+    "source_url": "https://www.freightfox.ai/blog/truck-cost-calculator-understand-the-real-cost-of-running-a-truck-in-india",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Calculator blog. Reference band for the road model."
+   }
+  },
+  {
+   "key": "airDelMumLo",
+   "label": "Air freight Delhi to Mumbai, low",
+   "unit": "per kg",
+   "group": "bench",
+   "v": {
+    "value": 30,
+    "source_url": "https://insights.tciexpress.in/domestic-air-cargo-charges-india",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Indicative table from a logistics firm; date unclear."
+   }
+  },
+  {
+   "key": "airDelMumHi",
+   "label": "Air freight Delhi to Mumbai, high",
+   "unit": "per kg",
+   "group": "bench",
+   "v": {
+    "value": 45,
+    "source_url": "https://insights.tciexpress.in/domestic-air-cargo-charges-india",
+    "source_date": "",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Indicative table from a logistics firm; date unclear."
+   }
+  }
+ ],
+ "wagons": [
+  {
+   "id": "BOXNHL",
+   "name": "BOXN-HL open wagon (coal, ore, steel)",
+   "tareT": 23.5,
+   "payloadT": 64.0,
+   "axles": 4,
+   "lenM": 13.7,
+   "kinds": [
+    "bulk",
+    "general"
+   ],
+   "conf": "estimate",
+   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
+   "note": "Exam-prep page; figures vary by variant and axle load (RDSO data suggests tare 20.6 to 23.2 t, payload up to about 71 t). Length not sourced."
+  },
+  {
+   "id": "BCNHL",
+   "name": "BCNHL covered wagon (grain, cement, general)",
+   "tareT": 26.0,
+   "payloadT": 61.9,
+   "axles": 4,
+   "lenM": 13.7,
+   "kinds": [
+    "general",
+    "bulk",
+    "highvalue"
+   ],
+   "conf": "estimate",
+   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
+   "note": "Exam-prep page, 22.9 t axle. Length not sourced."
+  },
+  {
+   "id": "BOST",
+   "name": "BOST open wagon",
+   "tareT": 20.5,
+   "payloadT": 55.0,
+   "axles": 4,
+   "lenM": 13.7,
+   "kinds": [
+    "bulk",
+    "general"
+   ],
+   "conf": "estimate",
+   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
+   "note": "Exam-prep page. Length not sourced."
+  },
+  {
+   "id": "CRT",
+   "name": "Container flat wagon",
+   "tareT": 18.0,
+   "payloadT": 61.0,
+   "axles": 4,
+   "lenM": 20.0,
+   "kinds": [
+    "container",
+    "general"
+   ],
+   "conf": "estimate",
+   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
+   "note": "Exam-prep page. Length not sourced."
+  },
+  {
+   "id": "REEFER",
+   "name": "Refrigerated parcel van / reefer container wagon (17 t)",
+   "tareT": 30.0,
+   "payloadT": 17.0,
+   "axles": 4,
+   "lenM": 20.0,
+   "kinds": [
+    "chilled",
+    "frozen"
+   ],
+   "conf": "estimate",
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1729828",
+   "note": "Payload 17 t per refrigerated parcel van (PIB). Tare and length not sourced (placeholder values)."
+  },
+  {
+   "id": "TANK",
+   "name": "Tank wagon (liquids)",
+   "tareT": 25.0,
+   "payloadT": 60.0,
+   "axles": 4,
+   "lenM": 12.0,
+   "kinds": [
+    "liquid",
+    "hazardous"
+   ],
+   "conf": "placeholder",
+   "url": "",
+   "note": "No reliable figures retrieved. Enter your own."
+  },
+  {
+   "id": "AUTO",
+   "name": "Automobile carrier wagon",
+   "tareT": 30.0,
+   "payloadT": 35.0,
+   "axles": 4,
+   "lenM": 25.0,
+   "kinds": [
+    "auto"
+   ],
+   "conf": "placeholder",
+   "url": "",
+   "note": "No reliable figures retrieved. Enter your own."
+  }
+ ],
+ "trucks": [
+  {
+   "id": "T6",
+   "name": "6-wheeler truck",
+   "payloadT": 9,
+   "conf": "estimate",
+   "url": "https://www.godigit.com/cv-guides/types-of-trucks-in-india",
+   "note": "Payload usually up to 9 t (commercial guides)."
+  },
+  {
+   "id": "T10",
+   "name": "10-wheeler truck",
+   "payloadT": 20,
+   "conf": "estimate",
+   "url": "https://www.trucksbuses.com/blog/indian-truck-classification-by-size-and-payload-capacity",
+   "note": "Guides give 16 to 25 t; middle used."
+  },
+  {
+   "id": "T12",
+   "name": "12-wheeler truck",
+   "payloadT": 28,
+   "conf": "estimate",
+   "url": "https://www.trucksbuses.com/blog/indian-truck-classification-by-size-and-payload-capacity",
+   "note": "Guides give 25 to 30 t or 30 to 35 t."
+  },
+  {
+   "id": "T18",
+   "name": "Multi-axle articulated truck (trailer)",
+   "payloadT": 40,
+   "conf": "estimate",
+   "url": "https://www.fr8.in/blog/gvw-gross-vehicle-weight-of-trucks",
+   "note": "Up to about 40 t or more (trade guide). MoRTH caps articulated GVW at 55 t."
+  }
+ ],
+ "aircraft": [
+  {
+   "id": "A321",
+   "name": "Airbus A321P2F freighter",
+   "payloadT": 27,
+   "conf": "secondary",
+   "url": "https://www.goindigo.in/press-releases/indigo-cargo-live-inducts-the-first-a321-p2f-freighter.html",
+   "note": "IndiGo press release: 24 container positions, up to 27 t."
+  },
+  {
+   "id": "B738",
+   "name": "Boeing 737-800BCF freighter",
+   "payloadT": 23.9,
+   "conf": "estimate",
+   "url": "",
+   "note": "Boeing figure of 52,800 lb (23.9 t) as reported in a search summary; URL not retained."
+  }
+ ]
+}
