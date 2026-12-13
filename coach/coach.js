@@ -1521,7 +1521,7 @@ function updateCoachUI() {
   document.querySelectorAll('#variants button').forEach(b => b.classList.toggle('on', b.dataset.var === state.variant));
   document.querySelector('[data-cam="nose"]').style.display = T === 'DTC' ? '' : 'none';
   vis('openGear', T === 'MC'); $('openBogie').querySelector('b').textContent = T === 'MC' ? 'Motor bogie lab' : 'Trailer bogie lab';
-  $('brandSub').textContent = `C${state.pos} · ${CT.name} · 3D anatomy, every part explained`;
+  $('brandSub').textContent = `Coach ${state.pos} of 16 · ${CT.name} · Interactive technical reference`;
   renderRake(); renderTrain();
 }
 

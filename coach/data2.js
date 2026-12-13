@@ -470,7 +470,7 @@ const EXTRA = [
   parts: ['Breather', 'Sight glass', 'Filler plug', 'Drain plug', 'Cover bolts'] },
 { id: 'line_reactor', code: 'VB-4.23', layer: 4, qty: '1 per MC (typical)', conf: 'G',
   name: 'Line reactor',
-  kv: [['Where', 'Under the motor coach, between the converter and the bogie'], ['Use', 'Smooths the current taken from the transformer'], ['Rating', 'Not stated in the PDFs']],
+  kv: [['Where', 'Under the motor coach, next to the traction converter'], ['Use', 'Smooths the current taken from the transformer'], ['Rating', 'Not stated in the PDFs']],
   desc: 'A large coil of copper strip on an iron core. It is placed in series with the traction converter.',
   how: 'A coil resists sudden changes of current. The converter switches fast and would otherwise put sharp ripples back into the supply. The reactor evens them out, which also protects the converter semiconductors.',
   parts: ['Copper winding', 'Iron core', 'Terminals', 'Mounting frame'] },
