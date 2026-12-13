@@ -28,12 +28,16 @@ button{background:var(--ir-blue);color:#fff;border:0;cursor:pointer}
 #status{font-size:12.5px}canvas{max-height:230px}
 footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 <header><h1>Freight Lab &middot; Dedicated Freight Corridors (live)</h1><a href="index.html">&larr; Platform</a></header>
 <div class="note">Educational and research model. Not an RDSO-certified analysis. Do not use for operational or safety decisions.</div>
 <main>
   <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
+    <div style="margin-bottom:8px"><button class="btn" id="vs">Schematic</button> <button class="btn" id="vo">OpenStreetMap</button></div>
+    <div id="osm" style="display:none;height:640px;border-radius:6px"></div>
     <div id="mapwrap"><img src="freight/assets/dfc-map.jpg" alt="Dedicated freight corridors of India"><svg id="ov" viewBox="0 0 1708 2175"></svg></div>
     <div id="status" style="margin-top:8px">Loading weather&hellip;</div>
   </section>
@@ -58,7 +62,7 @@ footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
     </div>
   </section>
 </main>
-<footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
+<footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 min; OpenWeatherMap proxy in api/weather.js is parked until a working key exists). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
 <script>
 'use strict';
 // Stations: px,py are positions on the 1708x2175 map image; lat/lon are approximate (estimate) and only used for the weather query.
@@ -103,7 +107,7 @@ async function loadWeather(){
   }catch(e){
     W={};$('status').innerHTML='<span class="badge bad">no weather</span> '+e.message+'. The train still runs with clear-weather assumptions.';
   }
-  drawStations();
+  drawStations();osmDraw();
 }
 // nearest-station weather for a map point
 function wxAt(x,y){let b=null,d=1e9;ST.forEach(s=>{const q=(s[1]-x)**2+(s[2]-y)**2;if(q<d&&W[s[0]]){d=q;b=s[0];}});return b?{name:b,w:W[b]}:null;}
@@ -150,6 +154,18 @@ chart=new Chart($('ch'),{type:'line',data:{labels:[],datasets:[
  {label:'Adhesion factor (%)',data:[],borderColor:'#00875A',pointRadius:0,borderWidth:1.5}]},
  options:{animation:false,parsing:false,scales:{x:{type:'linear',ticks:{maxTicksLimit:10},title:{display:true,text:'Nominal distance (km)'}},y:{min:0,max:110}}}});
 $('go').onclick=start;$('cor').onchange=start;
+
+// OSM tile map (station coordinates are estimates; tiles (c) OpenStreetMap contributors, ODbL)
+let lm=null,lmk=[];
+function osmDraw(){if(!lm)return;lmk.forEach(m=>m.remove());lmk=[];
+  ST.forEach(s=>{const w=W[s[0]];const m=L.circleMarker([s[3],s[4]],{radius:8,color:'#fff',weight:2,fillOpacity:1,fillColor:!w?'#999':w.rain1h>0?'#1A7FD4':w.wind>=15?'#D97706':'#00875A'}).addTo(lm);
+    m.bindTooltip(s[0]+(w?': '+Math.round(w.temp)+'°C, '+w.wind.toFixed(0)+' m/s, '+w.desc:''),{permanent:false});lmk.push(m);});
+  [['W','#e6b800'],['E','#d00']].forEach(([k,c])=>{const ids=k==='W'?['Dadri','Pirthala','Ahmedabad','Palghar','JNPT']:['Ludhiana','Pirthala','Dadri','Kanpur','Mughalsarai','Andal','Dankuni'];
+    const pts=ids.map(n=>ST.find(s=>s[0]===n)).map(s=>[s[3],s[4]]);lmk.push(L.polyline(pts,{color:c,weight:4,dashArray:'6 6'}).addTo(lm));});}
+function showMap(o){$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
+  if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
+    osmDraw();setTimeout(()=>lm.invalidateSize(),50);}}
+$('vs').onclick=()=>showMap(false);$('vo').onclick=()=>showMap(true);
 start();requestAnimationFrame(frame);drawStations();loadWeather();setInterval(loadWeather,600000);
 </script>
 </body>
