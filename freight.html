@@ -17,7 +17,7 @@
   /* legacy names still used by inline styles and scripts */
   --ir-blue:var(--accent);--ir-blue-light:var(--accent-2);--ir-blue-pale:var(--accent-soft);--amber:#E8920A;
   --bd:var(--line);--bd2:var(--line2);--tx:var(--ink);--tx2:var(--ink2);--muted:var(--mute);
-  --pad:max(20px,calc((100vw - 1360px)/2));
+  --pad:max(20px,calc((100vw - 1560px)/2));
   --r:8px;--r-sm:6px;
 }
 *{box-sizing:border-box}
@@ -41,10 +41,10 @@ a{color:var(--accent)}
 @media(max-width:1250px){#hdr .hdr-title .main{font-size:13.5px}#hdr .hdr-title .sub{font-size:8px}#hdr .hbtn{padding:0 10px;font-size:11.5px}}
 @media(max-width:1100px){#hdr .hdr-title .sub{display:none}#hdr .hdr-logos{padding-right:10px;margin-right:10px}}
 @media(max-width:900px){#hdr .hdr-title .main{font-size:12.5px}}
-@media(max-width:820px){#hdr{padding:0 8px}#hdr .hdr-logos{padding-right:6px;margin-right:6px;gap:6px}#hdr .hdr-logo{height:26px!important}#hdr .hbtn:not(.on){display:none}}
+@media(max-width:820px){#hdr{padding:0 8px}#hdr .hdr-logos{padding-right:6px;margin-right:6px;gap:6px}#hdr .hdr-logo{height:26px!important}}
 
 /* ===== Page title row ===== */
-.bar{background:#fff;padding:18px var(--pad) 14px;display:flex;gap:16px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.bar{background:#fff;padding:12px var(--pad) 10px;display:flex;gap:16px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
 .bar h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.01em}
 .bar p{margin:4px 0 0;font-size:13.5px;color:var(--ink2);max-width:680px}
 .bar .tools{display:flex;gap:16px;align-items:center;font-size:13px;flex-wrap:wrap;color:var(--ink2)}
@@ -68,21 +68,22 @@ a{color:var(--accent)}
 #tabs[data-grp=cmp] .srow [data-grp=cmp],#tabs[data-grp=net] .srow [data-grp=net],#tabs[data-grp=wear] .srow [data-grp=wear],#tabs[data-grp=eco] .srow [data-grp=eco],#tabs[data-grp=unc] .srow [data-grp=unc]{display:inline-block}
 
 /* ===== Layout ===== */
-.panel{display:none;max-width:1392px;margin:0 auto;padding:20px 16px 8px}.panel.on{display:block}
-.panel>.card+.card{margin-top:16px}
-main{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:16px;padding:20px 16px 16px;max-width:1392px;margin:auto}
+.panel{display:none;max-width:1592px;margin:0 auto;padding:14px 16px 4px}.panel.on{display:block}
+.panel>.card+.card{margin-top:12px}
+main{display:grid;grid-template-columns:minmax(360px,680px) 1fr;gap:14px;padding:14px 16px 12px;max-width:1592px;margin:auto;align-items:start}
 @media(max-width:980px){main{grid-template-columns:1fr}}
 .grid2{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:20px}@media(max-width:980px){.grid2{grid-template-columns:1fr}}
 main>*,.grid2>*,.graphs>div,.gcard,.panel>*,.qgrid>*,.mcards>*,.bds>*,.mmgrid>*{min-width:0}
 canvas{max-width:100%;max-height:230px}
 .gcard canvas{max-height:340px}
 .card>h2:has(+.gcard){display:none}
-.card:has(.mmgrid){overflow:visible}
+.card:has(.mmgrid),.card:has(.pgrid){overflow:visible}
+.pin{overflow-x:auto}
 
 /* ===== Cards ===== */
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;overflow-x:auto;max-width:100%}
-.card h2{font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.card>p,.lede{font-size:13px;color:var(--ink2);margin:-4px 0 14px;max-width:760px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;overflow-x:auto;max-width:100%}
+.card h2{font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.card>p,.lede{font-size:13px;color:var(--ink2);margin:-2px 0 10px;max-width:900px}
 .ch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}.ch h2{margin:0}
 .ch .tagnote{font-size:12.5px;color:var(--mute)}
 
@@ -116,9 +117,11 @@ label{font-size:13px}
 .opt{font-weight:400;color:var(--mute)}
 
 /* ===== Compare: form on the left, answer on the right ===== */
-.mmgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
-.mmform{position:sticky;top:120px;display:flex;flex-direction:column;gap:18px;max-height:calc(100vh - 150px);overflow:auto;padding:0 6px 4px 0;scrollbar-width:thin}
-@media(max-width:1100px){.mmgrid{grid-template-columns:1fr}.mmform{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 28px}}
+.mmgrid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start;margin-top:8px}
+.mmform{position:sticky;top:120px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 150px);overflow:auto;padding:0 6px 4px 0;scrollbar-width:thin}
+@media(max-width:1100px){.mmgrid{grid-template-columns:1fr}.mmform{position:static;max-height:none;overflow:visible;display:block;column-count:3;column-gap:28px}.mmform>.fs,.mmform>details,.mmform #mm-sel>.fs{break-inside:avoid;margin-bottom:16px}}
+@media(max-width:900px){.mmform{column-count:2}}
+@media(max-width:560px){.mmform{column-count:1}}
 #mm-sel{display:contents}
 .fs{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .fs>h3,.fh h3{margin:0;font-size:12px;font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;padding-bottom:6px;border-bottom:1px solid var(--line)}.fh h3{flex:1}
@@ -138,7 +141,7 @@ details.vc{border-top:1px solid var(--line);padding-top:12px}
 details.vc>summary,details.assump>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);list-style-position:inside}
 details.vc[open]>summary{margin-bottom:12px}
 details.vc .qgrid{grid-template-columns:1fr}
-.mmres{display:flex;flex-direction:column;gap:18px}
+.mmres{display:flex;flex-direction:column;gap:12px}
 .mmres>.out{margin:0}
 details.assump{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
 details.assump h3{font-size:13px;margin:16px 0 6px;color:var(--ink)}
@@ -154,11 +157,11 @@ details.assump h3{font-size:13px;margin:16px 0 6px;color:var(--ink)}
 .src{color:var(--mute);font-size:12px}
 
 /* recommendation */
-.verdict{margin:0 0 16px;background:var(--accent-soft);border:1px solid #CFDDF2;border-radius:var(--r);padding:12px 16px 13px;font-size:14.5px;line-height:1.55}
+.verdict{margin:0 0 12px;background:var(--accent-soft);border:1px solid #CFDDF2;border-radius:var(--r);padding:12px 16px 13px;font-size:14.5px;line-height:1.55}
 .verdict::before{content:"Recommendation";display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
 
 /* mode cards */
-.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 28px}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 16px}
 .mc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;position:relative}
 .mc.best{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .mc.off{background:var(--soft);color:var(--mute)}
@@ -258,8 +261,88 @@ details.assump h3{font-size:13px;margin:16px 0 6px;color:var(--ink)}
 #mbox{background:#fff;border-radius:10px;height:100%;display:flex;flex-direction:column;padding:16px}#mbox .gbar{font-size:14px}#mcv{flex:1;min-height:0;position:relative}#mcv canvas{max-height:none!important}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:var(--r-sm);font-size:13px;z-index:400;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:.95}
 
+
+/* rail network map */
+button.sm{height:30px;padding:0 11px;font-size:12.5px}
+.netw{position:relative}
+.mapbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.mapbar>label,.mb-opts label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.mapbar select{height:32px}
+.mb-opts{display:flex;gap:14px;flex-wrap:wrap}
+.mb-btns{display:flex;gap:6px;align-items:center;margin-left:auto}
+.zl{font-size:12px;color:var(--mute);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.mapbody{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.mapstage{position:relative;height:640px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#DDE3EA;cursor:grab;touch-action:none}
+.mapstage.grab{cursor:grabbing}
+.mapstage svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.nst{stroke:#fff;stroke-width:.7}.nst:hover{filter:brightness(.9);stroke-width:1.5}
+.noth{cursor:pointer}.noth:hover{opacity:1!important}
+.nsn{cursor:pointer}
+.nettip{position:absolute;display:none;pointer-events:none;background:rgba(16,28,44,.94);color:#fff;font-size:12px;line-height:1.45;padding:6px 10px;border-radius:6px;z-index:5;max-width:250px}
+.netside{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:14px 16px;max-height:340px;overflow:auto}
+.netside .nhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;font-size:14px}
+.nhint{margin:0 0 10px;font-size:12.5px;color:var(--mute)}
+.ninfo{background:var(--soft);border:1px solid var(--line2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:10px;font-size:13px}
+.ninfo dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:8px 0 0}
+.ninfo dt{font-size:11px;color:var(--mute)}.ninfo dd{margin:0;font-weight:600;font-size:12.5px}
+.nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px}
+.nsi{display:flex;align-items:center;gap:8px;height:auto;padding:5px 8px;border:0;border-radius:5px;background:transparent;color:var(--ink);font-weight:500;font-size:13px;text-align:left}
+.nsi:hover{background:var(--accent-soft)}.nsi.on{background:var(--accent);color:#fff}
+.nsi .no{width:18px;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px}.nsi.on .no,.nsi.on .km{color:#dbe7f8}
+.nsi .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nsi .km{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.netw.full{position:fixed;inset:0;z-index:260;background:#fff;padding:14px 18px;display:flex!important;flex-direction:column}
+.netw.full .mapbody{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 340px}
+.netw.full .mapstage{height:100%}
+.netw.full .netside{max-height:none;height:100%}
+.netw.full .nlist{grid-template-columns:1fr}
+body.nofl{overflow:hidden}
+@media(max-width:900px){.netw.full .mapbody{grid-template-columns:1fr;grid-template-rows:1fr 38%}}
+
+/* panel layout: inputs left, results right */
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}
+body:not(.simple) .pgrid{grid-template-columns:1fr}
+@media(max-width:1000px){.pgrid{grid-template-columns:1fr}}
+.pin .ptab+.ptab{margin-top:14px}
+.pres>.out:first-child{margin-top:0}
+.pres .out,.panel .card>.out{background:var(--soft);border:1px solid var(--line2);border-radius:var(--r);padding:14px 18px}
+.pres .out:empty,.panel .card>.out:empty{display:none}
+.simple table.ptab[data-g]{max-width:none}
+/* charts that have not been drawn yet */
+.gcard.empty canvas{display:none}
+.gcard.empty .gvars{display:none!important}
+.gcard.empty::after{content:"Not drawn yet. Use the button above to run it.";display:block;padding:34px 10px;text-align:center;color:var(--mute);font-size:13px;background:var(--soft);border-radius:var(--r-sm)}
+#mc-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;padding:14px 16px;background:var(--soft);border:1px solid var(--line2);border-radius:var(--r);margin:10px 0 14px}
+#mc-keys label{display:flex;align-items:center;gap:7px;margin:0!important;white-space:normal!important;font-size:12.5px;color:var(--ink2)}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}
+table.t th{background:var(--soft);color:var(--ink2);font-weight:600;font-size:12px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+table.t td{padding:6px 10px;border-bottom:1px solid var(--line2)}
+table.t tr:hover td{background:var(--soft)}
+table.t input{height:28px;width:70px}
+
+.kt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.kt>div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.kt small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+.kt b{font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kt span{font-size:12px;color:var(--ink2)}
+.kt .ok b{color:var(--ok)}.kt .bad b{color:var(--bad)}
+/* ===== Fit every screen ===== */
+.mmsec{overflow-x:auto}
+.mapstage{height:clamp(340px,min(72vw,70vh),740px)}
+.netw.full .mapstage{height:100%}
+@media(min-width:1001px){.pin{position:sticky;top:124px}}
+@media(max-width:1000px){.gcard canvas{max-height:300px}}
+@media(max-width:820px){
+  .bar .tools{width:100%;justify-content:space-between}
+  #tabs .srow{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}#tabs .srow::-webkit-scrollbar{display:none}
+  #tabs .srow button{white-space:nowrap}
+  .mb-btns{margin-left:0;width:100%}
+  .dist{grid-template-columns:1fr 1fr}.dist>div{border-bottom:1px solid var(--line)}
+  .kv{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){.card{padding:12px}.panel{padding:10px 8px 4px}.bar h1{font-size:18px}.mc .mv{font-size:21px}.two{grid-template-columns:1fr}}
+@media(min-width:1700px){body{font-size:15px}.mmgrid{grid-template-columns:360px minmax(0,1fr)}}
 /* ===== Footer ===== */
-footer{padding:18px var(--pad) 28px;font-size:12px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);margin-top:24px;background:#fff}
+footer{padding:14px var(--pad) 18px;font-size:12px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);margin-top:14px;background:#fff}
 
 /* ===== Small screens ===== */
 @media(max-width:900px){.bar{padding:14px 16px 12px}.bar h1{font-size:19px}.card{padding:16px}.panel{padding:14px 10px 4px}}
@@ -301,9 +384,16 @@ html.phone .verdict{font-size:13px}
 <div id="tabs"></div>
 <div id="p-net" class="panel" style="padding:0">
 <main>
-  <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
+  <section class="card"><h2>Network map</h2>
     <div class="seg"><button class="btn on" id="vs">Schematic</button><button class="btn" id="vo">OpenStreetMap</button><button class="btn" id="vn">Rail network</button></div>
-    <div id="netw" style="display:none;position:relative;max-width:900px"><img src="freight/assets/india-base-map.svg" alt="Railway network map of India, schematic" style="width:100%;display:block"><svg id="netov" viewBox="0 0 879.08 964.6" style="position:absolute;left:0;top:0;width:100%;height:100%"></svg></div>
+    <div id="netw" class="netw" style="display:none">
+      <div class="mapbar">
+        <label>Route <select id="ncs"></select></label>
+        <div class="mb-opts"><label><input type="checkbox" data-nopt="names" checked> State names</label><label><input type="checkbox" data-nopt="stn" checked> Station names</label><label><input type="checkbox" data-nopt="others"> Other routes</label></div>
+        <div class="mb-btns"><button class="ghost sm" id="nzout" title="Zoom out">&minus;</button><span id="nzlbl" class="zl">100%</span><button class="ghost sm" id="nzin" title="Zoom in">+</button><button class="ghost sm" id="nfit">Fit route</button><button class="ghost sm" id="nall">Whole India</button><button class="sm" id="nfull">Expand</button></div>
+      </div>
+      <div class="mapbody"><div id="nstage" class="mapstage"><svg id="netov" viewBox="0 0 879.08 964.6" preserveAspectRatio="xMidYMid meet"></svg><div id="nettip" class="nettip"></div></div><aside id="netside" class="netside"></aside></div>
+    </div>
     <div id="osm" style="display:none;height:640px;border-radius:6px"></div>
     <div id="mapwrap"><img src="freight/assets/dfc-map.jpg" alt="Dedicated freight corridors of India"><svg id="ov" viewBox="0 0 1708 2175"></svg></div>
     <div id="status" style="margin-top:8px">Loading weather&hellip;</div>
@@ -339,13 +429,14 @@ html.phone .verdict{font-size:13px}
     <div class="card" style="margin-top:12px"><h2>Speed rules <span class="badge">sample values</span></h2><div style="font-size:12.5px;color:var(--tx2)">Thresholds are editable in the table under the map. Defaults are working assumptions, not railway rules.</div></div>
   </section>
 </main>
-<div style="max-width:1500px;margin:auto;padding:0 14px 14px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div>
+<div style="max-width:1592px;margin:auto;padding:0 16px 12px"><div class="card"><h2>Stations and weather rules <span class="badge">editable</span></h2><div class="grid2"><div><table class="ptab" id="st-tab"></table></div><div><table class="ptab" data-g="net"></table><table class="ptab" data-g="env" style="margin-top:8px"></table></div></div></div>
 <div class="card" style="margin-top:12px"><h2>Route profile: gradient and speed limit by section <span class="badge">enter your data</span></h2><div class="row"><label>Corridor <select id="pr-cor"><option value="W">Western</option><option value="E">Eastern</option></select></label><button id="pr-add">Add section</button><span style="font-size:12px">Empty means flat with no section limit. The simulation uses the gradient and limit at the train's position.</span></div><table class="ptab" id="pr-tab"></table></div>
 <div class="card" style="margin-top:12px"><h2>Data in and out (CSV)</h2><div class="row"><button id="csv-dl">Download all data as CSV</button><button id="csv-up">Upload CSV</button><input type="file" id="csv-file" accept=".csv" style="display:none"><span id="savestat" class="badge ok">Entries save automatically in this browser</span> <span style="font-size:12px">One file with parameters, stations and route sections. Edit in a spreadsheet and upload it back.</span></div></div></div>
 </div>
 <div id="panels"></div>
 <div id="modal"><div id="mbox"><div class="gbar"><b id="mtitle"></b><button id="mpng">Save PNG</button><button id="mclose">Close (Esc)</button></div><div class="gvars on" id="mvars"></div><div id="mcv"></div></div></div>
 <footer>Weather: Open-Meteo.com, CC BY 4.0 (current conditions, refreshed every 10 minutes). Map: OpenStreetMap contributors (ODbL) tiles; DFCCIL schematic (geometry is schematic, not surveyed). Station coordinates are approximate <span class="badge">estimate</span>. Train km values are nominal along the schematic path.</footer>
+<script src="freight/assets/india_map.js"></script>
 <script src="freight/js/physics/rake.js"></script>
 <script src="learn/assets/mathlib.js"></script>
 <script src="learn/assets/rail.js"></script>
@@ -465,10 +556,10 @@ function wxLL(q){let b=null,d=1e9;ST.forEach(t=>{const e=(t[3]-q[0])**2+(t[4]-q[
 function pos(s){const {P,L}=sim;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/(L[i]-L[i-1]||1);return[P.pts[i-1][0]+f*(P.pts[i][0]-P.pts[i-1][0]),P.pts[i-1][1]+f*(P.pts[i][1]-P.pts[i-1][1])];}
 
 chart=new Chart($('ch'),{type:'line',data:{labels:[],datasets:[
- {label:'Train speed (km/h)',data:[],borderColor:'#003FA5',pointRadius:0,borderWidth:2},
- {label:'Weather speed limit (km/h)',data:[],borderColor:'#D97706',borderDash:[6,4],pointRadius:0,borderWidth:2},
- {label:'Adhesion factor (%)',data:[],borderColor:'#00875A',pointRadius:0,borderWidth:1.5}]},
- options:{animation:false,parsing:false,scales:{x:{type:'linear',ticks:{maxTicksLimit:10},title:{display:true,text:'Nominal distance (km)'}},y:{min:0,max:110}}}});
+ {label:'Train speed (km/h)',data:[],borderColor:'#2F6DB5',backgroundColor:'rgba(47,109,181,.10)',fill:'origin',pointRadius:0,borderWidth:2.4},
+ {label:'Weather speed limit (km/h)',data:[],borderColor:'#E08A2E',borderDash:[6,4],pointRadius:0,borderWidth:2},
+ {label:'Adhesion factor (%)',data:[],borderColor:'#2E9E74',pointRadius:0,borderWidth:1.8}]},
+ options:{animation:false,parsing:false,interaction:{mode:'nearest',axis:'x',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:7,boxHeight:7,padding:14}},tooltip:{backgroundColor:'rgba(22,33,47,.95)',padding:10,cornerRadius:6}},scales:{x:{type:'linear',grid:{color:'#F3F5F8'},ticks:{maxTicksLimit:10},title:{display:true,text:'Nominal distance (km)'}},y:{min:0,max:110,grid:{color:'#EDF0F4'}}}}});
 $('go').onclick=()=>{if(sim.s>=sim.total)start();sim.paused=!sim.paused;sim.last=performance.now();simUI();};$('rs').onclick=start;$('cor').onchange=start;
 
 // OSM tile map (station coordinates are estimates; tiles (c) OpenStreetMap contributors, ODbL)
@@ -485,7 +576,7 @@ function osmTrain(p){if(!lm||$('osm').style.display==='none')return;const ll=px2
   if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 let mode='s';
 function segOn(id){['vs','vo','vn'].forEach(k=>{const b=$(k);if(b)b.classList.toggle('on',k===id);});}
-function showNet(){segOn('vn');mode='n';$('osm').style.display='none';$('mapwrap').style.display='none';$('netw').style.display='block';netDraw();}
+function showNet(){segOn('vn');mode='n';$('osm').style.display='none';$('mapwrap').style.display='none';$('netw').style.display='block';$('ncs').value=lsel;nmRoute();}
 function osmTrainLL(ll){if(!lm||$('osm').style.display==='none')return;if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 function showMap(o){segOn(o?'vo':'vs');mode=o?'o':'s';$('netw').style.display='none';$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
   if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
@@ -494,9 +585,9 @@ function showMap(o){segOn(o?'vo':'vs');mode=o?'o':'s';$('netw').style.display='n
 const CO=(window.MMDATA&&MMDATA.corridors)||{stations:{},list:[]};
 let lcl=[],lsel='';
 (function(){const o=$('cs'),sc=$('cor');const ids=Object.keys(TRK);
-  o.innerHTML=ids.map(k=>'<option value="'+k+'">'+TRK[k].name+'</option>').join('');lsel=o.value=ids[0]||'';
+  o.innerHTML=ids.map(k=>'<option value="'+k+'">'+TRK[k].name+'</option>').join('');lsel=o.value=ids[0]||'';$('ncs').innerHTML=o.innerHTML;
   ids.forEach(k=>sc.add(new Option(TRK[k].name+' (junction path)',k)));
-  const sync=(v,fromCs)=>{lsel=v;o.value=v;if(fromCs&&sc.value!==v){sc.value=v;start();}corrDraw();netDraw();LASTRES=null;renderCT(null);};
+  const sync=(v,fromCs)=>{lsel=v;o.value=v;$('ncs').value=v;NMAP.sel=null;if(fromCs&&sc.value!==v){sc.value=v;start();}corrDraw();nmRoute();LASTRES=null;renderCT(null);};
   o.onchange=()=>sync(o.value,true);
   sc.addEventListener('change',()=>{if(TRK[sc.value])sync(sc.value,false);});
   $('cl').textContent='';})();
@@ -524,17 +615,90 @@ $('cg').onclick=async()=>{
   finally{$('cg').disabled=false;}};
 $('vn').onclick=showNet;
 let LASTRES=null;setTimeout(()=>renderCT(null),0);
-function netDraw(res){if(res)LASTRES=res;res=LASTRES;const sv=$('netov');let h='';const SC=CO.schem||{};
-  CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{const pts=c.stations.filter(k=>SC[k]).map(k=>SC[k]);
-    const tk=(CO.track||{})[c.id];
-    if(tk&&tk.length>1){h+='<path d="M'+tk.map(p=>p[0]+' '+p[1]).join(' L')+'" fill="none" stroke="'+c.color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';}
-    else if(pts.length>1){let d='M'+pts[0][0]+' '+pts[0][1];for(let q=1;q<pts.length;q++){const a=pts[q-1],b=pts[q],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;d+=' Q'+a[0]+' '+a[1]+' '+mx+' '+my;}d+=' L'+pts[pts.length-1][0]+' '+pts[pts.length-1][1];
-      h+='<path d="'+d+'" fill="none" stroke="'+c.color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';}
-    c.stations.forEach((k,i)=>{const p=SC[k];if(!p)return;const r=res&&res[k];
-    const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';const rad=r&&!r.err?Math.min(7,4+r.n/12):4;
-    h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+rad+'" fill="'+col+'" stroke="'+c.color+'" stroke-width="1.8"><title>'+k+' '+(CO.stations[k]||{}).name+(r&&!r.err?': '+r.n+' trains, avg delay '+r.avg.toFixed(0)+' min':'')+'</title></circle>';
-    h+='<text x="'+(p[0]+6)+'" y="'+(p[1]-5)+'" font-size="7.5" font-weight="700" fill="#111" stroke="#fff" stroke-width="2.2" paint-order="stroke">'+(i+1)+' '+((CO.stations[k]||{}).name||k).slice(0,16)+'</text>';});});
-  sv.innerHTML=h;}
+// ---- Rail network map: coloured states, zoom and pan, hover and click, expandable ----
+const NMAP={W:879.08,H:964.6,PAL:['#F2B8A8','#BBD88C','#F5D878','#9EC4EA','#D4AADB','#8FD2C8','#F1AAC0','#DCC99B'],
+  v:{x:0,y:0,w:879.08,h:964.6},sel:null,opt:{names:true,stn:true,others:false},hov:null,drag:null,ptr:new Map(),raf:0,stIdx:null};
+function nmAsp(){const s=$('nstage');const r=s?s.getBoundingClientRect():null;return r&&r.width>0&&r.height>0?r.width/r.height:NMAP.W/NMAP.H;}
+function nmFit(bx,by,bw,bh,pad){const a=nmAsp();pad=pad||1.1;let w=Math.max(bw*pad,bh*pad*a),h=w/a;NMAP.v={x:bx+bw/2-w/2,y:by+bh/2-h/2,w,h};nmApply();}
+function nmClamp(){const v=NMAP.v,a=nmAsp();v.w=Math.min(Math.max(v.w,NMAP.W/14),Math.max(NMAP.W*1.15,NMAP.H*1.15*a));v.h=v.w/a;
+  v.x=Math.min(Math.max(v.x,-v.w*.15),NMAP.W-v.w*.85);v.y=Math.min(Math.max(v.y,-v.h*.15),NMAP.H-v.h*.85);}
+function nmApply(){nmClamp();const v=NMAP.v;$('netov').setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(n=>n.toFixed(2)).join(' '));
+  if(!NMAP.raf)NMAP.raf=requestAnimationFrame(()=>{NMAP.raf=0;netDraw();nmZoomUI();});}
+function nmZoomUI(){const z=$('nzlbl');if(z)z.textContent=Math.round(NMAP.W/NMAP.v.w*100)+'%';}
+function nmFull(){const a=nmAsp();nmFit(0,0,NMAP.W,NMAP.H,1.02);}
+function nmRoute(){const c=CO.list.find(x=>x.id===lsel);if(!c)return nmFull();const tk=(CO.track||{})[c.id];const P=(tk&&tk.length>1)?tk:c.stations.map(k=>(CO.schem||{})[k]).filter(Boolean);
+  if(!P.length)return nmFull();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});nmFit(x0,y0,Math.max(x1-x0,60),Math.max(y1-y0,60),1.35);}
+function nmZoomAt(f,cx,cy){const v=NMAP.v;const nx=cx-(cx-v.x)*f,ny=cy-(cy-v.y)*f;v.x=nx;v.y=ny;v.w*=f;v.h*=f;nmApply();}
+function nmPt(e){const sv=$('netov'),m=sv.getScreenCTM();if(!m)return[0,0];const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());return[q.x,q.y];}
+function nmStateAt(x,y){if(!NMAP.stIdx)NMAP.stIdx=[...document.querySelectorAll('#netov .nst')].reverse();const sv=$('netov'),p=sv.createSVGPoint();p.x=x;p.y=y;for(const el of NMAP.stIdx){if(el.isPointInFill&&el.isPointInFill(p))return el.dataset.n;}return '';}
+const SNAME={'Orissa':'Odisha','Uttaranchal':'Uttarakhand','Jammu and Kashmir':'Jammu and Kashmir','Andaman and Nicobar':'Andaman and Nicobar'};
+const stName=n=>SNAME[n]||n;
+function nmBase(){const sv=$('netov'),M=window.INDIA_MAP;if(!sv||!M||$('nroute'))return;
+  sv.innerHTML='<rect width="879.08" height="964.6" fill="#EFEBDD"/><g id="nstates">'+M.states.map(s=>'<path class="nst" data-n="'+s.n+'" d="'+s.d+'" fill="'+NMAP.PAL[s.c%8]+'"/>').join('')+'</g><path class="nsea" d="'+M.sea+'" fill="#C9DFF7"/><path class="nsea" d="'+M.nb+'" fill="#E4E7EB"/><g id="nlab" pointer-events="none"></g><g id="nroute"></g>';
+  NMAP.stIdx=null;}
+function netDraw(res){if(res)LASTRES=res;res=LASTRES;const sv=$('netov');if(!sv||!window.INDIA_MAP)return;nmBase();
+  const SC=CO.schem||{},v=NMAP.v,rc=sv.getBoundingClientRect(),ppu=(rc.width||600)/v.w,sc=1/ppu; // sc = size of one screen pixel in map units, so marks and text keep a constant on-screen size
+  // state names: only where the state is large enough on screen
+  let lb='';if(NMAP.opt.names){window.INDIA_MAP.states.forEach(s=>{if(Math.sqrt(s.a)*ppu<38)return;const fs=Math.min(13,Math.max(8.5,Math.sqrt(s.a)*ppu*.12))*sc;
+    lb+='<text x="'+s.cx+'" y="'+s.cy+'" text-anchor="middle" font-size="'+fs.toFixed(2)+'" font-weight="700" fill="#33262A" fill-opacity=".5" letter-spacing=".6">'+stName(s.n).toUpperCase()+'</text>';});}
+  $('nlab').innerHTML=lb;
+  let h='';const lw=3.6*sc,rr=5.4*sc,fz=11.5*sc;
+  if(NMAP.opt.others){CO.list.filter(c=>c.kind==='trunk'&&c.id!==lsel).forEach(c=>{const tk=(CO.track||{})[c.id];if(!(tk&&tk.length>1))return;
+    h+='<path class="noth" data-id="'+c.id+'" d="M'+tk.map(p=>p[0]+' '+p[1]).join(' L')+'" fill="none" stroke="'+c.color+'" stroke-width="'+(2.4*sc).toFixed(2)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><title>'+c.name+' (click to show)</title></path>';});}
+  const placed=[];
+  CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{const pts=c.stations.filter(q=>SC[q]).map(q=>SC[q]);const tk=(CO.track||{})[c.id];let d='';
+    if(tk&&tk.length>1)d='M'+tk.map(p=>p[0]+' '+p[1]).join(' L');else if(pts.length>1)d='M'+pts.map(p=>p[0]+' '+p[1]).join(' L');
+    if(d){h+='<path d="'+d+'" fill="none" stroke="#fff" stroke-width="'+(lw+3*sc).toFixed(2)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".9" pointer-events="none"/><path class="nrl" d="'+d+'" fill="none" stroke="'+c.color+'" stroke-width="'+lw.toFixed(2)+'" stroke-linecap="round" stroke-linejoin="round"><title>'+c.name+'</title></path>';}
+    c.stations.forEach((q,i)=>{const p=SC[q];if(!p)return;const r=res&&res[q];
+      const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';const on=NMAP.sel===q;
+      h+='<g class="nsn'+(on?' on':'')+'" data-k="'+q+'">'+(on?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(rr*2.6).toFixed(2)+'" fill="'+c.color+'" opacity=".22"/>':'')+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(on?rr*1.35:(r&&!r.err?Math.min(rr*1.7,rr+r.n/14*sc):rr)).toFixed(2)+'" fill="'+col+'" stroke="'+(on?'#111':c.color)+'" stroke-width="'+(on?2.2*sc:1.8*sc).toFixed(2)+'"/></g>';
+      if(!NMAP.opt.stn)return;
+      const nm=(((CO.stations[q]||{}).name)||q).replace(/ (Jn|Junction|Central|Cantt|Town)$/,''),txt=(i+1)+' '+nm,w=txt.length*fz*.56,hh=fz*1.1;
+      const C=[[rr+2,0,'start'],[-rr-2,0,'end'],[0,-rr-3,'middle'],[0,rr+hh,'middle'],[rr+2,-hh*.9,'start'],[-rr-2,-hh*.9,'end'],[rr+2,hh*.9,'start'],[-rr-2,hh*.9,'end']];
+      let best=C[0],bo=1e9;for(const cd of C){const x0=p[0]+cd[0]-(cd[2]==='end'?w:cd[2]==='middle'?w/2:0),y0=p[1]+cd[1]-hh*.75;let o=0;placed.forEach(b=>{o+=Math.max(0,Math.min(x0+w,b[0]+b[2])-Math.max(x0,b[0]))*Math.max(0,Math.min(y0+hh,b[1]+b[3])-Math.max(y0,b[1]));});if(o<bo){bo=o;best=cd;if(o===0)break;}}
+      placed.push([p[0]+best[0]-(best[2]==='end'?w:best[2]==='middle'?w/2:0),p[1]+best[1]-hh*.75,w,hh]);
+      h+='<text class="nst-l" x="'+(p[0]+best[0]).toFixed(1)+'" y="'+(p[1]+best[1]+fz*.32).toFixed(1)+'" text-anchor="'+best[2]+'" font-size="'+fz.toFixed(2)+'" font-weight="700" fill="#111" stroke="#fff" stroke-width="'+(2.6*sc).toFixed(2)+'" paint-order="stroke" stroke-linejoin="round" pointer-events="none">'+txt+'</text>';});});
+  $('nroute').innerHTML=h;const t=$('ntrain');if(t){t.setAttribute('r',(6.5*sc).toFixed(2));t.parentNode.appendChild(t);}
+  nmSide();}
+function nmSide(){const el=$('netside');if(!el)return;const c=CO.list.find(x=>x.id===lsel),T=TRK[lsel];if(!c||!T)return;
+  const rows=T.st.map((s,i)=>'<button class="nsi'+(NMAP.sel===s.k?' on':'')+'" data-k="'+s.k+'"><span class="no">'+(i+1)+'</span><span class="nm">'+s.name+'</span><span class="km">'+Math.round(s.km).toLocaleString('en-IN')+' km</span></button>').join('');
+  const q=NMAP.sel&&T.st.find(s=>s.k===NMAP.sel);let info='<p class="nhint">Hover a state or station. Click a station for details, scroll to zoom, drag to pan.</p>';
+  if(q){const i=T.st.indexOf(q),pv=T.st[i-1],nx=T.st[i+1],stt=nmStateAt(q.xy[0],q.xy[1]),r=LASTRES&&LASTRES[q.k];
+    info='<div class="ninfo"><b>'+q.name+'</b> <span class="src">('+q.k+')</span><dl><div><dt>Position on route</dt><dd>stop '+(i+1)+' of '+T.st.length+'</dd></div><div><dt>From start</dt><dd>'+Math.round(q.km).toLocaleString('en-IN')+' km</dd></div><div><dt>To end</dt><dd>'+Math.round(T.km-q.km).toLocaleString('en-IN')+' km</dd></div>'+(stt?'<div><dt>State</dt><dd>'+stName(stt)+'</dd></div>':'')+(pv?'<div><dt>Previous stop</dt><dd>'+pv.name+', '+Math.round(q.km-pv.km)+' km</dd></div>':'')+(nx?'<div><dt>Next stop</dt><dd>'+nx.name+', '+Math.round(nx.km-q.km)+' km</dd></div>':'')+(r&&!r.err?'<div><dt>Live traffic</dt><dd>'+r.n+' trains, avg delay '+r.avg.toFixed(0)+' min</dd></div>':'')+'</dl></div>';}
+  el.innerHTML='<div class="nhead"><b>'+T.name+'</b><span class="src">'+Math.round(T.km).toLocaleString('en-IN')+' km, '+T.st.length+' stops</span></div>'+info+'<div class="nlist">'+rows+'</div>';}
+function nmSelect(k,zoom){NMAP.sel=k;if(zoom){const T=TRK[lsel],s=T&&T.st.find(x=>x.k===k);if(s){const w=Math.min(NMAP.v.w,NMAP.W/2.4),a=nmAsp();NMAP.v={x:s.xy[0]-w/2,y:s.xy[1]-w/a/2,w,h:w/a};}}nmApply();}
+function nmTip(e,html){const t=$('nettip'),s=$('nstage');if(!t||!s)return;if(!html){t.style.display='none';return;}const r=s.getBoundingClientRect();t.innerHTML=html;t.style.display='block';
+  let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+t.offsetWidth>r.width-4)x=e.clientX-r.left-t.offsetWidth-14;if(y+t.offsetHeight>r.height-4)y=e.clientY-r.top-t.offsetHeight-14;t.style.left=Math.max(4,x)+'px';t.style.top=Math.max(4,y)+'px';}
+function nmFullToggle(on){const w=$('netw');on=on===undefined?!w.classList.contains('full'):on;w.classList.toggle('full',on);document.body.classList.toggle('nofl',on);$('nfull').textContent=on?'Close':'Expand';
+  requestAnimationFrame(()=>{nmRoute();});}
+(function(){const sv=$('netov');if(!sv)return;
+  sv.addEventListener('wheel',e=>{e.preventDefault();const p=nmPt(e);nmZoomAt(e.deltaY<0?.8:1.25,p[0],p[1]);},{passive:false});
+  sv.addEventListener('pointerdown',e=>{NMAP.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});NMAP.drag={x:e.clientX,y:e.clientY,moved:false,v:{...NMAP.v},d0:0};if(NMAP.ptr.size===2){const a=[...NMAP.ptr.values()];NMAP.drag.d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);NMAP.drag.moved=true;}});
+  sv.addEventListener('pointermove',e=>{
+    if(NMAP.ptr.has(e.pointerId))NMAP.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});const d=NMAP.drag;
+    if(d&&NMAP.ptr.size===2&&d.d0){const a=[...NMAP.ptr.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(dist>0){const f=d.d0/dist;d.d0=dist;const m=nmPt({clientX:(a[0].x+a[1].x)/2,clientY:(a[0].y+a[1].y)/2});nmZoomAt(f,m[0],m[1]);}return;}
+    if(d&&NMAP.ptr.size===1&&(e.buttons||e.pointerType==='touch')){const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)>4){d.moved=true;sv.setPointerCapture&&sv.setPointerCapture(e.pointerId);$('nstage').classList.add('grab');nmTip(e,'');}
+      if(d.moved){const m=sv.getScreenCTM();NMAP.v.x=d.v.x-dx/m.a;NMAP.v.y=d.v.y-dy/m.d;nmApply();return;}}
+    // hover
+    const g=e.target.closest&&e.target.closest('.nsn'),st=e.target.closest&&e.target.closest('.nst'),ro=e.target.closest&&e.target.closest('.noth');
+    if(g){const T=TRK[lsel],s=T&&T.st.find(x=>x.k===g.dataset.k);if(s){const i=T.st.indexOf(s);nmTip(e,'<b>'+s.name+'</b><br>Stop '+(i+1)+' of '+T.st.length+', '+Math.round(s.km).toLocaleString('en-IN')+' km from start');return;}}
+    if(ro){nmTip(e,'<b>'+((CO.list.find(c=>c.id===ro.dataset.id)||{}).name||'')+'</b><br>Click to show this route');return;}
+    if(st){nmTip(e,'<b>'+stName(st.dataset.n)+'</b>');return;}nmTip(e,'');});
+  const up=e=>{NMAP.ptr.delete(e.pointerId);if(NMAP.ptr.size<2&&NMAP.drag)NMAP.drag.d0=0;if(!NMAP.ptr.size){const m=NMAP.drag&&NMAP.drag.moved;NMAP.drag=null;$('nstage').classList.remove('grab');NMAP._moved=m;setTimeout(()=>NMAP._moved=false,0);}};
+  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);sv.addEventListener('pointerleave',e=>nmTip(e,''));
+  sv.addEventListener('click',e=>{if(NMAP._moved)return;const g=e.target.closest('.nsn'),ro=e.target.closest('.noth');
+    if(g){nmSelect(NMAP.sel===g.dataset.k?null:g.dataset.k);return;}
+    if(ro){const s=$('cs');s.value=ro.dataset.id;s.onchange();return;}
+    if(!e.target.closest('.nst')&&NMAP.sel){nmSelect(null);}});
+  sv.addEventListener('dblclick',e=>{const g=e.target.closest('.nsn');if(g){nmSelect(g.dataset.k,true);return;}const p=nmPt(e);nmZoomAt(.5,p[0],p[1]);});
+  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.nsi');if(b){nmSelect(NMAP.sel===b.dataset.k?null:b.dataset.k,NMAP.sel!==b.dataset.k);return;}
+    if(t.id==='nzin')nmZoomAt(.7,NMAP.v.x+NMAP.v.w/2,NMAP.v.y+NMAP.v.h/2);if(t.id==='nzout')nmZoomAt(1.43,NMAP.v.x+NMAP.v.w/2,NMAP.v.y+NMAP.v.h/2);
+    if(t.id==='nfit')nmRoute();if(t.id==='nall')nmFull();if(t.id==='nfull')nmFullToggle();
+    if(t.dataset&&t.dataset.nopt){NMAP.opt[t.dataset.nopt]=t.checked;netDraw();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('netw').classList.contains('full'))nmFullToggle(false);});
+  $('ncs').onchange=()=>{const s=$('cs');s.value=$('ncs').value;s.onchange();};
+  if(window.ResizeObserver)new ResizeObserver(()=>{if($('netw').style.display!=='none'){const c={x:NMAP.v.x+NMAP.v.w/2,y:NMAP.v.y+NMAP.v.h/2},w=NMAP.v.w;NMAP.v.w=w;NMAP.v.h=w/nmAsp();NMAP.v.x=c.x-w/2;NMAP.v.y=c.y-NMAP.v.h/2;nmApply();}}).observe($('nstage'));
+})();
 function renderCT(res){const cs=CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel);let rows='';
   cs.forEach(c=>{rows+='<table class="t"><tr><th>#</th><th>'+c.name+'</th><th>Trains (6 h)</th><th>Avg delay (min)</th><th>Max delay (min)</th><th>Detention (min, your input)</th></tr>'+c.stations.map((k,i)=>{const r=res&&res[k];const p=CO.stations[k];
     return '<tr><td>'+(i+1)+'</td><td>'+k+' '+(p?p.name:'')+'</td>'+(r&&!r.err?'<td>'+r.n+'</td><td>'+r.avg.toFixed(0)+'</td><td>'+r.max+'</td>':'<td colspan="3">'+(r&&r.msg==='503'?'live feed not configured':r?'no data':'not checked')+'</td>')+'<td><input type="number" min="0" step="5" value="0" data-det="1" style="width:70px"></td></tr>';}).join('')+'<tr><td></td><td colspan="4"><b>Total detention</b></td><td><b id="dtot">0</b> min</td></tr></table>';});
@@ -598,23 +762,24 @@ let lwT;function loadWeatherSoon(){clearTimeout(lwT);lwT=setTimeout(loadWeather,
 // All calculations from the register
 function calc(live){const p=P0(live),r=RAKE.rake(p),e=FL.energy(p,r),payT=p.wagons*p.payloadT,o=FL.ops(p,payT),b=FL.brake(p,r.massT),cp=FL.coupler(p,Math.max(0,r.acc)),
   h=FL.hertz(p,r.axleLoadT),ar=FL.archard(p,h.Q),tk=FL.track(p,r.axleLoadT),ec=FL.econ(p,e,o,r);return{p,r,e,o,b,cp,h,ar,tk,ec,payT};}
-const f=(x,n)=>isFinite(x)?x.toFixed(n):'no stop (deceleration not positive)';
+const f=(x,n)=>isFinite(x)?(+x).toLocaleString('en-IN',{minimumFractionDigits:n||0,maximumFractionDigits:n||0}):'no stop (deceleration not positive)';
+const kt=a=>'<div class="kt">'+a.map(([l,v,u,t])=>`<div class="${t||''}"><small>${l}</small><b>${v}</b>${u?' <span>'+u+'</span>':''}</div>`).join('')+'</div>';
 const PANELS=[
  {id:'rake',title:'Rake',move:'rkcard'},
- {id:'energy',title:'Traction and energy',g:['energy'],extra:'<div class="row" style="margin-top:10px"><button id="tr-run">Run trip on selected corridor</button><label><input type="checkbox" id="tr-stops" checked> stop at stations</label></div><div class="out" id="tr-out"></div><canvas id="tr-ch"></canvas>',out:c=>`Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limit: ${c.r.limit}); power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>Energy at steady speed: <b>${f(c.e.kWhPerKm,1)} kWh/km</b>, trip <b>${f(c.e.tripKWh,0)} kWh</b>, <b>${f(c.e.kWhPer1000Gtkm,2)} kWh per 1000 gross tkm</b><br>Net tonne-km per trip <b>${f(c.e.netTkm,0)}</b>. Steady speed, no regeneration, no stops, so this is a lower bound.`},
- {id:'ops',title:'Time and operations',g:['ops'],extra:'<div class="out" id="tt-out">Run the trip on the Traction and energy tab to get a timetable.</div>',out:c=>`Running time <b>${f(c.o.runH,1)} h</b>, cycle <b>${f(c.o.cycleH,1)} h</b><br>Trains per direction per day <b>${c.o.trainsPerDirPerDay}</b>, rakes needed <b>${c.o.fleet}</b><br>Net tonnes moved per day per direction <b>${f(c.o.tonnesPerDayPerDir,0)}</b>`},
- {id:'brake',title:'Braking and train dynamics',g:['brake','slack'],extra:'<div class="row" style="margin-top:10px"><button id="sl-trac">Simulate traction slack action</button><button id="sl-brk">Simulate brake application</button></div><div class="out" id="sl-out"></div><canvas id="sl-ch"></canvas>',out:c=>`Stopping distance from ${c.p.speedKmh} km/h: <b>${f(c.b.stopM,0)} m</b> (delay ${f(c.b.delayM,0)} m + braking ${f(c.b.brakeM,0)} m), time <b>${f(c.b.stopS,0)} s</b><br>Total brake force <b>${f(c.b.brakeForceKN,0)} kN</b>, effective deceleration ${f(c.b.aEff,3)} m/s²<br>Coupler force at first wagon <b>${f(c.cp.forceKN,0)} kN</b> of ${f(c.cp.limitKN,0)} kN limit = <b>${f(c.cp.ratio*100,0)} %</b>${c.cp.ratio>1?' <span class="badge bad">over limit</span>':''}<br>Lumped-mass model only: no slack action or in-train longitudinal wave.`},
- {id:'contact',title:'Contact and wear',g:['contact'],extra:'<div class="out" id="po-out"></div><canvas id="po-ch"></canvas>',out:c=>`Wheel load <b>${f(c.h.Q/1000,1)} kN</b> (axle ${f(c.r.axleLoadT,1)} t x dynamic factor)<br>Hertz contact radius <b>${f(c.h.a*1000,2)} mm</b>, peak pressure <b>${f(c.h.pmaxMPa,0)} MPa</b> (sphere approximation, not the real elliptical patch)<br>Archard wear volume <b>${f(c.ar.volMm3PerKm,3)} mm³ per km</b> per wheel`},
- {id:'track',title:'Track damage',g:['track'],out:c=>`Axle load <b>${f(c.r.axleLoadT,1)} t</b> vs reference ${c.p.refAxleT} t: relative damage per axle <b>${f(c.tk.relPerAxle,2)}</b><br>Whole-train damage index <b>${f(c.tk.trainIndex,1)}</b> (axle-equivalents of the reference load). Power-law rule of thumb, not a track-specific model.`},
- {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>, break-even tariff <b>${f(c.ec.costPerNetTkm,3)}</b> per net tkm<br>Per year (${c.p.tripsPerYear} trips): margin <b>${f(c.ec.margin*c.p.tripsPerYear,0)}</b>; simple payback on ${f(c.p.capex,0)} purchase: <b>${c.ec.margin>0?f(c.p.capex/(c.ec.margin*c.p.tripsPerYear),1)+' years':'never at these inputs'}</b>; net present value over ${c.p.lifeYears} years at ${f(c.p.discount*100,0)} %: <b>${f(npv(c),0)}</b>. Currency is whatever you enter.`},
- {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return `At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
+ {id:'energy',title:'Traction and energy',g:['energy'],extra:'<div class="row" style="margin-top:10px"><button id="tr-run">Run trip on selected corridor</button><label><input type="checkbox" id="tr-stops" checked> stop at stations</label></div><div class="out" id="tr-out"></div><canvas id="tr-ch"></canvas>',out:c=>kt([['Tractive effort',f(c.r.TE_av/1000,1),'kN'],['Power at wheel',f(c.r.powerMW,2),'MW'],['Energy at steady speed',f(c.e.kWhPerKm,1),'kWh/km'],['Trip energy',f(c.e.tripKWh,0),'kWh']])+`Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limit: ${c.r.limit}); power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>Energy at steady speed: <b>${f(c.e.kWhPerKm,1)} kWh/km</b>, trip <b>${f(c.e.tripKWh,0)} kWh</b>, <b>${f(c.e.kWhPer1000Gtkm,2)} kWh per 1000 gross tkm</b><br>Net tonne-km per trip <b>${f(c.e.netTkm,0)}</b>. Steady speed, no regeneration, no stops, so this is a lower bound.`},
+ {id:'ops',title:'Time and operations',g:['ops'],extra:'<div class="out" id="tt-out">Run the trip on the Traction and energy tab to get a timetable.</div>',out:c=>kt([['Running time',f(c.o.runH,1),'h'],['Cycle time',f(c.o.cycleH,1),'h'],['Trains per direction per day',c.o.trainsPerDirPerDay],['Rakes needed',c.o.fleet]])+`Running time <b>${f(c.o.runH,1)} h</b>, cycle <b>${f(c.o.cycleH,1)} h</b><br>Trains per direction per day <b>${c.o.trainsPerDirPerDay}</b>, rakes needed <b>${c.o.fleet}</b><br>Net tonnes moved per day per direction <b>${f(c.o.tonnesPerDayPerDir,0)}</b>`},
+ {id:'brake',title:'Braking and train dynamics',g:['brake','slack'],extra:'<div class="row" style="margin-top:10px"><button id="sl-trac">Simulate traction slack action</button><button id="sl-brk">Simulate brake application</button></div><div class="out" id="sl-out"></div><canvas id="sl-ch"></canvas>',out:c=>kt([['Stopping distance',f(c.b.stopM,0),'m'],['Stopping time',f(c.b.stopS,0),'s'],['Total brake force',f(c.b.brakeForceKN,0),'kN'],['Coupler force vs limit',f(c.cp.ratio*100,0),'%',c.cp.ratio>1?'bad':'ok']])+`Stopping distance from ${c.p.speedKmh} km/h: <b>${f(c.b.stopM,0)} m</b> (delay ${f(c.b.delayM,0)} m + braking ${f(c.b.brakeM,0)} m), time <b>${f(c.b.stopS,0)} s</b><br>Total brake force <b>${f(c.b.brakeForceKN,0)} kN</b>, effective deceleration ${f(c.b.aEff,3)} m/s²<br>Coupler force at first wagon <b>${f(c.cp.forceKN,0)} kN</b> of ${f(c.cp.limitKN,0)} kN limit = <b>${f(c.cp.ratio*100,0)} %</b>${c.cp.ratio>1?' <span class="badge bad">over limit</span>':''}<br>Lumped-mass model only: no slack action or in-train longitudinal wave.`},
+ {id:'contact',title:'Contact and wear',g:['contact'],extra:'<div class="out" id="po-out"></div><canvas id="po-ch"></canvas>',out:c=>kt([['Wheel load',f(c.h.Q/1000,1),'kN'],['Peak pressure',f(c.h.pmaxMPa,0),'MPa'],['Contact radius',f(c.h.a*1000,2),'mm'],['Wear per wheel',f(c.ar.volMm3PerKm,3),'mm³/km']])+`Wheel load <b>${f(c.h.Q/1000,1)} kN</b> (axle ${f(c.r.axleLoadT,1)} t x dynamic factor)<br>Hertz contact radius <b>${f(c.h.a*1000,2)} mm</b>, peak pressure <b>${f(c.h.pmaxMPa,0)} MPa</b> (sphere approximation, not the real elliptical patch)<br>Archard wear volume <b>${f(c.ar.volMm3PerKm,3)} mm³ per km</b> per wheel`},
+ {id:'track',title:'Track damage',g:['track'],out:c=>kt([['Axle load',f(c.r.axleLoadT,1),'t'],['Damage per axle (relative)',f(c.tk.relPerAxle,2)],['Whole-train damage index',f(c.tk.trainIndex,1)]])+`Axle load <b>${f(c.r.axleLoadT,1)} t</b> vs reference ${c.p.refAxleT} t: relative damage per axle <b>${f(c.tk.relPerAxle,2)}</b><br>Whole-train damage index <b>${f(c.tk.trainIndex,1)}</b> (axle-equivalents of the reference load). Power-law rule of thumb, not a track-specific model.`},
+ {id:'econ',title:'Economics',g:['econ'],out:c=>kt([['Margin per trip',f(c.ec.margin,0),'',c.ec.margin>0?'ok':'bad'],['Cost per net tkm',f(c.ec.costPerNetTkm,3)],['Simple payback',c.ec.margin>0?f(c.p.capex/(c.ec.margin*c.p.tripsPerYear),1):'never',c.ec.margin>0?'years':''],['Net present value',f(npv(c),0)]])+`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>, break-even tariff <b>${f(c.ec.costPerNetTkm,3)}</b> per net tkm<br>Per year (${c.p.tripsPerYear} trips): margin <b>${f(c.ec.margin*c.p.tripsPerYear,0)}</b>; simple payback on ${f(c.p.capex,0)} purchase: <b>${c.ec.margin>0?f(c.p.capex/(c.ec.margin*c.p.tripsPerYear),1)+' years':'never at these inputs'}</b>; net present value over ${c.p.lifeYears} years at ${f(c.p.discount*100,0)} %: <b>${f(npv(c),0)}</b>. Currency is whatever you enter.`},
+ {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return kt([['Unbalanced lateral acceleration',f(q.aLat,2),'m/s²'],['Cant deficiency',f(q.deficiencyMm,0),'mm'],['Hunting frequency',f(q.huntHz,2),'Hz'],['Nadal limit Y/Q',f(q.nadal,2)]])+`At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
  {id:'mc',title:'Uncertainty (Monte Carlo)',extra:'<p style="font-size:12px;margin:0 0 8px">You choose how uncertain each input is. This does not measure real variability; it shows how much your own stated uncertainty moves the results. Inputs marked verified are included only if you tick them.</p><div class="row"><label>Runs <input id="mc-n" type="number" value="2000" style="width:80px"></label><label>Uncertainty +/- <input id="mc-rel" type="number" value="10" style="width:60px"> %</label><label>Shape <select id="mc-dist"><option value="uniform">uniform</option><option value="normal">bell-shaped</option></select></label><label>Seed <input id="mc-seed" type="number" value="1" style="width:60px"></label><label>Show <select id="mc-out"><option value="margin">margin per trip</option><option value="costPerNetTkm">cost per net tkm</option><option value="kWhKm">energy kWh/km</option><option value="stopM">stopping distance</option><option value="acc">acceleration</option><option value="fleet">rakes needed</option></select></label><button id="mc-run">Run</button><button id="mc-sobol">Sobol indices</button></div><div id="mc-keys" style="font-size:12px;margin:6px 0"></div><div class="out" id="mc-res"></div><canvas id="mc-ch"></canvas><h2 style="margin-top:14px">Sensitivity (one input at a time, +/- the same %)</h2><canvas id="mc-tch"></canvas><div class="out" id="mc-tor"></div>'},
  {id:'mm',title:'Cost and time compare',badge:'Figures are sourced where marked',note:'Choose the cargo and the route and the comparison updates as you type. Open the assumptions below to see where each number comes from; anything tagged placeholder or estimate is the weakest and worth replacing with your own data.',g:['general','rail','vb','road','air','emis'],collapse:true,
   pre:'<div id="mm-sel"><section class="fs"><h3>Cargo</h3><label>Cargo type<select id="mm-kind"></select></label><div class="two"><label>Standard weight<select id="mm-tp"></select></label><label>Quantity (tonnes)<input type="number" min="1" step="any" data-k="mmTonnes" data-f="value" id="mm-t"></label></div><label class="hidephone"><span>Value per tonne <span class="opt">(optional, in rupees)</span></span><input type="number" min="0" step="any" data-k="mmValuePerT" data-f="value" id="mm-v"></label></section><section class="fs"><div class="fh"><h3>Route</h3><button id="mm-swap" class="ghost" title="Swap origin and destination">Swap</button></div><label>From<span class="find"><input type="search" id="mm-fq" placeholder="Search city, airport or code" autocomplete="off"><select id="mm-from"></select></span></label><label>To<span class="find"><input type="search" id="mm-tq" placeholder="Search city, airport or code" autocomplete="off"><select id="mm-to"></select></span></label></section><section class="fs hidephone"><h3>Rail price</h3><label>Based on<select id="mm-basis" data-k="railBasis" data-f="value"><option value="0">Indian Railways tariff (what you pay)</option><option value="1">Railway operating cost model</option></select></label></section></div><section class="fs prio"><h3>What matters most</h3><div class="sl"><span>Low cost</span><input type="range" id="mm-w0" min="0" max="10" step="1"></div><div class="sl"><span>Speed</span><input type="range" id="mm-w1" min="0" max="10" step="1"></div><div class="sl"><span>Low CO₂</span><input type="range" id="mm-w2" min="0" max="10" step="1"></div><p class="hint">Changes the recommendation, not the numbers.</p></section><section class="fs ex"><h3>Examples</h3><div class="chips" id="mm-chips"></div></section><details class="vc"><summary>Vehicle choices</summary><div class="qgrid"><label>Rail wagon or trainset<select id="mm-wagon"></select></label><label>Truck<select id="mm-truck"></select></label><label>Aircraft<select id="mm-air"></select></label></div><div id="mm-wagonv" style="font-size:12px;margin-top:8px;color:var(--ink2)"></div><p class="hint" style="font-size:12px;color:var(--mute);margin:8px 0 0">Picked automatically from the cargo type.</p></details>',
   out:c=>mmRender(c)},
  {id:'apt',title:'Airport data (India)',extra:'<p style="font-size:12px">Scheduled-service airports with an IATA code, from OurAirports (public domain, community maintained). Cargo tonnage is shown only where a published figure was found; blank means not found, not zero.</p><div class="row"><input id="ap-q" placeholder="Search city, name or code" style="width:260px"><button id="ap-csv">Download CSV</button><span id="ap-n"></span></div><div style="max-height:520px;overflow:auto"><table class="ptab" id="ap-tab"></table></div>'},
  {id:'opt',title:'Optimiser',g:['opt'],extra:'<div class="row" style="margin-top:10px"><label>Axle load t <input id="op-a0" type="number" value="16" style="width:60px">-<input id="op-a1" type="number" value="25" style="width:60px"></label><label>Speed km/h <input id="op-v0" type="number" value="30" style="width:60px">-<input id="op-v1" type="number" value="100" style="width:60px"></label><label>Wagons <input id="op-w0" type="number" value="20" style="width:60px">-<input id="op-w1" type="number" value="100" style="width:60px"></label><label>Locos <input id="op-l0" type="number" value="1" style="width:50px">-<input id="op-l1" type="number" value="4" style="width:50px"></label><label>Samples <input id="op-n" type="number" value="4000" style="width:70px"></label><button id="op-run">Optimise cost per net tkm</button></div><div class="out" id="op-out"></div><canvas id="op-ch"></canvas>'},
- {id:'life',title:'Wheel and rail life',g:['life'],out:c=>{const w=OPT.wheelLife(c.p,c.ar.volMm3PerKm);const yrs=w.lifeKm/(c.p.tripKm*c.p.tripsPerYear);return `Wear per wheel <b>${f(c.ar.volMm3PerKm,1)} mm³/km</b>, reprofile every <b>${f(w.reprofileKm,0)} km</b> (${f(w.reprofileKm/(c.p.tripKm*c.p.tripsPerYear)*12,1)} months)<br>Weibull scrap life: B10 <b>${f(w.B10Km,0)} km</b>, mean <b>${f(w.meanKm,0)} km</b>; expected life with the reprofile cap <b>${f(w.lifeKm,0)} km</b> (~${f(yrs,1)} years)<br>Wheel cost per km <b>${f(w.costPerKm,3)}</b>`;},extra:'<canvas id="lf-ch"></canvas><div class="out" id="lf-cal"></div>'},
+ {id:'life',title:'Wheel and rail life',g:['life'],out:c=>{const w=OPT.wheelLife(c.p,c.ar.volMm3PerKm);const yrs=w.lifeKm/(c.p.tripKm*c.p.tripsPerYear);return kt([['Wear per wheel',f(c.ar.volMm3PerKm,1),'mm³/km'],['Reprofile every',f(w.reprofileKm,0),'km'],['Expected wheel life',f(w.lifeKm,0),'km'],['Wheel cost per km',f(w.costPerKm,3)]])+`Wear per wheel <b>${f(c.ar.volMm3PerKm,1)} mm³/km</b>, reprofile every <b>${f(w.reprofileKm,0)} km</b> (${f(w.reprofileKm/(c.p.tripKm*c.p.tripsPerYear)*12,1)} months)<br>Weibull scrap life: B10 <b>${f(w.B10Km,0)} km</b>, mean <b>${f(w.meanKm,0)} km</b>; expected life with the reprofile cap <b>${f(w.lifeKm,0)} km</b> (~${f(yrs,1)} years)<br>Wheel cost per km <b>${f(w.costPerKm,3)}</b>`;},extra:'<canvas id="lf-ch"></canvas><div class="out" id="lf-cal"></div>'},
  {id:'cal',title:'Calibration',extra:'<p style="font-size:12px;margin:0 0 8px">Paste measured data (one row per line, comma separated, no header), fit, then optionally apply the fitted value to the inputs (marked estimate with a note).</p><div class="grid2"><div><b>Brake test</b> (speed km/h, stopping distance m)<br><textarea id="ca-b" rows="6" style="width:100%"></textarea><button id="ca-bf">Fit delay and deceleration</button><div class="out" id="ca-bo"></div></div><div><b>Running resistance</b> (speed km/h, N per tonne)<br><textarea id="ca-d" rows="6" style="width:100%"></textarea><button id="ca-df">Fit Davis A, B, C</button><div class="out" id="ca-do"></div></div><div><b>Wear</b> (distance km, wear volume mm³ per wheel)<br><textarea id="ca-w" rows="6" style="width:100%"></textarea><button id="ca-wf">Fit Archard coefficient</button><div class="out" id="ca-wo"></div></div></div>'},
  {id:'cap',title:'Network capacity',g:['cap'],extra:'<div class="row" style="margin-top:10px"><button id="cp-run">Simulate trains on the corridor</button></div><div class="out" id="cp-out"></div><canvas id="cp-ch"></canvas>'},
  {id:'alt',title:'Alternative traction',g:['alt'],out:c=>{const A=altCalc(c);return `<table class="ptab"><tr><th>Mode</th><th>Energy at source per trip</th><th>Added mass t (sized for ${c.p.altRangeKm} km)</th><th>Payload lost if axle load fixed</th><th>Energy cost per trip</th></tr>`+A.map(r=>`<tr><td>${r.name}</td><td>${r.src}</td><td>${f(r.massT,1)}</td><td>${f(r.penPct,1)} %</td><td>${f(r.cost,0)}</td></tr>`).join('')+`</table>Hydrogen 33.3 kWh/kg and diesel 9.8 kWh/L (lower heating values, rounded). Storage is sized to cover only the range between refuelling or charging; the whole trip energy is still paid for. No regeneration.`;}},
@@ -634,7 +799,7 @@ function renderRep(){const c=calc(),k=key(c);const rows=RKD.map(r=>{const e=REG[
 <p>Weather: Open-Meteo.com (CC BY 4.0). Map tiles: OpenStreetMap contributors (ODbL).</p>`;}
 function rakeCalc(){const c=calc(true);
  RKD.forEach(r=>{const w=$('rw-'+r[0]);if(w)w.className='srcnote',w.textContent=rkCheck(r[0])?'needs source URL and date':'';});
- $('rk-out').innerHTML=`Train mass <b>${f(c.r.massT,0)} t</b>, length <b>${f(c.r.lengthM,0)} m</b>, axle load <b>${f(c.r.axleLoadT,1)} t</b><br>
+ $('rk-out').innerHTML=kt([['Train mass',f(c.r.massT,0),'t'],['Length',f(c.r.lengthM,0),'m'],['Axle load',f(c.r.axleLoadT,1),'t'],['Acceleration',f(c.r.acc,3),'m/s²',c.r.acc<0?'bad':'']])+`Train mass <b>${f(c.r.massT,0)} t</b>, length <b>${f(c.r.lengthM,0)} m</b>, axle load <b>${f(c.r.axleLoadT,1)} t</b><br>
   Resistance: Davis <b>${f(c.r.R_davis/1000,1)} kN</b> + grade <b>${f(c.r.R_grade/1000,1)} kN</b> = <b>${f(c.r.R_total/1000,1)} kN</b><br>
   Tractive effort available <b>${f(c.r.TE_av/1000,1)} kN</b> (limited by ${c.r.limit}), power at wheel <b>${f(c.r.powerMW,2)} MW</b><br>
   Acceleration <b>${f(c.r.acc,3)} m/s²</b>${c.r.acc<0?' <span class="badge bad">cannot hold this speed</span>':''}; steepest gradient holdable <b>${f(c.r.gMaxPct,2)} %</b><br>
@@ -649,7 +814,7 @@ function rakeCalc(){const c=calc(true);
  PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
   if(P.move){d.innerHTML='<div id="mv"></div>';}
   else if(P.g&&P.collapse)d.innerHTML=`<div class="card"><div class="ch"><h2>${P.title}</h2><span class="tagnote">${P.badge||''}</span></div><p class="lede">${P.note||''}</p><div class="mmgrid"><aside class="mmform">${P.pre||''}</aside><div class="mmres"><div class="out" id="mm-dist"></div><div class="out" id="o-${P.id}"></div>${P.extra||''}</div></div><details class="assump"><summary>Assumptions behind these numbers (open to read sources and edit)</summary>${P.g.map(g=>`<h3>${({general:'Cargo, distances and general',rail:'Rail wagons',vb:'Vande Bharat cargo trainset (prototype)',road:'Road',air:'Air',emis:'Emissions and carbon cost'})[g]||g}</h3><table class="ptab" data-g="${g}"></table>`).join('')}</details></div>`;
-  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">${P.badge||'sample values'}</span></h2>${P.pre||''}<p style="font-size:12px;margin:0 0 8px">${P.note||'Type your own values in the Value column.'}</p>${P.collapse?`<div class="out" id="o-${P.id}"></div>${P.extra||''}<details class="assump" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Assumptions behind these numbers (click to open and edit)</summary>${P.g.map(g=>`<h3 style="font-size:13px;margin:12px 0 4px">${({general:'Cargo, distances and general',rail:'Rail wagons',vb:'Vande Bharat cargo trainset (prototype)',road:'Road',air:'Air',emis:'Emissions and carbon cost'})[g]||g}</h3><table class="ptab" data-g="${g}"></table>`).join('')}</details>`:`${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}`}</div>`;
+  else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">${P.badge||'sample values'}</span></h2>${P.pre||''}<p style="font-size:12px;margin:0 0 8px">${P.note||'Type your own values in the Value column.'}</p>${P.collapse?`<div class="out" id="o-${P.id}"></div>${P.extra||''}<details class="assump" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Assumptions behind these numbers (click to open and edit)</summary>${P.g.map(g=>`<h3 style="font-size:13px;margin:12px 0 4px">${({general:'Cargo, distances and general',rail:'Rail wagons',vb:'Vande Bharat cargo trainset (prototype)',road:'Road',air:'Air',emis:'Emissions and carbon cost'})[g]||g}</h3><table class="ptab" data-g="${g}"></table>`).join('')}</details>`:`<div class="pgrid"><div class="pin">${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}</div><div class="pres"><div class="out" id="o-${P.id}"></div>${P.extra||''}</div></div>`}</div>`;
   else if(P.extra&&!P.g)d.innerHTML=`<div class="card"><h2>${P.title}</h2>${P.extra}</div>`;
   else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button><button id="sc-json">Download scenario JSON</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
   else d.innerHTML=`<div class="card"><h2>Report</h2><div class="row"><button id="rp-view">Build report</button><button id="rp-dl">Download HTML</button><button id="rp-print">Print or save PDF</button></div><div id="rp-out" class="out"></div></div>`;
@@ -719,16 +884,16 @@ function runTrip(){const cor=$('cor').value,km=corKm(cor),p=P0(),stns=stationKm(
  const r=DYN.trip(p,route,{dt:1,log:true,powerMW:p.powerMW||0});if(r.log.length>3000){const k=Math.ceil(r.log.length/3000);r.log=r.log.filter((_,i)=>i%k===0);}LASTTRIP={r,stns,use,cor,km};
  const h=x=>{const m=Math.round(x/60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
  $('tr-out').innerHTML=(r.stalled?'<span class="badge bad">train cannot climb the grade with this tractive effort</span><br>':'')+`${corName(cor)}, ${km} km: total time <b>${f(r.timeS/3600,1)} h</b> (running ${f(r.runS/3600,1)} h), average <b>${f(km/(r.runS/3600),1)} km/h</b><br>Traction energy <b>${f(r.kWhGross,0)} kWh</b>, regenerated <b>${f(r.kWhRegen,0)} kWh</b>, net <b>${f(r.kWhNet,0)} kWh</b> = <b>${f(r.kWhNet/km,1)} kWh/km</b>`;
- mkChart('tr-ch',[{label:'Speed (km/h)',data:r.log.map(x=>({x:x[0],y:x[1]})),borderColor:'#003FA5',borderWidth:1.5}],'Distance (km)','km/h');
+ mkChart('tr-ch',[{label:'Speed (km/h)',data:r.log.map(x=>({x:x[0],y:x[1]})),borderColor:'#2F6DB5',borderWidth:1.5}],'Distance (km)','km/h');
  let t=0;const rows=[];const pts=[{name:'Start',km:0},...(use?inner:[]),{name:'End',km}];
  r.legs.forEach((l,i)=>{t+=l.timeS;rows.push(`<tr><td>${pts[i+1].name}</td><td>${f(l.toKm,0)}</td><td>${h(t)}</td><td>${f(l.kWh,0)}</td></tr>`);t+=(use&&i<r.legs.length-1?p.stopDwellMin*60:0);});
  renderGraphs('energy');$('tt-out').innerHTML='<table class="ptab"><tr><th>Arrive at</th><th>km</th><th>Time from departure (hh:mm)</th><th>Leg kWh</th></tr><tr><td>Start</td><td>0</td><td>00:00</td><td></td></tr>'+rows.join('')+'</table><p style="font-size:12px">Stations are those within 40 px of the traced schematic path. Positions along the line are approximate.</p>';}
 function runSlack(mode){const p=P0(),r=DYN.slack(p,{mode,T:mode==='brake'?40:30,dt:0.002});
  $('sl-out').innerHTML=`${mode==='brake'?'Brake application from '+p.speedKmh+' km/h':'Traction step'} with ${p.wagons} wagons: max draft <b>${f(r.maxDraftKN,0)} kN</b>, max buff <b>${f(r.maxBuffKN,0)} kN</b> (limit ${p.couplerLimitKN} kN)${r.maxDraftKN>p.couplerLimitKN||r.maxBuffKN>p.couplerLimitKN?' <span class="badge bad">over coupler limit</span>':''}; peak draft at coupler <b>${r.idxDraft}</b> from the locomotive<br>Lumped masses with coupler spring, damper and free play. No pneumatic brake model beyond a delay per wagon.`;
- mkChart('sl-ch',[{label:'Coupler 1 force (kN)',data:r.rec.map(x=>({x:x[0],y:x[1]})),borderColor:'#003FA5',borderWidth:1.5},{label:'Last coupler force (kN)',data:r.rec.map(x=>({x:x[0],y:x[2]})),borderColor:'#D97706',borderWidth:1.5}],'Time (s)','kN');}
+ mkChart('sl-ch',[{label:'Coupler 1 force (kN)',data:r.rec.map(x=>({x:x[0],y:x[1]})),borderColor:'#2F6DB5',borderWidth:1.5},{label:'Last coupler force (kN)',data:r.rec.map(x=>({x:x[0],y:x[2]})),borderColor:'#D97706',borderWidth:1.5}],'Time (s)','kN');}
 function drawPolach(c){const Ql=c.p.locoMassT*1000*DYN.g/(c.p.locoAxles||6)*c.p.dynFactor/2,q=DYN.polach(c.p,Ql,c.p.speedKmh);
  $('po-out').innerHTML=`Locomotive wheel load <b>${f(Ql/1000,1)} kN</b>. Contact ellipse semi-axes <b>${f(q.a*1000,2)} x ${f(q.b*1000,2)} mm</b> (Hertz, wheel R ${c.p.wheelRadiusM} m on rail crown R ${c.p.railCrownRadiusM} m), peak pressure <b>${f(q.p0/1e6,0)} MPa</b><br>Polach: maximum traction coefficient <b>${f(q.muMax,3)}</b> at creepage <b>${f(q.sAtMax*100,2)} %</b>; Curtius-Kniffler adhesion at ${c.p.speedKmh} km/h <b>${f(q.ck,3)}</b><br>Traction coefficient needed to deliver the available tractive effort: <b>${f(c.r.TE_av/(c.p.locos*c.p.locoMassT*1000*DYN.g),3)}</b> ${c.r.TE_av/(c.p.locos*c.p.locoMassT*1000*DYN.g)>q.muMax?'<span class="badge bad">more than the contact can give</span>':'<span class="badge ok">within Polach maximum</span>'}`;
- mkChart('po-ch',[{label:'Traction coefficient',data:q.pts.map(x=>({x:x[0],y:x[1]})),borderColor:'#00875A',borderWidth:2}],'Creepage (%)','F / Q');}
+ mkChart('po-ch',[{label:'Traction coefficient',data:q.pts.map(x=>({x:x[0],y:x[1]})),borderColor:'#2E9E74',borderWidth:2}],'Creepage (%)','F / Q');}
 function wearAlong(c){WEARROWS=[];const cor=$('cor').value,km=corKm(cor),p=c.p;let tot=0,rows=[];const secs=PROF[cor].slice().sort((a,b)=>a.from-b.from);let cur=0;
  const add=(from,to,R)=>{if(to<=from)return;const sl=R>0?DYN.curving(p,p.speedKmh,R).slideMperKm:p.slideMperKm;const v=FL.archard({...p,slideMperKm:sl},c.h.Q).volMm3PerKm*(to-from);tot+=v;WEARROWS.push([f(from,0)+'-'+f(to,0)+' km'+(R>0?' R'+R:''),v/1e3]);rows.push(`<tr><td>${f(from,0)} to ${f(to,0)}</td><td>${R>0?R:'straight'}</td><td>${f(sl,1)}</td><td>${f(v/1e3,1)}</td></tr>`);};
  secs.forEach(r=>{add(cur,r.from,0);add(r.from,Math.min(r.to,km),r.radius||0);cur=Math.max(cur,Math.min(r.to,km));});add(cur,km,0);
@@ -781,7 +946,7 @@ document.addEventListener('click',e=>{const id=e.target.id;if(!id)return;let c;
   mkChart('cp-ch',[{label:'Delay per train (min), in departure order',data:r.delaysMin.map((d,i)=>({x:i+1,y:d})),borderColor:'#B00020',borderWidth:1.5}],'Train number','min');}
  if(id==='wg-run'){const k=$('wg-k').value,o=$('wg-o').value,a=+$('wg-a').value,b=+$('wg-b').value,pts=[];c=P0();for(let i=0;i<=20;i++){const v=a+(b-a)*i/20,q={...c,[k]:v},r=RAKE.rake(q),en=FL.energy(q,r),op=FL.ops(q,q.wagons*q.payloadT),ec=FL.econ(q,en,op,r),h=FL.hertz(q,r.axleLoadT),ar=FL.archard(q,h.Q),tk=FL.track(q,r.axleLoadT),br=FL.brake(q,r.massT);
    const m={costPerNetTkm:ec.costPerNetTkm,axleT:r.axleLoadT,stopM:br.stopM,wear:ar.volMm3PerKm,trackIdx:tk.trainIndex,kWhKm:en.kWhPerKm};pts.push({x:v,y:m[o]});}
-  mkChart('wg-ch',[{label:$('wg-o').selectedOptions[0].text,data:pts,borderColor:'#003FA5',borderWidth:2}],(RKD.find(r=>r[0]===k)||[0,k])[1],$('wg-o').selectedOptions[0].text);$('wg-out').textContent='Other inputs held at their current values.';}
+  mkChart('wg-ch',[{label:$('wg-o').selectedOptions[0].text,data:pts,borderColor:'#2F6DB5',borderWidth:2}],(RKD.find(r=>r[0]===k)||[0,k])[1],$('wg-o').selectedOptions[0].text);$('wg-out').textContent='Other inputs held at their current values.';}
  if(id==='en-run')drawEnvelope();
  if(id==='tw-syn'){c=P0();if(!LASTTRIP){alert('Run a trip first (Traction and energy tab).');return;}const rows=LASTTRIP.r.log.map((x,i)=>({km:x[0],v:x[1]*(1+0.04*Math.sin(i/7))+(i>40&&i<60?-12:0),lat:0.4+0.3*Math.random()+(i>80&&i<100?2.2:0),vert:1+0.3*Math.random()+(i===120||i===121?9:0)}));twin(rows);}
  if(id==='nl-go')nlApply($('nl-t').value);
@@ -808,7 +973,7 @@ function twin(rows){const p=P0(),tol=p.telTolKmh,L=LASTTRIP;let flags=[],dev=[],
  const flat=va.filter(r=>r.vert>mean+p.flatSigma*sd).map(r=>f(r.km,0)+' km');
  let hunt=[];const W=15;for(let i=0;i+W<=rows.length;i+=W){const w=rows.slice(i,i+W).filter(r=>r.lat!=null);if(!w.length)continue;const rms=Math.sqrt(w.reduce((a,r)=>a+r.lat*r.lat,0)/w.length);if(rms>p.huntRms)hunt.push(f(w[0].km,0)+' to '+f(w[w.length-1].km,0)+' km (rms '+f(rms,2)+')');}
  $('tw-out').innerHTML=`${rows.length} samples. Speed deviations beyond ${tol} km/h: <b>${flags.length}</b>${flags.length?' (first: '+flags[0]+')':''}${L?'':' <span class="badge bad">no model trip run yet</span>'}<br>Possible wheel flat (vertical spikes above ${p.flatSigma} sigma): <b>${flat.length?flat.join(', '):'none'}</b><br>Possible hunting onset (lateral rms above ${p.huntRms} m/s²): <b>${hunt.length?hunt.join('; '):'none'}</b><br>Rule-based flags only, not a diagnosis.`;
- mkChart('tw-ch',[{label:'Measured speed (km/h)',data:dev,borderColor:'#B00020',borderWidth:1.5},{label:'Model speed (km/h)',data:mod,borderColor:'#003FA5',borderWidth:1.5}],'Distance (km)','km/h');}
+ mkChart('tw-ch',[{label:'Measured speed (km/h)',data:dev,borderColor:'#B00020',borderWidth:1.5},{label:'Model speed (km/h)',data:mod,borderColor:'#2F6DB5',borderWidth:1.5}],'Distance (km)','km/h');}
 $('tw-file') && ($('tw-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{const rows=parseCSV(fr.result.replace(/^\ufeff/,''));const h=rows.shift().map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n);twin(rows.map(r=>({km:parseFloat(r[ix('km')]),v:parseFloat(r[ix('speed_kmh')]),lat:ix('lat_acc')>=0?parseFloat(r[ix('lat_acc')]):null,vert:ix('vert_acc')>=0?parseFloat(r[ix('vert_acc')]):null})).filter(r=>!isNaN(r.km)&&!isNaN(r.v)));};fr.readAsText(e.target.files[0]);});
 function nlApply(t){const l=t.toLowerCase(),out=[],p=P0();let m;
  if(m=l.match(/(\d+(?:\.\d+)?)\s*t\b(?:\s*axle)?/)){const a=+m[1];applyVal('payloadT',a*p.wagonAxles-p.wagonTareT,'from scenario text');out.push(`axle load ${a} t, so payload per wagon ${f(a*p.wagonAxles-p.wagonTareT,1)} t`);}
@@ -834,21 +999,26 @@ function altCalc(c){const p=c.p,kWh=c.e.tripKWh,fr=Math.min(1,p.altRangeKm/p.tri
  const bs=kWh/p.battEff,bm=bs*fr/(p.battWhKg/1000*p.battUsable)/1000;rows.push({name:'Battery (purchase '+f(bs*fr/p.battUsable*p.battPrice,0)+')',src:f(bs,0)+' kWh',massT:bm,penPct:pen(bm),cost:bs*p.energyPrice});
  const fs=kWh/p.fcEff,h2=fs/33.3,hm=h2*fr*(1+p.h2TankKgPerKgH2)/1000;rows.push({name:'Hydrogen fuel cell',src:f(fs,0)+' kWh = '+f(h2,0)+' kg H2',massT:hm,penPct:pen(hm),cost:h2*p.h2Price});
  const ds=kWh/p.dieselEff,dl=ds/9.8,dm=p.engineMassT+dl*fr*0.84/1000;rows.push({name:'Bi-mode diesel',src:f(ds,0)+' kWh fuel = '+f(dl,0)+' L',massT:dm,penPct:pen(dm),cost:dl*p.dieselPrice});return rows;}
-const COL=['#1F5FBF','#E0963A','#2E9E74','#C2564B','#7B8BA3','#8A6BBE','#3BA0C4','#B8A13A'];
-Chart.defaults.font.family='Inter, system-ui, sans-serif';Chart.defaults.font.size=11;Chart.defaults.color='#3A5270';
+const COL=['#2F6DB5','#E08A2E','#2E9E74','#C2564B','#7B8BA3','#8A6BBE','#3BA0C4','#B8A13A'];
+Chart.defaults.font.family='Inter, system-ui, sans-serif';Chart.defaults.font.size=11.5;Chart.defaults.color='#5A6A7C';
+const hexA=(c,a)=>/^#[0-9a-f]{6}$/i.test(c||'')?'rgba('+parseInt(c.slice(1,3),16)+','+parseInt(c.slice(3,5),16)+','+parseInt(c.slice(5,7),16)+','+a+')':c;
 const cmp=v=>{const a=Math.abs(v);return a>=1e7?+(v/1e7).toFixed(2)+' Cr':a>=1e5?+(v/1e5).toFixed(2)+' L':a>=1e4?+(v/1e3).toFixed(1)+'k':+(+v).toFixed(a<10?2:a<100?1:0);};
 function interp(pts,x){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a&&b&&x>=a.x&&x<=b.x&&b.y!=null&&a.y!=null)return a.y+(b.y-a.y)*((x-a.x)/((b.x-a.x)||1));}return null;}
 function buildChart(el,cfg,big){const bar=cfg.type==='bar',dn=cfg.type==='doughnut';
- const ds=cfg.datasets.map((d,i)=>({borderColor:COL[i%COL.length],backgroundColor:dn?COL:COL[i%COL.length],borderWidth:bar?0:2.2,pointRadius:0,pointHoverRadius:4,borderRadius:bar?3:0,maxBarThickness:70,...d}));
- if(cfg.mark!=null&&!bar&&!dn&&cfg.datasets[0]&&cfg.datasets[0].data){const y=interp(cfg.datasets[0].data,cfg.mark);if(y!=null)ds.push({label:cfg.markLabel||'Current operating point',data:[{x:cfg.mark,y}],showLine:false,pointRadius:7,pointStyle:'rectRot',borderColor:'#0A1628',backgroundColor:'#F5B800',borderWidth:2});}
- const grid={color:'#E8EEF6',drawBorder:false},ttl=t=>({display:!!t,text:t,color:'#3A5270',font:{weight:'500'}});
- const sc=dn?{}:cfg.horizontal?{x:{type:'linear',grid,title:ttl('Change in margin per trip'),ticks:{callback:cmp}},y:{type:'category',grid:{display:false}}}:{x:{type:cfg.labels?'category':'linear',stacked:!!cfg.stacked,grid:cfg.labels?{display:false}:grid,title:ttl(cfg.xt),ticks:cfg.labels?{}:{maxTicksLimit:9}},y:{stacked:!!cfg.stacked,beginAtZero:bar||!!cfg.stacked,grid,title:ttl(cfg.yt),ticks:{callback:cmp}}};
- return new Chart(el,{type:cfg.type||'line',data:{labels:cfg.labels,datasets:ds},options:{animation:false,responsive:true,parsing:cfg.labels?true:false,maintainAspectRatio:!big,aspectRatio:cfg.aspect||2.1,
-  indexAxis:cfg.horizontal?'y':'x',interaction:{mode:bar||dn?'index':'nearest',axis:'x',intersect:false},layout:{padding:{top:2,right:6}},
-  plugins:{legend:{display:cfg.legend!==false,position:'bottom',labels:{usePointStyle:true,boxWidth:8,boxHeight:8,padding:12,font:{size:11}}},title:{display:!!cfg.title,text:cfg.title},
-   tooltip:{backgroundColor:'rgba(10,22,40,.92)',padding:8,cornerRadius:6,callbacks:{label:c=>{const v=c.parsed&&typeof c.parsed==='object'?(cfg.horizontal?c.parsed.x:c.parsed.y):c.parsed;return ' '+(c.dataset.label||'')+': '+(v==null?'-':(+v).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(v)<10?2:0}));}}}},
+ const real=cfg.datasets.filter(d=>!d.borderDash&&d.showLine!==false),area=!bar&&!dn&&real.length===1&&cfg.datasets[0]===real[0];
+ const ds=cfg.datasets.map((d,i)=>{const c=d.borderColor||COL[i%COL.length];
+  const o={borderColor:dn?'#fff':c,backgroundColor:dn?COL:c,borderWidth:dn?2:bar?0:2.4,pointRadius:0,pointHoverRadius:4.5,pointHoverBackgroundColor:'#fff',pointHoverBorderWidth:2,borderRadius:bar?4:0,maxBarThickness:64,tension:(!bar&&!dn&&(d.data||[]).length>12)?.25:0,...d};
+  if(area&&i===0&&!d.backgroundColor){o.fill='origin';o.backgroundColor=ctx=>{const ch=ctx.chart,a=ch.chartArea;if(!a)return hexA(c,.12);const g=ch.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,hexA(c,.24));g.addColorStop(1,hexA(c,0));return g;};}
+  return o;});
+ if(cfg.mark!=null&&!bar&&!dn&&cfg.datasets[0]&&cfg.datasets[0].data){const y=interp(cfg.datasets[0].data,cfg.mark);if(y!=null)ds.push({label:cfg.markLabel||'Current operating point',data:[{x:cfg.mark,y}],showLine:false,pointRadius:7,pointStyle:'rectRot',borderColor:'#16212F',backgroundColor:'#F5B800',borderWidth:2});}
+ const grid={color:'#EDF0F4',drawBorder:false},ttl=t=>({display:!!t,text:t,color:'#5A6A7C',font:{weight:'500',size:11.5},padding:{top:4,bottom:2}}),tk={color:'#6B7A8C',padding:6};
+ const sc=dn?{}:cfg.horizontal?{x:{type:'linear',grid,title:ttl('Change in margin per trip'),ticks:{...tk,callback:cmp}},y:{type:'category',grid:{display:false},ticks:{...tk,color:'#16212F'}}}:{x:{type:cfg.labels?'category':'linear',stacked:!!cfg.stacked,grid:cfg.labels?{display:false}:{color:'#F3F5F8',drawBorder:false},title:ttl(cfg.xt),ticks:cfg.labels?tk:{...tk,maxTicksLimit:9}},y:{stacked:!!cfg.stacked,beginAtZero:bar||!!cfg.stacked,grid,title:ttl(cfg.yt),ticks:{...tk,callback:cmp}}};
+ return new Chart(el,{type:cfg.type||'line',data:{labels:cfg.labels,datasets:ds},options:{animation:false,responsive:true,parsing:cfg.labels?true:false,maintainAspectRatio:!big,aspectRatio:dn?Math.max(cfg.aspect||2.1,2):(cfg.aspect||2.1),cutout:dn?'62%':undefined,
+  indexAxis:cfg.horizontal?'y':'x',interaction:{mode:bar||dn?'index':'nearest',axis:'x',intersect:false},layout:{padding:{top:2,right:8}},
+  plugins:{legend:{display:cfg.legend!==false,position:dn?'right':'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:7,boxHeight:7,padding:14,font:{size:11.5},color:'#4B5B6D'}},title:{display:!!cfg.title,text:cfg.title},
+   tooltip:{backgroundColor:'rgba(22,33,47,.95)',titleColor:'#fff',bodyColor:'#E7ECF3',padding:10,cornerRadius:6,boxPadding:4,usePointStyle:true,titleFont:{weight:'600'},callbacks:{label:c=>{const v=c.parsed&&typeof c.parsed==='object'?(cfg.horizontal?c.parsed.x:c.parsed.y):c.parsed;return ' '+(c.dataset.label||c.label||'')+': '+(v==null?'-':(+v).toLocaleString('en-IN',{maximumFractionDigits:Math.abs(v)<10?2:0}));}}}},
   scales:sc}});}
-function mk(id,cfg){const el=$(id);if(!el)return;if(CH[id])CH[id].destroy();CFGS[id]=cfg;CH[id]=buildChart(el,cfg,false);if(MODAL&&MODAL.id===id)modalDraw();}
+function mk(id,cfg){const el=$(id);if(!el)return;{const gc=el.closest('.gcard');if(gc)gc.classList.remove('empty');}if(CH[id])CH[id].destroy();CFGS[id]=cfg;CH[id]=buildChart(el,cfg,false);if(MODAL&&MODAL.id===id)modalDraw();}
 const sweep=(a,b,n,fn)=>{const o=[];for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;o.push({x,y:fn(x)});}return o;};
 const GR={
  rake:[['g-rk1','Tractive effort available and total resistance vs speed',c=>{const q=v=>RAKE.rake({...c.p,speedKmh:Math.max(v,1)});mk('g-rk1',{mark:mkSpeed(c),xt:'Speed (km/h)',yt:'kN',datasets:[{label:'Tractive effort available',data:sweep(1,100,40,v=>q(v).TE_av/1000)},{label:'Total resistance (incl. grade)',data:sweep(1,100,40,v=>q(v).R_total/1000)}]});}],
@@ -896,8 +1066,8 @@ function heat(c){const cv=$('g-co1');if(!cv)return;const x=cv.getContext('2d'),e
  const sx=(W/2-30)/(1.3*a),sy=(H/2-20)/(1.3*b),s=Math.min(sx,sy);for(let i=0;i<W;i+=3)for(let j=0;j<H;j+=3){const u=(i-W/2)/s/a,v=(j-H/2)/s/b,r=1-u*u-v*v;if(r>0){const p=Math.sqrt(r);x.fillStyle=`hsl(${240-240*p},85%,50%)`;x.fillRect(i,j,3,3);}}
  x.strokeStyle='#000';x.beginPath();x.ellipse(W/2,H/2,a*s,b*s,0,0,7);x.stroke();x.fillStyle='#000';x.font='12px sans-serif';x.fillText(`Contact patch ${f(a*2,1)} x ${f(b*2,1)} mm (rolling direction horizontal). Peak ${f(ell.p0/1e6,0)} MPa in red, zero at the edge in blue.`,8,H-6);}
 function renderGraphs(id){if(document.documentElement.classList.contains('phone'))return;const L=GR[id];if(!L||!L.length)return;let c;try{c=calc(true);}catch(e){return;}L.forEach(([cid,title,fn])=>{try{fn(c);}catch(e){console.error(cid,e);}});}
-function addCanvases(){Object.keys(GR).forEach(id=>{const host=id==='rake'?$('rkcard'):document.querySelector('#p-'+id+' .card');if(!host||!GR[id].length)return;
- const wrap=document.createElement('div');wrap.className='graphs';wrap.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;margin-top:14px';
+function addCanvases(){Object.keys(GR).forEach(id=>{const host=id==='rake'?$('rkcard'):(document.querySelector('#p-'+id+' .pres')||document.querySelector('#p-'+id+' .card'));if(!host||!GR[id].length)return;
+ const wrap=document.createElement('div');wrap.className='graphs';wrap.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:14px';
  wrap.innerHTML=GR[id].map(([cid,title])=>`<div${id==='mm'&&(cid==='g-mm1'||cid==='g-mm2')?' style="grid-column:1/-1"':''}><div style="font-size:12px;font-weight:600;color:var(--tx2)">${title}</div>${cid==='g-co1'?`<canvas id="${cid}" width="520" height="300" style="max-height:none;width:100%"></canvas>`:`<canvas id="${cid}"></canvas>`}</div>`).join('');if(id==='mm'){const d=host.querySelector('.assump'),t=document.createElement('div');t.className='gtitle';t.textContent='Graphs (change the inputs on a graph with its Inputs button; Expand to enlarge)';host.insertBefore(t,d);host.insertBefore(wrap,d);}else host.appendChild(wrap);});}
 GR.mm=[['g-mm1','Cost by mode and component',()=>{const C=mmCtx();if(!C)return;const ok=MM.MODES.filter(k=>C.r[k].feasible),labels=[...new Set(ok.flatMap(k=>C.r[k].lines.map(l=>l[0])))];mk('g-mm1',{type:'bar',stacked:true,labels:ok.map(k=>NM[k]),datasets:labels.map((l,i)=>({label:l,data:ok.map(k=>{const x=C.r[k].lines.find(y=>y[0]===l);return x?x[1]:0;}),backgroundColor:COL[i%6]})),yt:'Total cost (₹)',aspect:2.8});}],
  ['g-mm2','Time by mode and stage (hours)',()=>{const C=mmCtx();if(!C)return;const ok=MM.MODES.filter(k=>C.r[k].feasible),labels=[...new Set(ok.flatMap(k=>C.r[k].hours.map(l=>l[0])))];mk('g-mm2',{type:'bar',stacked:true,labels:ok.map(k=>NM[k]),datasets:labels.map((l,i)=>({label:l,data:ok.map(k=>{const x=C.r[k].hours.find(y=>y[0]===l);return x?x[1]:0;}),backgroundColor:COL[i%6]})),yt:'Hours',aspect:2.8});}],
@@ -925,8 +1095,9 @@ const stepOf=(a,b)=>{const d=(b-a)/200;const p=Math.pow(10,Math.floor(Math.log10
 function varsHTML(panel){return (PV[panel]||[]).filter(k=>REG[k]).map(k=>{const r=RKD.find(q=>q[0]===k),[a,b]=rnge(k),v=REG[k].value;return`<div class="gv"><label><span>${r[1]}${r[3]?' ('+r[3]+')':''}</span><input type="number" data-sv="${k}" step="any" value="${v}"></label><input type="range" data-sr="${k}" min="${a}" max="${Math.max(b,v)}" step="${stepOf(a,b)}" value="${v}"></div>`;}).join('');}
 function panelOf(el){const p=el.closest('.panel');return p?p.id.slice(2):'net';}
 function decorate(){document.querySelectorAll('canvas').forEach(cv=>{if(!cv.id||cv.id==='en-cv'||cv.closest('.gcard')||cv.closest('#modal'))return;const title=(cv.previousElementSibling&&cv.previousElementSibling.matches('div[style*="font-size:12px"]'))?cv.previousElementSibling.textContent:(cv.parentElement.querySelector('h2')?cv.parentElement.querySelector('h2').textContent:cv.id);
-  const panel=panelOf(cv.closest('.panel')||cv),box=document.createElement('div');box.className='gcard';box.dataset.cv=cv.id;
-  box.innerHTML=`<div class="gbar"><b>${title}</b><button data-gx="vars">Inputs</button>${cv.id==='g-co1'?'':'<button data-gx="exp">Expand</button>'}<button data-gx="png">PNG</button></div><div class="gvars">${varsHTML(panel)}</div>`;
+  const CT={'mc-ch':'Spread of the result over all runs','mc-tch':'What moves the result most (tornado)','tr-ch':'Speed along the trip','sl-ch':'Coupler forces over time','po-ch':'Traction coefficient against creepage','lf-ch':'Wheel life (Weibull)','cp-ch':'Delay per train on the corridor','wg-ch':'Design sweep','op-ch':'Feasible designs: cost against time','tw-ch':'Measured against model speed','ch':'Live speed profile'};const ttl2=CT[cv.id]||title;
+  const panel=panelOf(cv.closest('.panel')||cv),box=document.createElement('div');box.className='gcard'+((CH[cv.id]||cv.id==='ch')?'':' empty');box.dataset.cv=cv.id;
+  box.innerHTML=`<div class="gbar"><b>${ttl2}</b><button data-gx="vars">Inputs</button>${cv.id==='g-co1'?'':'<button data-gx="exp">Expand</button>'}<button data-gx="png">PNG</button></div><div class="gvars">${varsHTML(panel)}</div>`;
   const hdr=cv.previousElementSibling&&cv.previousElementSibling.matches('div[style*="font-size:12px"]')?cv.previousElementSibling:null;if(hdr)hdr.remove();
   cv.parentNode.insertBefore(box,cv);box.appendChild(cv);});}
 function setParam(k,v){if(isNaN(v))return;REG[k].value=v;rkSave();document.querySelectorAll(`[data-k="${k}"][data-f="value"]`).forEach(i=>{if(i!==document.activeElement)i.value=v;});document.querySelectorAll(`[data-sv="${k}"],[data-sr="${k}"]`).forEach(i=>{if(i!==document.activeElement){i.value=v;if(i.type==='range'&&v>+i.max)i.max=v;}});scheduleAll();}

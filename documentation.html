@@ -384,8 +384,10 @@
   <a href="#formulas">Formula Reference</a>
   <a href="#verification">Verification</a>
   <a href="#coach3d">Coach 3D</a>
+  <a href="#freight">Freight Lab</a>
   <a href="#author">Author</a>
   <a href="coach.html">Open Coach 3D &rarr;</a>
+  <a href="freight.html">Open Freight Lab &rarr;</a>
 </nav>
 
 <div class="container">
@@ -1537,6 +1539,109 @@ Interpretation:
   <li>The overhead line, track and the 16-car formation are illustrative scenery for run mode, not a survey of any route.</li>
   <li>The viewer is a visual reference and does not compute dynamics, power or braking; use the main platform for that.</li>
 </ul>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="freight">16. Freight Lab</h2>
+
+<div class="section-intro">Freight Lab (<code>freight.html</code>, opened from the "Freight Lab" link in the platform menu) is a planning and engineering workbench for goods transport on Indian Railways. It answers two kinds of question. The first is commercial: <em>for this cargo, between these two places, is rail, road or air cheaper, faster or cleaner, and by how much?</em> The second is technical: <em>what does a freight train do on a given route, how much energy does it use, how hard is it on the wheels and the track, and what does it cost to run?</em> Everything runs in the browser. Nothing you type is sent to a server.</div>
+
+<div class="note-box"><strong>Who it is for:</strong> students and engineers studying freight operations, planners comparing transport options for a consignment, and anyone who wants to see how a change in axle load, speed, wagon count or electricity price moves the cost, wear and capacity of a freight corridor. It is a research and teaching tool, not an official tariff calculator or a train control system.</div>
+
+<h3>16.1 What is inside: five groups, 23 pages</h3>
+<table class="param-table">
+  <tr><th>Group</th><th>Page</th><th>What it does</th></tr>
+  <tr><td rowspan="1"><strong>Compare modes</strong></td><td>Cost and time compare</td><td>Prices and times one consignment by rail wagons, a Vande Bharat cargo trainset (prototype), road and air, door to door, with every cost line, CO<sub>2</sub> and a recommendation.</td></tr>
+  <tr><td rowspan="4"><strong>Network and train</strong></td><td>Network and simulation</td><td>Three map views (DFCCIL schematic, OpenStreetMap, rail network with coloured states), live weather at 16 stations, optional live passenger-train traffic, and a simulated train that runs on the chosen corridor.</td></tr>
+  <tr><td>Rake</td><td>The train you are modelling: locomotives, wagons, masses, resistance coefficients. Gives train mass, length, axle load, tractive effort, acceleration and the steepest gradient the train can hold.</td></tr>
+  <tr><td>Traction and energy</td><td>Runs a trip along the route with look-ahead braking, station stops, dwell and optional regeneration, and reports energy per km and per trip.</td></tr>
+  <tr><td>Time and operations</td><td>Running time, cycle time, trains per direction per day, rakes needed and tonnes moved per day; a timetable from the trip.</td></tr>
+  <tr><td rowspan="7"><strong>Wear and safety</strong></td><td>Braking and train dynamics</td><td>Stopping distance, brake force, coupler force, and a slack-action simulation (spring, damper, free play, brake wave moving down the train).</td></tr>
+  <tr><td>Contact and wear</td><td>Wheel-rail contact stress (Hertz), the traction-versus-creep curve (Polach), wear per wheel (Archard) and wear along the route.</td></tr>
+  <tr><td>Track damage</td><td>Relative damage per axle and for the whole train against a reference axle load.</td></tr>
+  <tr><td>Curving and stability</td><td>Unbalanced lateral acceleration, cant deficiency, hunting wavelength and frequency, flange-climb (Nadal) limit and a lateral critical speed.</td></tr>
+  <tr><td>Wheel and rail life</td><td>When wheels need reprofiling and when they are scrapped, with a Weibull life model and cost per km.</td></tr>
+  <tr><td>Safety envelope</td><td>Draws, for the current inputs, the combinations of speed and axle load that are allowed and which limit (braking, wear, track, lateral force) stops the others.</td></tr>
+  <tr><td>Digital twin and maintenance flags</td><td>Compares uploaded or synthetic telemetry (speed, accelerations) with the model and flags speed deviation, wheel flats and hunting.</td></tr>
+  <tr><td rowspan="7"><strong>Economics and planning</strong></td><td>Economics</td><td>Cost per trip (energy, crew, lease, track access), revenue, margin, cost per net tonne-km, break-even tariff, payback and net present value.</td></tr>
+  <tr><td>Optimiser</td><td>Samples thousands of combinations of axle load, speed, wagons and locomotives, keeps those that meet your limits, and shows the cost-versus-time trade-off.</td></tr>
+  <tr><td>Network capacity</td><td>Simulates a mix of fast and slow trains on a corridor with signal blocks and shows how delays build up.</td></tr>
+  <tr><td>Alternative traction</td><td>Compares electric with battery, hydrogen fuel cell and bi-mode diesel: added mass, payload lost if the axle load is fixed, and energy cost.</td></tr>
+  <tr><td>Wagon design explorer</td><td>Sweeps one input across a range and plots a chosen result (cost, axle load, stopping distance, wear, track damage, energy).</td></tr>
+  <tr><td>Scenario builder</td><td>Reads a sentence such as "25 t axle load, 90 km/h, Dadri to JNPT, monsoon, 60 wagons" and fills the inputs with a simple rule parser. Check the result before relying on it.</td></tr>
+  <tr><td>Scenarios and compare</td><td>Saves the current inputs under a name and compares saved scenarios side by side.</td></tr>
+  <tr><td rowspan="4"><strong>Uncertainty and data</strong></td><td>Uncertainty (Monte Carlo)</td><td>Re-runs the model thousands of times with your chosen uncertainty on each input; shows the spread of the result, a tornado chart of which inputs matter most and optional Sobol indices.</td></tr>
+  <tr><td>Airport data (India)</td><td>The 116 scheduled-service airports used by the compare page, searchable, with CSV download.</td></tr>
+  <tr><td>Calibration</td><td>Fits brake delay and deceleration, Davis A, B and C, and the Archard coefficient to measured data you paste in, and can write the fitted value back to the inputs.</td></tr>
+  <tr><td>Report</td><td>Builds a report of the results and every input with its source, which you can download as HTML or print to PDF.</td></tr>
+</table>
+
+<h3>16.2 Compare modes: how the answer is built</h3>
+<p>You choose a cargo type (general packaged goods, containers, dry bulk, liquid bulk, vehicles, chilled, frozen, hazardous, high-value or time-critical), a quantity in tonnes, an origin and a destination (116 airports plus the dedicated freight corridor stations). The page then picks a suitable wagon and truck automatically (you can override them), works out the road, rail and air distances, and prices each mode door to door.</p>
+<table class="param-table">
+  <tr><th>Mode</th><th>Cost lines</th><th>Time lines</th></tr>
+  <tr><td>Rail wagons</td><td>Traction electricity, locomotive crew, wagon hire, wheel wear, track access and wear, terminal access and handling, truck legs to and from the terminals. By default the price shown is the published Indian Railways tariff; the railway's own operating cost is listed beside it and can be selected instead.</td><td>Train running, terminal loading and marshalling, truck legs.</td></tr>
+  <tr><td>Vande Bharat cargo (prototype)</td><td>Parcel-train haulage priced by a tariff proxy, terminal handling, truck legs. No tariff has been published, so treat the cost as indicative.</td><td>Train running, terminal handling, truck legs.</td></tr>
+  <tr><td>Road</td><td>Diesel, tolls, tyres and maintenance, fixed vehicle costs, driver, plus refrigeration or hazardous surcharges where they apply.</td><td>Driving and rest, loading and unloading.</td></tr>
+  <tr><td>Air</td><td>Carrier air-freight rate, airport handling and add-ons, trucks to and from airports.</td><td>Flight, cargo acceptance and release, truck legs.</td></tr>
+</table>
+<ul>
+  <li><strong>Recommendation:</strong> each mode gets a score from cost, time and CO<sub>2</sub>, each divided by the best value among the feasible modes, then weighted by the three "What matters most" sliders (defaults 5, 3 and 1). The lowest score is "recommended". The sliders change the recommendation, never the numbers.</li>
+  <li><strong>Checks:</strong> the "Checks and sources" tab compares the result with reference figures (for example surveyed national road and rail costs per tonne-km) and lists warnings such as a wagon that is not typical for the cargo.</li>
+  <li><strong>GST</strong> is left out of every mode so that they are comparable. The carbon social cost is shown separately and is not added to the total.</li>
+  <li>A mode that cannot carry the cargo (for example air for some hazardous goods) is shown greyed out with the reason.</li>
+</ul>
+
+<h3>16.3 Network and simulation</h3>
+<ul>
+  <li><strong>Schematic</strong> shows the DFCCIL freight corridor map with live weather at 16 stations (Open-Meteo, CC BY 4.0, refreshed every 10 minutes). <strong>OpenStreetMap</strong> shows the same stations on a street map. <strong>Rail network</strong> shows the selected route on a schematic map of India with each state coloured.</li>
+  <li><strong>Routes:</strong> the two dedicated freight corridors (Western, Dadri to JNPT; Eastern, Ludhiana to Dankuni) and nine trunk routes: Delhi-Mumbai, Delhi-Howrah, Delhi-Chennai, Mumbai-Chennai, Mumbai-Howrah, Chennai-Howrah, Mundra-Delhi, Delhi-Ludhiana and Howrah-Guwahati. Station positions on the schematic are read off the symbols of the original Wikimedia network schematic and checked against real latitude and longitude.</li>
+  <li><strong>Rail network map controls:</strong> scroll or pinch to zoom, drag to pan, double-click to zoom in; hover a state or station for its name; click a station for its distance from the start and end, state, and neighbouring stops; click a name in the list to jump to it; "Other routes" draws the remaining routes so you can click one to switch; "Fit route" and "Whole India" reset the view; <strong>Expand</strong> opens a fullscreen map with the station list (Esc closes).</li>
+  <li><strong>Simulated train:</strong> a demonstration run along the chosen corridor using your rake inputs, with speed limited by the weather rules (rain lowers adhesion and speed, high wind, low visibility and heat cap the speed) and by any route sections you enter (gradient, speed limit, curve radius). It starts only when you press Start and it is not a real train position.</li>
+  <li><strong>Live passenger traffic:</strong> on the deployed site, "Check live passenger traffic" asks a server proxy for numbered passenger trains near each junction and colours the junction by average delay. It needs a service key to be configured and covers passenger trains only; it is an indicator of how crowded the path is, not freight data.</li>
+</ul>
+
+<h3>16.4 The engineering models</h3>
+<div class="formula-box">Running resistance (Davis):   R = (A + B·v + C·v²) × m  +  m·g·(gradient)
+Tractive effort available:   TE = min( μ · adhesive weight ,  P / v ,  TE_max )
+Acceleration:                a = (TE - R) / (m · (1 + rotating-mass fraction))
+Energy at steady speed:      E = R · distance / drivetrain efficiency   (regeneration optional)
+Stopping distance:           s = v · t_delay + v² / (2 · a_brake)   (adjusted for gradient)
+Hertz contact (sphere):      contact radius and peak pressure from wheel load, wheel and rail crown radii, E, ν
+Archard wear:                V = K · F · s / H     (K coefficient, F wheel load, s sliding distance, H hardness)
+Track damage (power law):    relative damage per axle = (axle load / reference axle load)^n,  n ≈ 4
+Economics:                   cost = energy + crew + lease + track access;  NPV = Σ margin / (1 + r)^year − purchase cost</div>
+<p>The functions behind these live in <code>freight/js/physics/</code> as plain scripts with no page code, so they run in the browser, in a Web Worker (Monte Carlo) and in Node tests.</p>
+
+<h3>16.5 Data, sources and confidence</h3>
+<ul>
+  <li>Every input has a <strong>value, source URL, source date and confidence tag</strong>: <em>verified</em>, <em>secondary</em>, <em>estimate</em> or <em>placeholder</em>. Verified and secondary inputs must have a source URL and date; the page flags any that do not. By default the sources and confidence columns are hidden; use <strong>Show sources and confidence</strong> in the title bar to see and edit them.</li>
+  <li>Many of the rake and track defaults are <strong>placeholders typed in by the developer</strong>, not railway data. Replace them with your own sourced values before drawing conclusions. The compare page shows how many inputs are still estimate or placeholder.</li>
+  <li>Entries are saved in your browser (localStorage) as you type. <strong>Download all data as CSV</strong> or <strong>Export JSON</strong> to keep or share them, and upload them back later. Nothing is stored on a server.</li>
+  <li>The compare data is in <code>data/multimodal.json</code>, <code>data/rail_tariff.json</code> and <code>data/airports_in.json</code>; run <code>node tests/build_mm.js</code> after editing them.</li>
+</ul>
+
+<h3>16.6 Graphs</h3>
+<p>Every graph has three buttons. <strong>Inputs</strong> opens sliders and number boxes for the variables that drive that graph; they change the same values as the tables. <strong>Expand</strong> shows the graph full screen and keeps updating as you move the sliders (Esc closes). <strong>PNG</strong> saves the picture. A yellow diamond marks the current operating point. The <strong>Live</strong> switch makes every result and graph follow the simulated train (its speed, adhesion and gradient) once a second.</p>
+
+<h3>16.7 Limits of the model</h3>
+<ul>
+  <li>The models are simplified: a lumped-mass train, a steady or look-ahead trip, sphere-approximation Hertz contact, a linear passenger-vehicle lateral model for stability, and a power-law rule for track damage. Use them to compare options and see trends, not to certify a design.</li>
+  <li>The schematic maps are not to scale. Station coordinates are approximate and used for weather and distance estimates only.</li>
+  <li>Live NTES freight train positions are not available through any public interface, so none are shown.</li>
+  <li>The Vande Bharat cargo trainset is a prototype with no published tariff; its price is a proxy.</li>
+  <li>On a phone, only the quick calculator (cargo, route, weight and quantity) is shown. The full Freight Lab needs a tablet, laptop or PC.</li>
+</ul>
+
+<h3>16.8 Files and testing</h3>
+<table class="param-table">
+  <tr><th>Path</th><th>Content</th></tr>
+  <tr><td><code>freight.html</code></td><td>The page: layout, tabs, map, charts and all page logic.</td></tr>
+  <tr><td><code>freight/js/physics/</code></td><td>Rake, energy, braking, contact, economics, dynamics, optimiser, Monte Carlo and the multimodal compare model.</td></tr>
+  <tr><td><code>freight/js/data/mm_data.js</code></td><td>Built from the files in <code>data/</code> by <code>tests/build_mm.js</code>.</td></tr>
+  <tr><td><code>freight/assets/india_map.js</code></td><td>State shapes for the rail network map, built by <code>tests/mk_states.js</code>.</td></tr>
+  <tr><td><code>tests/</code></td><td>Run <code>node tests/&lt;file&gt;</code>; <code>tests/smoke.js</code> loads the page in headless Chrome, clicks every tab and checks that every graph has data.</td></tr>
+</table>
+<p><a href="freight.html">Open Freight Lab &rarr;</a></p>
 
 <!-- ═══════════════════════════════════════════════════════════ -->
 <h2 id="author" style="margin-top:44px;">About the Author</h2>

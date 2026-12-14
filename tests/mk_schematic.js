@@ -19,8 +19,13 @@ for(const k of Object.keys(co.stations)){const n=NM[k];let l=n==='Delhi*'?['Delh
  const wd=l[0].length*3.2,anc=[[l[1],l[2]-2],[l[1]+wd/2,l[2]-2],[l[1]+wd,l[2]-2],[l[1]-3,l[2]-2]];
  dots.forEach((d,di)=>{const dist=Math.min(...anc.map(q=>Math.hypot(d[0]-q[0],d[1]-q[1])));const lim=d[2]===2?12:8;if(dist<=lim)cand.push([dist+(d[2]===2?0:2),k,di,l]);});
  co.stations[k]._l=l;}
-cand.sort((a,b)=>a[0]-b[0]);const used=new Set(),done={NDLS:1},res={NDLS:[270,292.3]};dots.forEach((d,di)=>{if(Math.hypot(d[0]-270,d[1]-292.3)<1)used.add(di);});
+cand.sort((a,b)=>a[0]-b[0]);const used=new Set(),done={},res={};
 for(const c of cand){if(done[c[1]]||used.has(c[2]))continue;done[c[1]]=1;used.add(c[2]);res[c[1]]=[+dots[c[2]][0].toFixed(1),+dots[c[2]][1].toFixed(1)];}
 for(const k of Object.keys(co.stations)){if(res[k])continue;const l=co.stations[k]._l;if(!l)continue;res[k]=[+(l[1]-1).toFixed(1),+(l[2]-2).toFixed(1)];console.log('FALLBACK label',k,l.join(','));}
+
+// Corrections: the label-to-symbol snap picked a neighbouring symbol or a label corner for these. Targets were read off the original SVG and snapped to the nearest symbol within 5 units.
+const FIX={NDLS:[291.5,277.2],ALD:[418,388.2],ASN:[580,437.5],DHN:[570,437.5],BZA:[391.8,675.6],CNB:[376.3,348],DDU:[462.7,389.1],GTL:[289.3,713.3],LDH:[255.6,207.7],NJP:[610,344.9],PNU:[139,421.6],TATA:[559.3,472.8],ABR:[150.4,410.4],GIMB:[83,448.6],KGP:[589.4,482.6]};
+for(const k in FIX){let b=null,bd=5;dots.forEach(d=>{const q=Math.hypot(d[0]-FIX[k][0],d[1]-FIX[k][1]);if(q<bd){bd=q;b=d;}});res[k]=b?[+b[0].toFixed(1),+b[1].toFixed(1)]:FIX[k];if(!b)console.log('no symbol near',k);}
+res.LTT=res.BCT; // the schematic draws one Mumbai symbol for both terminals
 console.log(Object.keys(res).length);
 const out=require('path').join(__dirname,'..','data','schematic.json');fs.writeFileSync(out,JSON.stringify({schema:'freight-schematic-v2',source:'Wikimedia Commons: Railway network map of India - Schematic.svg',note:'Positions snapped from label anchors to the nearest station symbol in the SVG (fallback: label anchor). Schematic is not to scale. Confidence estimate.',viewBox:[879.08,964.6],pos:res}));
