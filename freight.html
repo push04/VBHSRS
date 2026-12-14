@@ -243,7 +243,7 @@ const PATHS={
  W:{km:1506,pts:[[619,632],[585,606],[520,630],[480,690],[420,730],[350,775],[305,820],[296,880],[303,904],[322,960],[318,1040],[318,1104],[307,1143]]},
  E:{km:1875,pts:[[509,463],[545,470],[585,510],[615,600],[619,632],[640,690],[727,737],[800,790],[860,820],[904,806],[1010,825],[1050,860],[1100,890],[1144,914],[1198,967]]}};
 // Trunk routes for the simulator: junction positions on the Wikimedia schematic (xy) and lat/lon; length = published rail km where known, else great-circle sum (estimate)
-const _CO=(window.MMDATA&&MMDATA.corridors)||{stations:{},list:[],schem:{}};
+const _CO=(window.MMDATA&&MMDATA.corridors)||{stations:{},list:[],schem:{},track:{}};
 const TRK={};
 (function(){const PUB={'del-bom':[1384,'New Delhi to Mumbai timetable distance (secondary)'],'del-how':[1447,'New Delhi to Kolkata via Gaya (secondary)'],'del-maa':[2180,'New Delhi to Chennai (secondary)']};
  const hv=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),q=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
@@ -251,7 +251,12 @@ const TRK={};
   if(st.length<2)return;let cum=[0];for(let i=1;i<st.length;i++)cum.push(cum[i-1]+hv(st[i-1].ll,st[i].ll));const gc=cum[cum.length-1];
   const pub=PUB[c.id];const km=pub?pub[0]:Math.round(gc);const f=km/gc;st.forEach((x,i)=>x.km=cum[i]*f);
   TRK[c.id]={name:c.name,km,kmSrc:pub?pub[1]:'sum of straight junction-to-junction distances, a lower bound (estimate)',st};
-  PATHS[c.id]={km,trunk:true,pts:st.map(x=>x.xy),ll:st.map(x=>x.ll),Lkm:st.map(x=>x.km)};});})();
+  let pts=st.map(x=>x.xy),Lkm=st.map(x=>x.km);const tr=(_CO.track||{})[c.id];
+  if(tr&&tr.length>2){const cu=[0];for(let i=1;i<tr.length;i++)cu.push(cu[i-1]+Math.hypot(tr[i][0]-tr[i-1][0],tr[i][1]-tr[i-1][1]));const tot=cu[cu.length-1]||1;
+   let last=0;st.forEach(x=>{let b=last,bd=1e9;for(let i=last;i<tr.length;i++){const d=Math.hypot(tr[i][0]-x.xy[0],tr[i][1]-x.xy[1]);if(d<bd){bd=d;b=i;}}last=b;x.km=cu[b]/tot*km;});
+   pts=tr;Lkm=cu.map(v=>v/tot*km);}
+  TRK[c.id].st=st;
+  PATHS[c.id]={km,trunk:true,pts,ll:st.map(x=>x.ll),Lkm,Skm:st.map(x=>x.km)};});})();
 const corKm=c=>c==='W'?REG.corrW.value:c==='E'?REG.corrE.value:TRK[c].km;
 const corName=c=>c==='W'?'Western DFC':c==='E'?'Eastern DFC':TRK[c].name;
 function ensureProf(){Object.keys(TRK).forEach(k=>{if(!PROF[k])PROF[k]=[];});}
@@ -330,7 +335,7 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
-function posLL(s){const {P,L}=sim;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=Math.max(0,Math.min(1,(s-L[i-1])/(L[i]-L[i-1]||1)));return[P.ll[i-1][0]+f*(P.ll[i][0]-P.ll[i-1][0]),P.ll[i-1][1]+f*(P.ll[i][1]-P.ll[i-1][1])];}
+function posLL(s){const {P}=sim,L=P.Skm;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=Math.max(0,Math.min(1,(s-L[i-1])/(L[i]-L[i-1]||1)));return[P.ll[i-1][0]+f*(P.ll[i][0]-P.ll[i-1][0]),P.ll[i-1][1]+f*(P.ll[i][1]-P.ll[i-1][1])];}
 function wxLL(q){let b=null,d=1e9;ST.forEach(t=>{const e=(t[3]-q[0])**2+(t[4]-q[1])**2;if(e<d&&W[t[0]]){d=e;b=t[0];}});return b&&d<9?{name:b,w:W[b]}:null;}
 function pos(s){const {P,L}=sim;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/(L[i]-L[i-1]||1);return[P.pts[i-1][0]+f*(P.pts[i][0]-P.pts[i-1][0]),P.pts[i-1][1]+f*(P.pts[i][1]-P.pts[i-1][1])];}
 
@@ -395,7 +400,9 @@ $('vn').onclick=showNet;
 let LASTRES=null;setTimeout(()=>renderCT(null),0);
 function netDraw(res){if(res)LASTRES=res;res=LASTRES;const sv=$('netov');let h='';const SC=CO.schem||{};
   CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{const pts=c.stations.filter(k=>SC[k]).map(k=>SC[k]);
-    if(pts.length>1){let d='M'+pts[0][0]+' '+pts[0][1];for(let q=1;q<pts.length;q++){const a=pts[q-1],b=pts[q],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;d+=' Q'+a[0]+' '+a[1]+' '+mx+' '+my;}d+=' L'+pts[pts.length-1][0]+' '+pts[pts.length-1][1];
+    const tk=(CO.track||{})[c.id];
+    if(tk&&tk.length>1){h+='<path d="M'+tk.map(p=>p[0]+' '+p[1]).join(' L')+'" fill="none" stroke="'+c.color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';}
+    else if(pts.length>1){let d='M'+pts[0][0]+' '+pts[0][1];for(let q=1;q<pts.length;q++){const a=pts[q-1],b=pts[q],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;d+=' Q'+a[0]+' '+a[1]+' '+mx+' '+my;}d+=' L'+pts[pts.length-1][0]+' '+pts[pts.length-1][1];
       h+='<path d="'+d+'" fill="none" stroke="'+c.color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';}
     c.stations.forEach((k,i)=>{const p=SC[k];if(!p)return;const r=res&&res[k];
     const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';const rad=r&&!r.err?Math.min(7,4+r.n/12):4;
