@@ -1,0 +1,133 @@
+{
+ "schema": "freight-rail-tariff-v1",
+ "class100": {
+  "v": {
+   "value": null,
+   "source_url": "https://www.scribd.com/document/423787525/Indian-Railways-Freight-Rates-Circular-New",
+   "source_date": "2018-11-01",
+   "retrieved": "2026-12-13",
+   "confidence": "secondary",
+   "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Goods Tariff No. 49 Part II, Rates Circular 19 of 2018, unchanged since 1 Nov 2018. Class 100 rate per tonne at the top of each distance slab; values between listed slabs are straight-line interpolation (estimate)."
+  },
+  "anchors": [
+   [
+    100,
+    123.3
+   ],
+   [
+    1100,
+    1108.8
+   ],
+   [
+    1400,
+    1398.1
+   ],
+   [
+    1500,
+    1494
+   ],
+   [
+    2000,
+    1874.7
+   ],
+   [
+    3000,
+    2398.1
+   ]
+  ]
+ },
+ "classFactor": {
+  "v": {
+   "value": null,
+   "source_url": "https://www.scribd.com/document/423787525/Indian-Railways-Freight-Rates-Circular-New",
+   "source_date": "2018-11-01",
+   "retrieved": "2026-12-13",
+   "confidence": "estimate",
+   "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Ratios to Class 100 read from the 1,301 to 1,400 km slab and assumed constant at other distances: LR3 0.667, LR2 0.762, 100A 0.95, 110 1.10, 120 1.20, 130 1.30, 145 1.45, 150 1.50, 160 1.60, 170 1.70, 180 1.80."
+  },
+  "table": {
+   "110": 1.1,
+   "120": 1.2,
+   "130": 1.3,
+   "145": 1.45,
+   "150": 1.5,
+   "160": 1.6,
+   "170": 1.7,
+   "180": 1.8,
+   "200": 2,
+   "LR3": 0.6667,
+   "LR2": 0.762,
+   "100A": 0.95
+  }
+ },
+ "kindMap": {
+  "v": {
+   "value": null,
+   "source_url": "https://www.scribd.com/document/889344540/Train-Fright-Rates",
+   "source_date": "2018-11-01",
+   "retrieved": "2026-12-13",
+   "confidence": "estimate",
+   "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Mapping of cargo types to a tariff class is a modelling choice: general bagged goods Class 130 and bulk Class 145 follow the worked examples in the research output; petroleum and hazardous goods Class 180 (POL); automobiles Class 200 is a placeholder (no published class found); containerised, chilled, frozen and high-value cargo use the container FAK haulage table."
+  },
+  "map": {
+   "general": "130",
+   "bulk": "145",
+   "liquid": "180",
+   "hazardous": "180",
+   "auto": "200",
+   "container": "FAK",
+   "chilled": "FAK",
+   "frozen": "FAK",
+   "highvalue": "FAK"
+  }
+ },
+ "fak": {
+  "v": {
+   "value": null,
+   "source_url": "https://vcrc.in/wp-content/uploads/2020/05/RC_20_2018.pdf",
+   "source_date": "2018-10-31",
+   "retrieved": "2026-12-13",
+   "confidence": "secondary",
+   "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rates Circular 20 of 2018, Freight All Kinds, loaded 20 ft container over 20 to 26 t gross, per TEU at the top of each slab; interpolated between listed slabs (estimate). 40 ft containers pay 1.8 times."
+  },
+  "anchors": [
+   [
+    50,
+    2263
+   ],
+   [
+    100,
+    2882
+   ],
+   [
+    500,
+    10914
+   ],
+   [
+    1000,
+    21145
+   ],
+   [
+    1400,
+    29330
+   ],
+   [
+    1450,
+    30352
+   ],
+   [
+    1500,
+    31375
+   ],
+   [
+    2000,
+    41606
+   ]
+  ],
+  "feu": 1.8
+ },
+ "minKm": {
+  "wagon": 100,
+  "container": 50
+ }
+}

@@ -19,19 +19,19 @@
   },
   {
    "key": "railSpeed",
-   "label": "Average freight train speed (end to end)",
+   "label": "Average freight train speed, mixed network (end to end)",
    "unit": "km/h",
    "group": "rail",
    "v": {
-    "value": 45,
-    "source_url": "https://www.businesstoday.in/amp/magazine/deep-dive/story/heres-why-the-indian-railways-dedicated-freight-corridors-could-prove-to-be-a-game-changer-430819-2024-05-27",
-    "source_date": "2024-05-27",
+    "value": 23.4,
+    "source_url": "https://www.scribd.com/document/1037207452/Indian-Railways-Year-Book-2024-25",
+    "source_date": "2026",
     "retrieved": "2026-12-13",
     "confidence": "secondary",
-    "note": "Business Today: average 45 km/h on both DFCs, against about 25 km/h on the wider network. Other sources quote 24 km/h (IBEF, FY24 network) and 75 to 80 km/h for some DFC trains. Use 24 for ordinary routes."
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Indian Railways Year Book 2024-25: average goods train speed on the mixed Broad Gauge network, all traction (FY2023-24 was 25.0; FY2022-23 was 30.8). Used off the dedicated corridors."
    },
-   "lo": 24,
-   "hi": 80
+   "lo": 23.4,
+   "hi": 30.8
   },
   {
    "key": "railCruiseKmh",
@@ -54,11 +54,11 @@
    "group": "rail",
    "v": {
     "value": 12,
-    "source_url": "",
-    "source_date": "",
+    "source_url": "https://www.scribd.com/document/871574227/Free-Time-for-Loading-and-Unloading-Handled-by-Crane-for-EOL-Terminals",
+    "source_date": "2024-11-07",
     "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "No source found. Replace with terminal data."
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Railway Board free time for an open BOXN rake: 5 h mechanised loading plus 7 h mechanised unloading (Corrigendum 54 to RMC 2016). Free time is an allowance, not measured dwell. Covered BCNHL rakes get 11 h each."
    }
   },
   {
@@ -95,12 +95,12 @@
    "unit": "per tonne per day",
    "group": "rail",
    "v": {
-    "value": 150,
-    "source_url": "",
-    "source_date": "",
+    "value": 125,
+    "source_url": "https://crayonslogistics.com/wp-content/uploads/2025/04/concor-Trade-Tariff-wef-01-04-2025.pdf",
+    "source_date": "2025-04-01",
     "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "No source found. CONCOR reefer tariff not retrieved."
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. CONCOR reefer plugging is 2,500 per container per day; divided by about 20 t of cargo in a 20 ft reefer gives 125 per tonne per day. The 20 t figure is an assumption."
    }
   },
   {
@@ -125,13 +125,15 @@
    "unit": "per litre",
    "group": "road",
    "v": {
-    "value": 93,
-    "source_url": "https://www.fr8.in/blog/truck-transport-charges-in-india/",
-    "source_date": "2026",
+    "value": 95.2,
+    "source_url": "https://ppac.gov.in/download.php?file=importantnews/1795759585_PP_9_a_DailyPriceMSHSD_Metro_27.11.2026.pdf",
+    "source_date": "2026-11-27",
     "retrieved": "2026-12-13",
-    "confidence": "estimate",
-    "note": "Trade blog quotes about 93 per litre."
-   }
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. PPAC metro retail diesel, Delhi, from 1 June 2026 (Mumbai 97.83, Chennai 99.55, Kolkata 99.82; four-metro mean 98.10). It was 87.67 in March 2025. Bulk and fleet prices differ."
+   },
+   "lo": 87.67,
+   "hi": 99.82
   },
   {
    "key": "tollPerKm",
@@ -199,15 +201,15 @@
    "unit": "km per day",
    "group": "road",
    "v": {
-    "value": 350,
-    "source_url": "https://www.pressreader.com/india/the-free-press-journal/20180101/282024737641466",
-    "source_date": "2018",
+    "value": 325,
+    "source_url": "https://www.teriin.org/sites/default/files/2024-06/TERI%20Baseline%20Report_LD.pdf",
+    "source_date": "2024-06",
     "retrieved": "2026-12-13",
-    "confidence": "estimate",
-    "note": "Trade press 2018: 300 to 325 km/day after GST; other claims 400 to 450 km/day. One 2016 account: about 45 km/h driving."
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. TERI baseline report: 300 to 325 km per day and 30 to 40 km/h average on Indian highways. NITI Aayog models up to 500 km per day for long-haul heavy trucks."
    },
    "lo": 300,
-   "hi": 450
+   "hi": 500
   },
   {
    "key": "emptyReturn",
@@ -255,17 +257,19 @@
   },
   {
    "key": "dieselCO2PerL",
-   "label": "CO2 from burning one litre of diesel",
+   "label": "CO2e from one litre of diesel (well to wheel)",
    "unit": "kg per litre",
    "group": "road",
    "v": {
-    "value": 2.68,
-    "source_url": "",
-    "source_date": "",
+    "value": 3.19,
+    "source_url": "https://indiaghgp.org/sites/default/files/Rail%20Transport%20Emission.pdf",
+    "source_date": "2025",
     "retrieved": "2026-12-13",
-    "confidence": "estimate",
-    "note": "Commonly used combustion factor; add a citation (for example the national GHG inventory guidelines)."
-   }
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Well-to-wheel factor for Indian diesel, 3.19 kg CO2e per litre (Smart Freight Centre India v1.2). Tank-to-wheel alone is 2.6444 (TERI, 2022)."
+   },
+   "lo": 2.6444,
+   "hi": 3.19
   },
   {
    "key": "truckLoadH",
@@ -343,15 +347,15 @@
    "unit": "per kg",
    "group": "air",
    "v": {
-    "value": 1.48,
-    "source_url": "",
-    "source_date": "",
+    "value": 1.21,
+    "source_url": "https://www.cargobyblr.in/UI/ApplicablechargesCTO.aspx",
+    "source_date": "2025",
     "retrieved": "2026-12-13",
-    "confidence": "estimate",
-    "note": "An aggregator cites 0.74 to 2.22 per kg for domestic handling. Midpoint used."
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. AERA-approved Bengaluru domestic terminal storage and processing charge, general cargo, per kg (2.31 for perishable, dangerous and valuable). Ahmedabad export general is 0.70; Hyderabad unitisation 1.87."
    },
-   "lo": 0.74,
-   "hi": 2.22
+   "lo": 0.7,
+   "hi": 2.31
   },
   {
    "key": "airSpeed",
@@ -397,31 +401,35 @@
   },
   {
    "key": "efRail",
-   "label": "Rail emission factor",
+   "label": "Rail emission factor (well to wheel)",
    "unit": "g CO2 per tonne-km",
    "group": "emis",
    "v": {
-    "value": 9.96,
+    "value": 10.6,
     "source_url": "https://indiaghgp.org/sites/default/files/Rail%20Transport%20Emission.pdf",
-    "source_date": "2015",
+    "source_date": "2025",
     "retrieved": "2026-12-13",
     "confidence": "secondary",
-    "note": "India GHG Program rail paper: 0.00996 kg CO2 per tonne-km. Unclear whether CO2 or CO2e. Consultation version, 2015."
-   }
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Smart Freight Centre India v1.2, well to wheel. Other values: India GHG Program 9.96, NITI Aayog 11.5, CAG 2018 28 (older diesel-heavy mix). Derived electric generation only: 7.66."
+   },
+   "lo": 7.66,
+   "hi": 28
   },
   {
    "key": "efAir",
-   "label": "Air freight emission factor (freighter, under 1,500 km, tank to wheel)",
+   "label": "Air freight emission factor (India belly cargo)",
    "unit": "g CO2e per tonne-km",
    "group": "emis",
    "v": {
-    "value": 1255,
-    "source_url": "https://www.climatiq.io/data/emission-factor/0f6afd0f-548f-899f-812f-83dc617a588c",
-    "source_date": "2024",
+    "value": 1580,
+    "source_url": "https://www.teriin.org/sites/default/files/2022-10/Freight_GHG_Calculator_Methodology_Report.pdf",
+    "source_date": "2022-10",
     "retrieved": "2026-12-13",
-    "confidence": "estimate",
-    "note": "GLEC Framework v3.1 value as listed by a data aggregator (1.255 kg per tonne-km). Well to wheel 1.516. Attribution to this exact listing not confirmed."
-   }
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. TERI and India GHG Program for belly cargo on Indian domestic flights, 1,580 g per tonne-km. DEFRA short-haul is 755; adding the 1.9x radiative forcing multiplier raises air emissions further."
+   },
+   "lo": 755,
+   "hi": 2719
   },
   {
    "key": "carryRate",
@@ -429,12 +437,12 @@
    "unit": "% per year",
    "group": "general",
    "v": {
-    "value": 10,
-    "source_url": "",
-    "source_date": "",
+    "value": 9.06,
+    "source_url": "https://m.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64080",
+    "source_date": "2026-11-30",
     "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "Applies only if you enter a cargo value."
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. RBI: weighted average lending rate on outstanding rupee loans of scheduled commercial banks, October 2026 (8.45 on fresh loans; one-year MCLR median 8.70)."
    }
   },
   {
@@ -443,12 +451,12 @@
    "unit": "",
    "group": "general",
    "v": {
-    "value": 1.25,
-    "source_url": "",
-    "source_date": "",
+    "value": 1.232,
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2201815",
+    "source_date": "2026",
     "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "No source found. Enter the road distance directly in the route section if you know it."
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Mean of six verified national highway corridors against straight-line distance (1.12 to 1.28). Used only when the city pair has no listed road distance."
    }
   },
   {
@@ -457,12 +465,12 @@
    "unit": "",
    "group": "general",
    "v": {
-    "value": 1.2,
-    "source_url": "",
-    "source_date": "",
+    "value": 1.258,
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2201815",
+    "source_date": "2026",
     "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "No source found. Enter the rail distance directly if you know it."
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Mean of eight rail corridors against straight-line distance (1.11 to 1.39). Used only when the city pair has no listed rail distance."
    }
   },
   {
@@ -473,10 +481,10 @@
    "v": {
     "value": 1000,
     "source_url": "",
-    "source_date": "",
+    "source_date": "2026-12-14",
     "retrieved": "2026-12-13",
     "confidence": "placeholder",
-    "note": "Your scenario input."
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Default cargo quantity for the comparison; change it to your consignment."
    }
   },
   {
@@ -534,23 +542,211 @@
     "confidence": "placeholder",
     "note": "Your scenario input."
    }
-  }
- ],
- "bench": [
+  },
   {
-   "key": "irYield",
-   "label": "Indian Railways freight earning per net tonne-km, 2023-24",
-   "unit": "paise",
-   "group": "bench",
+   "key": "railSpeedDFC",
+   "label": "Average freight train speed, dedicated corridors",
+   "unit": "km/h",
+   "group": "rail",
    "v": {
-    "value": 170.31,
-    "source_url": "https://rb.indianrailways.gov.in/public/cms/pdf/reports/Indian_Railways_Annual_Statistical_Statements,_2024-25_(Bilingual)/Indian_Railways_Annual_Report_&_Accounts,_2024-25_(English)/2026/06/1782386716259INDIAN_RAILWAYS_ANNUAL_REPORT__ACCOUNTS,_2024-25_(ENGLISH)_(1).pdf",
+    "value": 37,
+    "source_url": "https://prsindia.org/files/budget/budget_parliament/2026/DfG_Analysis_2026-27-Railways.pdf",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. PRS analysis of the Railways demand for grants 2026-27, citing Ministry of Railways: DFC average 37 km/h in FY2024-25 (38 in FY2023-24). Used when both ends are on a dedicated corridor."
+   },
+   "lo": 37,
+   "hi": 52
+  },
+  {
+   "key": "wagonHirePerDay",
+   "label": "Wagon hire (Indian Railways interchange rate)",
+   "unit": "per wagon per day",
+   "group": "rail",
+   "v": {
+    "value": 1858,
+    "source_url": "https://foisai.com/railacharya_commercial_circulars.php?action=open&id=55d1d48043f0446967c93fc41e30665e3755c85013e9b805fb57e8bb0ed17875",
     "source_date": "2025",
     "retrieved": "2026-12-13",
     "confidence": "secondary",
-    "note": "Annual Report 2024-25, as read in a search summary. A price (earnings), not a cost. Use only as a reference."
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Railway Board corrigenda 04 and 06 to RC 21 of 2020, for an 8-wheeled Broad Gauge wagon: 1,858 per day for 1 Sep 2024 to 31 Aug 2025 (repair 640, depreciation 361, overheads 428, facilitation 429); 1,877 for 2025-26. Locomotive ownership is not included."
+   },
+   "lo": 1858,
+   "hi": 1877
+  },
+  {
+   "key": "crewKmAllowance",
+   "label": "Running crew kilometrage allowance (3 persons)",
+   "unit": "per train-km",
+   "group": "rail",
+   "v": {
+    "value": 15.61,
+    "source_url": "https://www.airfindia.org/2026/03/21/revision-in-the-rates-of-kilometrage-allowance-and-allowance-in-lieu-of-kilometrage-alk-with-effect-from-01-01-2024/",
+    "source_date": "2026-03-20",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Railway Board order of 20 March 2026 (effective 1 Jan 2024): loco pilot goods 5.94, goods guard 5.37 per km. Assistant loco pilot 4.30 is from an unofficial salary portal. Sum 15.61."
    }
   },
+  {
+   "key": "crewWagePerH",
+   "label": "Running crew pay per person-hour",
+   "unit": "per hour",
+   "group": "rail",
+   "v": {
+    "value": 725,
+    "source_url": "https://www.scribd.com/document/1037207452/Indian-Railways-Year-Book-2024-25",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Derived: average railway employee wage of 15,07,075 per year (FY2024-25) divided by an assumed 2,080 working hours. Running staff earn more; the 2,080 hours is an assumption."
+   }
+  },
+  {
+   "key": "railBsc",
+   "label": "Busy season charge, goods wagons",
+   "unit": "% of base freight",
+   "group": "rail",
+   "v": {
+    "value": 15,
+    "source_url": "https://infra.economictimes.indiatimes.com/news/railways/railways-impose-10-percent-busy-season-charge-on-container-traffic/104122362",
+    "source_date": "2023-10-04",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. 15% on base freight from 1 October to 30 June for goods wagons; containers pay 10%. Not charged in July to September."
+   }
+  },
+  {
+   "key": "railBscContainer",
+   "label": "Busy season charge, containers",
+   "unit": "% of haulage",
+   "group": "rail",
+   "v": {
+    "value": 10,
+    "source_url": "https://infra.economictimes.indiatimes.com/news/railways/railways-impose-10-percent-busy-season-charge-on-container-traffic/104122362",
+    "source_date": "2023-10-04",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. 10% on container haulage in April to June and October to March (from 1 October 2023)."
+   }
+  },
+  {
+   "key": "railDs",
+   "label": "Development surcharge",
+   "unit": "% of tariff rate",
+   "group": "rail",
+   "v": {
+    "value": 5,
+    "source_url": "https://www.scribd.com/document/782905298/PAPER-2-ENG",
+    "source_date": "2024",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. 5% on the tariff rate after busy season charge. Waived on the 2026 all-inclusive per-tonne-km circulars."
+   }
+  },
+  {
+   "key": "railTermPerT",
+   "label": "Terminal charge per terminal",
+   "unit": "per tonne",
+   "group": "rail",
+   "v": {
+    "value": 20,
+    "source_url": "https://cercind.gov.in/2024/orders/167.pdf",
+    "source_date": "2024",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. 20 per tonne at each goods shed (40 for loading plus unloading), Rates Circular 24 of 2018. Coal uses 55 per terminal."
+   }
+  },
+  {
+   "key": "railBusy",
+   "label": "Busy season in force (1 yes, 0 no)",
+   "unit": "",
+   "group": "rail",
+   "v": {
+    "value": 1,
+    "source_url": "https://infra.economictimes.indiatimes.com/news/railways/railways-impose-10-percent-busy-season-charge-on-container-traffic/104122362",
+    "source_date": "2023-10-04",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Set 0 for July to September."
+   }
+  },
+  {
+   "key": "railBasis",
+   "label": "Rail price basis (0 tariff the shipper pays, 1 railway operating cost model)",
+   "unit": "",
+   "group": "rail",
+   "v": {
+    "value": 0,
+    "source_url": "",
+    "source_date": "2026-12-14",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Default 0 uses Indian Railways published tariffs. The operating cost model (electricity, crew, wagon hire, wheels, track) is always shown beside it."
+   }
+  },
+  {
+   "key": "containerTeuTonnes",
+   "label": "Cargo per 20 ft container",
+   "unit": "tonnes",
+   "group": "rail",
+   "v": {
+    "value": 22,
+    "source_url": "https://vcrc.in/wp-content/uploads/2020/05/RC_20_2018.pdf",
+    "source_date": "2018-10-31",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Net cargo per TEU in the 20 to 26 t gross slab, assuming about 2.3 to 2.5 t container tare (45 wagons carrying 90 TEU is about 1,980 t)."
+   }
+  },
+  {
+   "key": "thcPerTeu",
+   "label": "Terminal handling per container, each end",
+   "unit": "per TEU",
+   "group": "rail",
+   "v": {
+    "value": 3000,
+    "source_url": "https://cms.concorindia.co.in:8000/uploads/cms/pdf/ZpFwTbNdeM6atS7_TERMINALCNTRHANDLINGCHARGESSep-2026.pdf",
+    "source_date": "2026-09-03",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. CONCOR domestic handling, September 2026: 3,000 (Chennai, Irugur, Jharsuguda), 3,100 to 3,300 (Guwahati), 4,000 (Kolkata)."
+   },
+   "lo": 3000,
+   "hi": 4000
+  },
+  {
+   "key": "ticPerTeu",
+   "label": "Terminal infrastructure charge",
+   "unit": "per TEU",
+   "group": "rail",
+   "v": {
+    "value": 1000,
+    "source_url": "https://crayonslogistics.com/wp-content/uploads/2025/04/concor-Trade-Tariff-wef-01-04-2025.pdf",
+    "source_date": "2025-04-01",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. CONCOR MMLP MIHAN, 1,000 per TEU (2,000 per 40 ft)."
+   }
+  },
+  {
+   "key": "airSurchargePerKg",
+   "label": "Air carrier add-on charges",
+   "unit": "per kg",
+   "group": "air",
+   "v": {
+    "value": 7,
+    "source_url": "https://www.scribd.com/document/726547735/All-India-Rate-List-Eff-10th-April-2022",
+    "source_date": "2022-04-10",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. IndiGo CarGo domestic add-ons: security 1, additional handling 5, miscellaneous 1 per kg. Plus a 200 airway bill fee, not included. GST is left out of every mode in this comparison."
+   }
+  }
+ ],
+ "bench": [
   {
    "key": "truckFullLo",
    "label": "Full truck operating cost, 25 to 35 t, low",
@@ -558,20 +754,6 @@
    "group": "bench",
    "v": {
     "value": 38,
-    "source_url": "https://www.freightfox.ai/blog/truck-cost-calculator-understand-the-real-cost-of-running-a-truck-in-india",
-    "source_date": "2026",
-    "retrieved": "2026-12-13",
-    "confidence": "estimate",
-    "note": "Calculator blog. Reference band for the road model."
-   }
-  },
-  {
-   "key": "truckFullHi",
-   "label": "Full truck operating cost, 25 to 35 t, high",
-   "unit": "per km",
-   "group": "bench",
-   "v": {
-    "value": 48,
     "source_url": "https://www.freightfox.ai/blog/truck-cost-calculator-understand-the-real-cost-of-running-a-truck-in-india",
     "source_date": "2026",
     "retrieved": "2026-12-13",
@@ -606,113 +788,250 @@
     "confidence": "estimate",
     "note": "Indicative table from a logistics firm; date unclear."
    }
+  },
+  {
+   "key": "irYield",
+   "label": "Indian Railways average freight earning",
+   "unit": "paise per NTKM",
+   "v": {
+    "value": 173.34,
+    "source_url": "https://www.scribd.com/document/1037207452/Indian-Railways-Year-Book-2024-25",
+    "source_date": "2026",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Year Book 2024-25: 173.34 paise per net tonne-km in FY2024-25 (170.31 in FY2023-24)."
+   }
+  },
+  {
+   "key": "truckFullHi",
+   "label": "Upper end of full truck cost per km, from trade blogs",
+   "unit": "per truck-km",
+   "v": {
+    "value": 64,
+    "source_url": "https://zaftys.com/blog/truck-freight-rates-india-cost-rate-benchmarking-guide",
+    "source_date": "2026-10",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. ZAFTYS worked example for a 49 t multi-axle truck: 63.46 per km before margin. FleetLedger 10-wheeler: 45.88."
+   }
+  },
+  {
+   "key": "dpiitRoad",
+   "label": "Surveyed average road cost",
+   "unit": "per tonne-km",
+   "v": {
+    "value": 3.78,
+    "source_url": "https://www.dpiit.gov.in/static/uploads/2025/09/c0d7c33f0b737ed71728ff6c2a35f1e7.pdf",
+    "source_date": "2025-09",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. DPIIT-NCAER, FY2023-24; 11.03 for light low-axle trucks, 1.51 for 55 t trailers."
+   }
+  },
+  {
+   "key": "dpiitRoadHeavy",
+   "label": "Surveyed road cost, 55 t trailer",
+   "unit": "per tonne-km",
+   "v": {
+    "value": 1.51,
+    "source_url": "https://www.dpiit.gov.in/static/uploads/2025/09/c0d7c33f0b737ed71728ff6c2a35f1e7.pdf",
+    "source_date": "2025-09",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. DPIIT-NCAER, FY2023-24."
+   }
+  },
+  {
+   "key": "dpiitRail",
+   "label": "Surveyed rail user cost (excluding first and last mile)",
+   "unit": "per tonne-km",
+   "v": {
+    "value": 1.96,
+    "source_url": "https://www.dpiit.gov.in/static/uploads/2025/09/c0d7c33f0b737ed71728ff6c2a35f1e7.pdf",
+    "source_date": "2025-09",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. DPIIT-NCAER, FY2023-24."
+   }
+  },
+  {
+   "key": "dpiitAir",
+   "label": "Surveyed average air freight cost, door to door",
+   "unit": "per tonne-km",
+   "v": {
+    "value": 72,
+    "source_url": "https://www.dpiit.gov.in/static/uploads/2025/09/c0d7c33f0b737ed71728ff6c2a35f1e7.pdf",
+    "source_date": "2025-09",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. DPIIT-NCAER, FY2023-24: 61 to 99 per kg across surveyed consignments; base airline freight is 51.4% of the total."
+   }
+  },
+  {
+   "key": "airAI100",
+   "label": "Air India Cargo rate, 100 kg and over tier, Delhi to Mumbai",
+   "unit": "per kg",
+   "v": {
+    "value": 32,
+    "source_url": "https://5.imimg.com/data5/SELLER/Doc/2023/5/310542675/LA/NQ/FG/109507218/air-india-rate-list.pdf",
+    "source_date": "2023-05",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Normal rate 73 per kg; Delhi to Bengaluru 57, Chennai 40 to 52, Kolkata 36 (100 kg tier)."
+   }
   }
  ],
  "wagons": [
   {
    "id": "BOXNHL",
-   "name": "BOXN-HL open wagon (coal, ore, steel)",
-   "tareT": 23.5,
-   "payloadT": 64.0,
+   "name": "BOXNHL open wagon, 22.9 t axle (coal, ore, minerals)",
+   "tareT": 20.6,
+   "payloadT": 71,
    "axles": 4,
-   "lenM": 13.7,
+   "lenM": 10.963,
    "kinds": [
     "bulk",
     "general"
    ],
-   "conf": "estimate",
-   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
-   "note": "Exam-prep page; figures vary by variant and axle load (RDSO data suggests tare 20.6 to 23.2 t, payload up to about 71 t). Length not sourced."
+   "conf": "secondary",
+   "url": "https://rskr.irimee.in/sites/default/files/TYPES%20OF%20WAGON%20STOCK.pdf",
+   "note": "IRIMEE/RDSO wagon stock: tare 20.60 t, payload 71.00 t, gross 91.60 t, length over couplers 10,963 mm, 58 wagons per rake. A 22.82 t variant is 20.52 and 70.76 t.",
+   "rake": 58,
+   "axleT": 22.9
   },
   {
    "id": "BCNHL",
-   "name": "BCNHL covered wagon (grain, cement, general)",
-   "tareT": 26.0,
-   "payloadT": 61.9,
+   "name": "BCNHL covered wagon, 22.9 t axle (foodgrain, fertiliser, cement)",
+   "tareT": 20.8,
+   "payloadT": 70.79,
    "axles": 4,
-   "lenM": 13.7,
+   "lenM": 10.963,
    "kinds": [
     "general",
     "bulk",
     "highvalue"
    ],
    "conf": "estimate",
-   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
-   "note": "Exam-prep page, 22.9 t axle. Length not sourced."
+   "url": "https://rskr.irimee.in/sites/default/files/TYPES%20OF%20WAGON%20STOCK.pdf",
+   "note": "Payload 4,106 t per 58 wagons; tare is derived as 91.60 t gross minus payload because no printed tare was found.",
+   "rake": 58,
+   "axleT": 22.9
   },
   {
    "id": "BOST",
-   "name": "BOST open wagon",
-   "tareT": 20.5,
-   "payloadT": 55.0,
+   "name": "BOST wagon, 22.32 t axle (long steel products)",
+   "tareT": 25.3,
+   "payloadT": 64.03,
    "axles": 4,
-   "lenM": 13.7,
+   "lenM": 13.729,
    "kinds": [
     "bulk",
     "general"
    ],
-   "conf": "estimate",
-   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
-   "note": "Exam-prep page. Length not sourced."
+   "conf": "secondary",
+   "url": "https://rskr.irimee.in/sites/default/files/TYPES%20OF%20WAGON%20STOCK.pdf",
+   "note": "IRIMEE/RDSO: tare 25.30 t, payload 64.03 t, length 13,729 mm, 45 wagons. The 20.32 t axle variant carries 55.78 t.",
+   "rake": 45,
+   "axleT": 22.32
   },
   {
    "id": "CRT",
-   "name": "Container flat wagon",
-   "tareT": 18.0,
-   "payloadT": 61.0,
+   "name": "BLCA container flat wagon (20 ft or 40 ft containers)",
+   "tareT": 19.1,
+   "payloadT": 61,
    "axles": 4,
-   "lenM": 20.0,
+   "lenM": 13.6,
    "kinds": [
     "container",
     "general"
    ],
-   "conf": "estimate",
-   "url": "https://rrb.iitk.ac.in/sathee-railway-exams/student-corner/railway-gk/rolling-stock/freight-wagons",
-   "note": "Exam-prep page. Length not sourced."
+   "conf": "secondary",
+   "url": "https://rskr.irimee.in/sites/default/files/TYPES%20OF%20WAGON%20STOCK.pdf",
+   "note": "IRIMEE/RDSO BLCA: tare 19.10 t, payload 61.00 t, 45 wagons (18 type A plus 27 type B, 90 TEU). Length is the headstock figure of 13,625 mm, not over couplers.",
+   "rake": 45,
+   "axleT": 20.32
   },
   {
    "id": "REEFER",
    "name": "Refrigerated parcel van / reefer container wagon (17 t)",
-   "tareT": 30.0,
-   "payloadT": 17.0,
+   "tareT": 30,
+   "payloadT": 17,
    "axles": 4,
-   "lenM": 20.0,
+   "lenM": 20,
    "kinds": [
     "chilled",
     "frozen"
    ],
-   "conf": "estimate",
-   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1729828",
-   "note": "Payload 17 t per refrigerated parcel van (PIB). Tare and length not sourced (placeholder values)."
+   "conf": "secondary",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1601748",
+   "note": "Refrigerated parcel van (VPR): 17 t capacity; PIB (February 2020) counted only 9 in service. Tare and length not found. Containerised reefers on a flat wagon are the practical rail option.",
+   "rake": 1
   },
   {
    "id": "TANK",
-   "name": "Tank wagon (liquids)",
-   "tareT": 25.0,
-   "payloadT": 60.0,
+   "name": "BTPN tank wagon (petroleum, liquid chemicals)",
+   "tareT": 27,
+   "payloadT": 54.28,
    "axles": 4,
-   "lenM": 12.0,
+   "lenM": 12.42,
    "kinds": [
     "liquid",
     "hazardous"
    ],
-   "conf": "placeholder",
-   "url": "",
-   "note": "No reliable figures retrieved. Enter your own."
+   "conf": "secondary",
+   "url": "https://rskr.irimee.in/sites/default/files/TYPES%20OF%20WAGON%20STOCK.pdf",
+   "note": "IRIMEE/RDSO BTPN: tare 27.00 t, payload 54.28 t, length 12,420 mm, 47 wagons.",
+   "rake": 47,
+   "axleT": 20.32
   },
   {
    "id": "AUTO",
-   "name": "Automobile carrier wagon",
-   "tareT": 30.0,
-   "payloadT": 35.0,
+   "name": "BCACBM bi-level automobile carrier",
+   "tareT": 35.86,
+   "payloadT": 15,
    "axles": 4,
-   "lenM": 25.0,
+   "lenM": 23.555,
    "kinds": [
     "auto"
    ],
-   "conf": "placeholder",
-   "url": "",
-   "note": "No reliable figures retrieved. Enter your own."
+   "conf": "secondary",
+   "url": "RDSO wagon speeds tables",
+   "note": "RDSO speeds table: tare 35.86 t (type A), payload 15 t, length 23,555 mm, 27 wagons (6 A plus 21 B). BCCW is a bulk cement wagon, not an automobile carrier.",
+   "rake": 27,
+   "axleT": 12.7
+  },
+  {
+   "id": "BOXNS25",
+   "name": "BOXNS wagon, 25 t axle (dedicated freight corridor coal and minerals)",
+   "tareT": 19.85,
+   "payloadT": 80.15,
+   "axles": 4,
+   "lenM": 10.713,
+   "rake": 59,
+   "axleT": 25,
+   "kinds": [
+    "bulk",
+    "general"
+   ],
+   "conf": "secondary",
+   "url": "RDSO wagon speeds tables",
+   "note": "Tare 19.85 t, payload 80.15 t, gross 100 t at 25 t axle load, length 10,713 mm, 59 wagons; runs at 100 km/h loaded."
+  },
+  {
+   "id": "BCCW",
+   "name": "BCCW bulk cement wagon",
+   "tareT": 23.25,
+   "payloadT": 64.3,
+   "axles": 4,
+   "lenM": 10.963,
+   "rake": 59,
+   "axleT": 22.9,
+   "kinds": [
+    "bulk"
+   ],
+   "conf": "secondary",
+   "url": "RDSO wagon speeds tables",
+   "note": "Tare 23.25 t, payload 64.30 t, 59 wagons. Length over couplers not found; the BCNHL figure is used."
   }
  ],
  "trucks": [
@@ -722,7 +1041,16 @@
    "payloadT": 9,
    "conf": "estimate",
    "url": "https://www.godigit.com/cv-guides/types-of-trucks-in-india",
-   "note": "Payload usually up to 9 t (commercial guides)."
+   "note": "Payload usually up to 9 t (commercial guides).",
+   "kmpl": 4.63,
+   "tollPerKm": 4.9639,
+   "gvwT": 18.5,
+   "kmplNote": "TERI Table 4, 16 to 25 t GVW class: 4.63 km per litre.",
+   "tollNote": "NHAI statutory 4-lane rate for FY2024-25 by axle class: 2-axle 4.9639, 3-axle 5.4151, 4 to 6 axle 7.7843 per km (expressways 1.25 times). Many highway sections are untolled or two-lane, so this is an upper estimate.",
+   "tollUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1983060&reg=48&lang=2",
+   "tollConf": "secondary",
+   "kmplUrl": "https://www.teriin.org/sites/default/files/2022-10/Freight_GHG_Calculator_Methodology_Report.pdf",
+   "kmplConf": "secondary"
   },
   {
    "id": "T10",
@@ -730,15 +1058,33 @@
    "payloadT": 20,
    "conf": "estimate",
    "url": "https://www.trucksbuses.com/blog/indian-truck-classification-by-size-and-payload-capacity",
-   "note": "Guides give 16 to 25 t; middle used."
+   "note": "Guides give 16 to 25 t; middle used.",
+   "kmpl": 3.03,
+   "tollPerKm": 5.4151,
+   "gvwT": 28,
+   "kmplNote": "TERI Table 4, 25 to 40 t GVW class: 3.03 km per litre.",
+   "tollNote": "NHAI statutory 4-lane rate for FY2024-25 by axle class: 2-axle 4.9639, 3-axle 5.4151, 4 to 6 axle 7.7843 per km (expressways 1.25 times). Many highway sections are untolled or two-lane, so this is an upper estimate.",
+   "tollUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1983060&reg=48&lang=2",
+   "tollConf": "secondary",
+   "kmplUrl": "https://www.teriin.org/sites/default/files/2022-10/Freight_GHG_Calculator_Methodology_Report.pdf",
+   "kmplConf": "secondary"
   },
   {
    "id": "T12",
    "name": "12-wheeler truck",
-   "payloadT": 28,
+   "payloadT": 25,
    "conf": "estimate",
    "url": "https://www.trucksbuses.com/blog/indian-truck-classification-by-size-and-payload-capacity",
-   "note": "Guides give 25 to 30 t or 30 to 35 t."
+   "note": "Legal gross weight is 35 t (MoRTH S.O. 3467(E)); TERI gives 25 t average payload for this class. Earlier default of 28 t exceeded what the weight limit allows.",
+   "kmpl": 3.03,
+   "tollPerKm": 7.7843,
+   "gvwT": 35,
+   "kmplNote": "TERI Table 4, 25 to 40 t GVW class: 3.03 km per litre; average payload 25 t.",
+   "tollNote": "NHAI statutory 4-lane rate for FY2024-25 by axle class: 2-axle 4.9639, 3-axle 5.4151, 4 to 6 axle 7.7843 per km (expressways 1.25 times). Many highway sections are untolled or two-lane, so this is an upper estimate.",
+   "tollUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1983060&reg=48&lang=2",
+   "tollConf": "secondary",
+   "kmplUrl": "https://www.teriin.org/sites/default/files/2022-10/Freight_GHG_Calculator_Methodology_Report.pdf",
+   "kmplConf": "secondary"
   },
   {
    "id": "T18",
@@ -746,7 +1092,16 @@
    "payloadT": 40,
    "conf": "estimate",
    "url": "https://www.fr8.in/blog/gvw-gross-vehicle-weight-of-trucks",
-   "note": "Up to about 40 t or more (trade guide). MoRTH caps articulated GVW at 55 t."
+   "note": "Legal gross weight is 55 t for a semi-trailer. 40 t payload is an upper bound; TERI observed an average of 27 t.",
+   "kmpl": 2.35,
+   "tollPerKm": 7.7843,
+   "gvwT": 55,
+   "kmplNote": "TERI Table 4, over 40 t GVW class: 2.35 km per litre at 27 t average payload.",
+   "tollNote": "NHAI statutory 4-lane rate for FY2024-25 by axle class: 2-axle 4.9639, 3-axle 5.4151, 4 to 6 axle 7.7843 per km (expressways 1.25 times). Many highway sections are untolled or two-lane, so this is an upper estimate.",
+   "tollUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1983060&reg=48&lang=2",
+   "tollConf": "secondary",
+   "kmplUrl": "https://www.teriin.org/sites/default/files/2022-10/Freight_GHG_Calculator_Methodology_Report.pdf",
+   "kmplConf": "secondary"
   }
  ],
  "aircraft": [
@@ -756,7 +1111,7 @@
    "payloadT": 27,
    "conf": "secondary",
    "url": "https://www.goindigo.in/press-releases/indigo-cargo-live-inducts-the-first-a321-p2f-freighter.html",
-   "note": "IndiGo press release: 24 container positions, up to 27 t."
+   "note": "IndiGo press release: 24 container positions, up to 27 t. Airbus lists 28.1 t for the A321P2F."
   },
   {
    "id": "B738",
@@ -765,6 +1120,122 @@
    "conf": "estimate",
    "url": "",
    "note": "Boeing figure of 52,800 lb (23.9 t) as reported in a search summary; URL not retained."
+  },
+  {
+   "id": "ATR72F",
+   "name": "ATR 72F turboprop freighter",
+   "payloadT": 8.2,
+   "conf": "secondary",
+   "url": "https://www.atr-aircraft.com/",
+   "note": "Reported range 7.18 to 9.20 t, about 75 m3, 509 km/h; 8.2 t is the figure in the research table."
+  },
+  {
+   "id": "A330F",
+   "name": "Airbus A330-200F freighter",
+   "payloadT": 65,
+   "conf": "secondary",
+   "url": "https://www.aircraft.airbus.com/en/aircraft/freighters",
+   "note": "Reported 65 to 70 t, 475 m3; the lower value is used."
+  }
+ ],
+ "routes": [
+  {
+   "a": "DEL",
+   "b": "BOM",
+   "railKm": 1384,
+   "roadKm": 1428,
+   "v": {
+    "value": 1384,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rail: New Delhi to Mumbai Central timetable distance; road: NH-48 (1,350 km on the Delhi-Mumbai Expressway)."
+   }
+  },
+  {
+   "a": "DEL",
+   "b": "CCU",
+   "railKm": 1447,
+   "roadKm": 1465,
+   "v": {
+    "value": 1447,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rail via Gaya (Howrah Rajdhani); road NH-19 (a freight index lists 1,541 km)."
+   }
+  },
+  {
+   "a": "DEL",
+   "b": "MAA",
+   "railKm": 2180,
+   "roadKm": 2250,
+   "v": {
+    "value": 2180,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rail: Nizamuddin to Chennai Rajdhani; road: direct NH-44 per a route planner."
+   }
+  },
+  {
+   "a": "DEL",
+   "b": "BLR",
+   "railKm": 2365,
+   "roadKm": 2159,
+   "v": {
+    "value": 2365,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rail: Nizamuddin to Bengaluru; road: freight index."
+   }
+  },
+  {
+   "a": "AMD",
+   "b": "DEL",
+   "railKm": 935,
+   "roadKm": 945,
+   "v": {
+    "value": 935,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rail: Ahmedabad to New Delhi 12957; road: freight index."
+   }
+  },
+  {
+   "a": "BOM",
+   "b": "BLR",
+   "railKm": 1172,
+   "roadKm": null,
+   "v": {
+    "value": 1172,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Rail: Mumbai to Bengaluru timetable. Road distance not found."
+   }
+  },
+  {
+   "a": "BOM",
+   "b": "MAA",
+   "railKm": null,
+   "roadKm": 1327,
+   "v": {
+    "value": 1327,
+    "source_url": "https://www.thequint.com/lifestyle/travel/rajdhani-express-timings-routes-ticket-fare-time-table-complete-list-chart",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Road: freight booking data (NH-4 Thane to Chennai 1,235 km). Rail distance not found."
+   }
   }
  ]
 }

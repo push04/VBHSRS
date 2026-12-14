@@ -30,3 +30,7 @@ Every graph has three buttons: **Inputs** (sliders and number boxes for several 
 
 ## Multimodal compare (rail, road, air)
 Pick cargo type, quantity, origin and destination (116 Indian airports plus the DFC stations), a wagon or trainset, a truck type and an aircraft. The tab prices and times each mode door to door, with every cost line (electricity, crew, wagon hire, wheel wear, track wear, terminals, trucks to and from terminals, diesel, tolls, tyres, driver, refrigeration, hazardous surcharge, air rate, handling, financing of cargo in transit), CO2, and checks against the reference figures found in research. Data and sources are in `data/multimodal.json` and `data/airports_in.json`; run `node tests/build_mm.js` after editing them. Many inputs are placeholders or estimates, labelled as such; hover a parameter name to see its source note.
+
+## Rail price basis and data review
+The compare tab prices rail from the published Indian Railways tariff by default (goods tariff class or container haulage table, busy season charge, surcharge, terminal charges; GST excluded for every mode) and lists the railway's own cost (electricity, crew, wagon hire, wheel and track wear) beside it. Switch with "Rail price based on". Data is in `data/rail_tariff.json`. The latest research import and its review are in `data/GEMINI_REVIEW.md`.
+The simulated train on the Network tab starts only when you press Start.

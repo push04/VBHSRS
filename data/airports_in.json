@@ -1,2919 +1,3001 @@
 {
-"schema": "freight-airports-v1",
-"items": [
-{
-"iata": "AGR",
-"icao": "VIAG",
-"name": "Agra Airport / Agra Air Force Station",
-"city": "Agra",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 27.157975,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.961025,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AGX",
-"icao": "VOAT",
-"name": "Agatti Airport",
-"city": "Agatti",
-"state": "LD",
-"type": "medium_airport",
-"lat": {
-"value": 10.8237,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 72.176003,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AHA",
-"icao": "VEAP",
-"name": "Maa Mahamaya Airport",
-"city": "Ambikapur",
-"state": "CT",
-"type": "medium_airport",
-"lat": {
-"value": 22.98753,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 83.19612,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AIP",
-"icao": "VIAX",
-"name": "Adampur Airport",
-"city": "Adampur",
-"state": "PB",
-"type": "small_airport",
-"lat": {
-"value": 31.4338,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.758797,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AJL",
-"icao": "VELP",
-"name": "Lengpui Airport",
-"city": "Aizawl (Lengpui)",
-"state": "MZ",
-"type": "medium_airport",
-"lat": {
-"value": 23.840599,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 92.619698,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AMD",
-"icao": "VAAH",
-"name": "Sardar Vallabh Patel International Airport",
-"city": "Ahmedabad",
-"state": "GJ",
-"type": "large_airport",
-"lat": {
-"value": 23.0772,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 72.634697,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "ATQ",
-"icao": "VIAR",
-"name": "Sri Guru Ram Das Ji International Airport",
-"city": "Amritsar",
-"state": "PB",
-"type": "large_airport",
-"lat": {
-"value": 31.7096,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.797302,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AVR",
-"icao": "VAAM",
-"name": "Amravati  Airport",
-"city": "Amravati",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 20.814608,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.717765,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "AYJ",
-"icao": "VEAY",
-"name": "Maharshi Valmiki International Airport",
-"city": "Faizabad",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 26.747736,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 82.163664,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BBI",
-"icao": "VEBS",
-"name": "Biju Patnaik International Airport",
-"city": "Bhubaneswar",
-"state": "OR",
-"type": "large_airport",
-"lat": {
-"value": 20.251021,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 85.814747,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BDQ",
-"icao": "VABO",
-"name": "Vadodara International Airport",
-"city": "Vadodara",
-"state": "GJ",
-"type": "large_airport",
-"lat": {
-"value": 22.336201,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.226303,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BEK",
-"icao": "VIBY",
-"name": "Bareilly Air Force Station",
-"city": "Bareilly",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 28.4221,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 79.450798,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BHJ",
-"icao": "VABJ",
-"name": "Bhuj Airport",
-"city": "Bhuj",
-"state": "GJ",
-"type": "medium_airport",
-"lat": {
-"value": 23.2877998352,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 69.6701965332,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BHO",
-"icao": "VABP",
-"name": "Raja Bhoj International Airport",
-"city": "Bhopal",
-"state": "MP",
-"type": "large_airport",
-"lat": {
-"value": 23.2875,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.337402,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BHU",
-"icao": "VABV",
-"name": "Bhavnagar Airport",
-"city": "Bhavnagar",
-"state": "GJ",
-"type": "medium_airport",
-"lat": {
-"value": 21.752199173,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 72.1852035522,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "BLR",
-"icao": "VOBL",
-"name": "Kempegowda International Airport Bengaluru",
-"city": "Bengaluru",
-"state": "KA",
-"type": "large_airport",
-"lat": {
-"value": 13.1979,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.706299,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": {
-"value": 439524,
-"source_url": "https://www.aci-asiapac.aero/media-centre/news/blr-airport-records-the-highest-ever-passenger-traffic-with-37-5-million-travellers-in-fy-24-cargo-growth-soars-to-new-heights",
-"source_date": "2024",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "FY2023-24 total throughput 439,524 metric tonnes, reported by the airport operator via press (ACI Asia-Pacific news item)"
-}
-},
-{
-"iata": "BOM",
-"icao": "VABB",
-"name": "Chhatrapati Shivaji Maharaj International Airport",
-"city": "Mumbai",
-"state": "MM",
-"type": "large_airport",
-"lat": {
-"value": 19.088699,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 72.867897,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "CCJ",
-"icao": "VOCL",
-"name": "Calicut International Airport",
-"city": "Calicut",
-"state": "KL",
-"type": "large_airport",
-"lat": {
-"value": 11.135996,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.955152,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "CCU",
-"icao": "VECC",
-"name": "Netaji Subhash Chandra Bose International Airport",
-"city": "Kolkata",
-"state": "WB",
-"type": "large_airport",
-"lat": {
-"value": 22.654012,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 88.44765,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "CDP",
-"icao": "VOCP",
-"name": "Kadapa Airport",
-"city": "Kadapa",
-"state": "AP",
-"type": "medium_airport",
-"lat": {
-"value": 14.513154,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.769183,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "CJB",
-"icao": "VOCB",
-"name": "Coimbatore International Airport",
-"city": "Coimbatore",
-"state": "TN",
-"type": "large_airport",
-"lat": {
-"value": 11.03,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.043404,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "CNN",
-"icao": "VOKN",
-"name": "Kannur International Airport",
-"city": "Kannur",
-"state": "KL",
-"type": "large_airport",
-"lat": {
-"value": 11.916343,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.544979,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "COK",
-"icao": "VOCI",
-"name": "Cochin International Airport",
-"city": "Kochi",
-"state": "KL",
-"type": "large_airport",
-"lat": {
-"value": 10.151047,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.400838,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DBR",
-"icao": "VEDH",
-"name": "Darbhanga Airport",
-"city": "Darbhanga",
-"state": "BR",
-"type": "medium_airport",
-"lat": {
-"value": 26.192801,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 85.916901,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DED",
-"icao": "VIDN",
-"name": "Dehradun Jolly Grant Airport",
-"city": "Dehradun (Jauligrant)",
-"state": "UT",
-"type": "medium_airport",
-"lat": {
-"value": 30.189243,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.176651,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DEL",
-"icao": "VIDP",
-"name": "Indira Gandhi International Airport",
-"city": "New Delhi",
-"state": "DL",
-"type": "large_airport",
-"lat": {
-"value": 28.55563,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.09519,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DGH",
-"icao": "VEDO",
-"name": "Deoghar Airport",
-"city": "Deoghar",
-"state": "JH",
-"type": "small_airport",
-"lat": {
-"value": 24.446842,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 86.704955,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DHM",
-"icao": "VIGG",
-"name": "Kangra Airport",
-"city": "Kangra",
-"state": "HP",
-"type": "medium_airport",
-"lat": {
-"value": 32.164902,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.263018,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DIB",
-"icao": "VEMN",
-"name": "Dibrugarh Airport",
-"city": "Dibrugarh",
-"state": "AS",
-"type": "medium_airport",
-"lat": {
-"value": 27.4839000702,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 95.0168991089,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DIU",
-"icao": "VADU",
-"name": "Diu Airport",
-"city": "Diu",
-"state": "DH",
-"type": "small_airport",
-"lat": {
-"value": 20.714185,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 70.921855,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DMU",
-"icao": "VEMR",
-"name": "Dimapur Airport",
-"city": "Dimapur",
-"state": "NL",
-"type": "medium_airport",
-"lat": {
-"value": 25.883899688699998,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 93.77110290530001,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "DXN",
-"icao": "VIND",
-"name": "Noida International Airport",
-"city": "Gautam Buddha Nagar",
-"state": "UP",
-"type": "large_airport",
-"lat": {
-"value": 28.179868,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.611843,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GAU",
-"icao": "VEGT",
-"name": "Lokpriya Gopinath Bordoloi International Airport",
-"city": "Guwahati",
-"state": "AS",
-"type": "large_airport",
-"lat": {
-"value": 26.106654,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 91.585226,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GAY",
-"icao": "VEGY",
-"name": "Gaya Airport",
-"city": "Gaya",
-"state": "BR",
-"type": "medium_airport",
-"lat": {
-"value": 24.744301,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 84.951202,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GBI",
-"icao": "VOGB",
-"name": "Kalaburagi Airport",
-"city": "Kalaburagi",
-"state": "KA",
-"type": "small_airport",
-"lat": {
-"value": 17.308154,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.965246,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GDB",
-"icao": "VAGD",
-"name": "Gondia Airport",
-"city": "Gondia",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 21.526817,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 80.290347,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GOI",
-"icao": "VOGO",
-"name": "Goa Dabolim International Airport",
-"city": "Vasco da Gama",
-"state": "GA",
-"type": "large_airport",
-"lat": {
-"value": 15.380062,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.833328,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GOP",
-"icao": "VEGK",
-"name": "Gorakhpur Airport",
-"city": "Gorakhpur",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 26.739700317399997,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 83.4496994019,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GOX",
-"icao": "VOGA",
-"name": "Manohar International Airport",
-"city": "Mopa",
-"state": "GA",
-"type": "large_airport",
-"lat": {
-"value": 15.744257,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.860625,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "GWL",
-"icao": "VIGR",
-"name": "Gwalior Airport",
-"city": "Gwalior",
-"state": "MP",
-"type": "medium_airport",
-"lat": {
-"value": 26.29330062866211,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.22779846191406,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HBX",
-"icao": "VOHB",
-"name": "Hubballi Airport",
-"city": "Hubballi",
-"state": "KA",
-"type": "medium_airport",
-"lat": {
-"value": 15.361084,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.082096,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HDO",
-"icao": "VIDX",
-"name": "Hindon Airport / Hindon Air Force Station",
-"city": "Ghaziabad",
-"state": "UP",
-"type": "small_airport",
-"lat": {
-"value": 28.707701,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.358902,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HGI",
-"icao": "VEHO",
-"name": "Itanagar Donyi Polo Hollongi Airport",
-"city": "Hollongi",
-"state": "AR",
-"type": "medium_airport",
-"lat": {
-"value": 26.96683,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 93.638792,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HJR",
-"icao": "VEKO",
-"name": "Khajuraho Airport",
-"city": "Khajuraho",
-"state": "MP",
-"type": "medium_airport",
-"lat": {
-"value": 24.8172,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 79.918602,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HSR",
-"icao": "VAHS",
-"name": "Rajkot International Airport",
-"city": "Rajkot",
-"state": "GJ",
-"type": "large_airport",
-"lat": {
-"value": 22.378824,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 71.039391,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HSS",
-"icao": "VIHR",
-"name": "Maharaja Agrasen International Airport",
-"city": "Hisar",
-"state": "HR",
-"type": "large_airport",
-"lat": {
-"value": 29.186065,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.74142,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HWR",
-"icao": "VIHX",
-"name": "Halwara International Airport",
-"city": "Halwara",
-"state": "PB",
-"type": "large_airport",
-"lat": {
-"value": 30.748501,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.629799,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "HYD",
-"icao": "VOHS",
-"name": "Rajiv Gandhi International Airport",
-"city": "Hyderabad",
-"state": "TG",
-"type": "large_airport",
-"lat": {
-"value": 17.231318,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.429855,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IDR",
-"icao": "VAID",
-"name": "Devi Ahilya Bai Holkar International Airport",
-"city": "Indore",
-"state": "MP",
-"type": "large_airport",
-"lat": {
-"value": 22.721404,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.80051,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IMF",
-"icao": "VEIM",
-"name": "Bir Tikendrajit International Airport",
-"city": "Imphal",
-"state": "MN",
-"type": "large_airport",
-"lat": {
-"value": 24.76,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 93.896698,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "ISK",
-"icao": "VAOZ",
-"name": "Nashik International Airport",
-"city": "Nashik",
-"state": "MM",
-"type": "large_airport",
-"lat": {
-"value": 20.119101,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.912903,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXA",
-"icao": "VEAT",
-"name": "Agartala - Maharaja Bir Bikram Airport",
-"city": "Agartala",
-"state": "TR",
-"type": "medium_airport",
-"lat": {
-"value": 23.886999,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 91.240402,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXB",
-"icao": "VEBD",
-"name": "Bagdogra Airport",
-"city": "Siliguri",
-"state": "WB",
-"type": "large_airport",
-"lat": {
-"value": 26.6812,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 88.328598,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXC",
-"icao": "VICG",
-"name": "Shaheed Bhagat Singh International Airport",
-"city": "Chandigarh",
-"state": "CH",
-"type": "large_airport",
-"lat": {
-"value": 30.6735,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.788498,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXD",
-"icao": "VEAB",
-"name": "Prayagraj Airport",
-"city": "Allahabad",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 25.4401,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 81.733902,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXE",
-"icao": "VOML",
-"name": "Mangaluru International Airport",
-"city": "Mangaluru",
-"state": "KA",
-"type": "large_airport",
-"lat": {
-"value": 12.95471,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.886812,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXG",
-"icao": "VOBM",
-"name": "Belagavi Airport",
-"city": "Belgaum",
-"state": "KA",
-"type": "medium_airport",
-"lat": {
-"value": 15.8593,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.618301,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXI",
-"icao": "VELR",
-"name": "Lilabari North Lakhimpur Airport",
-"city": "Lilabari",
-"state": "AS",
-"type": "medium_airport",
-"lat": {
-"value": 27.295682,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 94.097266,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXJ",
-"icao": "VIJU",
-"name": "Jammu Airport",
-"city": "Jammu",
-"state": "JK",
-"type": "medium_airport",
-"lat": {
-"value": 32.688849,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.838152,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXK",
-"icao": "VAKS",
-"name": "Keshod Airport",
-"city": "Keshod",
-"state": "GJ",
-"type": "medium_airport",
-"lat": {
-"value": 21.317101,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 70.270401,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXL",
-"icao": "VILH",
-"name": "Leh Kushok Bakula Rimpochee Airport",
-"city": "Leh",
-"state": "LA",
-"type": "medium_airport",
-"lat": {
-"value": 34.135899,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.546501,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXM",
-"icao": "VOMD",
-"name": "Madurai Airport",
-"city": "Madurai",
-"state": "TN",
-"type": "medium_airport",
-"lat": {
-"value": 9.83450984955,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.09339904790001,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXP",
-"icao": "VIPK",
-"name": "Pathankot Airport",
-"city": "Pathankot",
-"state": "PB",
-"type": "medium_airport",
-"lat": {
-"value": 32.233611,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.634444,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXR",
-"icao": "VERC",
-"name": "Birsa Munda Airport",
-"city": "Ranchi",
-"state": "JH",
-"type": "medium_airport",
-"lat": {
-"value": 23.314300537100003,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 85.3217010498,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXS",
-"icao": "VEKU",
-"name": "Silchar Airport",
-"city": "Silchar",
-"state": "AS",
-"type": "medium_airport",
-"lat": {
-"value": 24.9129009247,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 92.97869873050001,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXU",
-"icao": "VAAU",
-"name": "Aurangabad Airport",
-"city": "Aurangabad",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 19.862875,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.396312,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXY",
-"icao": "VAKE",
-"name": "Kandla Airport",
-"city": "Kandla",
-"state": "GJ",
-"type": "medium_airport",
-"lat": {
-"value": 23.1127,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 70.100304,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "IXZ",
-"icao": "VOPB",
-"name": "Veer Savarkar International Airport / INS Utkrosh",
-"city": "Port Blair",
-"state": "AN",
-"type": "large_airport",
-"lat": {
-"value": 11.640194,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 92.72902,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JAI",
-"icao": "VIJP",
-"name": "Jaipur International Airport",
-"city": "Jaipur",
-"state": "RJ",
-"type": "large_airport",
-"lat": {
-"value": 26.8242,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.812202,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JDH",
-"icao": "VIJO",
-"name": "Jodhpur Airport",
-"city": "Jodhpur",
-"state": "RJ",
-"type": "medium_airport",
-"lat": {
-"value": 26.251100540161133,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.04889678955078,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JGA",
-"icao": "VAJM",
-"name": "Jamnagar Airport",
-"city": "Jamnagar",
-"state": "GJ",
-"type": "medium_airport",
-"lat": {
-"value": 22.465499877929688,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 70.01260375976562,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JGB",
-"icao": "VEJR",
-"name": "Jagdalpur Airport",
-"city": "Jagdalpur",
-"state": "CT",
-"type": "small_airport",
-"lat": {
-"value": 19.074301,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 82.036797,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JLG",
-"icao": "VAJL",
-"name": "Jalgaon Airport",
-"city": "Jalgaon",
-"state": "MM",
-"type": "small_airport",
-"lat": {
-"value": 20.962678,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 75.627492,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JLR",
-"icao": "VAJB",
-"name": "Jabalpur Airport",
-"city": "Jabalpur",
-"state": "MP",
-"type": "medium_airport",
-"lat": {
-"value": 23.177799,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 80.052002,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JRG",
-"icao": "VEJH",
-"name": "Jharsuguda Airport",
-"city": "",
-"state": "OR",
-"type": "small_airport",
-"lat": {
-"value": 21.9135,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 84.0504,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JRH",
-"icao": "VEJT",
-"name": "Jorhat Airport",
-"city": "Jorhat",
-"state": "AS",
-"type": "medium_airport",
-"lat": {
-"value": 26.730456,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 94.175416,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "JSA",
-"icao": "VIJR",
-"name": "Jaisalmer Airport",
-"city": "",
-"state": "RJ",
-"type": "medium_airport",
-"lat": {
-"value": 26.8887,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 70.864998,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "KJB",
-"icao": "VOKU",
-"name": "Kurnool Airport",
-"city": "Orvakal",
-"state": "AP",
-"type": "medium_airport",
-"lat": {
-"value": 15.716288,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.16923,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "KLH",
-"icao": "VAKP",
-"name": "Kolhapur Airport",
-"city": "Kolhapur",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 16.6647,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.289398,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "KNU",
-"icao": "VECX",
-"name": "Kanpur Airport",
-"city": "Kanpur",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 26.404301,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 80.410103,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "KQH",
-"icao": "VIKG",
-"name": "Kishangarh Airport Ajmer",
-"city": "Ajmer (Kishangarh)",
-"state": "RJ",
-"type": "medium_airport",
-"lat": {
-"value": 26.591007,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.812956,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "KUU",
-"icao": "VIBR",
-"name": "Kullu Manali Airport",
-"city": "Bhuntar",
-"state": "HP",
-"type": "medium_airport",
-"lat": {
-"value": 31.876699,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.154404,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "LKO",
-"icao": "VILK",
-"name": "Chaudhary Charan Singh International Airport",
-"city": "Lucknow",
-"state": "UP",
-"type": "large_airport",
-"lat": {
-"value": 26.760599,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 80.889297,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "LTU",
-"icao": "VALT",
-"name": "Murod Kond Airport",
-"city": "Latur",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 18.411501,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.464699,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "MAA",
-"icao": "VOMM",
-"name": "Chennai International Airport",
-"city": "Chennai",
-"state": "TN",
-"type": "large_airport",
-"lat": {
-"value": 12.990005,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 80.169296,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": {
-"value": 277000,
-"source_url": "https://indianinfrastructure.com/2024/02/28/cargo-handling-falls-by-2-6-per-cent-at-chennai-airport/",
-"source_date": "2024",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "About 0.277 million tonnes for April 2023 to January 2024 only (10 months, not a full year), from a press report"
-}
-},
-{
-"iata": "MYQ",
-"icao": "VOMY",
-"name": "Mysore Airport",
-"city": "Mysore",
-"state": "KA",
-"type": "medium_airport",
-"lat": {
-"value": 12.229751,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.653683,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "MZS",
-"icao": "VIMB",
-"name": "Moradabad Airport",
-"city": "Moradabad",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 28.81746,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.92187,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "NAG",
-"icao": "VANP",
-"name": "Dr. Babasaheb Ambedkar International Airport",
-"city": "Nagpur",
-"state": "MM",
-"type": "large_airport",
-"lat": {
-"value": 21.092199,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 79.047203,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "NDC",
-"icao": "VAND",
-"name": "Nanded Airport",
-"city": "Nanded",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 19.1833,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 77.316704,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "NMI",
-"icao": "VANM",
-"name": "Navi Mumbai International Airport",
-"city": "Navi Mumbai",
-"state": "MM",
-"type": "large_airport",
-"lat": {
-"value": 18.984597,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.065253,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "PAB",
-"icao": "VEBU",
-"name": "Bilaspur Airport",
-"city": "Bilaspur",
-"state": "CT",
-"type": "medium_airport",
-"lat": {
-"value": 21.9884,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 82.111,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "PAT",
-"icao": "VEPT",
-"name": "Jay Prakash Narayan Airport",
-"city": "Patna",
-"state": "BR",
-"type": "medium_airport",
-"lat": {
-"value": 25.591299,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 85.087997,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "PBD",
-"icao": "VAPR",
-"name": "Porbandar Airport",
-"city": "Porbandar",
-"state": "GJ",
-"type": "medium_airport",
-"lat": {
-"value": 21.649524,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 69.656405,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "PGH",
-"icao": "VIPT",
-"name": "Pantnagar Airport",
-"city": "Pantnagar",
-"state": "UP",
-"type": "medium_airport",
-"lat": {
-"value": 29.0334,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 79.473701,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "PNQ",
-"icao": "VAPO",
-"name": "Pune International Airport",
-"city": "Pune",
-"state": "MM",
-"type": "large_airport",
-"lat": {
-"value": 18.5821,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.919701,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "PNY",
-"icao": "VOPC",
-"name": "Pondicherry Airport",
-"city": "Puducherry (Pondicherry)",
-"state": "PY",
-"type": "medium_airport",
-"lat": {
-"value": 11.968,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 79.812,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "RDP",
-"icao": "VEDG",
-"name": "Kazi Nazrul Islam Airport",
-"city": "Durgapur",
-"state": "WB",
-"type": "medium_airport",
-"lat": {
-"value": 23.6225,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 87.243,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "REW",
-"icao": "VERW",
-"name": "Rewa Airport, Chorhata, REWA",
-"city": "Rewa",
-"state": "MP",
-"type": "medium_airport",
-"lat": {
-"value": 24.503401,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 81.220299,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "RJA",
-"icao": "VORY",
-"name": "Rajahmundry Airport",
-"city": "Madhurapudi",
-"state": "AP",
-"type": "medium_airport",
-"lat": {
-"value": 17.105799,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 81.813204,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "RPR",
-"icao": "VERP",
-"name": "Swami Vivekananda Airport",
-"city": "Raipur",
-"state": "CT",
-"type": "medium_airport",
-"lat": {
-"value": 21.180401,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 81.7388,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "SAG",
-"icao": "VASD",
-"name": "Shirdi International Airport",
-"city": "Kakadi",
-"state": "MM",
-"type": "large_airport",
-"lat": {
-"value": 19.689211,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.373655,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "SDW",
-"icao": "VOSR",
-"name": "Sindhudurg Airport",
-"city": "Chipi",
-"state": "MM",
-"type": "medium_airport",
-"lat": {
-"value": 16.002552,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.529846,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "SHL",
-"icao": "VEBI",
-"name": "Shillong Airport",
-"city": "Shillong",
-"state": "ML",
-"type": "medium_airport",
-"lat": {
-"value": 25.70359992980957,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 91.97869873046875,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "STV",
-"icao": "VASU",
-"name": "Surat International Airport",
-"city": "Surat",
-"state": "GJ",
-"type": "large_airport",
-"lat": {
-"value": 21.115531,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 72.743251,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "SXR",
-"icao": "VISR",
-"name": "Srinagar International Airport",
-"city": "Srinagar",
-"state": "JK",
-"type": "large_airport",
-"lat": {
-"value": 33.987099,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 74.7742,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "TCR",
-"icao": "VOTK",
-"name": "Tuticorin Airport",
-"city": "Vagaikulam",
-"state": "TN",
-"type": "small_airport",
-"lat": {
-"value": 8.724241,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.025803,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "TEZ",
-"icao": "VETZ",
-"name": "Tezpur Airport",
-"city": "",
-"state": "AS",
-"type": "medium_airport",
-"lat": {
-"value": 26.7091007232666,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 92.78469848632812,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "TIR",
-"icao": "VOTP",
-"name": "Tirupati International Airport",
-"city": "Tirupati",
-"state": "AP",
-"type": "large_airport",
-"lat": {
-"value": 13.631988,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 79.539869,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "TRV",
-"icao": "VOTV",
-"name": "Thiruvananthapuram International Airport",
-"city": "Thiruvananthapuram",
-"state": "KL",
-"type": "large_airport",
-"lat": {
-"value": 8.481889,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 76.920029,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "TRZ",
-"icao": "VOTR",
-"name": "Tiruchirappalli International Airport",
-"city": "Tiruchirappalli",
-"state": "TN",
-"type": "large_airport",
-"lat": {
-"value": 10.762915,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 78.717741,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "UDR",
-"icao": "VAUD",
-"name": "Maharana Pratap Airport",
-"city": "Udaipur",
-"state": "RJ",
-"type": "medium_airport",
-"lat": {
-"value": 24.617700576799997,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 73.89610290530001,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "UKE",
-"icao": "VEUK",
-"name": "Utkela Airport",
-"city": "Bhawanipatna",
-"state": "OR",
-"type": "medium_airport",
-"lat": {
-"value": 20.097778,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 83.183333,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "VGA",
-"icao": "VOBZ",
-"name": "Vijayawada International Airport",
-"city": "Vijayawada",
-"state": "AP",
-"type": "large_airport",
-"lat": {
-"value": 16.530011,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 80.804888,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "VNS",
-"icao": "VEBN",
-"name": "Lal Bahadur Shastri International Airport",
-"city": "Varanasi",
-"state": "UP",
-"type": "large_airport",
-"lat": {
-"value": 25.452171,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 82.862549,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "VSV",
-"icao": "VISV",
-"name": "Shravasti Airport",
-"city": "Shravasti",
-"state": "UP",
-"type": "small_airport",
-"lat": {
-"value": 27.499732,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 82.032927,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-},
-{
-"iata": "VTZ",
-"icao": "VOVI",
-"name": "Alluri Sitarama Raju International Airport (Vizag)",
-"city": "Visakhapatnam",
-"state": "AP",
-"type": "large_airport",
-"lat": {
-"value": 17.971512,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
-},
-"lon": {
-"value": 83.503617,
-"source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
-"source_date": "2026-12-13",
-"retrieved": "2026-12-13",
-"confidence": "secondary",
-"note": "OurAirports, public domain"
-},
-"cargo_t_year": null
-}
-]
+ "schema": "freight-airports-v1",
+ "items": [
+  {
+   "iata": "AGR",
+   "icao": "VIAG",
+   "name": "Agra Airport / Agra Air Force Station",
+   "city": "Agra",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 27.157975,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.961025,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AGX",
+   "icao": "VOAT",
+   "name": "Agatti Airport",
+   "city": "Agatti",
+   "state": "LD",
+   "type": "medium_airport",
+   "lat": {
+    "value": 10.8237,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 72.176003,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AHA",
+   "icao": "VEAP",
+   "name": "Maa Mahamaya Airport",
+   "city": "Ambikapur",
+   "state": "CT",
+   "type": "medium_airport",
+   "lat": {
+    "value": 22.98753,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 83.19612,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AIP",
+   "icao": "VIAX",
+   "name": "Adampur Airport",
+   "city": "Adampur",
+   "state": "PB",
+   "type": "small_airport",
+   "lat": {
+    "value": 31.4338,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.758797,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AJL",
+   "icao": "VELP",
+   "name": "Lengpui Airport",
+   "city": "Aizawl (Lengpui)",
+   "state": "MZ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.840599,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 92.619698,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AMD",
+   "icao": "VAAH",
+   "name": "Sardar Vallabh Patel International Airport",
+   "city": "Ahmedabad",
+   "state": "GJ",
+   "type": "large_airport",
+   "lat": {
+    "value": 23.0772,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 72.634697,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 103741,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. FY2019-20; AERA."
+   },
+   "cto": "GSEC (Adani SVPIA)",
+   "cold": "Perishable and cold storage terminal"
+  },
+  {
+   "iata": "ATQ",
+   "icao": "VIAR",
+   "name": "Sri Guru Ram Das Ji International Airport",
+   "city": "Amritsar",
+   "state": "PB",
+   "type": "large_airport",
+   "lat": {
+    "value": 31.7096,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.797302,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AVR",
+   "icao": "VAAM",
+   "name": "Amravati  Airport",
+   "city": "Amravati",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 20.814608,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.717765,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "AYJ",
+   "icao": "VEAY",
+   "name": "Maharshi Valmiki International Airport",
+   "city": "Faizabad",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.747736,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 82.163664,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "BBI",
+   "icao": "VEBS",
+   "name": "Biju Patnaik International Airport",
+   "city": "Bhubaneswar",
+   "state": "OR",
+   "type": "large_airport",
+   "lat": {
+    "value": 20.251021,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 85.814747,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 9086,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "estimate",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. FY2024-25 (approximate); Odisha Geography blog. (blog source, weak)"
+   },
+   "cto": "AAICLAS",
+   "cold": "Cargo terminal"
+  },
+  {
+   "iata": "BDQ",
+   "icao": "VABO",
+   "name": "Vadodara International Airport",
+   "city": "Vadodara",
+   "state": "GJ",
+   "type": "large_airport",
+   "lat": {
+    "value": 22.336201,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.226303,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "BEK",
+   "icao": "VIBY",
+   "name": "Bareilly Air Force Station",
+   "city": "Bareilly",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 28.4221,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 79.450798,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "BHJ",
+   "icao": "VABJ",
+   "name": "Bhuj Airport",
+   "city": "Bhuj",
+   "state": "GJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.2877998352,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 69.6701965332,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "BHO",
+   "icao": "VABP",
+   "name": "Raja Bhoj International Airport",
+   "city": "Bhopal",
+   "state": "MP",
+   "type": "large_airport",
+   "lat": {
+    "value": 23.2875,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.337402,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "BHU",
+   "icao": "VABV",
+   "name": "Bhavnagar Airport",
+   "city": "Bhavnagar",
+   "state": "GJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 21.752199173,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 72.1852035522,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "BLR",
+   "icao": "VOBL",
+   "name": "Kempegowda International Airport Bengaluru",
+   "city": "Bengaluru",
+   "state": "KA",
+   "type": "large_airport",
+   "lat": {
+    "value": 13.1979,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.706299,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 439524,
+    "source_url": "https://www.aci-asiapac.aero/media-centre/news/blr-airport-records-the-highest-ever-passenger-traffic-with-37-5-million-travellers-in-fy-24-cargo-growth-soars-to-new-heights",
+    "source_date": "2024",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "FY2023-24 total throughput 439,524 metric tonnes, reported by the airport operator via press (ACI Asia-Pacific news item)"
+   },
+   "cto": "WFS Bengaluru and Menzies Bobba",
+   "cold": "Coolport, 40,000 t capacity"
+  },
+  {
+   "iata": "BOM",
+   "icao": "VABB",
+   "name": "Chhatrapati Shivaji Maharaj International Airport",
+   "city": "Mumbai",
+   "state": "MM",
+   "type": "large_airport",
+   "lat": {
+    "value": 19.088699,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 72.867897,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null,
+   "cto": "MIAL Cargo (Adani Airports)",
+   "cold": "Perishable and pharma centre"
+  },
+  {
+   "iata": "CCJ",
+   "icao": "VOCL",
+   "name": "Calicut International Airport",
+   "city": "Calicut",
+   "state": "KL",
+   "type": "large_airport",
+   "lat": {
+    "value": 11.135996,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.955152,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "CCU",
+   "icao": "VECC",
+   "name": "Netaji Subhash Chandra Bose International Airport",
+   "city": "Kolkata",
+   "state": "WB",
+   "type": "large_airport",
+   "lat": {
+    "value": 22.654012,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 88.44765,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 151626,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. FY2023-24; Wikipedia, citing AAICLAS."
+   },
+   "cto": "AAICLAS",
+   "cold": "Cold storage"
+  },
+  {
+   "iata": "CDP",
+   "icao": "VOCP",
+   "name": "Kadapa Airport",
+   "city": "Kadapa",
+   "state": "AP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 14.513154,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.769183,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "CJB",
+   "icao": "VOCB",
+   "name": "Coimbatore International Airport",
+   "city": "Coimbatore",
+   "state": "TN",
+   "type": "large_airport",
+   "lat": {
+    "value": 11.03,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.043404,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 12139,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. FY2024-25; ResearchGate."
+   },
+   "cto": "AAICLAS",
+   "cold": "Cargo terminal"
+  },
+  {
+   "iata": "CNN",
+   "icao": "VOKN",
+   "name": "Kannur International Airport",
+   "city": "Kannur",
+   "state": "KL",
+   "type": "large_airport",
+   "lat": {
+    "value": 11.916343,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.544979,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "COK",
+   "icao": "VOCI",
+   "name": "Cochin International Airport",
+   "city": "Kochi",
+   "state": "KL",
+   "type": "large_airport",
+   "lat": {
+    "value": 10.151047,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.400838,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null,
+   "cto": "CIAL and AAICLAS network",
+   "cold": "Perishable and pharma cold chain"
+  },
+  {
+   "iata": "DBR",
+   "icao": "VEDH",
+   "name": "Darbhanga Airport",
+   "city": "Darbhanga",
+   "state": "BR",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.192801,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 85.916901,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DED",
+   "icao": "VIDN",
+   "name": "Dehradun Jolly Grant Airport",
+   "city": "Dehradun (Jauligrant)",
+   "state": "UT",
+   "type": "medium_airport",
+   "lat": {
+    "value": 30.189243,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.176651,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DEL",
+   "icao": "VIDP",
+   "name": "Indira Gandhi International Airport",
+   "city": "New Delhi",
+   "state": "DL",
+   "type": "large_airport",
+   "lat": {
+    "value": 28.55563,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.09519,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 1000000,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. FY2024-25 (approximate); AviationJeta, citing AERA."
+   },
+   "cto": "Celebi (CDCTM) and DCSC",
+   "cold": "Dedicated pharma and perishable zones"
+  },
+  {
+   "iata": "DGH",
+   "icao": "VEDO",
+   "name": "Deoghar Airport",
+   "city": "Deoghar",
+   "state": "JH",
+   "type": "small_airport",
+   "lat": {
+    "value": 24.446842,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 86.704955,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DHM",
+   "icao": "VIGG",
+   "name": "Kangra Airport",
+   "city": "Kangra",
+   "state": "HP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 32.164902,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.263018,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DIB",
+   "icao": "VEMN",
+   "name": "Dibrugarh Airport",
+   "city": "Dibrugarh",
+   "state": "AS",
+   "type": "medium_airport",
+   "lat": {
+    "value": 27.4839000702,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 95.0168991089,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DIU",
+   "icao": "VADU",
+   "name": "Diu Airport",
+   "city": "Diu",
+   "state": "DH",
+   "type": "small_airport",
+   "lat": {
+    "value": 20.714185,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 70.921855,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DMU",
+   "icao": "VEMR",
+   "name": "Dimapur Airport",
+   "city": "Dimapur",
+   "state": "NL",
+   "type": "medium_airport",
+   "lat": {
+    "value": 25.883899688699998,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 93.77110290530001,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "DXN",
+   "icao": "VIND",
+   "name": "Noida International Airport",
+   "city": "Gautam Buddha Nagar",
+   "state": "UP",
+   "type": "large_airport",
+   "lat": {
+    "value": 28.179868,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.611843,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GAU",
+   "icao": "VEGT",
+   "name": "Lokpriya Gopinath Bordoloi International Airport",
+   "city": "Guwahati",
+   "state": "AS",
+   "type": "large_airport",
+   "lat": {
+    "value": 26.106654,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 91.585226,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null,
+   "cto": "AAICLAS",
+   "cold": "Perishable export cold terminal"
+  },
+  {
+   "iata": "GAY",
+   "icao": "VEGY",
+   "name": "Gaya Airport",
+   "city": "Gaya",
+   "state": "BR",
+   "type": "medium_airport",
+   "lat": {
+    "value": 24.744301,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 84.951202,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GBI",
+   "icao": "VOGB",
+   "name": "Kalaburagi Airport",
+   "city": "Kalaburagi",
+   "state": "KA",
+   "type": "small_airport",
+   "lat": {
+    "value": 17.308154,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.965246,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GDB",
+   "icao": "VAGD",
+   "name": "Gondia Airport",
+   "city": "Gondia",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 21.526817,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 80.290347,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GOI",
+   "icao": "VOGO",
+   "name": "Goa Dabolim International Airport",
+   "city": "Vasco da Gama",
+   "state": "GA",
+   "type": "large_airport",
+   "lat": {
+    "value": 15.380062,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.833328,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GOP",
+   "icao": "VEGK",
+   "name": "Gorakhpur Airport",
+   "city": "Gorakhpur",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.739700317399997,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 83.4496994019,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GOX",
+   "icao": "VOGA",
+   "name": "Manohar International Airport",
+   "city": "Mopa",
+   "state": "GA",
+   "type": "large_airport",
+   "lat": {
+    "value": 15.744257,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.860625,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "GWL",
+   "icao": "VIGR",
+   "name": "Gwalior Airport",
+   "city": "Gwalior",
+   "state": "MP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.29330062866211,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.22779846191406,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HBX",
+   "icao": "VOHB",
+   "name": "Hubballi Airport",
+   "city": "Hubballi",
+   "state": "KA",
+   "type": "medium_airport",
+   "lat": {
+    "value": 15.361084,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.082096,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HDO",
+   "icao": "VIDX",
+   "name": "Hindon Airport / Hindon Air Force Station",
+   "city": "Ghaziabad",
+   "state": "UP",
+   "type": "small_airport",
+   "lat": {
+    "value": 28.707701,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.358902,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HGI",
+   "icao": "VEHO",
+   "name": "Itanagar Donyi Polo Hollongi Airport",
+   "city": "Hollongi",
+   "state": "AR",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.96683,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 93.638792,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HJR",
+   "icao": "VEKO",
+   "name": "Khajuraho Airport",
+   "city": "Khajuraho",
+   "state": "MP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 24.8172,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 79.918602,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HSR",
+   "icao": "VAHS",
+   "name": "Rajkot International Airport",
+   "city": "Rajkot",
+   "state": "GJ",
+   "type": "large_airport",
+   "lat": {
+    "value": 22.378824,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 71.039391,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HSS",
+   "icao": "VIHR",
+   "name": "Maharaja Agrasen International Airport",
+   "city": "Hisar",
+   "state": "HR",
+   "type": "large_airport",
+   "lat": {
+    "value": 29.186065,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.74142,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HWR",
+   "icao": "VIHX",
+   "name": "Halwara International Airport",
+   "city": "Halwara",
+   "state": "PB",
+   "type": "large_airport",
+   "lat": {
+    "value": 30.748501,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.629799,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "HYD",
+   "icao": "VOHS",
+   "name": "Rajiv Gandhi International Airport",
+   "city": "Hyderabad",
+   "state": "TG",
+   "type": "large_airport",
+   "lat": {
+    "value": 17.231318,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.429855,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 180914,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. calendar 2024; Knight Frank, citing GMR Hyderabad Air Cargo."
+   },
+   "cto": "GMR Hyderabad Air Cargo",
+   "cold": "Pharma zone and cool dollies"
+  },
+  {
+   "iata": "IDR",
+   "icao": "VAID",
+   "name": "Devi Ahilya Bai Holkar International Airport",
+   "city": "Indore",
+   "state": "MP",
+   "type": "large_airport",
+   "lat": {
+    "value": 22.721404,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.80051,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IMF",
+   "icao": "VEIM",
+   "name": "Bir Tikendrajit International Airport",
+   "city": "Imphal",
+   "state": "MN",
+   "type": "large_airport",
+   "lat": {
+    "value": 24.76,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 93.896698,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "ISK",
+   "icao": "VAOZ",
+   "name": "Nashik International Airport",
+   "city": "Nashik",
+   "state": "MM",
+   "type": "large_airport",
+   "lat": {
+    "value": 20.119101,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.912903,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXA",
+   "icao": "VEAT",
+   "name": "Agartala - Maharaja Bir Bikram Airport",
+   "city": "Agartala",
+   "state": "TR",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.886999,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 91.240402,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXB",
+   "icao": "VEBD",
+   "name": "Bagdogra Airport",
+   "city": "Siliguri",
+   "state": "WB",
+   "type": "large_airport",
+   "lat": {
+    "value": 26.6812,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 88.328598,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXC",
+   "icao": "VICG",
+   "name": "Shaheed Bhagat Singh International Airport",
+   "city": "Chandigarh",
+   "state": "CH",
+   "type": "large_airport",
+   "lat": {
+    "value": 30.6735,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.788498,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXD",
+   "icao": "VEAB",
+   "name": "Prayagraj Airport",
+   "city": "Allahabad",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 25.4401,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 81.733902,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXE",
+   "icao": "VOML",
+   "name": "Mangaluru International Airport",
+   "city": "Mangaluru",
+   "state": "KA",
+   "type": "large_airport",
+   "lat": {
+    "value": 12.95471,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.886812,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXG",
+   "icao": "VOBM",
+   "name": "Belagavi Airport",
+   "city": "Belgaum",
+   "state": "KA",
+   "type": "medium_airport",
+   "lat": {
+    "value": 15.8593,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.618301,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXI",
+   "icao": "VELR",
+   "name": "Lilabari North Lakhimpur Airport",
+   "city": "Lilabari",
+   "state": "AS",
+   "type": "medium_airport",
+   "lat": {
+    "value": 27.295682,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 94.097266,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXJ",
+   "icao": "VIJU",
+   "name": "Jammu Airport",
+   "city": "Jammu",
+   "state": "JK",
+   "type": "medium_airport",
+   "lat": {
+    "value": 32.688849,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.838152,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXK",
+   "icao": "VAKS",
+   "name": "Keshod Airport",
+   "city": "Keshod",
+   "state": "GJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 21.317101,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 70.270401,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXL",
+   "icao": "VILH",
+   "name": "Leh Kushok Bakula Rimpochee Airport",
+   "city": "Leh",
+   "state": "LA",
+   "type": "medium_airport",
+   "lat": {
+    "value": 34.135899,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.546501,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXM",
+   "icao": "VOMD",
+   "name": "Madurai Airport",
+   "city": "Madurai",
+   "state": "TN",
+   "type": "medium_airport",
+   "lat": {
+    "value": 9.83450984955,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.09339904790001,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXP",
+   "icao": "VIPK",
+   "name": "Pathankot Airport",
+   "city": "Pathankot",
+   "state": "PB",
+   "type": "medium_airport",
+   "lat": {
+    "value": 32.233611,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.634444,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXR",
+   "icao": "VERC",
+   "name": "Birsa Munda Airport",
+   "city": "Ranchi",
+   "state": "JH",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.314300537100003,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 85.3217010498,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXS",
+   "icao": "VEKU",
+   "name": "Silchar Airport",
+   "city": "Silchar",
+   "state": "AS",
+   "type": "medium_airport",
+   "lat": {
+    "value": 24.9129009247,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 92.97869873050001,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXU",
+   "icao": "VAAU",
+   "name": "Aurangabad Airport",
+   "city": "Aurangabad",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 19.862875,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.396312,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXY",
+   "icao": "VAKE",
+   "name": "Kandla Airport",
+   "city": "Kandla",
+   "state": "GJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.1127,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 70.100304,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "IXZ",
+   "icao": "VOPB",
+   "name": "Veer Savarkar International Airport / INS Utkrosh",
+   "city": "Port Blair",
+   "state": "AN",
+   "type": "large_airport",
+   "lat": {
+    "value": 11.640194,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 92.72902,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JAI",
+   "icao": "VIJP",
+   "name": "Jaipur International Airport",
+   "city": "Jaipur",
+   "state": "RJ",
+   "type": "large_airport",
+   "lat": {
+    "value": 26.8242,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.812202,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JDH",
+   "icao": "VIJO",
+   "name": "Jodhpur Airport",
+   "city": "Jodhpur",
+   "state": "RJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.251100540161133,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.04889678955078,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JGA",
+   "icao": "VAJM",
+   "name": "Jamnagar Airport",
+   "city": "Jamnagar",
+   "state": "GJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 22.465499877929688,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 70.01260375976562,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JGB",
+   "icao": "VEJR",
+   "name": "Jagdalpur Airport",
+   "city": "Jagdalpur",
+   "state": "CT",
+   "type": "small_airport",
+   "lat": {
+    "value": 19.074301,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 82.036797,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JLG",
+   "icao": "VAJL",
+   "name": "Jalgaon Airport",
+   "city": "Jalgaon",
+   "state": "MM",
+   "type": "small_airport",
+   "lat": {
+    "value": 20.962678,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 75.627492,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JLR",
+   "icao": "VAJB",
+   "name": "Jabalpur Airport",
+   "city": "Jabalpur",
+   "state": "MP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.177799,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 80.052002,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JRG",
+   "icao": "VEJH",
+   "name": "Jharsuguda Airport",
+   "city": "",
+   "state": "OR",
+   "type": "small_airport",
+   "lat": {
+    "value": 21.9135,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 84.0504,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JRH",
+   "icao": "VEJT",
+   "name": "Jorhat Airport",
+   "city": "Jorhat",
+   "state": "AS",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.730456,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 94.175416,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "JSA",
+   "icao": "VIJR",
+   "name": "Jaisalmer Airport",
+   "city": "",
+   "state": "RJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.8887,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 70.864998,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "KJB",
+   "icao": "VOKU",
+   "name": "Kurnool Airport",
+   "city": "Orvakal",
+   "state": "AP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 15.716288,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.16923,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "KLH",
+   "icao": "VAKP",
+   "name": "Kolhapur Airport",
+   "city": "Kolhapur",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 16.6647,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.289398,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "KNU",
+   "icao": "VECX",
+   "name": "Kanpur Airport",
+   "city": "Kanpur",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.404301,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 80.410103,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "KQH",
+   "icao": "VIKG",
+   "name": "Kishangarh Airport Ajmer",
+   "city": "Ajmer (Kishangarh)",
+   "state": "RJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.591007,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.812956,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "KUU",
+   "icao": "VIBR",
+   "name": "Kullu Manali Airport",
+   "city": "Bhuntar",
+   "state": "HP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 31.876699,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.154404,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "LKO",
+   "icao": "VILK",
+   "name": "Chaudhary Charan Singh International Airport",
+   "city": "Lucknow",
+   "state": "UP",
+   "type": "large_airport",
+   "lat": {
+    "value": 26.760599,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 80.889297,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "LTU",
+   "icao": "VALT",
+   "name": "Murod Kond Airport",
+   "city": "Latur",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 18.411501,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.464699,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "MAA",
+   "icao": "VOMM",
+   "name": "Chennai International Airport",
+   "city": "Chennai",
+   "state": "TN",
+   "type": "large_airport",
+   "lat": {
+    "value": 12.990005,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 80.169296,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 277000,
+    "source_url": "https://indianinfrastructure.com/2024/02/28/cargo-handling-falls-by-2-6-per-cent-at-chennai-airport/",
+    "source_date": "2024",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "About 0.277 million tonnes for April 2023 to January 2024 only (10 months, not a full year), from a press report"
+   },
+   "cto": "AAICLAS and a second operator",
+   "cold": "Cold storage"
+  },
+  {
+   "iata": "MYQ",
+   "icao": "VOMY",
+   "name": "Mysore Airport",
+   "city": "Mysore",
+   "state": "KA",
+   "type": "medium_airport",
+   "lat": {
+    "value": 12.229751,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.653683,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "MZS",
+   "icao": "VIMB",
+   "name": "Moradabad Airport",
+   "city": "Moradabad",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 28.81746,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.92187,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "NAG",
+   "icao": "VANP",
+   "name": "Dr. Babasaheb Ambedkar International Airport",
+   "city": "Nagpur",
+   "state": "MM",
+   "type": "large_airport",
+   "lat": {
+    "value": 21.092199,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 79.047203,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 9018,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. FY2024-25; Knight Frank."
+   },
+   "cto": "MIHAN and AAICLAS",
+   "cold": "MIHAN SEZ linked"
+  },
+  {
+   "iata": "NDC",
+   "icao": "VAND",
+   "name": "Nanded Airport",
+   "city": "Nanded",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 19.1833,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 77.316704,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "NMI",
+   "icao": "VANM",
+   "name": "Navi Mumbai International Airport",
+   "city": "Navi Mumbai",
+   "state": "MM",
+   "type": "large_airport",
+   "lat": {
+    "value": 18.984597,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.065253,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "PAB",
+   "icao": "VEBU",
+   "name": "Bilaspur Airport",
+   "city": "Bilaspur",
+   "state": "CT",
+   "type": "medium_airport",
+   "lat": {
+    "value": 21.9884,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 82.111,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "PAT",
+   "icao": "VEPT",
+   "name": "Jay Prakash Narayan Airport",
+   "city": "Patna",
+   "state": "BR",
+   "type": "medium_airport",
+   "lat": {
+    "value": 25.591299,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 85.087997,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "PBD",
+   "icao": "VAPR",
+   "name": "Porbandar Airport",
+   "city": "Porbandar",
+   "state": "GJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 21.649524,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 69.656405,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "PGH",
+   "icao": "VIPT",
+   "name": "Pantnagar Airport",
+   "city": "Pantnagar",
+   "state": "UP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 29.0334,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 79.473701,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "PNQ",
+   "icao": "VAPO",
+   "name": "Pune International Airport",
+   "city": "Pune",
+   "state": "MM",
+   "type": "large_airport",
+   "lat": {
+    "value": 18.5821,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.919701,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": {
+    "value": 42000,
+    "source_url": "https://www.knightfrank.co.in/research/reports/beyond-the-runway-3036/contentassets/beyond-the-runway-2025-12386.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. at least, recent year; Knight Frank."
+   },
+   "cto": "AAICLAS",
+   "cold": "Cargo terminal"
+  },
+  {
+   "iata": "PNY",
+   "icao": "VOPC",
+   "name": "Pondicherry Airport",
+   "city": "Puducherry (Pondicherry)",
+   "state": "PY",
+   "type": "medium_airport",
+   "lat": {
+    "value": 11.968,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 79.812,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "RDP",
+   "icao": "VEDG",
+   "name": "Kazi Nazrul Islam Airport",
+   "city": "Durgapur",
+   "state": "WB",
+   "type": "medium_airport",
+   "lat": {
+    "value": 23.6225,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 87.243,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "REW",
+   "icao": "VERW",
+   "name": "Rewa Airport, Chorhata, REWA",
+   "city": "Rewa",
+   "state": "MP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 24.503401,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 81.220299,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "RJA",
+   "icao": "VORY",
+   "name": "Rajahmundry Airport",
+   "city": "Madhurapudi",
+   "state": "AP",
+   "type": "medium_airport",
+   "lat": {
+    "value": 17.105799,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 81.813204,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "RPR",
+   "icao": "VERP",
+   "name": "Swami Vivekananda Airport",
+   "city": "Raipur",
+   "state": "CT",
+   "type": "medium_airport",
+   "lat": {
+    "value": 21.180401,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 81.7388,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "SAG",
+   "icao": "VASD",
+   "name": "Shirdi International Airport",
+   "city": "Kakadi",
+   "state": "MM",
+   "type": "large_airport",
+   "lat": {
+    "value": 19.689211,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.373655,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "SDW",
+   "icao": "VOSR",
+   "name": "Sindhudurg Airport",
+   "city": "Chipi",
+   "state": "MM",
+   "type": "medium_airport",
+   "lat": {
+    "value": 16.002552,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.529846,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "SHL",
+   "icao": "VEBI",
+   "name": "Shillong Airport",
+   "city": "Shillong",
+   "state": "ML",
+   "type": "medium_airport",
+   "lat": {
+    "value": 25.70359992980957,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 91.97869873046875,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "STV",
+   "icao": "VASU",
+   "name": "Surat International Airport",
+   "city": "Surat",
+   "state": "GJ",
+   "type": "large_airport",
+   "lat": {
+    "value": 21.115531,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 72.743251,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "SXR",
+   "icao": "VISR",
+   "name": "Srinagar International Airport",
+   "city": "Srinagar",
+   "state": "JK",
+   "type": "large_airport",
+   "lat": {
+    "value": 33.987099,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 74.7742,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "TCR",
+   "icao": "VOTK",
+   "name": "Tuticorin Airport",
+   "city": "Vagaikulam",
+   "state": "TN",
+   "type": "small_airport",
+   "lat": {
+    "value": 8.724241,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.025803,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "TEZ",
+   "icao": "VETZ",
+   "name": "Tezpur Airport",
+   "city": "",
+   "state": "AS",
+   "type": "medium_airport",
+   "lat": {
+    "value": 26.7091007232666,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 92.78469848632812,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "TIR",
+   "icao": "VOTP",
+   "name": "Tirupati International Airport",
+   "city": "Tirupati",
+   "state": "AP",
+   "type": "large_airport",
+   "lat": {
+    "value": 13.631988,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 79.539869,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "TRV",
+   "icao": "VOTV",
+   "name": "Thiruvananthapuram International Airport",
+   "city": "Thiruvananthapuram",
+   "state": "KL",
+   "type": "large_airport",
+   "lat": {
+    "value": 8.481889,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 76.920029,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "TRZ",
+   "icao": "VOTR",
+   "name": "Tiruchirappalli International Airport",
+   "city": "Tiruchirappalli",
+   "state": "TN",
+   "type": "large_airport",
+   "lat": {
+    "value": 10.762915,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 78.717741,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "UDR",
+   "icao": "VAUD",
+   "name": "Maharana Pratap Airport",
+   "city": "Udaipur",
+   "state": "RJ",
+   "type": "medium_airport",
+   "lat": {
+    "value": 24.617700576799997,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 73.89610290530001,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "UKE",
+   "icao": "VEUK",
+   "name": "Utkela Airport",
+   "city": "Bhawanipatna",
+   "state": "OR",
+   "type": "medium_airport",
+   "lat": {
+    "value": 20.097778,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 83.183333,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "VGA",
+   "icao": "VOBZ",
+   "name": "Vijayawada International Airport",
+   "city": "Vijayawada",
+   "state": "AP",
+   "type": "large_airport",
+   "lat": {
+    "value": 16.530011,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 80.804888,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "VNS",
+   "icao": "VEBN",
+   "name": "Lal Bahadur Shastri International Airport",
+   "city": "Varanasi",
+   "state": "UP",
+   "type": "large_airport",
+   "lat": {
+    "value": 25.452171,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 82.862549,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "VSV",
+   "icao": "VISV",
+   "name": "Shravasti Airport",
+   "city": "Shravasti",
+   "state": "UP",
+   "type": "small_airport",
+   "lat": {
+    "value": 27.499732,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 82.032927,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  },
+  {
+   "iata": "VTZ",
+   "icao": "VOVI",
+   "name": "Alluri Sitarama Raju International Airport (Vizag)",
+   "city": "Visakhapatnam",
+   "state": "AP",
+   "type": "large_airport",
+   "lat": {
+    "value": 17.971512,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain; community maintained, check against AAI AIP for official coordinates"
+   },
+   "lon": {
+    "value": 83.503617,
+    "source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "source_date": "2026-12-13",
+    "retrieved": "2026-12-13",
+    "confidence": "secondary",
+    "note": "OurAirports, public domain"
+   },
+   "cargo_t_year": null
+  }
+ ]
 }

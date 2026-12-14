@@ -10,7 +10,7 @@ function interactive(r,done){
    r.modalOpen=!!(MODAL&&MODAL.chart)&&document.getElementById('modal').classList.contains('on');
    var v=document.querySelector('#mvars [data-sr=mu]');v.value=0.2;v.dispatchEvent(new Event('input',{bubbles:true}));
    setTimeout(function(){r.modalRedraw=!!(MODAL&&MODAL.chart);closeModal();r.modalClosed=!document.getElementById('modal').classList.contains('on');
-    document.querySelector('[data-t=net]').click();var lt=document.getElementById('livetog');lt.checked=true;lt.dispatchEvent(new Event('change'));
+    document.querySelector('[data-t=net]').click();var lt=document.getElementById('livetog');lt.checked=true;lt.dispatchEvent(new Event('change'));if(sim.paused)document.getElementById('go').click();
     setTimeout(function(){r.liveSpeed=LIVE.on&&LIVE.speed>0;lt.checked=false;lt.dispatchEvent(new Event('change'));done();},3500);},800);
   },800);},500);}
 (function(){window.__e=[];window.onerror=function(m,u,l){__e.push(m+' L'+l);};window.addEventListener('unhandledrejection',function(e){__e.push('rej '+e.reason);});

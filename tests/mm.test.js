@@ -14,7 +14,7 @@ const base={kind:'general',tonnes:1000,valuePerT:0,roadKm:1400,railKm:1300,airKm
 const c=MM.compare(p,base);
 for(const k of['rail','road','air']){const o=c[k];ok(k+' lines sum to total',o.feasible&&near(o.lines.reduce((x,y)=>x+y[1],0),o.cost,1e-9),o.cost);ok(k+' hours positive',o.hoursTotal>0);}
 console.log('  rail cost/tkm',c.rail.perTkm.toFixed(2),'road',c.road.perTkm.toFixed(2),'air',c.air.perTkm.toFixed(2),'| rail h',c.rail.hoursTotal.toFixed(0),'road h',c.road.hoursTotal.toFixed(0),'air h',c.air.hoursTotal.toFixed(0));
-ok('road model cost per truck-km inside sourced 38-48 band (25-35 t class)',c.road.perTruckKm>=38&&c.road.perTruckKm<=48,c.road.perTruckKm);
+const bhi=D.bench.find(b=>b.key==='truckFullHi').v.value;ok('road model cost per truck-km within 15% of the sourced fleet-cost band (38 to '+bhi+'; TERI mileage of 2.35 km per litre for over 40 t is lower than the blog example)',c.road.perTruckKm>=38&&c.road.perTruckKm<=bhi*1.15,c.road.perTruckKm);
 ok('air time is shortest',c.air.hoursTotal<c.rail.hoursTotal&&c.air.hoursTotal<c.road.hoursTotal);
 ok('air is the dearest per tonne',c.air.cost>c.road.cost&&c.air.cost>c.rail.cost);
 ok('rail cost per net tkm within a factor 3 of the IR average yield 1.70',c.rail.perTkm>1.7/3&&c.rail.perTkm<1.7*3,c.rail.perTkm);
@@ -25,5 +25,19 @@ const hz=MM.compare(p,{...base,kind:'hazardous'});ok('hazardous adds surcharge l
 const v=MM.compare(p,{...base,valuePerT:200000});ok('cargo value adds financing, more for slower mode',v.road.lines.some(l=>/financing/.test(l[0]))&&v.road.cost-c.road.cost>v.air.cost-c.air.cost);
 const half=MM.compare(p,{...base,tonnes:500});ok('half the cargo costs less by every mode',half.rail.cost<c.rail.cost&&half.road.cost<c.road.cost&&half.air.cost<c.air.cost);
 const e=MM.compare({...p,elecPrice:12.96},base);ok('higher electricity price raises rail cost only in electricity line',e.rail.cost>c.rail.cost&&near(e.road.cost,c.road.cost,1e-12));
-const s2=MM.compare({...p,railSpeed:24},base);ok('slower rail speed raises rail time',s2.rail.hoursTotal>c.rail.hoursTotal);
+const s2=MM.compare({...p,railSpeed:15},base);ok('slower rail speed raises rail time',s2.rail.hoursTotal>c.rail.hoursTotal);
+const TF=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/rail_tariff.json'),'utf8'));
+// the research output's worked example: Delhi to Mumbai 1,384 km, 58-wagon BCNHL rake carrying 4,106 t, class 130, busy season: base 7,462,655
+const bc=D.wagons.find(x=>x.id==='BCNHL');const tc=MM.compare({...p,railBasis:0,railBusy:1},{...base,tonnes:4106,railKm:1384,roadKm:1428,wagon:bc,tariff:TF});
+ok('tariff base freight within 2% of the published worked example (7,462,655)',near(tc.rail.lines[0][1],7462655,0.02),tc.rail.lines[0][1]);
+ok('tariff lines include busy season, surcharge and terminal charges',tc.rail.lines.slice(1,4).every(l=>l[1]>0)&&tc.rail.basis==='tariff');
+const cc=MM.compare({...p,railBasis:0,railBusy:1},{...base,kind:'container',tonnes:1980,railKm:1384,wagon:D.wagons.find(x=>x.id==='CRT'),tariff:TF});
+ok('container haulage for 90 TEU within 2% of 2,639,700',near(cc.rail.lines[0][1],2639700,0.02),cc.rail.lines[0][1]);
+const ob=MM.compare({...p,railBasis:1},{...base,tariff:TF});ok('operating cost basis switches the lines',ob.rail.basis==='operating cost'&&ob.rail.lines.some(l=>/Traction electricity/.test(l[0])));
+ok('operating cost lines always reported',tc.rail.opLines.length===5&&tc.rail.opCost>0);
+const bsc0=MM.compare({...p,railBasis:0,railBusy:0},{...base,tonnes:4106,railKm:1384,wagon:bc,tariff:TF});ok('no busy season lowers tariff',bsc0.rail.cost<tc.rail.cost);
+const dfc=MM.compare(p,{...base,onDFC:true});ok('dedicated corridor speed shortens rail time',dfc.rail.hoursTotal<c.rail.hoursTotal);
+ok('wagon hire follows the interchange rate',c.rail.opLines.find(l=>l[0]==='Wagon hire')[1]>10000);
+ok('every truck has a sourced mileage and toll',D.trucks.every(t=>t.kmpl>0&&t.tollPerKm>0));
+ok('truck payload does not exceed its legal gross weight',D.trucks.every(t=>t.payloadT<t.gvwT||t.gvwT===undefined));
 process.exit(f);
