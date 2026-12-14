@@ -17,7 +17,7 @@ const C=[
 ['bom-maa','Mumbai to Chennai (Pune, Raichur)','#D9822B','trunk',['LTT','PUNE','SUR','RC','GTL','RU','MAS']],
 ['bom-how','Mumbai to Howrah (Nagpur, Bilaspur)','#B0396B','trunk',['LTT','BSL','NGP','G','DURG','R','BSP','TATA','KGP','HWH']],
 ['maa-how','Chennai to Howrah (east coast)','#3C8D2F','trunk',['MAS','NLR','BZA','RJY','VSKP','BBS','KGP','HWH']],
-['mun-del','Gujarat ports to Delhi (Gandhidham, Ajmer)','#8A5A2B','trunk',['GIMB','ADI','PNU','ABR','AII','JP','RE','NDLS']],
+['mun-del','Gujarat ports to Delhi (Gandhidham, Ajmer)','#8A5A2B','trunk',['GIMB','PNU','ABR','AII','JP','RE','NDLS']],
 ['del-ldh','Delhi to Ludhiana (Punjab)','#555','trunk',['NDLS','PNP','UMB','LDH']],
 ['how-ghy','Howrah to Guwahati (north-east)','#C2185B','trunk',['HWH','MLDT','NJP','GHY']]];
 const out={schema:'freight-corridors-v1',note:'Station coordinates are approximate city-centre positions typed from general knowledge, not surveyed. Station codes are Indian Railways codes. The route sequence lists only major junctions, so the drawn line is a schematic, not the track alignment.',
