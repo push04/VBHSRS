@@ -194,7 +194,7 @@ html.phone .verdict{font-size:13px}
     <div class="card"><h2>Simulated train <span class="pill" id="simstate">Ready</span></h2><p style="font-size:12px;margin:0 0 6px;color:var(--tx2)">A demonstration run on the schematic corridor using your rake inputs and live weather limits. It starts only when you press Start, and it is not a real train position.</p>
       <p style="font-size:12px;margin:0 0 8px">For a real train, use the official <a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener">NTES running status</a> and the official <a href="https://fois.indianrail.gov.in/RailSAHAY" target="_blank" rel="noopener">FOIS RailSAHAY</a> for freight enquiries (both open Indian Railways' own sites; their data is not imported here).</p>
       <div class="row">
-        <label>Corridor <select id="cor"><option value="W">Western: Dadri to JNPT</option><option value="E">Eastern: Ludhiana to Dankuni (map extent)</option></select></label>
+        <label>Corridor <select id="cor"><option value="W">Western: Dadri to JNPT</option><option value="E">Eastern: Ludhiana to Dankuni (map extent)</option></select></label> <span id="cornote" style="font-size:12px;color:#555"></span>
         <label>Max speed <input id="vmax" type="number" value="75" min="20" max="100" style="width:70px"> km/h</label>
         <label>Speed-up <input id="warp" type="number" value="600" min="1" max="5000" style="width:70px">x</label>
         <button id="go">Start</button><button id="rs" class="ghost">Reset</button>
@@ -242,6 +242,19 @@ const ST=[
 const PATHS={
  W:{km:1506,pts:[[619,632],[585,606],[520,630],[480,690],[420,730],[350,775],[305,820],[296,880],[303,904],[322,960],[318,1040],[318,1104],[307,1143]]},
  E:{km:1875,pts:[[509,463],[545,470],[585,510],[615,600],[619,632],[640,690],[727,737],[800,790],[860,820],[904,806],[1010,825],[1050,860],[1100,890],[1144,914],[1198,967]]}};
+// Trunk routes for the simulator: junction positions on the Wikimedia schematic (xy) and lat/lon; length = published rail km where known, else great-circle sum (estimate)
+const _CO=(window.MMDATA&&MMDATA.corridors)||{stations:{},list:[],schem:{}};
+const TRK={};
+(function(){const PUB={'del-bom':[1384,'New Delhi to Mumbai timetable distance (secondary)'],'del-how':[1447,'New Delhi to Kolkata via Gaya (secondary)'],'del-maa':[2180,'New Delhi to Chennai (secondary)']};
+ const hv=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),q=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
+ _CO.list.filter(c=>c.kind==='trunk').forEach(c=>{const st=c.stations.filter(k=>_CO.stations[k]&&_CO.schem[k]).map(k=>({k,name:_CO.stations[k].name,ll:[_CO.stations[k].lat,_CO.stations[k].lon],xy:_CO.schem[k]}));
+  if(st.length<2)return;let cum=[0];for(let i=1;i<st.length;i++)cum.push(cum[i-1]+hv(st[i-1].ll,st[i].ll));const gc=cum[cum.length-1];
+  const pub=PUB[c.id];const km=pub?pub[0]:Math.round(gc);const f=km/gc;st.forEach((x,i)=>x.km=cum[i]*f);
+  TRK[c.id]={name:c.name,km,kmSrc:pub?pub[1]:'sum of straight junction-to-junction distances, a lower bound (estimate)',st};
+  PATHS[c.id]={km,trunk:true,pts:st.map(x=>x.xy),ll:st.map(x=>x.ll),Lkm:st.map(x=>x.km)};});})();
+const corKm=c=>c==='W'?REG.corrW.value:c==='E'?REG.corrE.value:TRK[c].km;
+const corName=c=>c==='W'?'Western DFC':c==='E'?'Eastern DFC':TRK[c].name;
+function ensureProf(){Object.keys(TRK).forEach(k=>{if(!PROF[k])PROF[k]=[];});}
 let W={};   // station name -> weather
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 
@@ -290,7 +303,7 @@ function limits(w,vmax){let v=vmax,mu=1,why='none';const e=k=>REG[k].value;
 let chart,sim;
 function lens(p){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L;}
 function start(){
-  const P=PATHS[$('cor').value],L=lens(P.pts);P.km=REG[$('cor').value==='W'?'corrW':'corrE'].value;
+  const P=PATHS[$('cor').value],L=P.trunk?P.Lkm:lens(P.pts);P.km=corKm($('cor').value);const nt=$('cornote');if(nt)nt.textContent=TRK[$('cor').value]?'Length '+P.km+' km: '+TRK[$('cor').value].kmSrc+'. Path follows the junctions on the rail network view.':'';
   sim={P,L,total:L[L.length-1],s:0,t:0,v:0,last:performance.now(),paused:true};simUI();
   chart.data.labels=[];chart.data.datasets.forEach(d=>d.data=[]);chart.update();
 }
@@ -299,15 +312,16 @@ function frame(now){
   if(sim&&!sim.paused){
     const dt=Math.max(0,Math.min((now-sim.last)/1000,.2))*Math.max(1,+$("warp").value);sim.last=now;
     const kmPerPx=sim.P.km/sim.total, x0=pos(sim.s);
-    const kmNow=sim.s*kmPerPx,sec=secAt(kmNow),wx=wxAt(x0[0],x0[1]);let lim=limits(wx&&wx.w,+$('vmax').value);
+    const kmNow=sim.s*kmPerPx,sec=secAt(kmNow),wx=sim.P.trunk?wxLL(posLL(sim.s)):wxAt(x0[0],x0[1]);let lim=limits(wx&&wx.w,+$('vmax').value);
     if(sec&&sec.vlim&&sec.vlim<lim.v){lim={...lim,v:sec.vlim,why:'section limit'};}
     const target=lim.v/3.6;LIVE.muF=lim.mu;LIVE.grad=(sec&&sec.grad!=null)?sec.grad:null;LIVE.speed=sim.v*3.6;const rp=P0();if(sec&&sec.grad!=null)rp.gradePct=sec.grad;rp.speedKmh=Math.max(1,sim.v*3.6);rp.mu=rp.mu*lim.mu;const a=Math.max(0.001,RAKE.rake(rp).acc);   // acceleration from the Rake Builder inputs
     sim.v+=Math.sign(target-sim.v)*Math.min(Math.abs(target-sim.v),(target>sim.v?a:0.3)*dt);
     sim.s+=sim.v*dt/1000/kmPerPx; sim.t+=dt;
     if(sim.s>=sim.total){sim.s=sim.total;sim.v=0;sim.paused=true;simUI();}
     const p=pos(sim.s);
+    if(sim.P.trunk){const q=posLL(sim.s);let nt=$('netov').querySelector('#ntrain');if(!nt){nt=document.createElementNS(NS,'circle');nt.id='ntrain';nt.setAttribute('r',6);nt.setAttribute('fill','#000');nt.setAttribute('stroke','#fff');nt.setAttribute('stroke-width',2);$('netov').appendChild(nt);}nt.setAttribute('cx',p[0]);nt.setAttribute('cy',p[1]);osmTrainLL(q);}else{
     let tr=$('ov').querySelector('#train');if(!tr){tr=document.createElementNS(NS,'circle');tr.id='train';tr.setAttribute('r',11);tr.setAttribute('fill','#000');tr.setAttribute('stroke','#fff');tr.setAttribute('stroke-width',4);$('ov').appendChild(tr);}
-    tr.setAttribute('cx',p[0]);tr.setAttribute('cy',p[1]);osmTrain(p);
+    tr.setAttribute('cx',p[0]);tr.setAttribute('cy',p[1]);osmTrain(p);}
     $('k-pos').textContent=(sim.s*kmPerPx).toFixed(0)+' / '+sim.P.km+' km';$('k-v').textContent=(sim.v*3.6).toFixed(0)+' km/h';
     $('k-mu').textContent=lim.mu.toFixed(2);$('k-why').textContent=lim.why;$('k-w').textContent=wx?wx.name+': '+wx.w.desc:'n/a';
     $('k-t').textContent=(sim.t/3600).toFixed(2)+' h';
@@ -316,6 +330,8 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
+function posLL(s){const {P,L}=sim;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=Math.max(0,Math.min(1,(s-L[i-1])/(L[i]-L[i-1]||1)));return[P.ll[i-1][0]+f*(P.ll[i][0]-P.ll[i-1][0]),P.ll[i-1][1]+f*(P.ll[i][1]-P.ll[i-1][1])];}
+function wxLL(q){let b=null,d=1e9;ST.forEach(t=>{const e=(t[3]-q[0])**2+(t[4]-q[1])**2;if(e<d&&W[t[0]]){d=e;b=t[0];}});return b&&d<9?{name:b,w:W[b]}:null;}
 function pos(s){const {P,L}=sim;let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/(L[i]-L[i-1]||1);return[P.pts[i-1][0]+f*(P.pts[i][0]-P.pts[i-1][0]),P.pts[i-1][1]+f*(P.pts[i][1]-P.pts[i-1][1])];}
 
 chart=new Chart($('ch'),{type:'line',data:{labels:[],datasets:[
@@ -339,16 +355,22 @@ function osmTrain(p){if(!lm||$('osm').style.display==='none')return;const ll=px2
   if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 let mode='s';
 function showNet(){mode='n';$('osm').style.display='none';$('mapwrap').style.display='none';$('netw').style.display='block';netDraw();}
+function osmTrainLL(ll){if(!lm||$('osm').style.display==='none')return;if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 function showMap(o){mode=o?'o':'s';$('netw').style.display='none';$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
   if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
     osmDraw();corrDraw();setTimeout(()=>lm.invalidateSize(),50);}}
 // corridors layer + live passenger traffic via /api/trains (server holds the key)
 const CO=(window.MMDATA&&MMDATA.corridors)||{stations:{},list:[]};
 let lcl=[],lsel='';
-(function(){const o=$('cs');o.innerHTML='<option value="">All trunk routes</option>'+CO.list.filter(c=>c.kind==='trunk').map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');o.onchange=()=>{lsel=o.value;corrDraw();netDraw();renderCT(LASTRES);};
-  $('cl').innerHTML=CO.list.filter(c=>c.kind==='trunk').map(c=>'<span style="color:'+c.color+'">&#9632;</span> '+c.name).join(' &nbsp; ');})();
+(function(){const o=$('cs'),sc=$('cor');const ids=Object.keys(TRK);
+  o.innerHTML=ids.map(k=>'<option value="'+k+'">'+TRK[k].name+'</option>').join('');lsel=o.value=ids[0]||'';
+  ids.forEach(k=>sc.add(new Option(TRK[k].name+' (junction path)',k)));
+  const sync=(v,fromCs)=>{lsel=v;o.value=v;if(fromCs&&sc.value!==v){sc.value=v;start();}corrDraw();netDraw();LASTRES=null;renderCT(null);};
+  o.onchange=()=>sync(o.value,true);
+  sc.addEventListener('change',()=>{if(TRK[sc.value])sync(sc.value,false);});
+  $('cl').textContent='';})();
 function corrDraw(res){if(!lm)return;lcl.forEach(m=>m.remove());lcl=[];
-  CO.list.filter(c=>c.kind==='trunk'&&(!lsel||c.id===lsel)).forEach(c=>{
+  CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{
     const pts=c.stations.map(k=>CO.stations[k]).filter(Boolean).map(p=>[p.lat,p.lon]);
     if(pts.length<2)return;lcl.push(L.polyline(pts,{color:c.color,weight:2,opacity:.7,dashArray:'2 5'}).addTo(lm));
     c.stations.forEach(k=>{const p=CO.stations[k];if(!p)return;const r=res&&res[k];
@@ -359,8 +381,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getSt(k){for(let t=0;t<2;t++){const r=await fetch('/api/trains?station='+k);if(r.status===429){await sleep(4000);continue;}if(!r.ok)throw new Error(r.status);return r.json();}throw new Error(429);}
 $('cg').onclick=async()=>{
   if(location.protocol==='file:'){$('ct').textContent='Live traffic needs the deployed site (server holds the API key); not available from a local file.';return;}
-  const cs=CO.list.filter(c=>c.kind==='trunk'&&(lsel?c.id===lsel:c.id==='del-bom'));
-  if(!lsel)$('ct').textContent='Pick one route in the list to check it. Showing Delhi to Mumbai.';
+  const cs=CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel);
   if(mode==='s')showMap(true);const res={};let rows='';$('cg').disabled=true;
   try{for(const c of cs){for(const k of c.stations){$('ct').textContent='Checking '+k+'…';
     try{const d=await getSt(k);const tr=d.trains||[];const dl=tr.map(t=>+t.delay||0);
@@ -371,14 +392,14 @@ $('cg').onclick=async()=>{
     renderCT(res);}
   finally{$('cg').disabled=false;}};
 $('vn').onclick=showNet;
-let LASTRES=null;
+let LASTRES=null;setTimeout(()=>renderCT(null),0);
 function netDraw(res){if(res)LASTRES=res;res=LASTRES;const sv=$('netov');let h='';const SC=CO.schem||{};
-  CO.list.filter(c=>c.kind==='trunk'&&(!lsel||c.id===lsel)).forEach(c=>{c.stations.forEach((k,i)=>{const p=SC[k];if(!p)return;const r=res&&res[k];
+  CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{c.stations.forEach((k,i)=>{const p=SC[k];if(!p)return;const r=res&&res[k];
     const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';const rad=r&&!r.err?Math.min(7,3+r.n/12):3;
     h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+rad+'" fill="'+col+'" stroke="'+c.color+'" stroke-width="1.6"><title>'+k+' '+(CO.stations[k]||{}).name+(r&&!r.err?': '+r.n+' trains, avg delay '+r.avg.toFixed(0)+' min':'')+'</title></circle>';
-    if(lsel)h+='<text x="'+(p[0]+5)+'" y="'+(p[1]-3)+'" font-size="7" font-weight="700" fill="#000" stroke="#fff" stroke-width="2" paint-order="stroke">'+(i+1)+'</text>';});});
+    h+='<text x="'+(p[0]+5)+'" y="'+(p[1]-3)+'" font-size="7" font-weight="700" fill="#000" stroke="#fff" stroke-width="2" paint-order="stroke">'+(i+1)+'</text>';});});
   sv.innerHTML=h;}
-function renderCT(res){const cs=CO.list.filter(c=>c.kind==='trunk'&&(lsel?c.id===lsel:c.id==='del-bom'));let rows='';
+function renderCT(res){const cs=CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel);let rows='';
   cs.forEach(c=>{rows+='<table class="t"><tr><th>#</th><th>'+c.name+'</th><th>Trains (6 h)</th><th>Avg delay (min)</th><th>Max delay (min)</th><th>Detention (min, your input)</th></tr>'+c.stations.map((k,i)=>{const r=res&&res[k];const p=CO.stations[k];
     return '<tr><td>'+(i+1)+'</td><td>'+k+' '+(p?p.name:'')+'</td>'+(r&&!r.err?'<td>'+r.n+'</td><td>'+r.avg.toFixed(0)+'</td><td>'+r.max+'</td>':'<td colspan="3">'+(r&&r.msg==='503'?'live feed not configured':r?'no data':'not checked')+'</td>')+'<td><input type="number" min="0" step="5" value="0" data-det="1" style="width:70px"></td></tr>';}).join('')+'<tr><td></td><td colspan="4"><b>Total detention</b></td><td><b id="dtot">0</b> min</td></tr></table>';});
   $('ct').innerHTML=rows+(res?'<div style="font-size:12px;margin-top:4px">Updated '+new Date().toLocaleTimeString()+'</div>':'');
@@ -513,7 +534,7 @@ $('rk-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const j=J
 $('rk-rst').onclick=()=>{if(confirm('Reset all inputs to the placeholder defaults?')){REG=rkDefault();rkSave();rkBuild();rakeCalc();}};
 
 // ---- route profile ----
-const PKEY='freight.profile.v1';let PROF={W:[],E:[]};try{PROF=Object.assign(PROF,JSON.parse(localStorage.getItem(PKEY)||'{}'));}catch(e){}
+const PKEY='freight.profile.v1';let PROF={W:[],E:[]};ensureProf();try{PROF=Object.assign(PROF,JSON.parse(localStorage.getItem(PKEY)||'{}'));}catch(e){}ensureProf();
 function profSave(){try{localStorage.setItem(PKEY,JSON.stringify(PROF));}catch(e){}}
 function profBuild(){const c=$('pr-cor').value,t=$('pr-tab');
  t.innerHTML='<tr><th>From km</th><th>To km</th><th>Gradient % (+ up)</th><th>Speed limit km/h</th><th>Curve radius m (0 = straight)</th><th>Source URL</th><th>Source date</th><th>Confidence</th><th></th></tr>'+PROF[c].map((r,i)=>{
@@ -551,16 +572,16 @@ $('csv-file').onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{const n=
 
 // ---- P1/P2/P3 extensions ----
 const CH={},CFGS={};function mkChart(id,datasets,xt,yt){mk(id,{datasets,xt,yt});}
-function stationKm(cor){const P=PATHS[cor],L=lens(P.pts),tot=L[L.length-1],km=cor==='W'?REG.corrW.value:REG.corrE.value,out=[];
+function stationKm(cor){if(TRK[cor])return TRK[cor].st.map(x=>({name:x.name,km:x.km}));const P=PATHS[cor],L=lens(P.pts),tot=L[L.length-1],km=cor==='W'?REG.corrW.value:REG.corrE.value,out=[];
  ST.forEach(st=>{let best=1e9,bs=0;for(let i=1;i<P.pts.length;i++){const a=P.pts[i-1],b=P.pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;let u=((st[1]-a[0])*dx+(st[2]-a[1])*dy)/l2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(st[1]-(a[0]+u*dx),st[2]-(a[1]+u*dy));if(d<best){best=d;bs=L[i-1]+u*(L[i]-L[i-1]);}}
   if(best<40)out.push({name:st[0],km:bs/tot*km});});return out.sort((a,b)=>a.km-b.km);}
 let LASTTRIP=null;
-function runTrip(){const cor=$('cor').value,km=cor==='W'?REG.corrW.value:REG.corrE.value,p=P0(),stns=stationKm(cor);
+function runTrip(){const cor=$('cor').value,km=corKm(cor),p=P0(),stns=stationKm(cor);
  const use=$('tr-stops').checked,inner=stns.filter(x=>x.km>1&&x.km<km-1);
  const route={km,secs:PROF[cor].map(r=>({from:r.from,to:r.to,grad:r.grad,vlim:r.vlim,radius:r.radius})),stops:use?inner.map(x=>({km:x.km,dwellMin:p.stopDwellMin})):[],vmaxKmh:+$('vmax').value};
  const r=DYN.trip(p,route,{dt:1,log:true,powerMW:p.powerMW||0});if(r.log.length>3000){const k=Math.ceil(r.log.length/3000);r.log=r.log.filter((_,i)=>i%k===0);}LASTTRIP={r,stns,use,cor,km};
  const h=x=>{const m=Math.round(x/60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
- $('tr-out').innerHTML=(r.stalled?'<span class="badge bad">train cannot climb the grade with this tractive effort</span><br>':'')+`${cor==='W'?'Western':'Eastern'} corridor, ${km} km: total time <b>${f(r.timeS/3600,1)} h</b> (running ${f(r.runS/3600,1)} h), average <b>${f(km/(r.runS/3600),1)} km/h</b><br>Traction energy <b>${f(r.kWhGross,0)} kWh</b>, regenerated <b>${f(r.kWhRegen,0)} kWh</b>, net <b>${f(r.kWhNet,0)} kWh</b> = <b>${f(r.kWhNet/km,1)} kWh/km</b>`;
+ $('tr-out').innerHTML=(r.stalled?'<span class="badge bad">train cannot climb the grade with this tractive effort</span><br>':'')+`${corName(cor)}, ${km} km: total time <b>${f(r.timeS/3600,1)} h</b> (running ${f(r.runS/3600,1)} h), average <b>${f(km/(r.runS/3600),1)} km/h</b><br>Traction energy <b>${f(r.kWhGross,0)} kWh</b>, regenerated <b>${f(r.kWhRegen,0)} kWh</b>, net <b>${f(r.kWhNet,0)} kWh</b> = <b>${f(r.kWhNet/km,1)} kWh/km</b>`;
  mkChart('tr-ch',[{label:'Speed (km/h)',data:r.log.map(x=>({x:x[0],y:x[1]})),borderColor:'#003FA5',borderWidth:1.5}],'Distance (km)','km/h');
  let t=0;const rows=[];const pts=[{name:'Start',km:0},...(use?inner:[]),{name:'End',km}];
  r.legs.forEach((l,i)=>{t+=l.timeS;rows.push(`<tr><td>${pts[i+1].name}</td><td>${f(l.toKm,0)}</td><td>${h(t)}</td><td>${f(l.kWh,0)}</td></tr>`);t+=(use&&i<r.legs.length-1?p.stopDwellMin*60:0);});
@@ -571,7 +592,7 @@ function runSlack(mode){const p=P0(),r=DYN.slack(p,{mode,T:mode==='brake'?40:30,
 function drawPolach(c){const Ql=c.p.locoMassT*1000*DYN.g/(c.p.locoAxles||6)*c.p.dynFactor/2,q=DYN.polach(c.p,Ql,c.p.speedKmh);
  $('po-out').innerHTML=`Locomotive wheel load <b>${f(Ql/1000,1)} kN</b>. Contact ellipse semi-axes <b>${f(q.a*1000,2)} x ${f(q.b*1000,2)} mm</b> (Hertz, wheel R ${c.p.wheelRadiusM} m on rail crown R ${c.p.railCrownRadiusM} m), peak pressure <b>${f(q.p0/1e6,0)} MPa</b><br>Polach: maximum traction coefficient <b>${f(q.muMax,3)}</b> at creepage <b>${f(q.sAtMax*100,2)} %</b>; Curtius-Kniffler adhesion at ${c.p.speedKmh} km/h <b>${f(q.ck,3)}</b><br>Traction coefficient needed to deliver the available tractive effort: <b>${f(c.r.TE_av/(c.p.locos*c.p.locoMassT*1000*DYN.g),3)}</b> ${c.r.TE_av/(c.p.locos*c.p.locoMassT*1000*DYN.g)>q.muMax?'<span class="badge bad">more than the contact can give</span>':'<span class="badge ok">within Polach maximum</span>'}`;
  mkChart('po-ch',[{label:'Traction coefficient',data:q.pts.map(x=>({x:x[0],y:x[1]})),borderColor:'#00875A',borderWidth:2}],'Creepage (%)','F / Q');}
-function wearAlong(c){WEARROWS=[];const cor=$('cor').value,km=cor==='W'?REG.corrW.value:REG.corrE.value,p=c.p;let tot=0,rows=[];const secs=PROF[cor].slice().sort((a,b)=>a.from-b.from);let cur=0;
+function wearAlong(c){WEARROWS=[];const cor=$('cor').value,km=corKm(cor),p=c.p;let tot=0,rows=[];const secs=PROF[cor].slice().sort((a,b)=>a.from-b.from);let cur=0;
  const add=(from,to,R)=>{if(to<=from)return;const sl=R>0?DYN.curving(p,p.speedKmh,R).slideMperKm:p.slideMperKm;const v=FL.archard({...p,slideMperKm:sl},c.h.Q).volMm3PerKm*(to-from);tot+=v;WEARROWS.push([f(from,0)+'-'+f(to,0)+' km'+(R>0?' R'+R:''),v/1e3]);rows.push(`<tr><td>${f(from,0)} to ${f(to,0)}</td><td>${R>0?R:'straight'}</td><td>${f(sl,1)}</td><td>${f(v/1e3,1)}</td></tr>`);};
  secs.forEach(r=>{add(cur,r.from,0);add(r.from,Math.min(r.to,km),r.radius||0);cur=Math.max(cur,Math.min(r.to,km));});add(cur,km,0);
  $('wr-out').innerHTML='<table class="ptab"><tr><th>Section km</th><th>Radius m</th><th>Sliding m/km</th><th>Wear volume per wheel (cm³)</th></tr>'+rows.join('')+`</table>Total over ${km} km per wheel: <b>${f(tot/1e3,1)} cm³</b>. Enter curve radii in the route profile table on the Network tab.`;}
@@ -700,7 +721,7 @@ const GR={
  energy:[['g-en1','Energy per km at steady speed vs speed',c=>mk('g-en1',{mark:mkSpeed(c),xt:'Speed (km/h)',yt:'kWh/km',datasets:[{label:'Energy',data:sweep(20,100,32,v=>{const q={...c.p,speedKmh:v};return FL.energy(q,RAKE.rake(q)).kWhPerKm;})}]})],
   ['g-en2','Energy per km vs gradient',c=>mk('g-en2',{mark:c.p.gradePct,xt:'Gradient (%)',yt:'kWh/km',datasets:[{label:'Energy',data:sweep(-1,2,30,g=>{const q={...c.p,gradePct:g};return Math.max(0,FL.energy(q,RAKE.rake(q)).kWhPerKm);})}]})],
   ['g-en3','Cumulative energy along the trip',c=>{if(!LASTTRIP)return noTrip('g-en3');mk('g-en3',{xt:'Distance (km)',yt:'kWh',datasets:[{label:'Net traction energy',data:LASTTRIP.r.log.map(x=>({x:x[0],y:x[3]}))}]});}],
-  ['g-en4','Elevation profile from your route sections',c=>{const cor=$('cor').value,km=cor==='W'?c.p.corrW:c.p.corrE,sec=PROF[cor].slice().sort((a,b)=>a.from-b.from);let h=0,cur=0;const pts=[{x:0,y:0}];sec.forEach(r=>{if(r.from>cur)pts.push({x:r.from,y:h});h+=(r.grad||0)*10*(Math.min(r.to,km)-r.from);pts.push({x:Math.min(r.to,km),y:h});cur=Math.min(r.to,km);});pts.push({x:km,y:h});mk('g-en4',{xt:'Distance (km)',yt:'Height gain (m)',datasets:[{label:sec.length?'Elevation':'No route sections entered (flat)',data:pts}]});}]],
+  ['g-en4','Elevation profile from your route sections',c=>{const cor=$('cor').value,km=corKm(cor),sec=PROF[cor].slice().sort((a,b)=>a.from-b.from);let h=0,cur=0;const pts=[{x:0,y:0}];sec.forEach(r=>{if(r.from>cur)pts.push({x:r.from,y:h});h+=(r.grad||0)*10*(Math.min(r.to,km)-r.from);pts.push({x:Math.min(r.to,km),y:h});cur=Math.min(r.to,km);});pts.push({x:km,y:h});mk('g-en4',{xt:'Distance (km)',yt:'Height gain (m)',datasets:[{label:sec.length?'Elevation':'No route sections entered (flat)',data:pts}]});}]],
  ops:[['g-op1','Where the cycle time goes (hours)',c=>mk('g-op1',{type:'bar',labels:['One cycle'],stacked:true,datasets:[{label:'Running (both ways)',data:[2*c.o.runH]},{label:'Dwell at ends',data:[2*c.p.dwellH]},{label:'Turnaround',data:[c.p.turnH]}],yt:'hours',aspect:3})],
   ['g-op2','Trains per day and rakes needed vs headway',c=>mk('g-op2',{mark:c.p.headwayMin,xt:'Headway (min)',yt:'count',datasets:[{label:'Trains per direction per day',data:sweep(10,120,22,h=>Math.floor(1440/h))},{label:'Rakes needed',data:sweep(10,120,22,h=>Math.ceil(c.o.cycleH*Math.floor(1440/h)/24))}]})],
   ['g-op3','Net tonnes per day vs headway',c=>mk('g-op3',{mark:c.p.headwayMin,xt:'Headway (min)',yt:'tonnes per day per direction',datasets:[{label:'Throughput',data:sweep(10,120,22,h=>Math.floor(1440/h)*c.payT)}]})]],
