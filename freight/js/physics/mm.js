@@ -63,13 +63,25 @@
   const hours=[['Train running',hoursRun],['Terminal loading, marshalling and release',p.railTerminalH],['Truck to and from rail terminals',2*p.firstLastKm/p.drayageSpeed*2]];
   const co2=p.efRail*m.tonnes*m.railKm/1000+dr.co2Kg+dr2.co2Kg;
   return{feasible:true,warn:'',lines,hours,cost,co2Kg:co2,wagons,share,trains,kWh:kWhRake*share,massT:r.massT,axleT:r.axleLoadT,trackIdx:tk.trainIndex,wheelCostPerKm:wl.costPerKm,wearMm3PerKm:ar.volMm3PerKm,gtkm:gtkm*share,hold:r.acc>0,opLines,opCost,speedKmh:spd,basis:useTariff?'tariff':'operating cost',tariffLabel:tar&&tar.label,perTkmOp:opCost/(m.tonnes*m.railKm)};}
+ // Vande Bharat distributed-power cargo trainset (prototype). Priced at a parcel-tariff proxy; see the vb* parameters for sources.
+ const VBK=['general','container','chilled','frozen','highvalue'];
+ function vb(p,m){const K=KINDS[m.kind];if(!p.vbPayloadT)return{feasible:false,reason:'Not configured'};
+  if(VBK.indexOf(m.kind)<0)return{feasible:false,reason:'The cargo trainset carries palletised or containerised goods only'};
+  const per=K.reefer?p.vbReeferT:p.vbPayloadT,trains=Math.max(1,Math.ceil(m.tonnes/per));
+  const dr=roadLeg(p,m.kind,m.tonnes,m.truck,p.firstLastKm,{noReturn:true}),dr2=roadLeg(p,m.kind,m.tonnes,m.truck,p.firstLastKm,{noReturn:true});
+  const hoursRun=m.railKm/p.vbSpeed,haul=m.tonnes*m.railKm*p.vbRatePerTkm,hand=2*m.tonnes*p.handlingPerT;
+  const lines=[['Parcel train haulage (tariff proxy)',haul],['Handling at both terminals',hand],['Truck to and from stations',dr.cost+dr2.cost]];
+  if(K.reefer)lines.push(['Refrigerated car power',m.tonnes*p.reeferRailPerTDay*(hoursRun+p.vbTerminalH)/24]);
+  const cost=lines.reduce((a,x)=>a+x[1],0);
+  const hours=[['Train running',hoursRun],['Terminal handling',p.vbTerminalH],['Truck to and from stations',2*p.firstLastKm/p.drayageSpeed*2]];
+  return{feasible:true,warn:'Prototype service in trials: no tariff is published and the payload reports disagree (264 t against about 395 t). Price is a parcel-tariff proxy.',lines,hours,cost,co2Kg:p.vbEf*m.tonnes*m.railKm/1000+dr.co2Kg+dr2.co2Kg,trains,perTrain:per};}
  function road(p,m){const K=KINDS[m.kind];const L=roadLeg(p,m.kind,m.tonnes,m.truck,m.roadKm);
   return{feasible:true,warn:'',lines:L.lines,hours:[['Driving and rest (at '+p.truckKmPerDay+' km per day)',L.hours],['Loading and unloading',p.truckLoadH]],cost:L.cost,co2Kg:L.co2Kg,trucks:L.n,perTruckKm:L.perTruckKm,effKm:L.effKm};}
- function compare(p,m){const out={};out.rail=rail(p,m);out.road=road(p,m);out.air=air(p,m);
-  ['rail','road','air'].forEach(k=>{const o=out[k];if(!o.feasible)return;o.hoursTotal=o.hours.reduce((a,x)=>a+x[1],0);
+ function compare(p,m){const out={};out.rail=rail(p,m);out.vb=vb(p,m);out.road=road(p,m);out.air=air(p,m);
+  ['rail','vb','road','air'].forEach(k=>{const o=out[k];if(!o.feasible)return;o.hoursTotal=o.hours.reduce((a,x)=>a+x[1],0);
    const inv=m.valuePerT*m.tonnes*(p.carryRate/100)*(o.hoursTotal/8760);if(inv>0)o.lines.push(['Cargo in-transit financing',inv]);o.cost+=inv;
-   o.perT=o.cost/m.tonnes;o.perTkm=o.cost/(m.tonnes*(k==='air'?m.airKm:k==='rail'?m.railKm:m.roadKm));o.co2PerT=o.co2Kg/m.tonnes;});
+   o.perT=o.cost/m.tonnes;o.perTkm=o.cost/(m.tonnes*(k==='air'?m.airKm:(k==='rail'||k==='vb')?m.railKm:m.roadKm));o.co2PerT=o.co2Kg/m.tonnes;});
   return out;}
- const api={haversine,KINDS,roadLeg,rail,road,air,compare,interp,tariff};
+ const api={haversine,KINDS,roadLeg,rail,vb,road,air,compare,interp,tariff,MODES:['rail','vb','road','air']};
  if(typeof module!=='undefined')module.exports=api;else S.MM=api;
 })();

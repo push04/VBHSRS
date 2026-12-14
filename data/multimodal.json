@@ -35,16 +35,16 @@
   },
   {
    "key": "railCruiseKmh",
-   "label": "Train cruising speed for energy calculation",
+   "label": "Train running speed for energy calculation",
    "unit": "km/h",
    "group": "rail",
    "v": {
     "value": 75,
-    "source_url": "",
-    "source_date": "",
-    "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "Used only to compute resistance and energy per km."
+    "source_url": "https://rskr.irimee.in/sites/default/files/TYPES%20OF%20WAGON%20STOCK.pdf",
+    "source_date": "2024",
+    "retrieved": "2026-12-14",
+    "confidence": "secondary",
+    "note": "Maximum speed of a loaded BOXNHL wagon is 75 km/h (RDSO speeds table); DFC 25 t axle wagons run at 100 km/h."
    }
   },
   {
@@ -169,16 +169,16 @@
   },
   {
    "key": "truckFixedPerKm",
-   "label": "Truck depreciation, insurance, permits",
+   "label": "Truck depreciation, insurance, permits and finance",
    "unit": "per km",
    "group": "road",
    "v": {
-    "value": 10,
-    "source_url": "",
-    "source_date": "",
-    "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "No direct source. Chosen so the total cost for a 25 to 35 t truck falls inside the 38 to 48 per km band quoted by https://www.freightfox.ai/blog/truck-cost-calculator-understand-the-real-cost-of-running-a-truck-in-india. Replace with real fleet data."
+    "value": 8.75,
+    "source_url": "https://fleetledger.in/guides/truck-cost-per-km-india/",
+    "source_date": "2026",
+    "retrieved": "2026-12-14",
+    "confidence": "estimate",
+    "note": "FleetLedger worked example for a 10-wheeler at 8,000 km a month: fixed 13.13 per km less driver and cleaner 4.38 = 8.75 (EMI 6.88, insurance 1.25, permits 0.63). Trade blog."
    }
   },
   {
@@ -227,19 +227,19 @@
   },
   {
    "key": "reeferPerKm",
-   "label": "Refrigeration unit premium on a truck",
+   "label": "Refrigeration unit cost on a truck",
    "unit": "per km",
    "group": "road",
    "v": {
-    "value": 8,
-    "source_url": "https://agrospectrumindia.com/news/88/34121/why-indias-fruits-and-vegetables-are-dying-on-road.html",
-    "source_date": "",
-    "retrieved": "2026-12-13",
+    "value": 6.1,
+    "source_url": "https://nccd.gov.in/uploads/ET_in_cold_chain_sector_in_India_v8_3bfe3b8148.pdf",
+    "source_date": "2024",
+    "retrieved": "2026-12-14",
     "confidence": "estimate",
-    "note": "Reefer trucks typically cost about 6 to 10 more per km than non-refrigerated trucks. Year not stated."
+    "note": "Derived: NCCD reefer unit burns 2.0 to 2.5 litres per hour (mid 2.25) at 95.20 per litre, over TERI average highway speed of 35 km/h = 6.1 per km."
    },
-   "lo": 6,
-   "hi": 10
+   "lo": 5,
+   "hi": 6.8
   },
   {
    "key": "hazSurcharge",
@@ -301,16 +301,16 @@
   },
   {
    "key": "drayageSpeed",
-   "label": "Average truck speed for short terminal runs",
+   "label": "Average truck speed on terminal and airport runs",
    "unit": "km/h",
-   "group": "general",
+   "group": "road",
    "v": {
-    "value": 25,
-    "source_url": "",
-    "source_date": "",
-    "retrieved": "2026-12-13",
-    "confidence": "placeholder",
-    "note": "No source found."
+    "value": 25.21,
+    "source_url": "https://www.dpiit.gov.in/",
+    "source_date": "2024",
+    "retrieved": "2026-12-14",
+    "confidence": "secondary",
+    "note": "DPIIT LEADS 2024 map-API measurement of average approach-road speed to freight terminals: 25.21 km/h, reported in the research output."
    }
   },
   {
@@ -744,6 +744,112 @@
     "confidence": "secondary",
     "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. IndiGo CarGo domestic add-ons: security 1, additional handling 5, miscellaneous 1 per kg. Plus a 200 airway bill fee, not included. GST is left out of every mode in this comparison."
    }
+  },
+  {
+   "key": "vbPayloadT",
+   "label": "Vande Bharat cargo trainset payload, 16 cars",
+   "unit": "tonnes",
+   "group": "vb",
+   "v": {
+    "value": 264,
+    "source_url": "https://www.tribuneindia.com/news/nation/railways-to-launch-freight-version-of-vande-bharat-express-to-run-as-superfast-parcel-service-440907",
+    "source_date": "2022",
+    "retrieved": "2026-12-14",
+    "confidence": "estimate",
+    "note": "Original 2022 reports: 16-car formation, 264 t payload, 160 km/h, distributed power with 50% of axles powered, palletised containers through 1,800 mm sliding doors. July 2026 trial reports give 395 to 397 t (14 cars of 25 t plus two driving cars of 20 t, which adds to 390 t, so the reports disagree). Prototype; no production specification found."
+   },
+   "lo": 264,
+   "hi": 397
+  },
+  {
+   "key": "vbReeferT",
+   "label": "Refrigerated payload per trainset",
+   "unit": "tonnes",
+   "group": "vb",
+   "v": {
+    "value": 40,
+    "source_url": "https://www.businesstoday.in/amp/latest/trends/photo/indias-fastest-freight-train-just-clocked-145-kmph-in-its-first-trial-heres-what-it-carries-546426-2026-07-31",
+    "source_date": "2026-07-31",
+    "retrieved": "2026-12-14",
+    "confidence": "estimate",
+    "note": "Trial reports describe two refrigerated driving trailer cars among the 16. At 20 t per driving car that is 40 t; the 20 t per car figure comes from the same reports, and the split is an assumption."
+   }
+  },
+  {
+   "key": "vbSpeed",
+   "label": "Average speed, Vande Bharat cargo trainset",
+   "unit": "km/h",
+   "group": "vb",
+   "v": {
+    "value": 80,
+    "source_url": "https://zeenews.india.com/railways/indian-railways-to-introduce-first-ever-vande-bharat-based-cargo-train-with-160-kmph-speed-2521369.html",
+    "source_date": "2022",
+    "retrieved": "2026-12-14",
+    "confidence": "estimate",
+    "note": "Reports state 80 to 90 km/h average operating speed against 60 to 70 for conventional cargo trains. Design speed 160 km/h; the first RDSO trials on the Kota division reached 130 to 145 km/h in July and August 2026. Lower end used."
+   },
+   "lo": 80,
+   "hi": 90
+  },
+  {
+   "key": "vbRatePerTkm",
+   "label": "Price per tonne-km, Vande Bharat cargo service",
+   "unit": "per tonne-km",
+   "group": "vb",
+   "v": {
+    "value": 5.97,
+    "source_url": "https://sathee.iitk.ac.in/",
+    "source_date": "2024",
+    "retrieved": "2026-12-14",
+    "confidence": "estimate",
+    "note": "NO TARIFF PUBLISHED for this service. Proxy: Indian Railways parcel average yield of 6.25 per kg over a 1,047 km average lead in FY2023-24 (IIT Kanpur SATHEE training portal), which is 5.97 per tonne-km. Replace when a tariff is notified."
+   },
+   "lo": 1.7,
+   "hi": 8
+  },
+  {
+   "key": "vbTerminalH",
+   "label": "Terminal time at both ends, Vande Bharat cargo",
+   "unit": "h",
+   "group": "vb",
+   "v": {
+    "value": 4,
+    "source_url": "",
+    "source_date": "2026-12-14",
+    "retrieved": "2026-12-14",
+    "confidence": "placeholder",
+    "note": "Assumed: palletised loading through wide sliding doors at a parcel terminal. No figure found."
+   }
+  },
+  {
+   "key": "vbEf",
+   "label": "Emission factor, Vande Bharat cargo trainset",
+   "unit": "g CO2 per tonne-km",
+   "group": "vb",
+   "v": {
+    "value": 10.6,
+    "source_url": "https://indiaghgp.org/sites/default/files/Rail%20Transport%20Emission.pdf",
+    "source_date": "2025",
+    "retrieved": "2026-12-14",
+    "confidence": "placeholder",
+    "note": "No measured energy use found. The electric rail freight factor is used; a lightly loaded high-speed multiple unit probably emits more per tonne-km."
+   }
+  },
+  {
+   "key": "sccPerKg",
+   "label": "Social cost of carbon (shown beside totals, not added)",
+   "unit": "per kg CO2",
+   "group": "emis",
+   "v": {
+    "value": 7.27,
+    "source_url": "https://www.teriin.org/sites/default/files/2022-10/Freight_GHG_Calculator_Methodology_Report.pdf",
+    "source_date": "2022-10",
+    "retrieved": "2026-12-14",
+    "confidence": "secondary",
+    "note": "India country-level estimate of US$86 per tonne CO2 (Ricke et al. 2018, 2010 dollars), converted at 84.5 per dollar: 7,267 per tonne. Range US$50 to 185."
+   },
+   "lo": 4.2,
+   "hi": 15.6
   }
  ],
  "bench": [
@@ -1236,6 +1342,28 @@
     "confidence": "secondary",
     "note": "Reported in data/gemini data.txt (research output); cited document not yet opened by the project team. Road: freight booking data (NH-4 Thane to Chennai 1,235 km). Rail distance not found."
    }
+  }
+ ],
+ "trainsets": [
+  {
+   "id": "VBF",
+   "name": "Vande Bharat cargo trainset (16-car distributed power EMU, prototype)",
+   "cars": 16,
+   "poweredFraction": 0.5,
+   "designKmh": 160,
+   "trialKmh": 145,
+   "payloadT": 264,
+   "payloadHiT": 397,
+   "kinds": [
+    "general",
+    "container",
+    "chilled",
+    "frozen",
+    "highvalue"
+   ],
+   "conf": "estimate",
+   "url": "https://www.tribuneindia.com/news/nation/railways-to-launch-freight-version-of-vande-bharat-express-to-run-as-superfast-parcel-service-440907",
+   "note": "Built by ICF Chennai and tested by RDSO at Kota from 29 July 2026; 145 km/h reached on 31 July. Sources: Tribune (2022 plan), Business Today and Swarajya (2026 trials). Passenger Vande Bharat 16-car sets are rated about 6,700 to 8,100 kW but no power or mass figure was found for the cargo version."
   }
  ]
 }
