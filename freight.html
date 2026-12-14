@@ -178,7 +178,7 @@ html.phone .verdict{font-size:13px}
 <main>
   <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
     <div style="margin-bottom:8px"><button class="btn" id="vs">Schematic</button> <button class="btn" id="vo">OpenStreetMap</button> <button class="btn" id="vn">Rail network</button></div>
-    <div id="netw" style="display:none;position:relative;max-width:900px"><img src="freight/assets/india-rail-schematic.svg" alt="Railway network map of India, schematic" style="width:100%;display:block"><svg id="netov" viewBox="0 0 879.08 964.6" style="position:absolute;left:0;top:0;width:100%;height:100%"></svg></div>
+    <div id="netw" style="display:none;position:relative;max-width:900px"><img src="freight/assets/india-base-map.svg" alt="Railway network map of India, schematic" style="width:100%;display:block"><svg id="netov" viewBox="0 0 879.08 964.6" style="position:absolute;left:0;top:0;width:100%;height:100%"></svg></div>
     <div id="osm" style="display:none;height:640px;border-radius:6px"></div>
     <div id="mapwrap"><img src="freight/assets/dfc-map.jpg" alt="Dedicated freight corridors of India"><svg id="ov" viewBox="0 0 1708 2175"></svg></div>
     <div id="status" style="margin-top:8px">Loading weather&hellip;</div>
@@ -394,10 +394,13 @@ $('cg').onclick=async()=>{
 $('vn').onclick=showNet;
 let LASTRES=null;setTimeout(()=>renderCT(null),0);
 function netDraw(res){if(res)LASTRES=res;res=LASTRES;const sv=$('netov');let h='';const SC=CO.schem||{};
-  CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{c.stations.forEach((k,i)=>{const p=SC[k];if(!p)return;const r=res&&res[k];
-    const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';const rad=r&&!r.err?Math.min(7,3+r.n/12):3;
-    h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+rad+'" fill="'+col+'" stroke="'+c.color+'" stroke-width="1.6"><title>'+k+' '+(CO.stations[k]||{}).name+(r&&!r.err?': '+r.n+' trains, avg delay '+r.avg.toFixed(0)+' min':'')+'</title></circle>';
-    h+='<text x="'+(p[0]+5)+'" y="'+(p[1]-3)+'" font-size="7" font-weight="700" fill="#000" stroke="#fff" stroke-width="2" paint-order="stroke">'+(i+1)+'</text>';});});
+  CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel).forEach(c=>{const pts=c.stations.filter(k=>SC[k]).map(k=>SC[k]);
+    if(pts.length>1){let d='M'+pts[0][0]+' '+pts[0][1];for(let q=1;q<pts.length;q++){const a=pts[q-1],b=pts[q],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;d+=' Q'+a[0]+' '+a[1]+' '+mx+' '+my;}d+=' L'+pts[pts.length-1][0]+' '+pts[pts.length-1][1];
+      h+='<path d="'+d+'" fill="none" stroke="'+c.color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';}
+    c.stations.forEach((k,i)=>{const p=SC[k];if(!p)return;const r=res&&res[k];
+    const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';const rad=r&&!r.err?Math.min(7,4+r.n/12):4;
+    h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+rad+'" fill="'+col+'" stroke="'+c.color+'" stroke-width="1.8"><title>'+k+' '+(CO.stations[k]||{}).name+(r&&!r.err?': '+r.n+' trains, avg delay '+r.avg.toFixed(0)+' min':'')+'</title></circle>';
+    h+='<text x="'+(p[0]+6)+'" y="'+(p[1]-5)+'" font-size="7.5" font-weight="700" fill="#111" stroke="#fff" stroke-width="2.2" paint-order="stroke">'+(i+1)+' '+((CO.stations[k]||{}).name||k).slice(0,16)+'</text>';});});
   sv.innerHTML=h;}
 function renderCT(res){const cs=CO.list.filter(c=>c.kind==='trunk'&&c.id===lsel);let rows='';
   cs.forEach(c=>{rows+='<table class="t"><tr><th>#</th><th>'+c.name+'</th><th>Trains (6 h)</th><th>Avg delay (min)</th><th>Max delay (min)</th><th>Detention (min, your input)</th></tr>'+c.stations.map((k,i)=>{const r=res&&res[k];const p=CO.stations[k];

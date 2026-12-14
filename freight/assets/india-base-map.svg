@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 879.08 964.6" width="879.08" height="964.6"><rect width="879.08" height="964.6" fill="#fff"/><g id="Layer_4">
+	
+	<g id="sea">
+		<polyline fill="#C7DEFF" points="878.99,499.92 878.99,964.6 0,964.6 0,421.42 4.45,421.22 16,432.78 22.61,432.78 31,424.39 
+			35.47,424.39 27.44,432.42 27.44,438.98 50.5,462.04 62.87,462.04 67.25,457.65 87.49,457.65 79,466.14 71.48,466.14 
+			58.25,479.37 48.55,479.37 46,476.82 38.84,476.82 51.69,489.67 51.69,496.73 84.65,529.69 102.88,529.54 107.5,524.92 
+			121,524.92 139.25,506.67 139.25,487.42 142,484.67 146.54,489.21 146.83,488.92 146.83,597.67 154.33,597.67 154.33,589.82 
+			156.33,589.82 158.26,591.74 158.26,655.67 164.13,661.54 164.13,695.33 167.56,698.77 167.56,715.67 200.95,749.05 
+			200.95,810.67 242.98,852.69 242.98,888 253,888 256.67,891.67 256.67,906.33 253.33,906.33 253.33,892 250.33,889 248,891.33 
+			248,907.33 289.75,946.67 299,937.42 303.5,937.42 317.5,923.42 317.5,915.42 349.5,915.42 349.5,911.17 343.5,911.17 
+			336.38,904.04 336.38,893.67 363.69,866.35 370.5,866.35 370.5,837.92 368.25,835.67 368.25,817.92 376.38,809.79 376.38,788.92 
+			381.06,784.23 381.06,706.92 388.41,699.57 401.5,699.57 411.2,689.87 411.2,681.17 431.75,681.17 441.25,671.67 441.25,662.42 
+			511.83,591.83 520.67,591.83 528.92,583.58 526.67,583.58 521.79,588.46 516.33,588.46 524.73,580.06 529.67,580.06 
+			527.87,581.86 529.67,581.86 533,579 546,566 559.33,566 579.67,545.67 579.67,523.5 600.25,502.92 604.67,502.75 615.88,491.54 
+			615.67,508 625,508.33 634.33,502.25 638.63,497.96 674.5,431.17 716,458.67 745.5,495.67 869,565.67 		"/>
+	</g>
+	<g id="count">
+		<polygon fill="#E8E8E8" points="639,498.33 639,467 635.17,463.17 635.17,447 622.25,434.08 622.25,427.67 626.33,427.67 
+			626.33,414.67 617.33,414.67 612,409.33 612,393.17 616.92,388.25 629.33,388.25 629.33,381 623,374.67 617,374.67 607.33,365 
+			607.33,357.33 615.83,348.83 633,348.83 641.08,356.92 654.67,356.92 654.67,376 662.33,383.33 726.33,383.33 732.33,390.67 
+			726.5,396.5 726.5,406.33 726.33,401 708,419.33 701.33,419.33 701.33,438.33 715,452 719.67,452 719.67,429.67 727.5,421.83 
+			740.5,434.83 740.5,476 746.25,481.75 759,481.75 759,448.67 765.33,448.67 765.33,415.33 790,415.33 790,391.33 801.33,380 
+			801.33,356.67 809.17,348.83 809.17,326.67 838.42,297.42 850.33,297.42 859.46,306.54 863.67,302.33 848.67,287.33 
+			860.83,275.17 860.83,266 834.33,266 845.67,254.67 836.67,245.67 831.67,250.67 825.33,244.33 833.5,236.17 825.33,228 
+			812,241.33 778,241.33 724.33,295 706,295 706,306.67 714.67,306.67 714.67,325 696,325 689.5,331.5 630.33,331.5 623.42,324.58 
+			623.42,299 617.54,293.13 609.33,293.13 602.9,299.56 602.9,341.67 597.45,347.11 542,347.11 524.78,329.89 511.33,329.89 
+			503.06,321.61 462.33,321.61 448.36,307.64 424.33,307.64 402.35,285.65 385.67,285.65 372.67,272.66 382.17,263.17 382.17,248 
+			398.42,231.75 379.17,212.5 363.33,212.5 332.42,182.67 332.42,169.67 321.71,158.96 330,150.67 341.67,162.33 356.17,147.83 
+			356.17,131.67 342.67,131.67 342.67,105.33 350.67,105.33 372,84 372,60.67 357.67,46.33 326,46.33 312.83,59.5 292.33,59.5 
+			240.75,7.92 216.33,7.92 206.29,17.96 188.33,17.96 172.65,33.65 172.65,45.33 187.33,45.33 200.33,58.33 200.33,68.67 213,68.67 
+			213,80.67 201.67,80.67 192,90.33 192,137 199.33,144.33 224,144.33 224,155.33 232.33,155.33 239.67,162.67 236.33,166 
+			228.33,166 224.17,170.17 224.17,186.5 214.5,196.17 214.5,206.67 201.08,220.08 201.08,230 127.71,303.37 106,303.37 
+			97.81,295.19 66.17,326.83 78.33,339 85,339 85,360 92.83,367.83 99.67,367.83 99.67,385 112.17,397.5 112.17,414.33 42,414.33 
+			42,421 24.67,421 13.83,431.83 5.83,423.83 0.33,423.83 0.33,0 879.08,0 879.08,644 851.17,671.17 846,671.17 846,659.33 
+			837.33,668 828.67,668 828.67,654.67 824.67,654.67 815.67,663.67 815.67,613.33 800.5,598.17 800.5,564.67 772.58,536.75 
+			767,542.33 767,532 759.17,539.83 732.67,513.33 732.67,494.67 711,473 711,460.67 692.67,460.67 677.67,445.67 677.67,463.33 
+			689.5,475.17 679,485.67 679,493.33 670,493.33 661,484.33 661,496 658.25,496 650.96,488.71 650.96,498.67 		"/>
+	</g>
+	<g id="main">
+		<g>
+			<text transform="matrix(1 0 0 1 287.1543 449.9995)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MADHYA PRADESH</tspan></text>
+			<text transform="matrix(1 0 0 1 287.1543 449.9995)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MADHYA PRADESH</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 146.8525 319.3325)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">RAJASTHAN</text>
+			<text transform="matrix(1 0 0 1 146.8525 319.3325)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">RAJASTHAN</text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 175.5474 216.3296)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">PUNJAB</tspan></text>
+			<text transform="matrix(1 0 0 1 175.5474 216.3296)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">PUNJAB</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 235.0073 255.3296)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">HAR</tspan></text>
+			<text transform="matrix(1 0 0 1 257.1973 255.3296)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">Y</text>
+			<text transform="matrix(1 0 0 1 263.3071 255.3296)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ANA</tspan></text>
+			<text transform="matrix(1 0 0 1 235.0073 255.3296)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">HA</tspan><tspan x="15.45" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 257.1973 255.3296)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">Y</text>
+			<text transform="matrix(1 0 0 1 263.3071 255.3296)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AN</tspan><tspan x="15.46" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 338.5869 207.3296)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">U</tspan><tspan x="7.82" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</tspan></text>
+			<text transform="matrix(1 0 0 1 353.1064 207.3296)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 358.8667 207.3296)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 373.4463 207.3296)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ANC</tspan><tspan x="22.41" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan><tspan x="30.29" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="37.85" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 338.5869 207.3296)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">U</tspan><tspan x="7.82" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</tspan></text>
+			<text transform="matrix(1 0 0 1 353.1064 207.3296)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 358.8667 207.3296)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 373.4463 207.3296)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ANC</tspan><tspan x="22.41" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan><tspan x="30.29" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="37.85" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 277.1582 169.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">HIM</tspan><tspan x="21.2" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 305.668 169.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">CHA</tspan><tspan x="22.4" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 279.168 181.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1"> P</tspan><tspan x="9.83" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 296.0176 181.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADE</tspan><tspan x="21.86" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">S</tspan><tspan x="28.25" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+			<text transform="matrix(1 0 0 1 277.1582 169.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">HIM</tspan><tspan x="21.2" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 305.668 169.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">CHA</tspan><tspan x="22.4" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 279.168 181.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1"> P</tspan><tspan x="9.83" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 296.0176 181.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADE</tspan><tspan x="21.86" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">S</tspan><tspan x="28.25" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 258.9634 77.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">JAM</tspan><tspan x="22.13" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">M</tspan><tspan x="31.58" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">U</tspan></text>
+			<text transform="matrix(1 0 0 1 265.4482 89.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AND</tspan><tspan x="23.42" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10"> </tspan></text>
+			<text transform="matrix(1 0 0 1 253.9883 101.6636)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">K</text>
+			<text transform="matrix(1 0 0 1 261.2583 101.6636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ASHMI</tspan><tspan x="35.16" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 258.9634 77.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">JAM</tspan><tspan x="22.13" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">M</tspan><tspan x="31.58" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">U</tspan></text>
+			<text transform="matrix(1 0 0 1 265.4482 89.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AND</tspan><tspan x="23.42" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10"> </tspan></text>
+			<text transform="matrix(1 0 0 1 253.9883 101.6636)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">K</text>
+			<text transform="matrix(1 0 0 1 261.2583 101.6636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ASHMI</tspan><tspan x="35.16" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 34.811 260.6655)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">P</text>
+			<text transform="matrix(1 0 0 1 41.021 260.6655)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AKIS</tspan><tspan x="24.95" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</tspan></text>
+			<text transform="matrix(1 0 0 1 71.7305 260.6655)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">N</tspan></text>
+			<text transform="matrix(1 0 0 1 34.811 260.6655)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">P</text>
+			<text transform="matrix(1 0 0 1 41.021 260.6655)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AKIS</tspan><tspan x="24.95" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</tspan></text>
+			<text transform="matrix(1 0 0 1 71.7305 260.6655)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">N</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 416.2827 310.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">U</tspan><tspan x="7.82" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</tspan></text>
+			<text transform="matrix(1 0 0 1 430.8022 310.3325)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 436.563 310.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 408.6777 322.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">P</tspan><tspan x="6.81" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 422.5073 322.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADES</tspan><tspan x="28.26" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+			<text transform="matrix(1 0 0 1 416.2827 310.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">U</tspan><tspan x="7.82" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</tspan></text>
+			<text transform="matrix(1 0 0 1 430.8022 310.3325)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 436.563 310.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 408.6777 322.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">P</tspan><tspan x="6.81" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 422.5073 322.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADES</tspan><tspan x="28.26" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 510.6987 420.1636)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">BIHA</tspan><tspan x="26.34" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 510.6987 420.1636)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">BIHA</tspan><tspan x="26.34" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 747.478 329.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ASSA</tspan><tspan x="27.92" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">M</tspan></text>
+			<text transform="matrix(1 0 0 1 747.478 329.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ASSA</tspan><tspan x="27.92" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">M</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 722.6782 280.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 737.1177 280.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">UN</tspan><tspan x="15.72" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 760.147 280.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">CHA</tspan><tspan x="22.4" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 730.6782 292.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">P</tspan><tspan x="6.81" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 744.5083 292.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADES</tspan><tspan x="28.26" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+			<text transform="matrix(1 0 0 1 722.6782 280.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 737.1177 280.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">UN</tspan><tspan x="15.72" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 760.147 280.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">CHA</tspan><tspan x="22.4" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 730.6782 292.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">P</tspan><tspan x="6.81" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 744.5083 292.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADES</tspan><tspan x="28.26" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 596.2476 312.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">SIKKIM</tspan></text>
+			<text transform="matrix(1 0 0 1 596.2476 312.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">SIKKIM</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 728.6323 453.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MI</tspan><tspan x="13.31" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">Z</tspan></text>
+			<text transform="matrix(1 0 0 1 748.4927 453.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">O</tspan><tspan x="8.17" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 763.6821 453.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">M</tspan></text>
+			<text transform="matrix(1 0 0 1 728.6323 453.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MI</tspan><tspan x="13.31" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">Z</tspan></text>
+			<text transform="matrix(1 0 0 1 748.4927 453.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">O</tspan><tspan x="8.17" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 763.6821 453.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">M</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 664.7329 377.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">SHILLONG</tspan></text>
+			<text transform="matrix(1 0 0 1 664.7329 377.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">SHIL</tspan><tspan x="24.25" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 694.7124 377.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ON</tspan><tspan x="16.07" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">G</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 774.5024 398.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MANIPU</tspan><tspan x="43.4" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 774.5024 398.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MANIPU</tspan><tspan x="43.4" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 783.5776 352.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">N</tspan><tspan x="7.9" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 798.7876 352.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">GA</tspan><tspan x="15.38" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 820.3364 352.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AN</tspan><tspan x="15.46" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">D</tspan></text>
+			<text transform="matrix(1 0 0 1 783.5776 352.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">N</tspan><tspan x="7.9" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 798.7876 352.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">GA</tspan><tspan x="15.38" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 820.3364 352.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AN</tspan><tspan x="15.46" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">D</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 691.4331 429.8325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">TRIPU</tspan><tspan x="31.89" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 730.3423 429.8325)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 691.4331 429.8325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">TRIPU</tspan><tspan x="31.89" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 730.3423 429.8325)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 643.5337 409.3325)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">B</text>
+			<text transform="matrix(1 0 0 1 650.5337 409.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ANG</tspan><tspan x="23.28" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 679.9829 409.3325)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADE</tspan><tspan x="21.86" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">S</tspan><tspan x="28.25" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+			<text transform="matrix(1 0 0 1 643.5337 409.3325)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">B</text>
+			<text transform="matrix(1 0 0 1 650.5337 409.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ANG</tspan><tspan x="23.28" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 679.9829 409.3325)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADE</tspan><tspan x="21.86" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">S</tspan><tspan x="28.25" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 179.9678 587.9995)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MAHA</tspan><tspan x="32.47" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 219.4575 587.9995)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ASHT</tspan><tspan x="28.33" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 254.8066 587.9995)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 179.9678 587.9995)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">MAHA</tspan><tspan x="32.47" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 219.4575 587.9995)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ASHT</tspan><tspan x="28.33" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 254.8066 587.9995)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 75.3975 437.9995)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">GUJA</tspan><tspan x="28.31" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 110.7271 437.9995)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 117.457 437.9995)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 75.3975 437.9995)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">GUJA</tspan><tspan x="28.31" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 110.7271 437.9995)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 117.457 437.9995)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 283.1675 897.7495)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 288.9272 897.7495)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AMIL NAD</tspan><tspan x="53.42" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">U</tspan></text>
+			<text transform="matrix(1 0 0 1 283.1675 897.7495)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 288.9272 897.7495)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AMIL NAD</tspan><tspan x="53.42" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">U</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 322.8062 719.2495)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AND</tspan><tspan x="23.42" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan><tspan x="31.3" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 361.1357 719.2495)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 319.251 731.2495)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1"> P</tspan><tspan x="9.83" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 336.1006 731.2495)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADES</tspan><tspan x="28.26" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+			<text transform="matrix(1 0 0 1 322.8062 719.2495)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">AND</tspan><tspan x="23.42" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan><tspan x="31.3" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 361.1357 719.2495)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 319.251 731.2495)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1"> P</tspan><tspan x="9.83" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">R</tspan></text>
+			<text transform="matrix(1 0 0 1 336.1006 731.2495)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ADES</tspan><tspan x="28.26" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">H</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 215.2314 762.7495)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">K</text>
+			<text transform="matrix(1 0 0 1 222.5015 762.7495)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ARN</tspan><tspan x="22.39" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 251.6211 762.7495)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 257.3809 762.7495)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">K</tspan></text>
+			<text transform="matrix(1 0 0 1 272.2109 762.7495)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 215.2314 762.7495)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">K</text>
+			<text transform="matrix(1 0 0 1 222.5015 762.7495)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ARN</tspan><tspan x="22.39" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 251.6211 762.7495)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">T</text>
+			<text transform="matrix(1 0 0 1 257.3809 762.7495)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">A</tspan><tspan x="7.56" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">K</tspan></text>
+			<text transform="matrix(1 0 0 1 272.2109 762.7495)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 133.0562 719.9995)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">G</tspan><tspan x="7.82" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">O</tspan></text>
+			<text transform="matrix(1 0 0 1 148.8857 719.9995)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+			<text transform="matrix(1 0 0 1 133.0562 719.9995)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">G</tspan><tspan x="7.82" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">O</tspan></text>
+			<text transform="matrix(1 0 0 1 148.8857 719.9995)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 479.2632 563.9995)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ORISS</tspan><tspan x="31.75" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+			<text transform="matrix(1 0 0 1 479.2632 563.9995)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">ORISS</tspan><tspan x="31.75" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">A</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 579.9731 493.1694)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">WEST BENGA</tspan><tspan x="68.78" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+			<text transform="matrix(1 0 0 1 579.9731 493.1694)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">WEST BENGA</tspan><tspan x="68.78" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">L</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 477.7817 434.1694)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">JHARKHAN</tspan><tspan x="57.98" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10">D</tspan></text>
+			<text transform="matrix(1 0 0 1 477.7817 434.1694)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">JHARKHAN</tspan><tspan x="57.98" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10">D</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 383.2061 508.1655)"><tspan x="0" y="0" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">CHHATTISGARH</tspan></text>
+			<text transform="matrix(1 0 0 1 383.2061 508.1655)"><tspan x="0" y="0" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">CHHATTISGARH</tspan></text>
+		</g>
+		<g>
+			<text transform="matrix(1 0 0 1 231.5225 876.4995)" fill="#E8E8E8" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">KERALA</text>
+			<text transform="matrix(1 0 0 1 231.5225 876.4995)" fill="#C2C2C2" font-family="'MyriadPro-Bold'" font-size="10" letter-spacing="1">KERALA</text>
+		</g>
+	</g>
+	
+</g>
+</svg>
