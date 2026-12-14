@@ -4,159 +4,284 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Freight Lab: DFC Network (live) | VBHSRS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <script src="freight/vendor/chart.min.js"></script>
 <style>
-:root{--ir-blue:#003FA5;--amber:#E8920A;--ok:#00875A;--warn:#D97706;--bad:#B91C1C;--bg:#F0F4F8;--panel:#fff;--bd:#C8D4E8;--tx:#0A1628;--tx2:#3A5270}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
-:root{--ir-blue-light:#1A7FD4;--ir-blue-pale:rgba(0,63,165,.08);--bd2:#DDE4EF;--muted:#6B849E}
+/* ===== Freight Lab: design tokens ===== */
+:root{
+  --ink:#16212F;--ink2:#4B5B6D;--mute:#7B8998;
+  --line:#D8DFE8;--line2:#E8ECF2;--bg:#F4F6F9;--panel:#fff;--soft:#F7F9FC;
+  --accent:#0F4C9A;--accent-2:#2A6BC4;--accent-soft:#EAF1FB;
+  --ok:#17794F;--ok-soft:#E6F3EC;--warn:#A5600A;--warn-soft:#FBF1E2;--bad:#B3261E;--bad-soft:#FBEAE8;
+  /* legacy names still used by inline styles and scripts */
+  --ir-blue:var(--accent);--ir-blue-light:var(--accent-2);--ir-blue-pale:var(--accent-soft);--amber:#E8920A;
+  --bd:var(--line);--bd2:var(--line2);--tx:var(--ink);--tx2:var(--ink2);--muted:var(--mute);
+  --pad:max(20px,calc((100vw - 1360px)/2));
+  --r:8px;--r-sm:6px;
+}
+*{box-sizing:border-box}
 html{scroll-behavior:smooth}
-#hdr{position:sticky;top:0;z-index:200;height:56px;background:#fff;border-bottom:1px solid var(--bd);border-top:3px solid var(--ir-blue);display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 2px 8px rgba(0,63,165,.08)}
-#hdr .hdr-l{display:flex;align-items:center;flex-shrink:0}
-#hdr .hdr-logos{display:flex;align-items:center;gap:10px;padding-right:16px;margin-right:16px;border-right:1px solid var(--bd)}
-#hdr .hdr-logo{height:36px;object-fit:contain}
-#hdr .hdr-title .main{font-weight:700;font-size:17px;color:var(--ir-blue);letter-spacing:.01em;line-height:1.1;white-space:nowrap}
-#hdr .hdr-title .sub{font-weight:400;font-size:9px;line-height:1.3;white-space:nowrap;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
-#hdr .hdr-r{display:flex;height:56px;align-items:stretch}
-#hdr .hbtn{font:600 11px Inter,sans-serif;padding:0 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--tx2);cursor:pointer;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;white-space:nowrap;text-decoration:none;border-radius:0;transition:background-color .15s,color .15s}
-#hdr .hbtn:hover{color:var(--tx);background:#E8EEF6}
-#hdr .hbtn.on{color:var(--ir-blue);border-bottom-color:var(--ir-blue-light);background:var(--ir-blue-pale)}
-@media(max-width:1250px){#hdr .hdr-title .main{font-size:13.5px}#hdr .hdr-title .sub{font-size:8px}#hdr .hbtn{padding:0 8px;font-size:10px}}
-@media(max-width:820px){#hdr{padding:0 8px}#hdr .hdr-logos{padding-right:6px;margin-right:6px;gap:6px}#hdr .hdr-logo{height:26px!important}#hdr .hdr-title .sub{display:none}#hdr .hbtn:not(.on){display:none}}
-.bar{background:#fff;border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.bar h1{font-size:18px;margin:0;color:var(--tx)}.bar p{margin:2px 0 0;font-size:12.5px;color:var(--tx2);max-width:760px}
-.bar .tools{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px}
-.bar .tools label{display:flex;align-items:center;gap:5px;cursor:pointer}
-.bar .tools button{background:#fff;color:var(--ir-blue);border:1px solid var(--bd)}.bar .tools button:hover{background:var(--ir-blue-pale)}
-main{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
-@media(max-width:980px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:12px}
-.card h2{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);margin:0 0 8px}
-#mapwrap{position:relative;width:100%}#mapwrap img{width:100%;display:block;border-radius:6px}
-#mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
-.st{cursor:pointer}.st circle{stroke:#fff;stroke-width:3}.st text{font:600 24px Inter,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-select,button,input{font:inherit;padding:5px 8px;border:1px solid var(--bd);border-radius:5px;background:#fff}
-button{background:var(--ir-blue);color:#fff;border:0;cursor:pointer}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.kv div{background:#F8FAFC;border:1px solid var(--bd);border-radius:6px;padding:6px 8px}.kv b{display:block;font-size:18px}
-.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;color:#fff;background:var(--warn);vertical-align:middle}
-.ok{background:var(--ok)}.bad{background:var(--bad)}
-#status{font-size:12.5px}canvas{max-height:230px}
-footer{padding:10px 18px;font-size:12px;color:var(--tx2)}
-#tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px 0;max-width:1500px;margin:auto}
-#tabs{scrollbar-width:thin;overflow-x:auto;flex-wrap:nowrap;gap:2px;padding:0 14px;margin:0 auto;border-bottom:1px solid var(--bd);background:#fff;max-width:none}
-#tabs button{background:transparent;color:var(--tx2);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;font-weight:500;white-space:nowrap}
-#tabs button:hover{background:var(--ir-blue-pale);color:var(--ir-blue)}
-#tabs button.on{background:transparent;color:var(--ir-blue);border-bottom-color:var(--ir-blue);font-weight:600}
-.card{box-shadow:0 1px 2px rgba(0,63,165,.05)}
-button{transition:background-color .15s,box-shadow .15s,transform .05s}button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}
-input:focus,select:focus{outline:2px solid var(--ir-blue-light);outline-offset:0;border-color:var(--ir-blue-light)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chips button{background:#fff;color:var(--ir-blue);border:1px solid var(--bd);border-radius:14px;padding:3px 11px;font-size:12px}.chips button:hover{background:var(--ir-blue-pale)}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px;align-items:end}.qgrid label{display:flex;flex-direction:column;font-size:12px;color:var(--tx2);gap:3px}.qgrid select,.qgrid input{font-size:14px;color:var(--tx);width:100%}
-.verdict{background:#F2F6FF;border:1px solid #C9D8F5;border-left:4px solid var(--ir-blue);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:14px}
-.mcard{flex:1;min-width:170px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 14px}.mcard small{color:var(--tx2);font-size:12px}.mcard b.big{font-size:20px;display:block}
-.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 9px;border-radius:10px;background:#E8EEF6;color:var(--tx2);margin-left:8px;vertical-align:middle;text-transform:none;letter-spacing:0}.pill.run{background:#E6F4EF;color:var(--ok)}
-button.ghost{background:#fff;color:var(--ir-blue);border:1px solid var(--bd)}
+body{margin:0;font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-weight:600;color:var(--ink)}
+a{color:var(--accent)}
 
-#tabs{display:block;padding:0;overflow:visible;border-bottom:1px solid var(--bd)}
-#tabs .grow{display:flex;gap:2px;padding:0 14px;overflow-x:auto;scrollbar-width:thin}
-#tabs .grow button{padding:11px 16px;font-size:14px;font-weight:600}
-#tabs .srow{display:flex;gap:6px;padding:8px 14px;background:#F6F9FD;border-top:1px solid #E8EEF6;flex-wrap:wrap}
-#tabs .srow button{display:none;border:1px solid var(--bd);border-radius:14px;padding:3px 12px;font-size:12.5px;background:#fff;color:var(--tx2);font-weight:500}
-#tabs .srow button.on{background:var(--ir-blue);color:#fff;border-color:var(--ir-blue)}
-#tabs .srow button:hover:not(.on){background:var(--ir-blue-pale)}
+/* ===== Site header (shared with the other pages) ===== */
+#hdr{position:sticky;top:0;z-index:200;height:56px;background:#fff;border-bottom:1px solid var(--line);border-top:3px solid var(--accent);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+#hdr .hdr-l{display:flex;align-items:center;flex-shrink:0;min-width:0}
+#hdr .hdr-logos{display:flex;align-items:center;gap:10px;padding-right:16px;margin-right:16px;border-right:1px solid var(--line)}
+#hdr .hdr-logo{height:34px;object-fit:contain}
+#hdr .hdr-title{min-width:0}
+#hdr .hdr-title .main{font-weight:700;font-size:16px;color:var(--accent);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdr .hdr-title .sub{font-size:9.5px;line-height:1.3;white-space:nowrap;color:var(--mute);letter-spacing:.05em;text-transform:uppercase;margin-top:2px}
+#hdr .hdr-r{display:flex;height:56px;align-items:stretch;min-width:0;overflow-x:auto;scrollbar-width:none}#hdr .hdr-r::-webkit-scrollbar{display:none}
+#hdr .hbtn{font:600 12px Inter,sans-serif;padding:0 16px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink2);cursor:pointer;display:flex;align-items:center;white-space:nowrap;text-decoration:none;border-radius:0;letter-spacing:.02em;transition:background-color .15s,color .15s}
+#hdr .hbtn:hover{color:var(--ink);background:var(--line2);filter:none}
+#hdr .hbtn.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-soft)}
+@media(max-width:1250px){#hdr .hdr-title .main{font-size:13.5px}#hdr .hdr-title .sub{font-size:8px}#hdr .hbtn{padding:0 10px;font-size:11.5px}}
+@media(max-width:1100px){#hdr .hdr-title .sub{display:none}#hdr .hdr-logos{padding-right:10px;margin-right:10px}}
+@media(max-width:900px){#hdr .hdr-title .main{font-size:12.5px}}
+@media(max-width:820px){#hdr{padding:0 8px}#hdr .hdr-logos{padding-right:6px;margin-right:6px;gap:6px}#hdr .hdr-logo{height:26px!important}#hdr .hbtn:not(.on){display:none}}
+
+/* ===== Page title row ===== */
+.bar{background:#fff;padding:18px var(--pad) 14px;display:flex;gap:16px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.bar h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.bar p{margin:4px 0 0;font-size:13.5px;color:var(--ink2);max-width:680px}
+.bar .tools{display:flex;gap:16px;align-items:center;font-size:13px;flex-wrap:wrap;color:var(--ink2)}
+.bar .tools label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.bar .tools button{background:transparent;color:var(--accent);border:0;padding:4px 0;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9DB8E0}
+.bar .tools button:hover{filter:none;text-decoration-color:var(--accent)}
+.livebadge{display:inline-block;width:8px;height:8px;border-radius:50%;background:#B8C0CA}.livebadge.on{background:#D32F2F;animation:bl 1s infinite}@keyframes bl{50%{opacity:.25}}
+
+/* ===== Navigation: main groups, then the pages inside the group ===== */
+#tabs{display:block;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:150}
+#tabs .grow{display:flex;gap:28px;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line2)}
+#tabs .grow::-webkit-scrollbar{display:none}
+#tabs .grow button{background:transparent;color:var(--ink2);border:0;border-bottom:2px solid transparent;border-radius:0;padding:12px 0;font:600 14px Inter,sans-serif;white-space:nowrap;margin-bottom:-1px}
+#tabs .grow button:hover{color:var(--ink);filter:none;background:transparent}
+#tabs .grow button.on{color:var(--accent);border-bottom-color:var(--accent)}
+#tabs .srow{display:flex;gap:4px;padding:6px var(--pad);background:var(--soft);border-top:1px solid var(--line2);flex-wrap:wrap}
+#tabs .srow button{display:none;border:0;border-radius:var(--r-sm);padding:5px 11px;font:500 13px Inter,sans-serif;background:transparent;color:var(--ink2)}
+#tabs .srow button:hover:not(.on){background:var(--line2);filter:none}
+#tabs .srow button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 #tabs[data-grp=cmp] .srow{display:none}
 #tabs[data-grp=cmp] .srow [data-grp=cmp],#tabs[data-grp=net] .srow [data-grp=net],#tabs[data-grp=wear] .srow [data-grp=wear],#tabs[data-grp=eco] .srow [data-grp=eco],#tabs[data-grp=unc] .srow [data-grp=unc]{display:inline-block}
-.ptab{border-collapse:separate;border-spacing:0;font-size:12.5px}
-.ptab th{background:#F1F5FA;color:var(--tx2);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--bd)!important}
-.ptab td{padding:4px 8px;border-bottom:1px solid #EEF2F7}
-.ptab tbody tr:hover td,.ptab tr:hover>td{background:#F8FBFF}
-.ptab td:first-child{color:var(--tx)}
-.ptab input[type=number]{text-align:right}
-.rt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-.rt th{background:#F1F5FA;color:var(--tx2);font-weight:600;padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)}
-.rt th.n{text-align:right;border-top:3px solid var(--c,#999)}
-.rt td{padding:6px 10px;border-bottom:1px solid #EEF2F7}
-.rt td.n{text-align:right}.rt td.na{color:#B7C2D0}
-.rt tr:hover td{background:#F8FBFF}
-.rt tr.tot td{font-weight:700;background:#F4F8FF;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
-.rt tr.sub td{color:var(--tx2);font-size:12px}
-.rt .lo{color:#0B7A55;font-weight:700}
-.rt.narrow{max-width:520px}
-.bds{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
-.bd{border:1px solid var(--bd);border-top:3px solid var(--c);border-radius:8px;padding:8px 12px;background:#fff}
-.bd h5{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;color:var(--tx)}.bd h5 span{font-variant-numeric:tabular-nums}
-.bl{position:relative;display:flex;justify-content:space-between;gap:10px;padding:5px 0 6px;font-size:12.5px;border-bottom:1px solid #EEF2F7}.bl b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bl i{position:absolute;left:0;bottom:-1px;height:2px;background:var(--c);opacity:.55}
-.mmsec h4{margin:16px 0 6px;font-size:13px;color:var(--tx2)}
-.foot{font-size:12px;color:var(--tx2);margin:8px 0}
-.src{color:var(--muted);font-size:12px}
-.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:12px 0}
-.mc{background:#fff;border:1px solid var(--bd);border-top:4px solid var(--c);border-radius:8px;padding:10px 14px}
-.mc.best{box-shadow:0 0 0 2px var(--c) inset,0 4px 14px rgba(0,63,165,.12)}
-.mc.off{background:#F6F8FB;color:var(--muted)}
-.mc .mn{font-weight:700;font-size:14px;color:var(--tx)}.mc.off .mn{color:var(--muted)}
-.mc .tags{min-height:22px;margin:3px 0}
-.mc .tg{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:9px;background:var(--c);color:#fff;margin:0 4px 2px 0}
-.mc .mv{font-size:22px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
-.mc .ms{font-size:12px;color:var(--tx2)}
-.mc .mrow{display:flex;gap:16px;font-size:13px;margin:8px 0 6px;color:var(--tx2)}.mc .mrow b{color:var(--tx);font-size:15px}
-.mc .mb{height:5px;background:#E8EEF6;border-radius:3px;overflow:hidden}.mc .mb i{display:block;height:100%;background:var(--c)}
-.mmbar{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin:14px 0 12px}
-.mmbar button{background:transparent;color:var(--tx2);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 14px;font-weight:500}
-.mmbar button.on{color:var(--ir-blue);border-bottom-color:var(--ir-blue);font-weight:600}
+
+/* ===== Layout ===== */
+.panel{display:none;max-width:1392px;margin:0 auto;padding:20px 16px 8px}.panel.on{display:block}
+.panel>.card+.card{margin-top:16px}
+main{display:grid;grid-template-columns:minmax(320px,640px) 1fr;gap:16px;padding:20px 16px 16px;max-width:1392px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:20px}@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+main>*,.grid2>*,.graphs>div,.gcard,.panel>*,.qgrid>*,.mcards>*,.bds>*,.mmgrid>*{min-width:0}
+canvas{max-width:100%;max-height:230px}
+.gcard canvas{max-height:340px}
+.card>h2:has(+.gcard){display:none}
+.card:has(.mmgrid){overflow:visible}
+
+/* ===== Cards ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;overflow-x:auto;max-width:100%}
+.card h2{font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.card>p,.lede{font-size:13px;color:var(--ink2);margin:-4px 0 14px;max-width:760px}
+.ch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}.ch h2{margin:0}
+.ch .tagnote{font-size:12.5px;color:var(--mute)}
+
+/* ===== Status tags (neutral, not shouting) ===== */
+.badge{display:inline-block;font:500 11.5px/1.5 Inter,sans-serif;padding:0 8px;border-radius:4px;color:var(--ink2);background:var(--line2);border:1px solid transparent;vertical-align:middle;text-transform:none;letter-spacing:0;white-space:normal}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.pill{display:inline-block;font:500 12px/1.5 Inter,sans-serif;padding:0 9px;border-radius:10px;background:var(--line2);color:var(--ink2);vertical-align:middle;text-transform:none;letter-spacing:0}.pill.run{background:var(--ok-soft);color:var(--ok)}
+
+/* ===== Form controls ===== */
+select,button,input,textarea{font:inherit}
+select,input,textarea{padding:0 10px;height:36px;border:1px solid #C5CEDA;border-radius:var(--r-sm);background:#fff;color:var(--ink);max-width:100%}
+textarea{height:auto;padding:8px 10px}
+select{padding-right:6px}
+input[type=range]{padding:0;height:20px;accent-color:var(--accent);border:0;background:transparent}
+input[type=checkbox]{height:auto;accent-color:var(--accent)}
+input[type=file]{height:auto;padding:6px;border:0}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(42,107,196,.35);outline-offset:0;border-color:var(--accent-2)}
+button{height:36px;padding:0 16px;border:1px solid var(--accent);border-radius:var(--r-sm);background:var(--accent);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;transition:background-color .15s,border-color .15s}
+button:hover{background:#0B3F82;border-color:#0B3F82}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid rgba(42,107,196,.5);outline-offset:2px}
+button.ghost,.btn.ghost{background:#fff;color:var(--accent);border-color:#C5CEDA}
+button.ghost:hover{background:var(--accent-soft);border-color:var(--accent-2)}
+.row{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.row label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 16px;align-items:end}
+label{font-size:13px}
+.qgrid label,.fs label{display:flex;flex-direction:column;font-size:12.5px;font-weight:500;color:var(--ink2);gap:5px}
+.qgrid select,.qgrid input,.fs select,.fs input[type=number],.fs input[type=search]{width:100%;font-size:14px;font-weight:400}
+.opt{font-weight:400;color:var(--mute)}
+
+/* ===== Compare: form on the left, answer on the right ===== */
+.mmgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
+.mmform{position:sticky;top:120px;display:flex;flex-direction:column;gap:18px;max-height:calc(100vh - 150px);overflow:auto;padding:0 6px 4px 0;scrollbar-width:thin}
+@media(max-width:1100px){.mmgrid{grid-template-columns:1fr}.mmform{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 28px}}
+#mm-sel{display:contents}
+.fs{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fs>h3,.fh h3{margin:0;font-size:12px;font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;padding-bottom:6px;border-bottom:1px solid var(--line)}.fh h3{flex:1}
+.fh{display:flex;align-items:center;gap:10px}
+.fh h3{margin:0}
+.fh button{height:26px;padding:0 10px;font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fs .find{display:flex;flex-direction:column;gap:4px}
+.fs .find input[type=search]{height:32px;font-size:13px;background:var(--soft)}
+.fs .find select{height:36px}
+.prio .sl{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);font-weight:500}
+.prio .hint{font-size:12px;color:var(--mute);margin:-2px 0 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:auto;background:#fff;color:var(--ink2);border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 10px;font-size:12.5px;font-weight:500;text-align:left}
+.chips button:hover{background:var(--accent-soft);border-color:#B9CDEA;color:var(--accent)}
+details.vc{border-top:1px solid var(--line);padding-top:12px}
+details.vc>summary,details.assump>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);list-style-position:inside}
+details.vc[open]>summary{margin-bottom:12px}
+details.vc .qgrid{grid-template-columns:1fr}
+.mmres{display:flex;flex-direction:column;gap:18px}
+.mmres>.out{margin:0}
+details.assump{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+details.assump h3{font-size:13px;margin:16px 0 6px;color:var(--ink)}
+
+/* route summary */
+.route h3{margin:0 0 10px;font-size:17px;font-weight:600;letter-spacing:-.005em}
+.route h3 .to{color:var(--mute);font-weight:400;margin:0 4px}
+.dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--soft)}
+.dist>div{padding:9px 14px;border-right:1px solid var(--line);min-width:0}.dist>div:last-child{border-right:0}
+.dist dt{font-size:11.5px;color:var(--mute);font-weight:500;margin:0}
+.dist dd{margin:1px 0 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.dist dd.src{font-size:11.5px;font-weight:400;color:var(--mute);line-height:1.35;margin-top:2px}
+.src{color:var(--mute);font-size:12px}
+
+/* recommendation */
+.verdict{margin:0 0 16px;background:var(--accent-soft);border:1px solid #CFDDF2;border-radius:var(--r);padding:12px 16px 13px;font-size:14.5px;line-height:1.55}
+.verdict::before{content:"Recommendation";display:block;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+
+/* mode cards */
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 28px}
+.mc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;position:relative}
+.mc.best{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.mc.off{background:var(--soft);color:var(--mute)}
+.mc .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+.mc .mn{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.mc .mn::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+.mc.off .mn{color:var(--mute)}
+.mc .rec{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.02em}
+.mc .mv{font-size:24px;font-weight:700;margin:8px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mc .ms{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.mc dl.mstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line2)}
+.mc dl.mstat dt{font-size:11.5px;color:var(--mute);margin:0}
+.mc dl.mstat dd{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.mc dl.mstat dd small{font-size:12px;font-weight:400;color:var(--ink2)}
+.mc .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:11px;min-height:22px}
+.mc .tg{font-size:11.5px;font-weight:500;padding:0 7px;border-radius:4px;background:var(--line2);color:var(--ink2)}
+.mc .mb{height:3px;background:var(--line2);border-radius:2px;overflow:hidden;margin-top:auto}.mc .tags+.mb{margin-top:12px}
+.mc .mb i{display:block;height:100%;background:var(--c)}
+
+/* detail tabs, tables, breakdown */
+.mmbar{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:4px 0 16px;overflow-x:auto;scrollbar-width:none}
+.mmbar button{height:auto;background:transparent;color:var(--ink2);border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;font-weight:600;font-size:13.5px;white-space:nowrap;margin-bottom:-1px}
+.mmbar button:hover{background:transparent;color:var(--ink)}
+.mmbar button.on{color:var(--accent);border-bottom-color:var(--accent)}
 .mmsec{display:none}
 .mmtabs[data-tab=cost] [data-s=cost],.mmtabs[data-tab=time] [data-s=time],.mmtabs[data-tab=rail] [data-s=rail],.mmtabs[data-tab=check] [data-s=check]{display:block}
-.chk{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.7}.chk.warn{color:#8A4B00}
-.prio{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 18px;background:#F6F9FD;border:1px solid #E1E9F4;border-radius:8px;padding:8px 14px;margin:8px 0}
-.prio .t{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--tx2)}
-.prio label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:2px}.prio input{padding:0}
-.gtitle{font-size:13px;font-weight:600;color:var(--tx2);margin:18px 0 0}
-.gcard canvas{max-height:340px}
-@media(max-width:700px){.mc .mv{font-size:19px}.rt{font-size:12px}.rt td,.rt th{padding:5px 6px}#tabs .grow button{padding:9px 10px;font-size:13px}}
+.mmsec h4{margin:22px 0 8px;font-size:13.5px}
+.rt{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.rt th{background:#fff;color:var(--ink2);font-weight:600;font-size:12.5px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.rt th:first-child,.rt td:first-child{width:26%}
+.rt th.n{text-align:right}
+.rt th.n::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:7px}
+.rt td{padding:9px 12px;border-bottom:1px solid var(--line2)}
+.rt td.n{text-align:right}.rt td.na{color:#B7C2D0}
+.rt tbody tr:hover td,.rt tr:hover>td{background:var(--soft)}
+.rt tr.tot td{font-weight:700;background:var(--soft);border-bottom:1px solid var(--line)}
+.rt tr.sub td{color:var(--mute);font-size:12.5px}
+.rt .lo{color:var(--ok);font-weight:700}
+.rt.narrow{max-width:520px}.rt.narrow th:first-child,.rt.narrow td:first-child{width:auto}
+.bds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}
+.bd{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 6px;background:#fff}
+.bd h5{margin:0 0 6px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.bd h5::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+.bd h5 span{margin-left:auto;font-variant-numeric:tabular-nums}
+.bl{position:relative;display:flex;justify-content:space-between;gap:10px;padding:6px 0 7px;font-size:12.5px;border-bottom:1px solid var(--line2)}.bl:last-child{border-bottom:0}
+.bl b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl i{position:absolute;left:0;bottom:-1px;height:2px;background:var(--c);opacity:.5}
+.foot{font-size:12.5px;color:var(--ink2);margin:14px 0 0;max-width:820px}
+.chk{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.65;max-width:860px}.chk.warn{color:var(--warn)}
+.gtitle{font-size:13.5px;font-weight:600;color:var(--ink);margin:22px 0 0}
 
-/* fit any screen: let grid and flex children shrink, scroll wide tables inside their card */
-main>*,.grid2>*,.graphs>div,.gcard,.panel>*,.qgrid>*,.prio>*,.mcards>*,.bds>*{min-width:0}
-canvas{max-width:100%}
-.card{overflow-x:auto;max-width:100%}
-.gcard{overflow:hidden}
-.guide{display:none}
-#hdr .hdr-l,#hdr .hdr-title{min-width:0}
-#hdr .hdr-title .main{overflow:hidden;text-overflow:ellipsis}
-#hdr .hdr-r{min-width:0;overflow-x:auto;scrollbar-width:none}#hdr .hdr-r::-webkit-scrollbar{display:none}
-.bar .tools{flex-wrap:wrap}
-@media(max-width:1100px){#hdr .hdr-title .sub{display:none}#hdr .hdr-logos{padding-right:10px;margin-right:10px}#hdr .hbtn{padding:0 10px}}
-@media(max-width:900px){#hdr .hdr-title .main{font-size:12.5px}.bar{padding:8px 12px}.bar h1{font-size:16px}}
-#phonenote{display:none}
-html.phone #phonenote{display:block;margin:10px 12px;background:#EEF4FF;border:1px solid #C9D8F5;border-left:4px solid var(--ir-blue);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--tx2);line-height:1.5}
-html.phone #phonenote a{display:inline-block;margin-top:8px;background:var(--ir-blue);color:#fff;text-decoration:none;font-weight:600;padding:7px 14px;border-radius:6px;font-size:13px}
-html.phone #tabs,html.phone .bar p,html.phone .bar .tools,html.phone #modal,html.phone footer,html.phone #p-net,html.phone .panel:not(#p-mm){display:none!important}
-html.phone #hdr .hdr-r{display:none}html.phone #hdr .hdr-logos{display:flex;padding-right:6px;margin-right:6px;gap:6px}html.phone #hdr .hdr-logo{height:26px!important}
-html.phone #hdr{padding:0 12px}
-html.phone #p-mm{padding:8px 10px}
-html.phone #p-mm .card>h2,html.phone #p-mm .card>p,html.phone #mm-sel>:nth-child(n+4),html.phone .prio,html.phone .chips,html.phone #p-mm details,html.phone .gtitle,html.phone .graphs,html.phone .mmtabs,html.phone #mm-dist{display:none!important}
-html.phone .qgrid{grid-template-columns:1fr}
-html.phone .mcards{grid-template-columns:1fr 1fr}
-html.phone .mc .mv{font-size:18px}
-html.phone .verdict{font-size:13px}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0A1628;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:.95}
-
-.panel{display:none;max-width:1500px;margin:auto;padding:14px}.panel.on{display:block}
-.out{font-size:13px;line-height:1.7;margin-top:10px}.out b{font-variant-numeric:tabular-nums}
-.ptab{border-collapse:collapse;font-size:12px;width:100%}.ptab td,.ptab th{padding:2px 3px;text-align:left}.ptab th{border-bottom:1px solid #ccd}
-.grid2{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:14px}@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+/* ===== Data tables used across the engineering tabs ===== */
+.ptab{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+.ptab th{background:var(--soft);color:var(--ink2);font-weight:600;font-size:12px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.ptab td{padding:5px 10px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:middle}
+.ptab tr:hover>td{background:var(--soft)}
+.ptab td:first-child{color:var(--ink)}
+.ptab input,.ptab select{height:30px;font-size:13px;padding:0 8px}
+.ptab input[type=number]{text-align:right}
+.ptab input[type=date]{width:130px}
+.ptab button{height:28px;padding:0 10px;font-size:12px}
+.out{font-size:13.5px;line-height:1.75;margin-top:12px;color:var(--ink)}.out b{font-variant-numeric:tabular-nums}
+.mcard{flex:1;min-width:170px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.mcard small{color:var(--ink2);font-size:12px}.mcard b.big{font-size:20px;display:block}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kv div{background:var(--soft);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 12px;font-size:12px;color:var(--mute)}
+.kv b{display:block;font-size:17px;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
 .simple table[data-g] :is(th,td):nth-child(n+3){display:none}
 .simple #st-tab :is(th,td):nth-child(n+4){display:none}
 .simple #pr-tab :is(th,td):nth-child(n+6):not(:last-child){display:none}
-.simple .srcnote{display:none}.guide{max-width:1500px;margin:auto;padding:8px 14px 0;font-size:13px;color:var(--tx2)}
-.gcard{position:relative;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;background:#fff;margin-top:10px}
-.gbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;margin-bottom:4px}.gbar b{flex:1;color:var(--tx2)}
-.gbar button{padding:2px 8px;font-size:12px}.gvars{display:none;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 14px;font-size:12px;padding:6px 0}
-.gvars.on{display:grid}.gv label{display:flex;justify-content:space-between}.gv input[type=range]{width:100%;padding:0}.gv input[type=number]{width:80px}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,10,40,.6);z-index:50;padding:3vh 3vw}#modal.on{display:block}
-#mbox{background:#fff;border-radius:10px;height:100%;display:flex;flex-direction:column;padding:12px}#mbox .gbar{font-size:14px}#mcv{flex:1;min-height:0;position:relative}#mcv canvas{max-height:none!important}
-.livebadge{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.livebadge.on{background:#d00;animation:bl 1s infinite}@keyframes bl{50%{opacity:.25}}
+.simple table.ptab[data-g]{max-width:640px}
+.simple .srcnote{display:none}
+.srcnote{color:var(--bad);font-size:12px}
+
+/* ===== Network and simulation ===== */
+#mapwrap{position:relative;width:100%}#mapwrap img{width:100%;display:block;border-radius:var(--r-sm)}
+#mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.st{cursor:pointer}.st circle{stroke:#fff;stroke-width:3}.st text{font:600 24px Inter,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5}
+.seg{display:inline-flex;border:1px solid #C5CEDA;border-radius:var(--r-sm);overflow:hidden;margin-bottom:12px}
+.seg button{background:#fff;color:var(--ink2);border:0;border-right:1px solid #C5CEDA;border-radius:0;height:34px;padding:0 16px;font-weight:500}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--accent-soft);color:var(--accent)}
+.seg button.on{background:var(--accent);color:#fff}
+#status{font-size:12.5px;color:var(--ink2)}
+#corbar select{height:34px}
+#corbar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+#ct{font-size:13px}
+.notes{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.55}
+
+/* ===== Charts ===== */
+.gcard{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px 12px;background:#fff;margin-top:12px;overflow:hidden}
+.gbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;margin-bottom:6px}.gbar b{flex:1;color:var(--ink);font-weight:600}
+.gbar button{height:26px;padding:0 10px;font-size:12px;background:#fff;color:var(--ink2);border-color:var(--line)}.gbar button:hover{background:var(--accent-soft);color:var(--accent);border-color:#B9CDEA}
+.gvars{display:none;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px;font-size:12px;padding:8px 0}
+.gvars.on{display:grid}.gv label{display:flex;justify-content:space-between;gap:8px;align-items:center}.gv input[type=range]{width:100%}.gv input[type=number]{width:80px;height:28px}
+.guide{display:none}
+#modal{display:none;position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:300;padding:3vh 3vw}#modal.on{display:block}
+#mbox{background:#fff;border-radius:10px;height:100%;display:flex;flex-direction:column;padding:16px}#mbox .gbar{font-size:14px}#mcv{flex:1;min-height:0;position:relative}#mcv canvas{max-height:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:var(--r-sm);font-size:13px;z-index:400;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:.95}
+
+/* ===== Footer ===== */
+footer{padding:18px var(--pad) 28px;font-size:12px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);margin-top:24px;background:#fff}
+
+/* ===== Small screens ===== */
+@media(max-width:900px){.bar{padding:14px 16px 12px}.bar h1{font-size:19px}.card{padding:16px}.panel{padding:14px 10px 4px}}
+@media(max-width:700px){.mc .mv{font-size:20px}.rt{font-size:12.5px}.rt td,.rt th{padding:7px 8px}#tabs .grow{gap:18px}}
+
+/* phone: the quick calculator only */
+#phonenote{display:none}
+html.phone #phonenote{display:block;margin:12px;background:var(--accent-soft);border:1px solid #CFDDF2;border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--ink2);line-height:1.55}
+html.phone #phonenote a{display:inline-block;margin-top:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:var(--r-sm);font-size:13px}
+html.phone #tabs,html.phone .bar p,html.phone .bar .tools,html.phone #modal,html.phone footer,html.phone #p-net,html.phone .panel:not(#p-mm){display:none!important}
+html.phone #hdr .hdr-r{display:none}html.phone #hdr .hdr-logos{display:flex;padding-right:6px;margin-right:6px;gap:6px}html.phone #hdr .hdr-logo{height:26px!important}
+html.phone #hdr{padding:0 12px}
+html.phone .bar{padding:14px 14px 4px}
+html.phone #p-mm{padding:8px 10px}
+html.phone #p-mm .card{padding:14px}
+html.phone #p-mm .ch,html.phone #p-mm .lede,html.phone .prio,html.phone .chips,html.phone .fs.ex,html.phone details,html.phone .gtitle,html.phone .graphs,html.phone .mmtabs,html.phone #mm-dist,html.phone .hidephone{display:none!important}
+html.phone .mmgrid{grid-template-columns:1fr;gap:16px;margin-top:0}
+html.phone .mmform{position:static;max-height:none;overflow:visible;display:flex}
+html.phone .mcards{grid-template-columns:1fr 1fr}
+html.phone .mc{padding:12px}
+html.phone .mc .mv{font-size:18px}
+html.phone .verdict{font-size:13px}
 </style>
 <script>(function(){var small=Math.min(screen.width||9999,window.innerWidth||9999)<700,ua=/Android|iPhone|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent);if(small||ua)document.documentElement.classList.add('phone');})();</script>
 <link rel="stylesheet" href="freight/vendor/leaflet.css">
@@ -177,7 +302,7 @@ html.phone .verdict{font-size:13px}
 <div id="p-net" class="panel" style="padding:0">
 <main>
   <section class="card"><h2>Network map (schematic, DFCCIL map dated 9 May 2023)</h2>
-    <div style="margin-bottom:8px"><button class="btn" id="vs">Schematic</button> <button class="btn" id="vo">OpenStreetMap</button> <button class="btn" id="vn">Rail network</button></div>
+    <div class="seg"><button class="btn on" id="vs">Schematic</button><button class="btn" id="vo">OpenStreetMap</button><button class="btn" id="vn">Rail network</button></div>
     <div id="netw" style="display:none;position:relative;max-width:900px"><img src="freight/assets/india-base-map.svg" alt="Railway network map of India, schematic" style="width:100%;display:block"><svg id="netov" viewBox="0 0 879.08 964.6" style="position:absolute;left:0;top:0;width:100%;height:100%"></svg></div>
     <div id="osm" style="display:none;height:640px;border-radius:6px"></div>
     <div id="mapwrap"><img src="freight/assets/dfc-map.jpg" alt="Dedicated freight corridors of India"><svg id="ov" viewBox="0 0 1708 2175"></svg></div>
@@ -188,7 +313,7 @@ html.phone .verdict{font-size:13px}
       <span id="cl" style="font-size:12px"></span>
     </div>
     <div id="ct" style="margin-top:8px;font-size:13px;overflow-x:auto"></div>
-    <div style="font-size:12px;color:#555;margin-top:6px">Live feed covers numbered passenger trains due within about 2 h back to 4 h ahead at each station. Freight trains are not in this feed; passenger load and delay at shared junctions is only an indicator of path congestion. Station positions are approximate (estimate). Lines on the OpenStreetMap view only join junctions in order; they are not the track alignment. Use the Rail network view for the real route pattern. Delay colours (under 5 min, 5 to 15 min, over 15 min) are indicative thresholds, not official.</div>
+    <div class="notes">Live feed covers numbered passenger trains due within about 2 h back to 4 h ahead at each station. Freight trains are not in this feed; passenger load and delay at shared junctions is only an indicator of path congestion. Station positions are approximate (estimate). Lines on the OpenStreetMap view only join junctions in order; they are not the track alignment. Use the Rail network view for the real route pattern. Delay colours (under 5 min, 5 to 15 min, over 15 min) are indicative thresholds, not official.</div>
   </section>
   <section>
     <div class="card"><h2>Simulated train <span class="pill" id="simstate">Ready</span></h2><p style="font-size:12px;margin:0 0 6px;color:var(--tx2)">A demonstration run on the schematic corridor using your rake inputs and live weather limits. It starts only when you press Start, and it is not a real train position.</p>
@@ -359,9 +484,10 @@ function px2ll(p){let a=0,b=0,w=0;for(const s of ST){const d=Math.hypot(s[1]-p[0
 function osmTrain(p){if(!lm||$('osm').style.display==='none')return;const ll=px2ll(p);
   if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 let mode='s';
-function showNet(){mode='n';$('osm').style.display='none';$('mapwrap').style.display='none';$('netw').style.display='block';netDraw();}
+function segOn(id){['vs','vo','vn'].forEach(k=>{const b=$(k);if(b)b.classList.toggle('on',k===id);});}
+function showNet(){segOn('vn');mode='n';$('osm').style.display='none';$('mapwrap').style.display='none';$('netw').style.display='block';netDraw();}
 function osmTrainLL(ll){if(!lm||$('osm').style.display==='none')return;if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
-function showMap(o){mode=o?'o':'s';$('netw').style.display='none';$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
+function showMap(o){segOn(o?'vo':'vs');mode=o?'o':'s';$('netw').style.display='none';$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
   if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
     osmDraw();corrDraw();setTimeout(()=>lm.invalidateSize(),50);}}
 // corridors layer + live passenger traffic via /api/trains (server holds the key)
@@ -483,8 +609,8 @@ const PANELS=[
  {id:'econ',title:'Economics',g:['econ'],out:c=>`Per trip: energy <b>${f(c.ec.energyC,0)}</b>, crew <b>${f(c.ec.crew,0)}</b>, lease <b>${f(c.ec.lease,0)}</b>, track access <b>${f(c.ec.access,0)}</b><br>Cost <b>${f(c.ec.cost,0)}</b>, revenue <b>${f(c.ec.rev,0)}</b>, margin <b>${f(c.ec.margin,0)}</b><br>Cost per net tkm <b>${f(c.ec.costPerNetTkm,3)}</b>, break-even tariff <b>${f(c.ec.costPerNetTkm,3)}</b> per net tkm<br>Per year (${c.p.tripsPerYear} trips): margin <b>${f(c.ec.margin*c.p.tripsPerYear,0)}</b>; simple payback on ${f(c.p.capex,0)} purchase: <b>${c.ec.margin>0?f(c.p.capex/(c.ec.margin*c.p.tripsPerYear),1)+' years':'never at these inputs'}</b>; net present value over ${c.p.lifeYears} years at ${f(c.p.discount*100,0)} %: <b>${f(npv(c),0)}</b>. Currency is whatever you enter.`},
  {id:'curve',title:'Curving and stability',g:['curve','stab'],extra:'<div class="row" style="margin-top:10px"><button id="st-run">Compute lateral critical speed</button></div><div class="out" id="st-out"></div><h2 style="margin-top:14px">Wear along the route (Archard, curve creepage from section radius)</h2><div class="out" id="wr-out"></div>',out:c=>{const q=DYN.curving(c.p,c.p.curveSpeedKmh,c.p.curveRadiusM);return `At ${c.p.curveSpeedKmh} km/h on R ${c.p.curveRadiusM} m: lateral acceleration (unbalanced) <b>${f(q.aLat,2)} m/s²</b>, cant deficiency <b>${f(q.deficiencyMm,0)} mm</b><br>Klingel hunting wavelength <b>${f(q.huntWaveM,1)} m</b>, hunting frequency <b>${f(q.huntHz,2)} Hz</b><br>Nadal limit Y/Q <b>${f(q.nadal,2)}</b> (flange climb limit at flange angle ${c.p.flangeDeg}°)<br>Indicative curving creepage <b>${f(q.creepage*100,3)} %</b>`;}},
  {id:'mc',title:'Uncertainty (Monte Carlo)',extra:'<p style="font-size:12px;margin:0 0 8px">You choose how uncertain each input is. This does not measure real variability; it shows how much your own stated uncertainty moves the results. Inputs marked verified are included only if you tick them.</p><div class="row"><label>Runs <input id="mc-n" type="number" value="2000" style="width:80px"></label><label>Uncertainty +/- <input id="mc-rel" type="number" value="10" style="width:60px"> %</label><label>Shape <select id="mc-dist"><option value="uniform">uniform</option><option value="normal">bell-shaped</option></select></label><label>Seed <input id="mc-seed" type="number" value="1" style="width:60px"></label><label>Show <select id="mc-out"><option value="margin">margin per trip</option><option value="costPerNetTkm">cost per net tkm</option><option value="kWhKm">energy kWh/km</option><option value="stopM">stopping distance</option><option value="acc">acceleration</option><option value="fleet">rakes needed</option></select></label><button id="mc-run">Run</button><button id="mc-sobol">Sobol indices</button></div><div id="mc-keys" style="font-size:12px;margin:6px 0"></div><div class="out" id="mc-res"></div><canvas id="mc-ch"></canvas><h2 style="margin-top:14px">Sensitivity (one input at a time, +/- the same %)</h2><canvas id="mc-tch"></canvas><div class="out" id="mc-tor"></div>'},
- {id:'mm',title:'Cost and time compare',badge:'sourced where marked',note:'Pick the cargo and the route and the rest is worked out for you. Hover any assumption name to see where its number comes from. Values marked placeholder or estimate are the weakest, so replace them if you have better data.',g:['general','rail','vb','road','air','emis'],collapse:true,
-  pre:'<div class="qgrid" id="mm-sel"><label>Cargo type<select id="mm-kind"></select></label><label>From<input type="search" id="mm-fq" placeholder="Search city, airport or code" autocomplete="off"><select id="mm-from"></select></label><label>To<input type="search" id="mm-tq" placeholder="Search city, airport or code" autocomplete="off"><select id="mm-to"></select></label><label>Standard weight<select id="mm-tp"></select></label><label>Quantity (tonnes)<input type="number" min="1" step="any" data-k="mmTonnes" data-f="value" id="mm-t"></label><label>Cargo value (per tonne, optional)<input type="number" min="0" step="any" data-k="mmValuePerT" data-f="value" id="mm-v"></label><label>Rail price based on<select id="mm-basis" data-k="railBasis" data-f="value"><option value="0">Indian Railways tariff (what you pay)</option><option value="1">Railway operating cost model</option></select></label><div><button id="mm-swap" title="Swap origin and destination">Swap from and to</button></div></div><div class="prio"><div class="t">What matters most to you (moves the recommendation, not the numbers)</div><label>Low cost <input type="range" id="mm-w0" min="0" max="10" step="1"></label><label>Speed <input type="range" id="mm-w1" min="0" max="10" step="1"></label><label>Low CO2 <input type="range" id="mm-w2" min="0" max="10" step="1"></label></div><div class="chips" id="mm-chips"><span style="font-size:12px;color:var(--tx2);align-self:center">Try:</span></div><details style="margin:6px 0"><summary style="cursor:pointer;font-size:13px;color:var(--ir-blue)">Vehicle choices (picked automatically from the cargo type)</summary><div class="qgrid" style="margin-top:8px"><label>Rail wagon or trainset<select id="mm-wagon"></select></label><label>Truck<select id="mm-truck"></select></label><label>Aircraft<select id="mm-air"></select></label></div><div id="mm-wagonv" style="font-size:12px;margin-top:6px"></div></details><div class="out" id="mm-dist"></div>',
+ {id:'mm',title:'Cost and time compare',badge:'Figures are sourced where marked',note:'Choose the cargo and the route and the comparison updates as you type. Open the assumptions below to see where each number comes from; anything tagged placeholder or estimate is the weakest and worth replacing with your own data.',g:['general','rail','vb','road','air','emis'],collapse:true,
+  pre:'<div id="mm-sel"><section class="fs"><h3>Cargo</h3><label>Cargo type<select id="mm-kind"></select></label><div class="two"><label>Standard weight<select id="mm-tp"></select></label><label>Quantity (tonnes)<input type="number" min="1" step="any" data-k="mmTonnes" data-f="value" id="mm-t"></label></div><label class="hidephone"><span>Value per tonne <span class="opt">(optional, in rupees)</span></span><input type="number" min="0" step="any" data-k="mmValuePerT" data-f="value" id="mm-v"></label></section><section class="fs"><div class="fh"><h3>Route</h3><button id="mm-swap" class="ghost" title="Swap origin and destination">Swap</button></div><label>From<span class="find"><input type="search" id="mm-fq" placeholder="Search city, airport or code" autocomplete="off"><select id="mm-from"></select></span></label><label>To<span class="find"><input type="search" id="mm-tq" placeholder="Search city, airport or code" autocomplete="off"><select id="mm-to"></select></span></label></section><section class="fs hidephone"><h3>Rail price</h3><label>Based on<select id="mm-basis" data-k="railBasis" data-f="value"><option value="0">Indian Railways tariff (what you pay)</option><option value="1">Railway operating cost model</option></select></label></section></div><section class="fs prio"><h3>What matters most</h3><div class="sl"><span>Low cost</span><input type="range" id="mm-w0" min="0" max="10" step="1"></div><div class="sl"><span>Speed</span><input type="range" id="mm-w1" min="0" max="10" step="1"></div><div class="sl"><span>Low CO₂</span><input type="range" id="mm-w2" min="0" max="10" step="1"></div><p class="hint">Changes the recommendation, not the numbers.</p></section><section class="fs ex"><h3>Examples</h3><div class="chips" id="mm-chips"></div></section><details class="vc"><summary>Vehicle choices</summary><div class="qgrid"><label>Rail wagon or trainset<select id="mm-wagon"></select></label><label>Truck<select id="mm-truck"></select></label><label>Aircraft<select id="mm-air"></select></label></div><div id="mm-wagonv" style="font-size:12px;margin-top:8px;color:var(--ink2)"></div><p class="hint" style="font-size:12px;color:var(--mute);margin:8px 0 0">Picked automatically from the cargo type.</p></details>',
   out:c=>mmRender(c)},
  {id:'apt',title:'Airport data (India)',extra:'<p style="font-size:12px">Scheduled-service airports with an IATA code, from OurAirports (public domain, community maintained). Cargo tonnage is shown only where a published figure was found; blank means not found, not zero.</p><div class="row"><input id="ap-q" placeholder="Search city, name or code" style="width:260px"><button id="ap-csv">Download CSV</button><span id="ap-n"></span></div><div style="max-height:520px;overflow:auto"><table class="ptab" id="ap-tab"></table></div>'},
  {id:'opt',title:'Optimiser',g:['opt'],extra:'<div class="row" style="margin-top:10px"><label>Axle load t <input id="op-a0" type="number" value="16" style="width:60px">-<input id="op-a1" type="number" value="25" style="width:60px"></label><label>Speed km/h <input id="op-v0" type="number" value="30" style="width:60px">-<input id="op-v1" type="number" value="100" style="width:60px"></label><label>Wagons <input id="op-w0" type="number" value="20" style="width:60px">-<input id="op-w1" type="number" value="100" style="width:60px"></label><label>Locos <input id="op-l0" type="number" value="1" style="width:50px">-<input id="op-l1" type="number" value="4" style="width:50px"></label><label>Samples <input id="op-n" type="number" value="4000" style="width:70px"></label><button id="op-run">Optimise cost per net tkm</button></div><div class="out" id="op-out"></div><canvas id="op-ch"></canvas>'},
@@ -522,6 +648,7 @@ function rakeCalc(){const c=calc(true);
  tb.dataset.grp='cmp';tb.innerHTML='<div class="grow">'+GRP.map((g,i)=>`<button data-g="${g[0]}" class="${i?'':'on'}">${g[1]}</button>`).join('')+'</div><div class="srow">'+all.map(P=>`<button data-t="${P.id}" data-grp="${gOf[P.id]}" class="${P.id==='mm'?'on':''}">${P.title}</button>`).join('')+'</div>';
  PANELS.forEach(P=>{const d=document.createElement('div');d.className='panel';d.id='p-'+P.id;
   if(P.move){d.innerHTML='<div id="mv"></div>';}
+  else if(P.g&&P.collapse)d.innerHTML=`<div class="card"><div class="ch"><h2>${P.title}</h2><span class="tagnote">${P.badge||''}</span></div><p class="lede">${P.note||''}</p><div class="mmgrid"><aside class="mmform">${P.pre||''}</aside><div class="mmres"><div class="out" id="mm-dist"></div><div class="out" id="o-${P.id}"></div>${P.extra||''}</div></div><details class="assump"><summary>Assumptions behind these numbers (open to read sources and edit)</summary>${P.g.map(g=>`<h3>${({general:'Cargo, distances and general',rail:'Rail wagons',vb:'Vande Bharat cargo trainset (prototype)',road:'Road',air:'Air',emis:'Emissions and carbon cost'})[g]||g}</h3><table class="ptab" data-g="${g}"></table>`).join('')}</details></div>`;
   else if(P.g)d.innerHTML=`<div class="card"><h2>${P.title} <span class="badge">${P.badge||'sample values'}</span></h2>${P.pre||''}<p style="font-size:12px;margin:0 0 8px">${P.note||'Type your own values in the Value column.'}</p>${P.collapse?`<div class="out" id="o-${P.id}"></div>${P.extra||''}<details class="assump" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Assumptions behind these numbers (click to open and edit)</summary>${P.g.map(g=>`<h3 style="font-size:13px;margin:12px 0 4px">${({general:'Cargo, distances and general',rail:'Rail wagons',vb:'Vande Bharat cargo trainset (prototype)',road:'Road',air:'Air',emis:'Emissions and carbon cost'})[g]||g}</h3><table class="ptab" data-g="${g}"></table>`).join('')}</details>`:`${P.g.map(g=>`<table class="ptab" data-g="${g}"></table>`).join('')}<div class="out" id="o-${P.id}"></div>${P.extra||''}`}</div>`;
   else if(P.extra&&!P.g)d.innerHTML=`<div class="card"><h2>${P.title}</h2>${P.extra}</div>`;
   else if(P.id==='scen')d.innerHTML=`<div class="card"><h2>Scenarios and compare</h2><div class="row"><input id="sc-name" placeholder="Scenario name" style="width:200px"><button id="sc-save">Save current inputs as scenario</button><button id="sc-json">Download scenario JSON</button></div><div id="sc-out" style="overflow-x:auto"></div></div>`;
@@ -835,7 +962,7 @@ function tpBuild(){const el=$('mm-tp');if(!el)return;const cur=+REG.mmTonnes.val
  std.forEach(x=>{const k=x[0]+'|'+x[1];if(seen.has(k)||!(x[0]>0))return;seen.add(k);const sel=!hit&&x[0]===cur;if(sel)hit=true;h+='<option value="'+x[0]+'"'+(sel?' selected':'')+'>'+x[1]+'</option>';});el.innerHTML=h;}
 // duration as whole days and hours (under one day shows hours only; under one hour shows minutes)
 function durTxt(h){if(!isFinite(h))return 'n/a';let m=Math.round(h*60);if(m<60)return m+' min';let H=Math.round(m/60);const d=Math.floor(H/24);H-=d*24;return d?d+' day'+(d>1?'s':'')+(H?' '+H+' h':''):H+' h';}
-function mmBuild(){if($('mm-t')){$('mm-t').value=REG.mmTonnes.value;tpBuild();(MSEL.w||[5,3,1]).forEach((x,i)=>$('mm-w'+i).value=x);$('mm-basis').value=REG.railBasis.value;$('mm-v').value=REG.mmValuePerT.value;$('mm-chips').innerHTML='<span style="font-size:12px;color:var(--tx2);align-self:center">Try:</span>'+EX.map((x,i)=>`<button data-ex="${i}">${x[0]}</button>`).join('');}const o=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
+function mmBuild(){if($('mm-t')){$('mm-t').value=REG.mmTonnes.value;tpBuild();(MSEL.w||[5,3,1]).forEach((x,i)=>$('mm-w'+i).value=x);$('mm-basis').value=REG.railBasis.value;$('mm-v').value=REG.mmValuePerT.value;$('mm-chips').innerHTML=EX.map((x,i)=>`<button data-ex="${i}">${x[0]}</button>`).join('');}const o=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
  $('mm-kind').innerHTML=Object.entries(MM.KINDS).map(([k,v])=>o(k,v.label,k===MSEL.kind)).join('');
  const pl=MMDATA.airports.slice().sort((a,b)=>a.city.localeCompare(b.city)).map(a=>['A:'+a.iata,a.city+' - '+a.name+' ('+a.iata+')']).concat(ST.map(s=>['S:'+s[0],s[0]+' (DFC station)']));
  const fl=(inp,cur)=>{const q=((inp&&inp.value)||'').trim().toLowerCase();let r=q?pl.filter(x=>(x[1]+' '+x[0]).toLowerCase().includes(q)):pl;if(!r.some(x=>x[0]===cur)){const c=pl.find(x=>x[0]===cur);if(c)r=[c].concat(r);}return r;};
@@ -862,7 +989,7 @@ const f0=(x,n)=>x.toLocaleString('en-IN',{maximumFractionDigits:n??0});
 const NM={rail:'Rail wagons',vb:'Vande Bharat',road:'Road',air:'Air'},MCOL={rail:'#1F5FBF',vb:'#0E8F8F',road:'#D9822B',air:'#7C5CC4'};
 const cr=x=>x>=1e7?'₹'+(x/1e7).toFixed(2)+' crore':x>=1e5?'₹'+(x/1e5).toFixed(2)+' lakh':'₹'+f0(x);
 function mmRender(c){const I=mmInputs();if(!I)return '';const{p,m,A,B,gc,railSrc,roadSrc}=I,r=MM.compare(p,m),K=MM.KINDS[m.kind];
- $('mm-dist').innerHTML=`<b>${A.name}</b> to <b>${B.name}</b> &middot; straight line ${f0(gc)} km &middot; road ${f0(m.roadKm)} km <span class="src">(${roadSrc})</span> &middot; rail ${f0(m.railKm)} km <span class="src">(${railSrc}${m.onDFC?'; dedicated corridor at '+p.railSpeedDFC+' km/h':'; mixed network at '+p.railSpeed+' km/h'})</span> &middot; air ${f0(m.airKm)} km`;
+ $('mm-dist').innerHTML=`<div class="route"><h3>${A.name}<span class="to">to</span>${B.name}</h3><dl class="dist"><div><dt>Straight line</dt><dd>${f0(gc)} km</dd></div><div><dt>Road</dt><dd>${f0(m.roadKm)} km</dd><dd class="src">${roadSrc}</dd></div><div><dt>Rail</dt><dd>${f0(m.railKm)} km</dd><dd class="src">${railSrc}; ${m.onDFC?'dedicated corridor at '+p.railSpeedDFC+' km/h':'mixed network at '+p.railSpeed+' km/h'}</dd></div><div><dt>Air</dt><dd>${f0(m.airKm)} km</dd></div></dl></div>`;
  $('mm-wagonv').innerHTML=`Tare <input type="number" step="any" id="mmw-t" value="${m.wagon.tareT}" style="width:70px"> t, payload <input type="number" step="any" id="mmw-p" value="${m.wagon.payloadT}" style="width:70px"> t per wagon, ${m.wagon.rake||p.wagons} wagons per rake. <span class="src">${m.wagon.conf}: ${m.wagon.note}</span>`+(m.wagon.kinds.includes(m.kind)?'':' <span class="badge bad">not a typical wagon for this cargo</span>');
  const modes=MM.MODES,ok=modes.filter(k=>r[k].feasible);
  if(!ok.length)return '<p>No mode can carry this cargo.</p>';
@@ -873,8 +1000,8 @@ function mmRender(c){const I=mmInputs();if(!I)return '';const{p,m,A,B,gc,railSrc
  let h=`<div class="verdict"><b>${NM[best]}</b> fits your priorities best for ${f0(m.tonnes)} t of ${K.label.toLowerCase()}: about <b>₹${f0(r[best].perT)} per tonne</b> and <b>${days(best)}</b> door to door.`+
   (best!==cheap?` Cheapest is ${NM[cheap].toLowerCase()} at ₹${f0(r[cheap].perT)} per tonne (${days(cheap)}).`:'')+(best!==fast?` Fastest is ${NM[fast].toLowerCase()} at ${days(fast)} (₹${f0(r[fast].perT)} per tonne).`:'')+`</div>`;
  h+='<div class="mcards">'+modes.map(k=>{const o=r[k];if(!o.feasible)return `<div class="mc off" style="--c:${MCOL[k]}"><div class="mn">${NM[k]}${k==='vb'?' cargo':''}</div><div class="ms">${o.reason}</div></div>`;
-  const tg=[k===best?'Best fit':'',k===cheap?'Cheapest':'',k===fast?'Fastest':'',k===green?'Lowest CO2':''].filter(Boolean);
-  return `<div class="mc${k===best?' best':''}" style="--c:${MCOL[k]}"><div class="mn">${NM[k]}${k==='vb'?' cargo':''}</div><div class="tags">${tg.map(t=>`<span class="tg">${t}</span>`).join('')||'&nbsp;'}</div><div class="mv">${cr(o.cost)}</div><div class="ms">₹${f0(o.perT)} per tonne &middot; ₹${o.perTkm.toFixed(2)} per tonne-km</div><div class="mrow"><span><b>${days(k)}</b></span><span><b>${f0(o.co2Kg/1000,1)}</b> t CO2</span></div><div class="mb" title="Cost against the cheapest mode"><i style="width:${Math.max(3,minC/o.cost*100)}%"></i></div></div>`;}).join('')+'</div>';
+  const tg=[k===cheap?'Cheapest':'',k===fast?'Fastest':'',k===green?'Lowest CO₂':''].filter(Boolean);
+  return `<div class="mc${k===best?' best':''}" style="--c:${MCOL[k]}"><div class="mh"><span class="mn">${NM[k]}${k==='vb'?' cargo':''}</span>${k===best?'<span class="rec">Recommended</span>':''}</div><div class="mv">${cr(o.cost)}</div><div class="ms">₹${f0(o.perT)} per tonne<br>₹${o.perTkm.toFixed(2)} per tonne-km</div><dl class="mstat"><div><dt>Door to door</dt><dd>${days(k)}</dd></div><div><dt>CO₂</dt><dd>${f0(o.co2Kg/1000,1)} <small>t</small></dd></div></dl><div class="tags">${tg.map(t=>`<span class="tg">${t}</span>`).join('')}</div><div class="mb" title="Cost against the cheapest mode"><i style="width:${Math.max(3,minC/o.cost*100)}%"></i></div></div>`;}).join('')+'</div>';
  const labels=[...new Set(ok.flatMap(k=>r[k].lines.map(l=>l[0])))],hl=[...new Set(ok.flatMap(k=>r[k].hours.map(l=>l[0])))],get=(o,arr,l)=>{const x=o[arr].find(y=>y[0]===l);return x?x[1]:null;};
  const head=`<tr><th></th>${modes.map(k=>`<th class="n" style="--c:${MCOL[k]}">${NM[k]}</th>`).join('')}</tr>`;
  const row=(lab,fn,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${lab}</td>${modes.map(k=>r[k].feasible?`<td class="n">${fn(r[k],k)}</td>`:'<td class="n na">-</td>').join('')}</tr>`;
@@ -883,7 +1010,7 @@ function mmRender(c){const I=mmInputs();if(!I)return '';const{p,m,A,B,gc,railSrc
  h+=`<div class="mmtabs" data-tab="${tab}"><div class="mmbar">${tabs.map(t=>`<button data-mt="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div>`;
  const bd=(k,arr,fmt,tot,unit)=>{const o=r[k];if(!o.feasible)return '';const L=o[arr].filter(l=>l[1]>0.0001);const mx=Math.max(...L.map(l=>l[1]))||1;return `<div class="bd" style="--c:${MCOL[k]}"><h5>${NM[k]}${k==='vb'?' cargo':''}<span>${tot(o)}</span></h5>${L.map(l=>`<div class="bl"><span>${l[0]}</span><b>${fmt(l[1])}</b><i style="width:${l[1]/mx*100}%"></i></div>`).join('')}</div>`;};
  h+=`<div class="mmsec" data-s="cost"><table class="rt">${head}${row('Total (₹)',minCell(o=>o.cost,f0),'tot')}${row('Per tonne (₹)',minCell(o=>o.perT,f0))}${row('Per tonne-km (₹)',minCell(o=>o.perTkm,x=>x.toFixed(2)))}${row('CO2 social cost, not in total (₹)',o=>f0(o.co2Kg*p.sccPerKg),'sub')}</table><div class="bds">${modes.map(k=>bd(k,'lines',f0,o=>'₹'+f0(o.cost))).join('')}</div><div class="foot">GST is left out for every mode. Bars show each line against the largest line of the same mode.</div></div>`;
- h+=`<div class="mmsec" data-s="time"><table class="rt">${head}${row('Total (hours)',minCell(o=>o.hoursTotal,x=>Math.round(x)),'tot')}${row('Total (days and hours)',o=>durTxt(o.hoursTotal))}${row('CO2 (tonnes)',minCell(o=>o.co2Kg,x=>(x/1000).toFixed(1)))}</table><div class="bds">${modes.map(k=>bd(k,'hours',x=>x.toFixed(1)+' h',o=>o.hoursTotal.toFixed(1)+' h')).join('')}</div></div>`;
+ h+=`<div class="mmsec" data-s="time"><table class="rt">${head}${row('Total (hours)',minCell(o=>o.hoursTotal,x=>Math.round(x)),'tot')}${row('Total (days and hours)',o=>durTxt(o.hoursTotal))}${row('CO₂ (tonnes)',minCell(o=>o.co2Kg,x=>(x/1000).toFixed(1)))}</table><div class="bds">${modes.map(k=>bd(k,'hours',x=>x.toFixed(1)+' h',o=>o.hoursTotal.toFixed(1)+' h')).join('')}</div></div>`;
  const veh={rail:o=>`${o.wagons} wagons, ${o.trains} train${o.trains>1?'s':''} (${(o.share*100).toFixed(0)}% of a ${m.wagon.rake||Math.round(p.wagons)}-wagon rake)`,vb:o=>`${o.trains} trainset${o.trains>1?'s':''} of ${f0(o.perTrain)} t`,road:o=>o.trucks+' trucks',air:o=>o.flights+' flight'+(o.flights>1?'s':'')+' of '+m.aircraft.name};
  let rd=`<table class="rt"><tr><th>Vehicles needed</th>${modes.map(k=>`<td class="n">${r[k].feasible?veh[k](r[k]):'-'}</td>`).join('')}</tr></table>`;
  if(r.rail.feasible){rd+=`<h4>Rail: what it costs the railway to haul your share (physics model)</h4><table class="rt narrow">${r.rail.opLines.map(l=>`<tr><td>${l[0]}</td><td class="n">${f0(l[1])}</td></tr>`).join('')}<tr class="tot"><td>Operating cost</td><td class="n">${f0(r.rail.opCost)}</td></tr><tr><td>Per tonne-km</td><td class="n">${r.rail.perTkmOp.toFixed(2)}</td></tr></table><div class="foot">The rail price in the other tabs is the ${r.rail.basis==='tariff'?'published tariff ('+r.rail.tariffLabel+')':'operating cost model'}. A shipper pays the tariff; electricity, crew, wagon hire, wheel and track wear are the railway's cost. Axle load ${r.rail.axleT.toFixed(1)} t, track damage index ${r.rail.trackIdx.toFixed(0)}, wheel wear ${r.rail.wearMm3PerKm.toFixed(1)} mm³ per km per wheel, ${f0(r.rail.kWh)} kWh of traction electricity for your share.</div>`;}
