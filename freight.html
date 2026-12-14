@@ -181,6 +181,13 @@ html.phone .verdict{font-size:13px}
     <div id="osm" style="display:none;height:640px;border-radius:6px"></div>
     <div id="mapwrap"><img src="freight/assets/dfc-map.jpg" alt="Dedicated freight corridors of India"><svg id="ov" viewBox="0 0 1708 2175"></svg></div>
     <div id="status" style="margin-top:8px">Loading weather&hellip;</div>
+    <div id="corbar" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <label>Freight corridors on map <select id="cs"></select></label>
+      <button class="btn" id="cg">Check live passenger traffic</button>
+      <span id="cl" style="font-size:12px"></span>
+    </div>
+    <div id="ct" style="margin-top:8px;font-size:13px;overflow-x:auto"></div>
+    <div style="font-size:12px;color:#555;margin-top:6px">Live feed covers numbered passenger trains due within about 2 h back to 4 h ahead at each station. Freight trains are not in this feed; passenger load and delay at shared junctions is only an indicator of path congestion. Station positions are approximate (estimate). Delay colours (under 5 min, 5 to 15 min, over 15 min) are indicative thresholds, not official.</div>
   </section>
   <section>
     <div class="card"><h2>Simulated train <span class="pill" id="simstate">Ready</span></h2><p style="font-size:12px;margin:0 0 6px;color:var(--tx2)">A demonstration run on the schematic corridor using your rake inputs and live weather limits. It starts only when you press Start, and it is not a real train position.</p>
@@ -331,7 +338,35 @@ function osmTrain(p){if(!lm||$('osm').style.display==='none')return;const ll=px2
   if(!ltr)ltr=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#000',fillOpacity:1}).addTo(lm);else ltr.setLatLng(ll);}
 function showMap(o){$('osm').style.display=o?'block':'none';$('mapwrap').style.display=o?'none':'';
   if(o){if(!lm){lm=L.map('osm').setView([23.5,79],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(lm);}
-    osmDraw();setTimeout(()=>lm.invalidateSize(),50);}}
+    osmDraw();corrDraw();setTimeout(()=>lm.invalidateSize(),50);}}
+// corridors layer + live passenger traffic via /api/trains (server holds the key)
+const CO=(window.MMDATA&&MMDATA.corridors)||{stations:{},list:[]};
+let lcl=[],lsel='';
+(function(){const o=$('cs');o.innerHTML='<option value="">All trunk routes</option>'+CO.list.filter(c=>c.kind==='trunk').map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');o.onchange=()=>{lsel=o.value;corrDraw();};
+  $('cl').innerHTML=CO.list.filter(c=>c.kind==='trunk').map(c=>'<span style="color:'+c.color+'">&#9632;</span> '+c.name).join(' &nbsp; ');})();
+function corrDraw(res){if(!lm)return;lcl.forEach(m=>m.remove());lcl=[];
+  CO.list.filter(c=>c.kind==='trunk'&&(!lsel||c.id===lsel)).forEach(c=>{
+    const pts=c.stations.map(k=>CO.stations[k]).filter(Boolean).map(p=>[p.lat,p.lon]);
+    if(pts.length<2)return;lcl.push(L.polyline(pts,{color:c.color,weight:3,opacity:.8}).addTo(lm));
+    c.stations.forEach(k=>{const p=CO.stations[k];if(!p)return;const r=res&&res[k];
+      const col=!r||r.err?'#fff':r.avg<5?'#00875A':r.avg<=15?'#D97706':'#C0392B';
+      const m=L.circleMarker([p.lat,p.lon],{radius:r&&!r.err?Math.min(14,5+r.n/6):4,color:c.color,weight:2,fillColor:col,fillOpacity:1}).addTo(lm);
+      m.bindTooltip(k+' '+p.name+(r&&!r.err?': '+r.n+' trains, avg delay '+r.avg.toFixed(0)+' min, max '+r.max+' min':r&&r.err?': no data':''));lcl.push(m);});});}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function getSt(k){for(let t=0;t<2;t++){const r=await fetch('/api/trains?station='+k);if(r.status===429){await sleep(4000);continue;}if(!r.ok)throw new Error(r.status);return r.json();}throw new Error(429);}
+$('cg').onclick=async()=>{
+  if(location.protocol==='file:'){$('ct').textContent='Live traffic needs the deployed site (server holds the API key); not available from a local file.';return;}
+  const cs=CO.list.filter(c=>c.kind==='trunk'&&(lsel?c.id===lsel:c.id==='del-bom'));
+  if(!lsel)$('ct').textContent='Pick one route in the list to check it. Showing Delhi to Mumbai.';
+  showMap(true);const res={};let rows='';$('cg').disabled=true;
+  try{for(const c of cs){for(const k of c.stations){$('ct').textContent='Checking '+k+'…';
+    try{const d=await getSt(k);const tr=d.trains||[];const dl=tr.map(t=>+t.delay||0);
+      res[k]={n:tr.length,avg:dl.length?dl.reduce((a,b)=>a+b,0)/dl.length:0,max:dl.length?Math.max(...dl):0};}
+    catch(e){res[k]={err:1,msg:e.message};}
+    corrDraw(res);await sleep(1300);}
+    rows+='<table class="t"><tr><th>'+c.name+'</th><th>Trains (6 h window)</th><th>Avg delay (min)</th><th>Max delay (min)</th></tr>'+c.stations.map(k=>{const r=res[k];const p=CO.stations[k];return '<tr><td>'+k+' '+(p?p.name:'')+'</td>'+(r&&!r.err?'<td>'+r.n+'</td><td>'+r.avg.toFixed(0)+'</td><td>'+r.max+'</td>':'<td colspan="3">'+(r&&r.msg==='503'?'live feed not configured on the server':'no data')+'</td>')+'</tr>';}).join('')+'</table>';}
+    $('ct').innerHTML=rows+'<div style="font-size:12px;margin-top:4px">Updated '+new Date().toLocaleTimeString()+'</div>';}
+  finally{$('cg').disabled=false;}};
 $('vs').onclick=()=>showMap(false);$('vo').onclick=()=>showMap(true);
 
 const RKD=[

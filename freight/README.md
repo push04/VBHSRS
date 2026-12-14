@@ -34,3 +34,9 @@ Pick cargo type, quantity, origin and destination (116 Indian airports plus the 
 ## Rail price basis and data review
 The compare tab prices rail from the published Indian Railways tariff by default (goods tariff class or container haulage table, busy season charge, surcharge, terminal charges; GST excluded for every mode) and lists the railway's own cost (electricity, crew, wagon hire, wheel and track wear) beside it. Switch with "Rail price based on". Data is in `data/rail_tariff.json`. The latest research import and its review are in `data/GEMINI_REVIEW.md`.
 The simulated train on the Network tab starts only when you press Start.
+
+## Corridors and live passenger traffic
+
+- `data/corridors.json` (built by `tests/mk_corridors.js`): two DFCs plus nine non-DFC trunk routes (Delhi-Mumbai, Delhi-Howrah, Delhi-Chennai, Mumbai-Chennai, Mumbai-Howrah, Chennai-Howrah, Mundra-Delhi, Delhi-Ludhiana, Howrah-Guwahati). Junction positions are approximate city-centre coordinates, confidence `estimate`.
+- `api/trains.js`: server proxy for a passenger-train status feed. Set `RWE_API_KEY` in the Vercel project environment variables. The key is never stored in the repo or sent to the browser. Without it the endpoint returns 503 and the page says the feed is not configured.
+- The feed covers numbered passenger trains only (no freight trains, no GPS positions). The map uses train count and average delay at each junction as an indicator of path congestion, not as freight data.
