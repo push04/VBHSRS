@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 const state = {
   explode: 0.8, target: 0.8, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false, type: 'DTC', pos: 1, zone: 'NR', base: 193472, trainNo: '22436', dest: 'NEW DELHI', panto: true, cut: false, preset: 'iso',
   vis: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false,
-  guides: true, run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
+  guides: false, run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
 };
 const mkCam = (yaw, pitch, dist, tx, ty, tz) => ({ yaw, pitch, dist, tgt: new V3(tx, ty, tz), tYaw: yaw, tPitch: pitch, tDist: dist, tTgt: new V3(tx, ty, tz) });
 const cam = mkCam(-0.62, 0.28, 50, -2.2, 2.2, 0);
@@ -1120,7 +1120,11 @@ const derived = new Map();
 function variant(base, kind) {
   const k = base.uuid + kind; if (derived.has(k)) return derived.get(k);
   let m;
-  if (kind === 'hi' || kind === 'hv') { m = base.clone(); if (m.emissive) { m.emissive = base.color ? base.color.clone() : C(0xFFFFFF); m.emissiveIntensity = kind === 'hi' ? 0.55 : 0.3; } }   // glow in the part's own hue, so blue stays blue (an orange glow turned the blue swoosh pink)
+  if (kind === 'hi' || kind === 'hv') {                  // bright orange: tint the base colour (textures and shading survive, so details stay readable) plus a mild orange glow
+    m = base.clone(); const OR = C(0xFF6A00);
+    if (m.color) m.color = base.color.clone().lerp(OR, kind === 'hi' ? 0.8 : 0.4);
+    if (m.emissive) { m.emissive = OR.clone(); m.emissiveIntensity = kind === 'hi' ? 0.3 : 0.12; }
+  }
   else if (kind === 'xr') { m = base.clone(); m.transparent = true; m.opacity = base.userData.isGlass ? 0.1 : 0.14; m.depthWrite = false; }
   else if (kind === 'bp') { m = new THREE.MeshStandardMaterial({ color: C(state.dark ? 0x17325E : 0xEAF0FA), roughness: .9, metalness: 0, transparent: !!base.transparent, opacity: base.transparent ? .35 : 1, side: base.side }); }
   derived.set(k, m); return m;
@@ -1133,8 +1137,17 @@ function matFor(mesh) {
   return m;
 }
 let edgesBuilt = false;
+let hlMat = null;
 function applyMaterials() {
   picks.forEach(m => { m.material = matFor(m); });
+  /* dark-orange outline on the selected part: keeps its shape and fine detail visible against the orange fill */
+  if (!hlMat) hlMat = new THREE.LineBasicMaterial({ color: 0x8A2E00, transparent: true, opacity: .9 });
+  picks.forEach(m => {
+    const on = !!state.sel && m.userData.comp === state.sel && !m.isInstancedMesh && m.geometry && m.geometry.attributes.position.count <= 20000;
+    let l = m.userData.hlLine;
+    if (on && !l) { l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), hlMat); l.userData.hl = true; m.add(l); m.userData.hlLine = l; }
+    if (l) l.visible = on;
+  });
   if (state.edges || state.mode === 'blueprint') {
     if (!edgesBuilt) { picks.forEach(m => { if (m.isInstancedMesh || !m.geometry || m.geometry.attributes.position.count > 20000) return; const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), new THREE.LineBasicMaterial({ color: 0x1B2B45, transparent: true, opacity: .45 })); l.userData.edge = true; m.add(l); }); edgesBuilt = true; }
     picks.forEach(m => m.children.forEach(c => { if (c.userData.edge) { c.visible = true; c.material.color.setHex(state.mode === 'blueprint' ? (state.dark ? 0x6FB0FF : 0x103E8F) : 0x1B2B45); c.material.opacity = state.mode === 'blueprint' ? .85 : .4; } }));
@@ -1751,9 +1764,9 @@ function init() {
   } catch (e) { $('nogl').style.display = 'flex'; renderParts(); select(state.sel); updateCoachUI(); requestAnimationFrame(frame); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .3, 1800);
-  scene.environment = makeEnv(renderer); key = addLights(scene, true);
+  scene.environment = makeEnv(renderer); key = addLights(scene, false);
   hemiL = scene.children.find(c => c.isHemisphereLight); fillL = scene.children.filter(c => c.isDirectionalLight)[1];
   coachGroup = new THREE.Group(); scene.add(coachGroup);
   buildTrack(); attachOrbit($('gl'), cam, onHover, onClick);

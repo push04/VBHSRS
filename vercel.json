@@ -1,5 +1,5 @@
 {
-  "buildCommand": null,
+  "buildCommand": "node scripts/gen-config.js",
   "devCommand": null,
   "installCommand": "npm install",
   "framework": null,
