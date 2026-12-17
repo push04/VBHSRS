@@ -1,0 +1,349 @@
+/* Depot maintenance portal UI. Roles: staff (enter + view), officer (monitor everything), admin (all + setup). */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const DAY = 86400000, CFG = window.DEPOT_CONFIG || {};
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fD = t => { const d = new Date(t); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2); };
+  const fN = (p, v) => (v == null || isNaN(v)) ? '–' : Number(v).toFixed(p ? p.decimals : 1);
+  const SL = { ok: 'Normal', warn: 'Watch', crit: 'Critical', na: 'No data' };
+  const COL = { ok: '#00875A', warn: '#E8920A', crit: '#B91C1C', blue: '#003FA5', mut: '#6B849E' };
+  const pill = s => `<span class="pill ${s}">${SL[s]}</span>`;
+  const ICON = {
+    home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', enter: '<path d="M12 5v14M5 12h14"/>', monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', predict: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', setup: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' };
+  let ME, D, X, USERS = [], view = 'home', charts = [], lastFocus = null, ocrState = null, enterState = { phase: 'before', coach: null, job: null };
+  const ui = { an: { mode: 'trend', coach: null, param: null, job: null } };
+
+  /* ------------------------------------------------------------ data ---- */
+  function build() {
+    X = { P: {}, C: {}, J: {}, S: {} };
+    D.parameters.forEach(p => X.P[p.id] = p); D.coaches.forEach(c => X.C[c.id] = c); D.jobs.forEach(j => X.J[j.id] = j);
+    D.measurements.forEach(m => { const k = m.coach_id + '|' + m.parameter_id; (X.S[k] = X.S[k] || []).push({ t: new Date(m.recorded_at).getTime(), v: +m.value, phase: m.phase, job: m.job_id, src: m.source }); });
+    Object.values(X.S).forEach(a => a.sort((x, y) => x.t - y.t || (x.phase === 'before' ? -1 : 1)));
+  }
+  const applies = (p, c) => !p.applies || !p.applies.length || p.applies.includes(c.ctype);
+  const series = (c, p) => X.S[c.id + '|' + p.id] || [];
+  const latest = (c, p) => { const s = series(c, p); return s.length ? s[s.length - 1] : null; };
+  function rows() {                                    // one row per coach x applicable parameter, with status and forecast
+    const out = [];
+    D.coaches.filter(c => c.active !== false).forEach(c => D.parameters.filter(p => applies(p, c)).forEach(p => {
+      const s = series(c, p), l = s.length ? s[s.length - 1] : null;
+      const st = l ? DA.status(p, l.v) : 'na', f = DA.cycleForecast(p, s);
+      out.push({ c, p, l, st, f, an: DA.anomaly(s.filter(q => q.phase === 'before'), p) });
+    }));
+    return out;
+  }
+  function urgency(r) {                                 // 0 = act now ... 4 = fine
+    if (r.st === 'crit') return 0;
+    const f = r.f; if (!f.ok) return r.st === 'warn' ? 2 : 4;
+    if (f.critDays != null && f.critDays <= 30) return 1;
+    if (r.st === 'warn' || (f.critDays != null && f.critDays <= 90) || (f.warnDays != null && f.warnDays <= 30)) return 2;
+    if (f.warnDays != null && f.warnDays <= 90) return 3;
+    return 4;
+  }
+  const ULAB = ['Act now', 'High', 'Medium', 'Low', 'OK'], UCLS = ['crit', 'crit', 'warn', 'warn', 'ok'];
+  function action(r) {
+    if (r.st === 'crit') return 'Out of limit: withdraw / rectify before service';
+    const f = r.f;
+    if (f.ok && f.critDays != null && f.critDays <= 30) return `Schedule rectification within ${Math.max(1, Math.floor(f.critDays * 0.6))} days`;
+    if (r.st === 'warn') return 'Plan rectification at next visit';
+    if (f.ok && f.warnDays != null && f.warnDays <= 90) return 'Include in next scheduled maintenance';
+    return 'No action';
+  }
+  const dTxt = d => d == null ? '–' : d <= 0 ? 'now' : d > 720 ? '>2 yr' : Math.round(d) + ' d';
+
+  /* ------------------------------------------------------------ chrome ---- */
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3200); };
+  function killCharts() { charts.forEach(c => c.destroy()); charts = []; }
+  const mk = (id, cfg) => { const el = $('#' + id); if (!el) return; cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: false }, cfg.options || {}); charts.push(new Chart(el, cfg)); };
+  const canEnter = () => ME.role === 'staff' || ME.role === 'admin';
+  function tabs() {
+    const t = [['home', 'Home', 'home']];
+    if (canEnter()) t.push(['enter', 'Enter', 'enter']);
+    if (ME.role !== 'staff') t.push(['monitor', 'Monitor', 'monitor']);
+    t.push(['analyze', 'Charts', 'chart'], ['predict', 'Predict', 'predict']);
+    if (ME.role === 'admin') t.push(['setup', 'Setup', 'setup']);
+    return t;
+  }
+  function nav() {
+    $('#nav').innerHTML = tabs().map(([k, l, i]) => `<button data-v="${k}" class="${view === k ? 'on' : ''}" aria-label="${l}"><svg viewBox="0 0 24 24">${ICON[i]}</svg>${l}</button>`).join('');
+  }
+  async function go(v) { view = v; nav(); killCharts(); render(); window.scrollTo(0, 0); }
+  function render() {
+    const m = $('#shell');
+    try {
+      ({ home, enter, monitor, analyze, predict, setup }[view])(m);
+    } catch (e) { console.error(e); m.innerHTML = `<div class="card"><div class="note crit">Something went wrong: ${esc(e.message)}</div></div>`; }
+  }
+  async function reload() { D = await Store.all(); build(); }
+
+  /* ------------------------------------------------------------ HOME ---- */
+  function home(m) {
+    const R = rows(), cnt = { ok: 0, warn: 0, crit: 0 };
+    R.forEach(r => { if (cnt[r.st] != null) cnt[r.st]++; });
+    const soon = R.filter(r => urgency(r) <= 2 && r.st !== 'crit').length;
+    const m30 = D.jobs.filter(j => Date.now() - new Date(j.created_at) < 30 * DAY).length;
+    const alerts = R.filter(r => urgency(r) <= 2).sort((a, b) => urgency(a) - urgency(b)).slice(0, 8);
+    const hr = new Date().getHours();
+    m.innerHTML = `<h1>Good ${hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening'}${ME.full_name ? ', ' + esc(ME.full_name.split(' ')[0]) : ''}</h1>
+      <p class="sub">Fleet condition at Rajendra Nagar Coaching Complex · ${D.coaches.length} coaches · ${D.parameters.length} monitored parameters</p>
+      ${!Store.live ? '<div class="note warn"><b>Demo data.</b> Synthetic records stored in this browser. Configure Supabase in <code>depot/config.js</code> to use real data.</div>' : ''}
+      <div class="grid g4" style="margin-bottom:12px">
+        <div class="kpi crit"><div class="v">${cnt.crit}</div><div class="l">Out of limit now</div></div>
+        <div class="kpi warn"><div class="v">${cnt.warn}</div><div class="l">On watch</div></div>
+        <div class="kpi warn"><div class="v">${soon}</div><div class="l">Predicted to need work (90 d)</div></div>
+        <div class="kpi"><div class="v">${m30}</div><div class="l">Jobs, last 30 days</div></div></div>
+      <div class="grid g2">
+        <div class="card"><h2>Condition by coach</h2><div class="cv"><canvas id="c1"></canvas></div></div>
+        <div class="card"><h2>Maintenance jobs per month</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
+      <div class="card"><h2>Needs attention</h2>${alerts.length ? `<div class="tw"><table><tr><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th>Status</th><th>Advice</th></tr>${alerts.map(r =>
+        `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td>${esc(r.c.coach_no)}</td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l && r.l.v)} ${esc(r.p.unit)}</td><td>${pill(r.st)}</td><td>${esc(action(r))}</td></tr>`).join('')}</table></div>` : '<div class="empty">Nothing needs attention. All parameters are within limits and no breach is forecast within 90 days.</div>'}</div>
+      <div class="card" id="wx"><h2>Patna weather (Open-Meteo)</h2><div class="sub" style="margin:0">Loading…</div></div>`;
+    const perCoach = D.coaches.map(c => { const o = { ok: 0, warn: 0, crit: 0 }; R.filter(r => r.c.id === c.id && o[r.st] != null).forEach(r => o[r.st]++); return { c, o }; });
+    mk('c1', { type: 'bar', data: { labels: perCoach.map(x => x.c.coach_no.replace('DEMO-', '')), datasets: ['ok', 'warn', 'crit'].map(k => ({ label: SL[k], data: perCoach.map(x => x.o[k]), backgroundColor: COL[k] })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'parameters' } } }, plugins: { legend: { position: 'bottom' } } } });
+    const mo = {}; D.jobs.forEach(j => { const d = new Date(j.created_at), k = d.getFullYear() * 12 + d.getMonth(); mo[k] = (mo[k] || 0) + 1; });
+    const ks = Object.keys(mo).map(Number).sort((a, b) => a - b).slice(-8);
+    mk('c2', { type: 'bar', data: { labels: ks.map(k => MON[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2)), datasets: [{ label: 'Jobs', data: ks.map(k => mo[k]), backgroundColor: COL.blue }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    weather().then(w => { const el = $('#wx .sub'); if (el) el.innerHTML = w ? `<b style="font-size:20px">${w.t} °C</b> · humidity ${w.h}% · wind ${w.w} km/h` : 'Weather unavailable offline.'; });
+  }
+  async function weather() {
+    try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CFG.LAT}&longitude=${CFG.LON}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`); const j = await r.json(); return { t: j.current.temperature_2m, h: j.current.relative_humidity_2m, w: j.current.wind_speed_10m }; } catch (e) { return null; }
+  }
+
+  /* ------------------------------------------------------------ ENTER ---- */
+  function enter(m) {
+    if (!canEnter()) { m.innerHTML = '<div class="card empty">Your role cannot enter data.</div>'; return; }
+    const es = enterState; if (!es.coach || !X.C[es.coach]) es.coach = D.coaches[0] && D.coaches[0].id;
+    const coach = X.C[es.coach]; if (!coach) { m.innerHTML = '<div class="card empty">No coaches yet. An admin must add coaches in Setup.</div>'; return; }
+    const ps = D.parameters.filter(p => applies(p, coach)).sort((a, b) => a.sort - b.sort);
+    const jobs = D.jobs.filter(j => j.coach_id === coach.id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const hasAfter = id => D.measurements.some(x => x.job_id === id && x.phase === 'after');
+    const open = jobs.filter(j => !hasAfter(j.id)).slice(0, 15);
+    if (es.phase === 'after' && !open.find(j => j.id === es.job)) es.job = open[0] && open[0].id;
+    const cats = [...new Set(ps.map(p => p.category))];
+    m.innerHTML = `<h1>Enter maintenance values</h1><p class="sub">Record condition <b>before</b> maintenance, then the <b>after</b> values on the same job.</p>
+      <div class="card"><div class="seg" id="phase"><button data-p="before" class="${es.phase === 'before' ? 'on' : ''}">Before maintenance</button><button data-p="after" class="${es.phase === 'after' ? 'on' : ''}">After maintenance</button></div>
+        <div class="row"><div><label>Coach</label><select id="coach">${D.coaches.filter(c => c.active !== false).map(c => `<option value="${c.id}" ${c.id === coach.id ? 'selected' : ''}>${esc(c.coach_no)} (${c.ctype})</option>`).join('')}</select></div>
+        ${es.phase === 'before' ? `<div><label>Job type</label><select id="jtype">${['Trip inspection', 'Weekly', 'Monthly', 'IOH', 'POH', 'Breakdown', 'Special check'].map(t => `<option>${t}</option>`).join('')}</select></div>
+          <div><label>Work order / job card no.</label><input id="wo" maxlength="40"></div>
+          <div><label>Odometer (km)</label><input id="odo" type="number" inputmode="decimal" min="0"></div>
+          <div><label>Ambient °C <small id="wxn"></small></label><input id="amb" type="number" inputmode="decimal"></div>` :
+          `<div><label>Job to complete</label><select id="jobsel">${open.length ? open.map(j => `<option value="${j.id}" ${j.id === es.job ? 'selected' : ''}>${fD(j.created_at)} · ${esc(j.job_type)}${j.work_order ? ' · ' + esc(j.work_order) : ''}</option>`).join('') : '<option value="">No open job: enter Before values first</option>'}</select></div>`}</div></div>
+      <div class="card noprint"><h2>Read values from a photo (OCR)</h2><p class="sub" style="margin:0 0 8px">Photograph a gauge display, job card or logbook line. Text is read on this device with Tesseract.js (open source). Always check the numbers before saving.</p>
+        <input type="file" id="ocrf" accept="image/*" capture="environment"><div id="ocrout"></div></div>
+      <form id="ef">${cats.map(cat => `<h3>${esc(cat)}</h3>${ps.filter(p => p.category === cat).map(p => {
+        const prev = latest(coach, p); return `<div class="field" data-p="${p.id}"><div class="top"><span class="nm">${esc(p.name)} <small>(${esc(p.unit)})</small></span><span class="bl">Baseline ${fN(p, p.baseline)}</span></div>
+        <input type="number" step="any" inputmode="decimal" name="p${p.id}" placeholder="${prev ? 'last: ' + fN(p, prev.v) : 'value'}" aria-label="${esc(p.name)}"><div class="hint"></div></div>`; }).join('')}`).join('')}
+        <label>Remarks</label><textarea id="rem" rows="2" maxlength="500"></textarea>
+        <button class="btn" style="width:100%;margin-top:12px" id="save">Save ${es.phase} values</button></form>`;
+    weather().then(w => { if ($('#amb') && w) { $('#amb').value = w.t; $('#wxn').textContent = '(live)'; } });
+    const upd = inp => {
+      const f = inp.closest('.field'), p = X.P[f.dataset.p], v = parseFloat(inp.value), h = $('.hint', f);
+      f.classList.remove('ok', 'warn', 'crit');
+      if (isNaN(v)) { h.textContent = ''; return; }
+      const st = DA.status(p, v), d = DA.deviation(p, v);
+      f.classList.add(st); h.style.color = COL[st]; h.textContent = `${SL[st]} · ${d.abs >= 0 ? '+' : ''}${d.abs.toFixed(p.decimals)} ${p.unit} vs baseline` + (d.pct != null ? ` (${d.pct.toFixed(1)}%)` : '');
+    };
+    $('#ef').addEventListener('input', e => { if (e.target.matches('input[type=number]')) upd(e.target); });
+    $('#ef').addEventListener('focusin', e => { if (e.target.matches('input[type=number]')) lastFocus = e.target; });
+    $('#ocrf').onchange = ev => runOcr(ev.target.files[0], ps, coach, upd);
+    $('#phase').onclick = e => { const b = e.target.closest('button'); if (b) { es.phase = b.dataset.p; render(); } };
+    $('#coach').onchange = e => { es.coach = +e.target.value; render(); };
+    if ($('#jobsel')) $('#jobsel').onchange = e => es.job = +e.target.value;
+    $('#ef').onsubmit = async ev => {
+      ev.preventDefault();
+      const vals = ps.map(p => ({ p, v: parseFloat($(`[name=p${p.id}]`).value) })).filter(x => !isNaN(x.v));
+      if (!vals.length) return toast('Enter at least one value.');
+      const odd = vals.filter(x => x.p.baseline && Math.abs(x.v - x.p.baseline) / Math.abs(x.p.baseline) > 0.5);
+      if (odd.length && !confirm('These differ from baseline by more than 50%. Possible typing slip:\n\n' + odd.map(x => `${x.p.name}: ${x.v}`).join('\n') + '\n\nSave anyway?')) return;
+      if (es.phase === 'after' && !es.job) return toast('No open job to attach to. Enter Before values first.');
+      const src = id => (ocrState && ocrState.filled && ocrState.filled.has(id)) ? 'ocr' : 'manual';
+      const mrows = vals.map(x => ({ parameter_id: x.p.id, phase: es.phase, value: x.v, source: src(x.p.id), remarks: $('#rem').value.trim() || null }));
+      const b = $('#save'); b.disabled = true;
+      try {
+        if (es.phase === 'before') {
+          const job = { coach_id: coach.id, job_type: $('#jtype').value, work_order: $('#wo').value.trim() || null, odometer_km: $('#odo').value ? +$('#odo').value : null, ambient_c: $('#amb').value ? +$('#amb').value : null };
+          const j = await Store.addJob(job, mrows); es.job = j.id; es.phase = 'after';
+          toast('Before values saved. Now enter the after values when work is done.');
+        } else { await Store.addMeasurements(es.job, coach.id, mrows); toast('After values saved.'); es.phase = 'before'; }
+        ocrState = null; await reload(); render();
+      } catch (e) { toast('Save failed: ' + (e.message || e)); b.disabled = false; }
+    };
+  }
+  async function runOcr(file, ps, coach, upd) {
+    if (!file) return; const out = $('#ocrout');
+    out.innerHTML = '<div class="note">Reading image… <b id="pr">0%</b></div>';
+    try {
+      const r = await DOCR.run(file, ps, D.coaches, p => { const e = $('#pr'); if (e) e.textContent = Math.round(p * 100) + '%'; });
+      ocrState = { filled: new Set() };
+      r.matches.forEach(mt => { const p = ps.find(x => x.code === mt.code), inp = p && $(`[name=p${p.id}]`); if (inp) { inp.value = mt.value; ocrState.filled.add(p.id); upd(inp); } });
+      if (r.coachNo) { const c = D.coaches.find(c => c.coach_no === r.coachNo); if (c && c.id !== coach.id) toast('Photo mentions coach ' + c.coach_no + ' (selected: ' + coach.coach_no + ')'); }
+      out.innerHTML = `<div class="note ${r.matches.length ? '' : 'warn'}">${r.matches.length ? `Filled <b>${r.matches.length}</b> field(s) from the photo. Verify each one.` : 'No labelled values recognised.'} Confidence ${Math.round(r.confidence)}%.</div>
+        ${r.loose.length ? `<p class="sub" style="margin:4px 0">Other numbers found. Tap a field, then tap a number to copy it in:</p><div class="chips">${r.loose.slice(0, 24).map(v => `<button type="button" data-chip="${v}">${v}</button>`).join('')}</div>` : ''}
+        <details style="margin-top:8px"><summary class="sub">Raw recognised text</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(r.text)}</pre></details>`;
+      out.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => { if (lastFocus && document.body.contains(lastFocus)) { lastFocus.value = b.dataset.chip; ocrState.filled.add(+lastFocus.closest('.field').dataset.p); upd(lastFocus); } else toast('Tap a value field first.'); });
+    } catch (e) { out.innerHTML = `<div class="note crit">${esc(e.message || e)}</div>`; }
+  }
+
+  /* ------------------------------------------------------------ MONITOR (officer) ---- */
+  function monitor(m) {
+    const R = rows(), ps = D.parameters.slice().sort((a, b) => a.sort - b.sort);
+    const act = D.jobs.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 20);
+    const nm = id => { const u = USERS.find(u => u.id === id); return u ? (u.full_name || u.email || 'user') : (id === 'demo' ? 'Demo data' : id ? String(id).slice(0, 8) : '–'); };
+    m.innerHTML = `<div class="row" style="align-items:flex-end"><div><h1>Fleet monitor</h1><p class="sub">Latest reading of every parameter on every coach. Tap a cell for its trend.</p></div>
+      <div style="flex:0 0 auto;display:flex;gap:8px" class="noprint"><button class="btn sec sm" id="csv">Export CSV</button><button class="btn sec sm" id="prt">Print</button></div></div>
+      <div class="card"><div class="tw"><table><tr><th>Coach</th>${ps.map(p => `<th class="n" title="${esc(p.name)}">${esc(p.code.replace(/_/g, ' '))}</th>`).join('')}</tr>
+      ${D.coaches.map(c => `<tr><td><b>${esc(c.coach_no)}</b><br><small>${c.ctype}</small></td>${ps.map(p => { if (!applies(p, c)) return '<td class="n" style="color:#bbb">·</td>'; const r = R.find(x => x.c.id === c.id && x.p.id === p.id); if (!r) return '<td></td>'; const u = urgency(r);
+        const bg = r.st === 'crit' ? 'var(--crit-bg)' : (r.st === 'warn' || u <= 2) ? 'var(--warn-bg)' : r.st === 'ok' ? 'var(--ok-bg)' : '#fff';
+        return `<td class="n click" data-an="${c.id}|${p.id}" style="background:${bg};cursor:pointer" title="${esc(p.name)} · ${SL[r.st]}">${fN(p, r.l && r.l.v)}</td>`; }).join('')}</tr>`).join('')}</table></div>
+      <p class="sub" style="margin:8px 0 0">Green normal · amber on watch or forecast to cross a limit within 90 days · red outside limits. Column names are parameter codes; hover for full names.</p></div>
+      <div class="card"><h2>Recent jobs and who recorded them</h2><div class="tw"><table><tr><th>Date</th><th>Coach</th><th>Type</th><th>Work order</th><th>Recorded by</th><th>Values</th></tr>
+      ${act.map(j => { const c = X.C[j.coach_id]; const n = D.measurements.filter(x => x.job_id === j.id); return `<tr><td>${fD(j.created_at)}</td><td>${esc(c ? c.coach_no : j.coach_id)}</td><td>${esc(j.job_type)}</td><td>${esc(j.work_order || '–')}</td><td>${esc(nm(j.created_by))}</td><td>${n.filter(x => x.phase === 'before').length} before / ${n.filter(x => x.phase === 'after').length} after${n.some(x => x.source === 'ocr') ? ' · OCR' : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No jobs yet.</td></tr>'}</table></div></div>`;
+    $('#prt').onclick = () => window.print();
+    $('#csv').onclick = () => {
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [['recorded_at', 'coach', 'type', 'job_type', 'work_order', 'parameter', 'unit', 'phase', 'value', 'baseline', 'status', 'source', 'recorded_by'].join(',')];
+      D.measurements.forEach(x => { const c = X.C[x.coach_id], p = X.P[x.parameter_id], j = X.J[x.job_id]; if (!c || !p) return; lines.push([x.recorded_at, c.coach_no, c.ctype, j && j.job_type, j && j.work_order, p.name, p.unit, x.phase, x.value, p.baseline, DA.status(p, +x.value), x.source, nm(x.recorded_by)].map(q).join(',')); });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'depot-measurements-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+    };
+  }
+
+  /* ------------------------------------------------------------ ANALYZE (charts, baseline compare) ---- */
+  function analyze(m) {
+    const a = ui.an; if (!a.coach || !X.C[a.coach]) a.coach = D.coaches[0] && D.coaches[0].id;
+    const coach = X.C[a.coach]; if (!coach) { m.innerHTML = '<div class="card empty">No coaches yet.</div>'; return; }
+    const ps = D.parameters.filter(p => applies(p, coach)).sort((a, b) => a.sort - b.sort);
+    if (a.mode !== 'fleet' && (!a.param || !ps.find(p => p.id === a.param))) a.param = ps[0] && ps[0].id;
+    if (!a.param || !X.P[a.param]) a.param = D.parameters[0] && D.parameters[0].id;
+    const jobs = D.jobs.filter(j => j.coach_id === coach.id).sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+    if (!a.job || !jobs.find(j => j.id === a.job)) a.job = jobs[0] && jobs[0].id;
+    const p = X.P[a.param];
+    m.innerHTML = `<h1>Charts &amp; baseline comparison</h1><p class="sub">Trend against limits, before vs after a job, and coach-to-coach comparison.</p>
+      <div class="card"><div class="seg" id="amode">${[['trend', 'Trend'], ['job', 'Before / After'], ['fleet', 'Compare coaches']].map(([k, l]) => `<button data-k="${k}" class="${a.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="row">${a.mode !== 'fleet' ? `<div><label>Coach</label><select id="ac">${D.coaches.map(c => `<option value="${c.id}" ${c.id === a.coach ? 'selected' : ''}>${esc(c.coach_no)}</option>`).join('')}</select></div>` : ''}
+      ${a.mode !== 'job' ? `<div><label>Parameter</label><select id="ap">${(a.mode === 'fleet' ? D.parameters : ps).map(q => `<option value="${q.id}" ${q.id === a.param ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select></div>` :
+        `<div><label>Job</label><select id="aj">${jobs.map(j => `<option value="${j.id}" ${j.id === a.job ? 'selected' : ''}>${fD(j.created_at)} · ${esc(j.job_type)}</option>`).join('')}</select></div>`}</div></div>
+      <div id="abody"></div>`;
+    $('#amode').onclick = e => { const b = e.target.closest('button'); if (b) { a.mode = b.dataset.k; killCharts(); analyze(m); } };
+    if ($('#ac')) $('#ac').onchange = e => { a.coach = +e.target.value; killCharts(); analyze(m); };
+    if ($('#ap')) $('#ap').onchange = e => { a.param = +e.target.value; killCharts(); analyze(m); };
+    if ($('#aj')) $('#aj').onchange = e => { a.job = +e.target.value; killCharts(); analyze(m); };
+    const body = $('#abody');
+    if (a.mode === 'trend') trend(body, coach, p); else if (a.mode === 'job') jobCmp(body, coach, ps, a.job); else fleetCmp(body, p);
+  }
+  const limLine = (label, y, color, dash, x0, x1) => ({ label, data: [{ x: x0, y }, { x: x1, y }], borderColor: color, borderDash: dash, borderWidth: 1.5, pointRadius: 0, showLine: true, fill: false });
+  function trend(body, coach, p) {
+    if (!p || !applies(p, coach)) { body.innerHTML = '<div class="card empty">This parameter does not apply to this coach type.</div>'; return; }
+    const s = series(coach, p), f = DA.cycleForecast(p, s), st = s.length ? DA.status(p, s[s.length - 1].v) : 'na';
+    body.innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(p.name)} (${esc(p.unit)})</h2><div style="flex:0 0 auto">${pill(st)}</div></div>
+      ${s.length ? `<div class="cv tall"><canvas id="tc"></canvas></div>` : '<div class="empty">No readings for this coach yet.</div>'}
+      <div class="note">${f.ok ? `Between visits this value is <b>${f.dir}</b> by about <b>${Math.abs(f.rate30).toFixed(p.decimals + 1)} ${esc(p.unit)} per 30 days</b> (${f.cycles} cycles, ${f.conf} confidence). Expected today: ${fN(p, f.nowV)}.
+        ${f.warnDays != null ? `Watch limit in ${dTxt(f.warnDays)}.` : ''} ${f.critDays != null ? `Critical limit in ${dTxt(f.critDays)}.` : ''}` : 'At least 3 visits are needed to estimate a degradation rate.'}</div></div>
+      <div class="card"><h2>Readings</h2><div class="tw"><table><tr><th>Date</th><th>Phase</th><th class="n">Value</th><th class="n">vs baseline</th><th>Status</th></tr>${s.slice().reverse().slice(0, 30).map(q => `<tr><td>${fD(q.t)}</td><td>${q.phase}${q.src === 'ocr' ? ' · OCR' : ''}</td><td class="n">${fN(p, q.v)}</td><td class="n">${(q.v - p.baseline >= 0 ? '+' : '') + (q.v - p.baseline).toFixed(p.decimals)}</td><td>${pill(DA.status(p, q.v))}</td></tr>`).join('')}</table></div></div>`;
+    if (!s.length) return;
+    const x0 = s[0].t, x1 = Math.max(Date.now(), s[s.length - 1].t) + (f.ok ? 90 * DAY : 14 * DAY);
+    const pt = ph => s.filter(q => q.phase === ph).map(q => ({ x: q.t, y: q.v }));
+    const ds = [{ label: 'Before (as found)', data: pt('before'), borderColor: COL.warn, backgroundColor: COL.warn, showLine: false, pointRadius: 4 },
+      { label: 'After maintenance', data: pt('after'), borderColor: COL.ok, backgroundColor: COL.ok, showLine: false, pointRadius: 4, pointStyle: 'triangle' },
+      { label: 'Sequence', data: s.map(q => ({ x: q.t, y: q.v })), borderColor: 'rgba(0,63,165,.35)', borderWidth: 1.5, pointRadius: 0, showLine: true, fill: false },
+      limLine('Baseline', p.baseline, COL.blue, [], x0, x1)];
+    [['Watch limit', p.warn_min, COL.warn], ['Watch limit ', p.warn_max, COL.warn], ['Critical limit', p.crit_min, COL.crit], ['Critical limit ', p.crit_max, COL.crit]].forEach(([l, v, c]) => { if (v != null) ds.push(limLine(l, v, c, [6, 4], x0, x1)); });
+    if (f.ok) { const last = s[s.length - 1]; ds.push({ label: 'Forecast', data: [{ x: last.t, y: last.v }, { x: x1, y: last.v + f.rate * (x1 - last.t) / DAY }], borderColor: '#7C3AED', borderDash: [2, 3], borderWidth: 2, pointRadius: 0, showLine: true, fill: false }); }
+    const vals = ds.flatMap(d => d.data.map(q => q.y)); const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * .08 || 1;
+    mk('tc', { type: 'scatter', data: { datasets: ds }, options: { scales: { x: { type: 'linear', min: x0 - 3 * DAY, max: x1, ticks: { maxTicksLimit: 6, callback: v => fD(v) } }, y: { min: lo - pad, max: hi + pad, title: { display: true, text: p.unit } } }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, filter: it => !/ $/.test(it.text) && it.text !== 'Sequence' } }, tooltip: { callbacks: { title: i => fD(i[0].parsed.x) } } } } });
+  }
+  function jobCmp(body, coach, ps, jobId) {
+    const j = X.J[jobId]; if (!j) { body.innerHTML = '<div class="card empty">No jobs for this coach yet.</div>'; return; }
+    const get = (p, ph) => { const x = D.measurements.find(m => m.job_id === j.id && m.parameter_id === p.id && m.phase === ph); return x ? +x.value : null; };
+    const R = ps.map(p => ({ p, b: get(p, 'before'), a: get(p, 'after') })).filter(r => r.b != null || r.a != null);
+    const used = (p, v) => v == null ? null : DA.deviation(p, v).used * 100;
+    body.innerHTML = `<div class="card"><h2>${esc(coach.coach_no)} · ${esc(j.job_type)} · ${fD(j.created_at)}</h2>
+      ${R.length ? `<div class="cv tall"><canvas id="jc"></canvas></div><p class="sub" style="margin:6px 0 0">Bars show how far each value has moved from its baseline toward the critical limit (0% = at baseline, 100% = at critical limit). Shorter after-bars mean maintenance restored the value.</p>` : '<div class="empty">No values on this job.</div>'}</div>
+      <div class="card"><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Before</th><th class="n">After</th><th class="n">Recovery</th><th>Result</th></tr>${R.map(({ p, b, a }) => {
+        const rec = (b != null && a != null && b !== p.baseline) ? (1 - Math.abs(a - p.baseline) / Math.abs(b - p.baseline)) * 100 : null;
+        const sa = a != null ? DA.status(p, a) : 'na';
+        const res = a == null ? 'After values missing' : sa !== 'ok' ? 'Still outside limits: re-check' : (rec != null && rec < 30 && b != null && DA.status(p, b) !== 'ok') ? 'Little improvement' : 'Restored';
+        return `<tr><td>${esc(p.name)}</td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, b)}</td><td class="n">${fN(p, a)}</td><td class="n">${rec == null ? '–' : Math.round(rec) + '%'}</td><td>${a == null ? '<span class="pill na">Pending</span>' : pill(sa)} <small>${res}</small></td></tr>`; }).join('')}</table></div></div>`;
+    if (R.length) mk('jc', { type: 'bar', data: { labels: R.map(r => r.p.name.length > 22 ? r.p.name.slice(0, 21) + '…' : r.p.name), datasets: [{ label: 'Before', data: R.map(r => used(r.p, r.b)), backgroundColor: COL.warn }, { label: 'After', data: R.map(r => used(r.p, r.a)), backgroundColor: COL.ok }] }, options: { indexAxis: 'y', scales: { x: { min: 0, title: { display: true, text: '% of distance from baseline to critical limit' } } }, plugins: { legend: { position: 'bottom' } } } });
+  }
+  function fleetCmp(body, p) {
+    const cs = D.coaches.filter(c => applies(p, c)), vals = cs.map(c => { const l = latest(c, p); return l ? l.v : null; });
+    body.innerHTML = `<div class="card"><h2>${esc(p.name)} (${esc(p.unit)}) across coaches</h2>${cs.length ? '<div class="cv tall"><canvas id="fc"></canvas></div>' : '<div class="empty">No coaches of an applicable type.</div>'}</div>`;
+    if (!cs.length) return;
+    const line = (l, v, c, d) => ({ type: 'line', label: l, data: cs.map(() => v), borderColor: c, borderDash: d, pointRadius: 0, borderWidth: 1.5, fill: false });
+    const ds = [{ type: 'bar', label: 'Latest value', data: vals, backgroundColor: cs.map((c, i) => vals[i] == null ? '#ccc' : COL[DA.status(p, vals[i])] || COL.blue) }, line('Baseline', p.baseline, COL.blue, [])];
+    [['Watch', p.warn_min], ['Watch ', p.warn_max], ['Critical', p.crit_min], ['Critical ', p.crit_max]].forEach(([l, v]) => { if (v != null) ds.push(line(l.trim() + ' limit' + (l.endsWith(' ') ? ' ' : ''), v, l.startsWith('Watch') ? COL.warn : COL.crit, [6, 4])); });
+    mk('fc', { data: { labels: cs.map(c => c.coach_no.replace('DEMO-', '')), datasets: ds }, options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, filter: it => !/ $/.test(it.text) } } }, scales: { y: { title: { display: true, text: p.unit } } } } });
+  }
+
+  /* ------------------------------------------------------------ PREDICT ---- */
+  function predict(m) {
+    const R = rows().filter(r => r.l).sort((a, b) => urgency(a) - urgency(b) || ((a.f.critDays == null ? 1e9 : a.f.critDays) - (b.f.critDays == null ? 1e9 : b.f.critDays)));
+    const flagged = R.filter(r => urgency(r) <= 3), unusual = R.filter(r => r.an);
+    const intv = +(localStorage.getItem('depot_intv') || 30), now = Date.now();
+    const due = D.coaches.map(c => { const js = D.jobs.filter(j => j.coach_id === c.id); const last = js.length ? Math.max(...js.map(j => +new Date(j.created_at))) : null; return { c, last, dueIn: last == null ? -1e6 : intv - (now - last) / DAY }; }).sort((a, b) => a.dueIn - b.dueIn);
+    m.innerHTML = `<h1>Predictive &amp; preventive maintenance</h1><p class="sub">Forecasts use the rate each value degrades <i>between maintenance visits</i> (recent visits weigh more), projected from the latest reading to the watch and critical limits.</p>
+      <div class="card"><h2>Preventive schedule</h2><div class="row" style="align-items:flex-end"><div style="max-width:220px"><label>Inspection interval (days)</label><input id="intv" type="number" min="1" value="${intv}"></div><div class="sub" style="margin:0 0 12px">Coaches are listed by how overdue they are.</div></div>
+      <div class="tw"><table><tr><th>Coach</th><th>Last job</th><th>Next due</th><th>State</th></tr>${due.map(d => `<tr><td>${esc(d.c.coach_no)}</td><td>${d.last ? fD(d.last) : 'never'}</td><td>${d.last ? fD(d.last + intv * DAY) : 'now'}</td><td>${d.dueIn < 0 ? `<span class="pill crit">Overdue${d.last ? ' ' + Math.ceil(-d.dueIn) + ' d' : ''}</span>` : d.dueIn <= 7 ? `<span class="pill warn">Due in ${Math.ceil(d.dueIn)} d</span>` : `<span class="pill ok">In ${Math.ceil(d.dueIn)} d</span>`}</td></tr>`).join('')}</table></div></div>
+      <div class="card"><h2>Condition-based forecast (${flagged.length} flagged)</h2>${flagged.length ? `<div class="tw"><table><tr><th>Priority</th><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th class="n">Trend / 30 d</th><th class="n">To watch</th><th class="n">To critical</th><th>Conf.</th><th>Recommended action</th></tr>${flagged.map(r => { const u = urgency(r), f = r.f; return `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td><span class="pill ${UCLS[u]}">${ULAB[u]}</span></td><td>${esc(r.c.coach_no)}</td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l.v)} ${esc(r.p.unit)}</td><td class="n">${f.ok ? (f.rate30 >= 0 ? '+' : '') + f.rate30.toFixed(r.p.decimals + 1) : '–'}</td><td class="n">${f.ok ? dTxt(f.warnDays) : '–'}</td><td class="n">${f.ok ? dTxt(f.critDays) : '–'}</td><td>${f.ok ? f.conf : 'n/a'}</td><td>${esc(action(r))}</td></tr>`; }).join('')}</table></div>` : '<div class="empty">No parameter is forecast to cross a limit within 90 days.</div>'}
+      <p class="sub" style="margin:8px 0 0">Forecasts are statistical estimates from recorded readings. They support, but do not replace, the maintenance schedule and limits in the approved manuals.</p></div>
+      ${unusual.length ? `<div class="card"><h2>Unusual latest readings</h2><p class="sub">Latest as-found value is far off that coach's own trend. Possible sudden fault or a mis-keyed value.</p><div class="tw"><table><tr><th>Coach</th><th>Parameter</th><th class="n">Latest</th></tr>${unusual.map(r => `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td>${esc(r.c.coach_no)}</td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l.v)} ${esc(r.p.unit)}</td></tr>`).join('')}</table></div></div>` : ''}`;
+    $('#intv').onchange = e => { localStorage.setItem('depot_intv', Math.max(1, +e.target.value || 30)); predict(m); };
+  }
+
+  /* ------------------------------------------------------------ SETUP (admin) ---- */
+  function setup(m) {
+    if (ME.role !== 'admin') { m.innerHTML = '<div class="card empty">Admins only.</div>'; return; }
+    const pend = USERS.filter(u => !u.approved);
+    m.innerHTML = `<h1>Setup</h1><p class="sub">Users, coaches and the baseline/limit values used everywhere in the portal.</p>
+      <div class="card"><h2>Users ${pend.length ? `<span class="pill warn">${pend.length} awaiting approval</span>` : ''}</h2><div class="tw"><table><tr><th>Name</th><th>Emp. ID</th><th>Role</th><th>Approved</th></tr>${USERS.map(u => `<tr><td>${esc(u.full_name || '(no name)')}<br><small>${esc(u.email || '')}</small></td><td>${esc(u.employee_id || '')}</td>
+        <td><select data-u="${esc(u.id)}" data-f="role" ${u.id === ME.id ? 'disabled' : ''}>${['staff', 'officer', 'admin'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
+        <td><input type="checkbox" style="width:22px;min-height:22px" data-u="${esc(u.id)}" data-f="approved" ${u.approved ? 'checked' : ''} ${u.id === ME.id ? 'disabled' : ''}></td></tr>`).join('')}</table></div></div>
+      <div class="card"><h2>Coaches</h2><div class="tw"><table><tr><th>Coach no.</th><th>Type</th><th>Rake</th><th>Active</th></tr>${D.coaches.map(c => `<tr><td>${esc(c.coach_no)}</td><td>${c.ctype}</td><td>${esc(c.rake || '')}</td><td><input type="checkbox" style="width:22px;min-height:22px" data-cid="${c.id}" ${c.active !== false ? 'checked' : ''}></td></tr>`).join('')}</table></div>
+        <form id="cf" class="row" style="align-items:flex-end;margin-top:8px"><div><label>New coach number</label><input id="cn" required maxlength="30"></div><div><label>Type</label><select id="ct"><option>DTC</option><option>MC</option><option>TC</option><option>NDTC</option></select></div><div><label>Rake</label><input id="cr" maxlength="30"></div><button class="btn">Add coach</button></form></div>
+      <div class="card"><h2>Parameters, baselines and limits</h2><p class="sub">Tap a row to edit. Values shipped as defaults are illustrative; set them from your approved maintenance manuals.</p><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Watch min</th><th class="n">Watch max</th><th class="n">Crit min</th><th class="n">Crit max</th></tr>${D.parameters.slice().sort((a, b) => a.sort - b.sort).map(p => `<tr class="click" data-pe="${p.id}"><td>${esc(p.name)} <small>(${esc(p.unit)} · ${(p.applies || []).join('/')})</small></td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, p.warn_min)}</td><td class="n">${fN(p, p.warn_max)}</td><td class="n">${fN(p, p.crit_min)}</td><td class="n">${fN(p, p.crit_max)}</td></tr>`).join('')}</table></div><div id="pe"></div></div>
+      ${!Store.live ? '<div class="card"><button class="btn sec" id="rst">Reset demo data</button></div>' : ''}`;
+    m.onchange = async e => {
+      const t = e.target;
+      try {
+        if (t.dataset.u) { await Store.setUser(t.dataset.u, { [t.dataset.f]: t.dataset.f === 'approved' ? t.checked : t.value }); USERS = await Store.users(); toast('Saved'); }
+        else if (t.dataset.cid) { await Store.saveCoach({ id: +t.dataset.cid, active: t.checked }); await reload(); toast('Saved'); }
+      } catch (er) { toast('Failed: ' + er.message); }
+    };
+    $('#cf').onsubmit = async e => { e.preventDefault(); try { await Store.saveCoach({ coach_no: $('#cn').value.trim(), ctype: $('#ct').value, rake: $('#cr').value.trim() || null, position: D.coaches.length + 1 }); await reload(); toast('Coach added'); setup(m); } catch (er) { toast('Failed: ' + er.message); } };
+    if ($('#rst')) $('#rst').onclick = async () => { if (confirm('Reset demo data?')) { Store.resetDemo(); await reload(); setup(m); } };
+  }
+  function editParam(id) {
+    const p = X.P[id], box = $('#pe'); if (!p || !box) return;
+    const f = (k, l) => `<div><label>${l}</label><input data-k="${k}" type="number" step="any" value="${p[k] == null ? '' : p[k]}"></div>`;
+    box.innerHTML = `<div class="note" style="margin-top:12px"><b>${esc(p.name)}</b><div class="row">${f('baseline', 'Baseline')}${f('warn_min', 'Watch min')}${f('warn_max', 'Watch max')}${f('crit_min', 'Critical min')}${f('crit_max', 'Critical max')}</div><button class="btn" style="margin-top:10px" id="psv">Save limits</button></div>`;
+    $('#psv').onclick = async () => {
+      const patch = { id: p.id }; box.querySelectorAll('[data-k]').forEach(i => patch[i.dataset.k] = i.value === '' ? null : +i.value);
+      if (patch.baseline == null) return toast('Baseline is required.');
+      try { await Store.saveParam(patch); await reload(); toast('Saved'); setup($('#shell')); } catch (er) { toast('Failed: ' + er.message); }
+    };
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ------------------------------------------------------------ boot ---- */
+  document.addEventListener('click', e => {
+    const n = e.target.closest('#nav button'); if (n) return go(n.dataset.v);
+    const an = e.target.closest('[data-an]'); if (an) { const [c, p] = an.dataset.an.split('|').map(Number); Object.assign(ui.an, { mode: 'trend', coach: c, param: p }); return go('analyze'); }
+    const pe = e.target.closest('[data-pe]'); if (pe) editParam(+pe.dataset.pe);
+  });
+  $('#out').onclick = async () => { await Store.signOut(); location.href = 'index.html'; };
+  (async function () {
+    try {
+      ME = await Store.profile();
+      if (!ME) return location.replace('index.html');
+      $('#who').innerHTML = esc(ME.full_name || ME.email || 'User') + ' · ' + esc(ME.role) + (Store.live ? '' : ' · DEMO');
+      if (!Store.live) $('#who').classList.add('demo');
+      if (!ME.approved) { $('#nav').style.display = 'none'; $('#shell').style.padding = '80px 12px'; $('#shell').innerHTML = '<div class="card"><h1>Awaiting approval</h1><p class="sub">Your account is created but an admin has not approved it yet. Ask your depot admin, then refresh this page.</p></div>'; return; }
+      await reload();
+      if (ME.role !== 'staff') { try { USERS = await Store.users(); } catch (e) { USERS = []; } }
+      nav(); render();
+    } catch (e) { console.error(e); $('#shell').innerHTML = `<div class="card"><div class="note crit"><b>Could not load data.</b> ${esc(e.message || e)}<br>If this says a table was not found, run <code>depot/schema.sql</code> in the Supabase SQL Editor.</div><a class="btn sec" href="index.html">Back to login</a></div>`; }
+  })();
+})();

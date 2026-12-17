@@ -238,12 +238,12 @@ const COMPONENTS = [
   kv: [['Concept', 'Bolsterless, fully suspended traction motor, wheel-mounted discs, air secondary suspension'], ['Speed potential', '200 km/h'], ['Validation', 'EN 13749:2011 frame, VDI 2230:2014 bolts, EN 14363 running, stable to 180 km/h'], ['Max axle load', '17 t design (16.5 t actual)']],
   desc: 'An H-shaped welded frame. The existing Fiat 160 km/h bogie could not be a motor bogie, so a new design was developed that serves as both motor and trailer bogie to standardise the car body.',
   how: 'There is no bolster: the body sits on air springs directly on the frame. Lower unsprung mass improves ride, wear and curving, and yaw dampers add stability at speed.',
-  parts: ['Side frames', 'Transoms', 'Air-spring outriggers', 'Brackets for motor, gear and brakes'] },
-{ id: 'traction_link', code: 'VB-5.2', layer: 5, qty: '2 sets', conf: 'G',
-  name: 'Centre pivot and traction link',
-  kv: [['Not in sources', 'Layout is shown in the slides as the centre block of the frame']],
-  desc: 'Transmits traction and braking force between the frame and the car body at the centre.',
-  how: 'Since there is no bolster, traction force passes through the centre link rather than the air springs.',
+  parts: ['Side frames (outside the wheels)', 'Two box-section transoms', 'Air-spring seats on the side frames', 'Control-arm pivot, damper, bump-stop and lift-stop brackets', 'Brackets for motor, gear and brakes'] },
+{ id: 'traction_link', code: 'VB-5.2', layer: 5, qty: '2 rods per bogie', conf: 'G',
+  name: 'Traction rods (traction centre to transoms)',
+  kv: [['Rods', '2 per bogie; one leading, one trailing from the traction centre'], ['Ends', 'Silent-block bushes; crack limit 6 mm (traction-centre bush 17 mm)'], ['Moves', 'Rotation in the horizontal plane, rocking vertically']],
+  desc: 'Two rods at axle level join the traction centre (the centre pivot) to the opposite transoms.',
+  how: 'They transfer only longitudinal and lateral force. Traction and braking force flow frame, traction rods, traction centre, centre pivot pin, coach body.',
   parts: ['Centre pivot', 'Traction link', 'Rubber bushings'] },
 { id: 'motor', code: 'VB-5.3', layer: 5, qty: '4 motors', conf: 'G',
   name: 'Fully suspended three-phase traction motors (TSA-Medha TME 49-35-4)',
@@ -294,12 +294,12 @@ const COMPONENTS = [
   desc: 'Rubber bellows that carry the body on air. They give soft ride and keep floor height constant.',
   how: 'The pressure in the bellows is read by the brake control, which adjusts brake force to passenger load.',
   parts: ['Rubber bellows', 'Levelling valve', 'Emergency rubber spring'] },
-{ id: 'damper', code: 'VB-5.11', layer: 5, qty: 'set', conf: 'S',
-  name: 'Yaw and vertical dampers',
-  kv: [['Warranty', '4 dampers'], ['Effect', 'Greater stability at higher speeds']],
-  desc: 'Hydraulic dampers between bogie and body.',
-  how: 'Yaw dampers resist the snaking motion that appears at high speed.',
-  parts: ['Yaw damper', 'Vertical damper', 'Rubber bushes'] }
+{ id: 'damper', code: 'VB-5.11', layer: 5, qty: '2 per bogie', conf: 'S',
+  name: 'Secondary vertical dampers',
+  kv: [['Warranty', '4 dampers'], ['Yaw', '2 per bogie, longitudinal, on the outside of the side frames (ZF T50/28x420DR)'], ['Vertical', '2 per bogie (ZF T50/20x220SV)'], ['Effect', 'Greater stability at higher speeds']],
+  desc: 'Hydraulic dampers between the bogie frame and the body. The yaw dampers lie along the bogie; the vertical dampers stand beside the air springs.',
+  how: 'Yaw dampers resist the snaking (hunting) motion that appears at high speed. Vertical dampers settle body bounce on the air springs. Lateral dampers are listed separately.',
+  parts: ['Yaw damper', 'Vertical damper', 'Rubber bushes', 'Frame and body brackets'] }
 ];
 
 const COMP_MAP = Object.fromEntries(COMPONENTS.map(c => [c.id, c]));
