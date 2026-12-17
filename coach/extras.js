@@ -243,7 +243,7 @@ window.coachExtras = function (A) {
     const L = cmp.ids.L, R = cmp.ids.R;
     ['L', 'R'].forEach(s => { const other = s === 'L' ? R : L; cmp[s].root.traverse(o => {
       if (!o.isMesh || !o.userData.comp) return; const id = o.userData.comp, diff = !other.has(id), hv = cmp.hv === id;
-      o.material = hv ? tint(o, 'hv', glow(0x00B4FF, .9)) : diff ? tint(o, 'diff', glow(0xFF6A00, .4)) : cmp.ghost ? tint(o, 'mute', b => { if (b.color) b.color.lerp(new THREE.Color(0x9AA5B5), .78); b.metalness = .05; b.roughness = .9; if (b.emissive) b.emissive = new THREE.Color(0x000000); }) : (o.userData.m0 || o.material);
+      o.material = hv ? tint(o, 'hv', glow(0x00B4FF, .9)) : diff ? tint(o, 'diff', glow(0xFF6A00, .4)) : cmp.ghost ? tint(o, 'mute', b => { if (b.color) b.color.lerp(new THREE.Color(0x7F8DA6), .6); b.metalness = .05; b.roughness = .9; if (b.emissive) b.emissive = new THREE.Color(0x000000); }) : (o.userData.m0 || o.material);
     }); });
   }
   function diffTable() {

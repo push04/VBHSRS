@@ -1,0 +1,11 @@
+{
+  "name": "RNCC Depot Maintenance Portal",
+  "short_name": "RNCC Depot",
+  "description": "Rajendra Nagar Coaching Complex, Patna: coach maintenance records, monitoring and forecasts",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F0F4F8",
+  "theme_color": "#003FA5",
+  "icons": [{ "src": "../images/indian-railways-logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }]
+}

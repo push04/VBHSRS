@@ -1723,7 +1723,7 @@ function updateCoachUI() {
   document.querySelectorAll('#variants button').forEach(b => b.classList.toggle('on', b.dataset.var === state.variant));
   document.querySelector('[data-cam="nose"]').style.display = T === 'DTC' ? '' : 'none';
   vis('openGear', T === 'MC'); $('openBogie').querySelector('b').textContent = T === 'MC' ? 'Motor bogie lab' : 'Trailer bogie lab';
-  $('brandSub').innerHTML = `Rajendra Nagar Coaching Complex, Patna · Danapur Division, ECR · Coach ${state.pos} of 16 · ${CT.name}`;
+  $('brandSub').innerHTML = `Rajendra Nagar Coaching Complex, Patna · Danapur Division, ECR`;
   renderRake(); renderTrain();
 }
 

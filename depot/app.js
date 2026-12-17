@@ -53,6 +53,20 @@
     return 'No action';
   }
   const dTxt = d => d == null ? '–' : d <= 0 ? 'now' : d > 720 ? '>2 yr' : Math.round(d) + ' d';
+  /* coach health score 0-100: out-of-limit values and forecast breaches pull it down */
+  function health(c, R) {
+    let s = 100, crit = 0, warn = 0, worst = null;
+    R.filter(r => r.c.id === c.id && r.l).forEach(r => {
+      const u = urgency(r);
+      if (r.st === 'crit') { s -= 25; crit++; } else if (r.st === 'warn') { s -= 8; warn++; }
+      if (r.st !== 'crit' && u === 1) s -= 10; else if (r.st === 'ok' && u === 2) s -= 4;
+      if (!worst || u < urgency(worst)) worst = r;
+    });
+    return { score: Math.max(0, s), crit, warn, worst };
+  }
+  const hCls = s => s >= 85 ? 'ok' : s >= 60 ? 'warn' : 'crit';
+  const healthBars = R => D.coaches.filter(c => c.active !== false).map(c => ({ c, h: health(c, R) })).sort((a, b) => a.h.score - b.h.score)
+    .map(({ c, h }) => `<div class="hrow ${h.worst ? 'click' : ''}" ${h.worst ? `data-an="${c.id}|${h.worst.p.id}"` : ''}><span class="hn">${esc(c.coach_no)}</span><div class="bar"><i class="${hCls(h.score)}" style="width:${h.score}%"></i></div><b class="hs ${hCls(h.score)}">${h.score}</b><small>${h.crit ? h.crit + ' critical · ' : ''}${h.warn ? h.warn + ' watch' : (h.crit ? '' : 'all normal')}</small></div>`).join('');
 
   /* ------------------------------------------------------------ chrome ---- */
   const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3200); };
@@ -98,6 +112,7 @@
       <div class="grid g2">
         <div class="card"><h2>Condition by coach</h2><div class="cv"><canvas id="c1"></canvas></div></div>
         <div class="card"><h2>Maintenance jobs per month</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
+      <div class="card"><h2>Coach health ranking <small style="font-weight:400;color:var(--mut)">(worst first, tap to open)</small></h2>${healthBars(R) || '<div class="empty">No coaches yet.</div>'}</div>
       <div class="card"><h2>Needs attention</h2>${alerts.length ? `<div class="tw"><table><tr><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th>Status</th><th>Advice</th></tr>${alerts.map(r =>
         `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td>${esc(r.c.coach_no)}</td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l && r.l.v)} ${esc(r.p.unit)}</td><td>${pill(r.st)}</td><td>${esc(action(r))}</td></tr>`).join('')}</table></div>` : '<div class="empty">Nothing needs attention. All parameters are within limits and no breach is forecast within 90 days.</div>'}</div>
       <div class="card" id="wx"><h2>Patna weather (Open-Meteo)</h2><div class="sub" style="margin:0">Loading…</div></div>`;
@@ -133,6 +148,9 @@
           `<div><label>Job to complete</label><select id="jobsel">${open.length ? open.map(j => `<option value="${j.id}" ${j.id === es.job ? 'selected' : ''}>${fD(j.created_at)} · ${esc(j.job_type)}${j.work_order ? ' · ' + esc(j.work_order) : ''}</option>`).join('') : '<option value="">No open job: enter Before values first</option>'}</select></div>`}</div></div>
       <div class="card noprint"><h2>Read values from a photo (OCR)</h2><p class="sub" style="margin:0 0 8px">Photograph a gauge display, job card or logbook line. Text is read on this device with Tesseract.js (open source). Always check the numbers before saving.</p>
         <input type="file" id="ocrf" accept="image/*" capture="environment"><div id="ocrout"></div></div>
+      <details class="card noprint"><summary style="cursor:pointer;font-weight:700">Bulk import from CSV / Excel</summary>
+        <p class="sub" style="margin:8px 0">Columns: <code>coach_no, parameter_code, phase, value, date</code> (date optional, YYYY-MM-DD; phase = before or after). One job is created per coach per date. In Excel use Save As &gt; CSV.</p>
+        <div class="row"><button type="button" class="btn sec sm" id="tpl">Download template</button><input type="file" id="csvf" accept=".csv,text/csv"></div><div id="csvout"></div></details>
       <form id="ef">${cats.map(cat => `<h3>${esc(cat)}</h3>${ps.filter(p => p.category === cat).map(p => {
         const prev = latest(coach, p); return `<div class="field" data-p="${p.id}"><div class="top"><span class="nm">${esc(p.name)} <small>(${esc(p.unit)})</small></span><span class="bl">Baseline ${fN(p, p.baseline)}</span></div>
         <input type="number" step="any" inputmode="decimal" name="p${p.id}" placeholder="${prev ? 'last: ' + fN(p, prev.v) : 'value'}" aria-label="${esc(p.name)}"><div class="hint"></div></div>`; }).join('')}`).join('')}
@@ -149,6 +167,8 @@
     $('#ef').addEventListener('input', e => { if (e.target.matches('input[type=number]')) upd(e.target); });
     $('#ef').addEventListener('focusin', e => { if (e.target.matches('input[type=number]')) lastFocus = e.target; });
     $('#ocrf').onchange = ev => runOcr(ev.target.files[0], ps, coach, upd);
+    $('#tpl').onclick = () => download('depot-import-template.csv', 'coach_no,parameter_code,phase,value,date\n' + (D.coaches[0] ? D.coaches[0].coach_no : 'COACH-1') + ',wheel_dia,before,905.4,' + new Date().toISOString().slice(0, 10) + '\n' + (D.coaches[0] ? D.coaches[0].coach_no : 'COACH-1') + ',wheel_dia,after,904.8,' + new Date().toISOString().slice(0, 10) + '\n', 'text/csv');
+    $('#csvf').onchange = ev => importCsv(ev.target.files[0]);
     $('#phase').onclick = e => { const b = e.target.closest('button'); if (b) { es.phase = b.dataset.p; render(); } };
     $('#coach').onchange = e => { es.coach = +e.target.value; render(); };
     if ($('#jobsel')) $('#jobsel').onchange = e => es.job = +e.target.value;
@@ -170,6 +190,42 @@
         } else { await Store.addMeasurements(es.job, coach.id, mrows); toast('After values saved.'); es.phase = 'before'; }
         ocrState = null; await reload(); render();
       } catch (e) { toast('Save failed: ' + (e.message || e)); b.disabled = false; }
+    };
+  }
+  function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name; a.click(); }
+  async function importCsv(file) {
+    if (!file) return; const out = $('#csvout');
+    const text = (await file.text()).replace(/^\uFEFF/, '');
+    const lines = text.split(/\r?\n/).filter(l => l.trim()); const err = [], groups = {}; let ok = 0;
+    const cell = s => (s || '').trim().replace(/^"|"$/g, '');
+    lines.forEach((ln, i) => {
+      const c = ln.split(',').map(cell); if (i === 0 && /coach/i.test(c[0])) return;
+      const coach = D.coaches.find(x => x.coach_no.toLowerCase() === (c[0] || '').toLowerCase()), p = D.parameters.find(x => x.code === (c[1] || '').toLowerCase());
+      const ph = (c[2] || '').toLowerCase(), v = parseFloat(c[3]), d = c[4] ? new Date(c[4] + 'T09:00:00') : new Date();
+      if (!coach) return err.push(`Line ${i + 1}: unknown coach "${c[0]}"`);
+      if (!p) return err.push(`Line ${i + 1}: unknown parameter code "${c[1]}"`);
+      if (!applies(p, coach)) return err.push(`Line ${i + 1}: ${p.code} does not apply to ${coach.ctype}`);
+      if (ph !== 'before' && ph !== 'after') return err.push(`Line ${i + 1}: phase must be before or after`);
+      if (isNaN(v)) return err.push(`Line ${i + 1}: value is not a number`);
+      if (isNaN(d)) return err.push(`Line ${i + 1}: bad date "${c[4]}"`);
+      const k = coach.id + '|' + d.toISOString().slice(0, 10); (groups[k] = groups[k] || { coach, at: d.toISOString(), rows: [] }).rows.push({ parameter_id: p.id, phase: ph, value: v, source: 'manual', recorded_at: d.toISOString() }); ok++;
+    });
+    const G = Object.values(groups);
+    out.innerHTML = `<div class="note ${err.length ? 'warn' : ''}"><b>${ok}</b> valid readings in <b>${G.length}</b> job(s).${err.length ? ` <b>${err.length}</b> line(s) skipped:<br>${err.slice(0, 8).map(esc).join('<br>')}${err.length > 8 ? '<br>…' : ''}` : ''}</div>${ok ? '<button class="btn" id="csvgo" type="button">Import now</button>' : ''}`;
+    if (ok) $('#csvgo').onclick = async e => { e.target.disabled = true; try { for (const g of G) await Store.addJob({ coach_id: g.coach.id, job_type: 'Bulk import', created_at: g.at }, g.rows); await reload(); toast('Imported ' + ok + ' readings'); render(); } catch (x) { toast('Import failed: ' + x.message); e.target.disabled = false; } };
+  }
+  function account() {
+    const o = document.createElement('div'); o.className = 'modal';
+    o.innerHTML = `<div class="mc"><h2>${esc(ME.full_name || 'Account')}</h2><p class="sub">${esc(ME.email || '')} · role: <b>${esc(ME.role)}</b></p>
+      <h3>Change password</h3><label>New password</label><input id="np" type="password" minlength="8" autocomplete="new-password"><label>Repeat</label><input id="np2" type="password" autocomplete="new-password">
+      <div class="err" id="npe"></div><div class="row" style="margin-top:10px"><button class="btn" id="npg">Update password</button><button class="btn sec" id="npc">Close</button></div></div>`;
+    document.body.appendChild(o);
+    $('#npc', o).onclick = () => o.remove(); o.addEventListener('click', e => { if (e.target === o) o.remove(); });
+    $('#npg', o).onclick = async () => {
+      const a = $('#np', o).value, b = $('#np2', o).value, er = $('#npe', o);
+      if (a.length < 8) return er.textContent = 'Use at least 8 characters.';
+      if (a !== b) return er.textContent = 'Passwords do not match.';
+      try { await Store.updatePassword(a); toast('Password updated'); o.remove(); } catch (x) { er.textContent = x.message; }
     };
   }
   async function runOcr(file, ps, coach, upd) {
@@ -194,7 +250,8 @@
     const nm = id => { const u = USERS.find(u => u.id === id); return u ? (u.full_name || u.email || 'user') : (id === 'demo' ? 'Demo data' : id ? String(id).slice(0, 8) : '–'); };
     m.innerHTML = `<div class="row" style="align-items:flex-end"><div><h1>Fleet monitor</h1><p class="sub">Latest reading of every parameter on every coach. Tap a cell for its trend.</p></div>
       <div style="flex:0 0 auto;display:flex;gap:8px" class="noprint"><button class="btn sec sm" id="csv">Export CSV</button><button class="btn sec sm" id="prt">Print</button></div></div>
-      <div class="card"><div class="tw"><table><tr><th>Coach</th>${ps.map(p => `<th class="n" title="${esc(p.name)}">${esc(p.code.replace(/_/g, ' '))}</th>`).join('')}</tr>
+      <div class="card"><h2>Coach health</h2>${healthBars(R) || '<div class="empty">No coaches yet.</div>'}</div>
+      <div class="card"><div class="tw"><table class="stk"><tr><th>Coach</th>${ps.map(p => `<th class="n" title="${esc(p.name)}">${esc(p.code.replace(/_/g, ' '))}</th>`).join('')}</tr>
       ${D.coaches.map(c => `<tr><td><b>${esc(c.coach_no)}</b><br><small>${c.ctype}</small></td>${ps.map(p => { if (!applies(p, c)) return '<td class="n" style="color:#bbb">·</td>'; const r = R.find(x => x.c.id === c.id && x.p.id === p.id); if (!r) return '<td></td>'; const u = urgency(r);
         const bg = r.st === 'crit' ? 'var(--crit-bg)' : (r.st === 'warn' || u <= 2) ? 'var(--warn-bg)' : r.st === 'ok' ? 'var(--ok-bg)' : '#fff';
         return `<td class="n click" data-an="${c.id}|${p.id}" style="background:${bg};cursor:pointer" title="${esc(p.name)} · ${SL[r.st]}">${fN(p, r.l && r.l.v)}</td>`; }).join('')}</tr>`).join('')}</table></div>
@@ -259,13 +316,25 @@
     const get = (p, ph) => { const x = D.measurements.find(m => m.job_id === j.id && m.parameter_id === p.id && m.phase === ph); return x ? +x.value : null; };
     const R = ps.map(p => ({ p, b: get(p, 'before'), a: get(p, 'after') })).filter(r => r.b != null || r.a != null);
     const used = (p, v) => v == null ? null : DA.deviation(p, v).used * 100;
-    body.innerHTML = `<div class="card"><h2>${esc(coach.coach_no)} · ${esc(j.job_type)} · ${fD(j.created_at)}</h2>
+    const meta = D.measurements.filter(x => x.job_id === j.id), by = (USERS.find(u => u.id === j.created_by) || {}).full_name || '';
+    body.innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(coach.coach_no)} · ${esc(j.job_type)} · ${fD(j.created_at)}</h2>
+      <div style="flex:0 0 auto;display:flex;gap:8px" class="noprint"><button class="btn sec sm" id="jrep">Print job report</button>${ME.role === 'admin' ? '<button class="btn dng sm" id="jdel">Delete job</button>' : ''}</div></div>
       ${R.length ? `<div class="cv tall"><canvas id="jc"></canvas></div><p class="sub" style="margin:6px 0 0">Bars show how far each value has moved from its baseline toward the critical limit (0% = at baseline, 100% = at critical limit). Shorter after-bars mean maintenance restored the value.</p>` : '<div class="empty">No values on this job.</div>'}</div>
       <div class="card"><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Before</th><th class="n">After</th><th class="n">Recovery</th><th>Result</th></tr>${R.map(({ p, b, a }) => {
         const rec = (b != null && a != null && b !== p.baseline) ? (1 - Math.abs(a - p.baseline) / Math.abs(b - p.baseline)) * 100 : null;
         const sa = a != null ? DA.status(p, a) : 'na';
         const res = a == null ? 'After values missing' : sa !== 'ok' ? 'Still outside limits: re-check' : (rec != null && rec < 30 && b != null && DA.status(p, b) !== 'ok') ? 'Little improvement' : 'Restored';
-        return `<tr><td>${esc(p.name)}</td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, b)}</td><td class="n">${fN(p, a)}</td><td class="n">${rec == null ? '–' : Math.round(rec) + '%'}</td><td>${a == null ? '<span class="pill na">Pending</span>' : pill(sa)} <small>${res}</small></td></tr>`; }).join('')}</table></div></div>`;
+        return `<tr><td>${esc(p.name)}</td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, b)}</td><td class="n">${fN(p, a)}</td><td class="n">${rec == null ? '–' : Math.round(rec) + '%'}</td><td>${a == null ? '<span class="pill na">Pending</span>' : pill(sa)} <small>${res}</small></td></tr>`; }).join('')}</table></div></div>
+      <div class="rep"><h2 style="text-align:center">Rajendra Nagar Coaching Complex, Patna · Danapur Division, East Central Railways</h2><h2 style="text-align:center">Coach Maintenance Job Report</h2>
+        <table><tr><td>Coach</td><td><b>${esc(coach.coach_no)}</b> (${esc(coach.ctype)})</td><td>Job type</td><td>${esc(j.job_type)}</td></tr>
+        <tr><td>Date</td><td>${fD(j.created_at)}</td><td>Work order</td><td>${esc(j.work_order || '–')}</td></tr>
+        <tr><td>Odometer</td><td>${j.odometer_km != null ? esc(j.odometer_km) + ' km' : '–'}</td><td>Ambient</td><td>${j.ambient_c != null ? esc(j.ambient_c) + ' °C' : '–'}</td></tr>
+        <tr><td>Recorded by</td><td>${esc(by || '–')}</td><td>Remarks</td><td>${esc((meta.find(x => x.remarks) || {}).remarks || '–')}</td></tr></table>
+        <table style="margin-top:10px"><tr><th>Parameter</th><th>Unit</th><th>Baseline</th><th>Limits (watch / critical)</th><th>Before</th><th>After</th><th>Status after</th></tr>${R.map(({ p, b, a }) => `<tr><td>${esc(p.name)}</td><td>${esc(p.unit)}</td><td>${fN(p, p.baseline)}</td><td>${[p.warn_min, p.warn_max].map(v => fN(p, v)).join(' / ')} · ${[p.crit_min, p.crit_max].map(v => fN(p, v)).join(' / ')}</td><td>${fN(p, b)}</td><td>${fN(p, a)}</td><td>${a != null ? SL[DA.status(p, a)] : 'Pending'}</td></tr>`).join('')}</table>
+        <div class="sig"><div>Technician</div><div>Supervisor (JE / SSE)</div><div>Sr. CDO, RNCC</div></div>
+        <p style="font-size:11px;margin-top:10px">Limits shown are those configured in the portal at the time of printing.</p></div>`;
+    $('#jrep').onclick = () => { document.body.classList.add('print-job'); window.print(); };
+    if ($('#jdel')) $('#jdel').onclick = async () => { if (!confirm('Delete this job and all its readings? This cannot be undone.')) return; try { await Store.deleteJob(j.id); await reload(); killCharts(); toast('Job deleted'); analyze($('#shell')); } catch (e) { toast('Delete failed: ' + e.message); } };
     if (R.length) mk('jc', { type: 'bar', data: { labels: R.map(r => r.p.name.length > 22 ? r.p.name.slice(0, 21) + '…' : r.p.name), datasets: [{ label: 'Before', data: R.map(r => used(r.p, r.b)), backgroundColor: COL.warn }, { label: 'After', data: R.map(r => used(r.p, r.a)), backgroundColor: COL.ok }] }, options: { indexAxis: 'y', scales: { x: { min: 0, title: { display: true, text: '% of distance from baseline to critical limit' } } }, plugins: { legend: { position: 'bottom' } } } });
   }
   function fleetCmp(body, p) {
@@ -333,6 +402,7 @@
     const an = e.target.closest('[data-an]'); if (an) { const [c, p] = an.dataset.an.split('|').map(Number); Object.assign(ui.an, { mode: 'trend', coach: c, param: p }); return go('analyze'); }
     const pe = e.target.closest('[data-pe]'); if (pe) editParam(+pe.dataset.pe);
   });
+  $('#who').style.cursor = 'pointer'; $('#who').onclick = account; window.addEventListener('afterprint', () => document.body.classList.remove('print-job'));
   $('#out').onclick = async () => { await Store.signOut(); location.href = 'index.html'; };
   (async function () {
     try {

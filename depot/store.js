@@ -109,8 +109,8 @@
     async addJob(job, rows) {
       const me = await Store.session();
       if (!LIVE) {
-        const d = demo.load(); job = Object.assign({}, job, { id: d.nid.job++, created_by: me.id, created_at: new Date().toISOString() }); d.jobs.push(job);
-        rows.forEach(m => d.measurements.push(Object.assign({}, m, { id: d.nid.meas++, job_id: job.id, coach_id: job.coach_id, recorded_by: me.id, recorded_at: job.created_at })));
+        const d = demo.load(); job = Object.assign({}, job, { id: d.nid.job++, created_by: me.id, created_at: job.created_at || new Date().toISOString() }); d.jobs.push(job);
+        rows.forEach(m => d.measurements.push(Object.assign({}, m, { id: d.nid.meas++, job_id: job.id, coach_id: job.coach_id, recorded_by: me.id, recorded_at: m.recorded_at || job.created_at })));
         demo.save(d); return job;
       }
       const { data, error } = await sb.from('jobs').insert(job).select().single(); if (error) throw error;
@@ -133,6 +133,14 @@
     async setUser(id, patch) {
       if (!LIVE) { const d = demo.load(); Object.assign(d.users.find(u => u.id === id), patch); demo.save(d); return; }
       const { error } = await sb.from('profiles').update(patch).eq('id', id); if (error) throw error;
+    },
+    async updatePassword(pw) {
+      if (!LIVE) throw new Error('Demo mode: password cannot be changed.');
+      const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error;
+    },
+    async deleteJob(id) {                       // admin only (row-level security); measurements go with it
+      if (!LIVE) { const d = demo.load(); d.jobs = d.jobs.filter(j => j.id !== id); d.measurements = d.measurements.filter(m => m.job_id !== id); demo.save(d); return; }
+      const { error } = await sb.from('jobs').delete().eq('id', id); if (error) throw error;
     },
     demoUsers() { return demo.load().users; }
   };
