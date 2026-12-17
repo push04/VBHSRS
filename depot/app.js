@@ -14,6 +14,7 @@
     home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', enter: '<path d="M12 5v14M5 12h14"/>', monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', predict: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', setup: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' };
   let ME, D, X, USERS = [], view = 'home', charts = [], lastFocus = null, ocrState = null, enterState = { phase: 'before', coach: null, job: null };
+  if (window.Chart) { const d = Chart.defaults; d.font.family = 'Inter, "Segoe UI", sans-serif'; d.font.size = 11; d.color = '#3F5068'; d.borderColor = '#E6EBF2'; d.plugins.legend.labels.boxWidth = 10; d.plugins.legend.labels.boxHeight = 10; d.elements.bar.borderRadius = 0; }
   const ui = { an: { mode: 'trend', coach: null, param: null, job: null } };
 
   /* ------------------------------------------------------------ data ---- */
@@ -100,22 +101,22 @@
     const soon = R.filter(r => urgency(r) <= 2 && r.st !== 'crit').length;
     const m30 = D.jobs.filter(j => Date.now() - new Date(j.created_at) < 30 * DAY).length;
     const alerts = R.filter(r => urgency(r) <= 2).sort((a, b) => urgency(a) - urgency(b)).slice(0, 8);
-    const hr = new Date().getHours();
-    m.innerHTML = `<h1>Good ${hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening'}${ME.full_name ? ', ' + esc(ME.full_name.split(' ')[0]) : ''}</h1>
-      <p class="sub">Fleet condition at Rajendra Nagar Coaching Complex · ${D.coaches.length} coaches · ${D.parameters.length} monitored parameters</p>
-      ${!Store.live ? '<div class="note warn"><b>Demo data.</b> Synthetic records stored in this browser. Configure Supabase in <code>depot/config.js</code> to use real data.</div>' : ''}
-      <div class="grid g4" style="margin-bottom:12px">
-        <div class="kpi crit"><div class="v">${cnt.crit}</div><div class="l">Out of limit now</div></div>
-        <div class="kpi warn"><div class="v">${cnt.warn}</div><div class="l">On watch</div></div>
-        <div class="kpi warn"><div class="v">${soon}</div><div class="l">Predicted to need work (90 d)</div></div>
-        <div class="kpi"><div class="v">${m30}</div><div class="l">Jobs, last 30 days</div></div></div>
+    const now = new Date(), asof = now.getDate() + ' ' + MON[now.getMonth()] + ' ' + now.getFullYear() + ', ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    m.innerHTML = `<div class="ph"><div><h1>Fleet status</h1><p class="sub">${D.coaches.length} coaches · ${D.parameters.length} monitored parameters · limits as configured under Setup</p></div><div class="asof">As on ${asof}</div></div>
+      ${!Store.live ? '<div class="note warn"><b>Demo data.</b> Synthetic records stored in this browser only. Supabase is not configured in <code>depot/config.js</code>.</div>' : ''}
+      <div class="strip">
+        <div class="sc crit"><b>${cnt.crit}</b><span>Outside critical limit</span></div>
+        <div class="sc warn"><b>${cnt.warn}</b><span>On watch</span></div>
+        <div class="sc warn"><b>${soon}</b><span>Forecast to need work in 90 d</span></div>
+        <div class="sc"><b>${m30}</b><span>Jobs in last 30 days</span></div></div>
+      <div class="grid g21">
+        <div class="card"><h2>Needs attention</h2>${alerts.length ? `<div class="tw"><table><tr><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th>Status</th><th>Advice</th></tr>${alerts.map(r =>
+          `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td><b>${esc(r.c.coach_no)}</b></td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l && r.l.v)} ${esc(r.p.unit)}</td><td>${r.st === 'ok' ? '<span class="pill warn">Forecast</span>' : pill(r.st)}</td><td>${esc(action(r))}</td></tr>`).join('')}</table></div>` : '<div class="empty">Nothing needs attention. All parameters are within limits and no breach is forecast within 90 days.</div>'}</div>
+        <div class="card"><h2>Coach health <small>score out of 100, worst first</small></h2>${healthBars(R) || '<div class="empty">No coaches yet. An admin can add them under Setup.</div>'}</div></div>
       <div class="grid g2">
         <div class="card"><h2>Condition by coach</h2><div class="cv"><canvas id="c1"></canvas></div></div>
         <div class="card"><h2>Maintenance jobs per month</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
-      <div class="card"><h2>Coach health ranking <small style="font-weight:400;color:var(--mut)">(worst first, tap to open)</small></h2>${healthBars(R) || '<div class="empty">No coaches yet.</div>'}</div>
-      <div class="card"><h2>Needs attention</h2>${alerts.length ? `<div class="tw"><table><tr><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th>Status</th><th>Advice</th></tr>${alerts.map(r =>
-        `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td>${esc(r.c.coach_no)}</td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l && r.l.v)} ${esc(r.p.unit)}</td><td>${pill(r.st)}</td><td>${esc(action(r))}</td></tr>`).join('')}</table></div>` : '<div class="empty">Nothing needs attention. All parameters are within limits and no breach is forecast within 90 days.</div>'}</div>
-      <div class="card" id="wx"><h2>Patna weather (Open-Meteo)</h2><div class="sub" style="margin:0">Loading…</div></div>`;
+      <div class="card" id="wx"><h2>Patna weather <small>Open-Meteo</small></h2><div class="sub" style="margin:0">Loading…</div></div>`;
     const perCoach = D.coaches.map(c => { const o = { ok: 0, warn: 0, crit: 0 }; R.filter(r => r.c.id === c.id && o[r.st] != null).forEach(r => o[r.st]++); return { c, o }; });
     mk('c1', { type: 'bar', data: { labels: perCoach.map(x => x.c.coach_no.replace('DEMO-', '')), datasets: ['ok', 'warn', 'crit'].map(k => ({ label: SL[k], data: perCoach.map(x => x.o[k]), backgroundColor: COL[k] })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'parameters' } } }, plugins: { legend: { position: 'bottom' } } } });
     const mo = {}; D.jobs.forEach(j => { const d = new Date(j.created_at), k = d.getFullYear() * 12 + d.getMonth(); mo[k] = (mo[k] || 0) + 1; });
@@ -138,7 +139,7 @@
     const open = jobs.filter(j => !hasAfter(j.id)).slice(0, 15);
     if (es.phase === 'after' && !open.find(j => j.id === es.job)) es.job = open[0] && open[0].id;
     const cats = [...new Set(ps.map(p => p.category))];
-    m.innerHTML = `<h1>Enter maintenance values</h1><p class="sub">Record condition <b>before</b> maintenance, then the <b>after</b> values on the same job.</p>
+    m.innerHTML = `<div class="ph"><div><h1>Enter maintenance values</h1><p class="sub">Record condition <b>before</b> maintenance, then the <b>after</b> values on the same job.</p></div></div>
       <div class="card"><div class="seg" id="phase"><button data-p="before" class="${es.phase === 'before' ? 'on' : ''}">Before maintenance</button><button data-p="after" class="${es.phase === 'after' ? 'on' : ''}">After maintenance</button></div>
         <div class="row"><div><label>Coach</label><select id="coach">${D.coaches.filter(c => c.active !== false).map(c => `<option value="${c.id}" ${c.id === coach.id ? 'selected' : ''}>${esc(c.coach_no)} (${c.ctype})</option>`).join('')}</select></div>
         ${es.phase === 'before' ? `<div><label>Job type</label><select id="jtype">${['Trip inspection', 'Weekly', 'Monthly', 'IOH', 'POH', 'Breakdown', 'Special check'].map(t => `<option>${t}</option>`).join('')}</select></div>
@@ -155,9 +156,11 @@
         const prev = latest(coach, p); return `<div class="field" data-p="${p.id}"><div class="top"><span class="nm">${esc(p.name)} <small>(${esc(p.unit)})</small></span><span class="bl">Baseline ${fN(p, p.baseline)}</span></div>
         <input type="number" step="any" inputmode="decimal" name="p${p.id}" placeholder="${prev ? 'last: ' + fN(p, prev.v) : 'value'}" aria-label="${esc(p.name)}"><div class="hint"></div></div>`; }).join('')}`).join('')}
         <label>Remarks</label><textarea id="rem" rows="2" maxlength="500"></textarea>
-        <button class="btn" style="width:100%;margin-top:12px" id="save">Save ${es.phase} values</button></form>`;
+        <div class="savebar"><div class="cnt"><b id="cn0">0</b> of ${ps.length} values entered</div><button class="btn" id="save">Save ${es.phase} values</button></div></form>`;
     weather().then(w => { if ($('#amb') && w) { $('#amb').value = w.t; $('#wxn').textContent = '(live)'; } });
+    const cnt = () => { const n = [...document.querySelectorAll('#ef input[type=number]')].filter(i => i.value !== '').length; const el = $('#cn0'); if (el) el.textContent = n; };
     const upd = inp => {
+      cnt();
       const f = inp.closest('.field'), p = X.P[f.dataset.p], v = parseFloat(inp.value), h = $('.hint', f);
       f.classList.remove('ok', 'warn', 'crit');
       if (isNaN(v)) { h.textContent = ''; return; }
@@ -248,14 +251,14 @@
     const R = rows(), ps = D.parameters.slice().sort((a, b) => a.sort - b.sort);
     const act = D.jobs.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 20);
     const nm = id => { const u = USERS.find(u => u.id === id); return u ? (u.full_name || u.email || 'user') : (id === 'demo' ? 'Demo data' : id ? String(id).slice(0, 8) : '–'); };
-    m.innerHTML = `<div class="row" style="align-items:flex-end"><div><h1>Fleet monitor</h1><p class="sub">Latest reading of every parameter on every coach. Tap a cell for its trend.</p></div>
-      <div style="flex:0 0 auto;display:flex;gap:8px" class="noprint"><button class="btn sec sm" id="csv">Export CSV</button><button class="btn sec sm" id="prt">Print</button></div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Fleet monitor</h1><p class="sub">Latest reading of every parameter on every coach. Tap a cell for its trend.</p></div>
+      <div class="acts noprint"><button class="btn sec sm" id="csv">Export CSV</button><button class="btn sec sm" id="prt">Print</button></div></div>
       <div class="card"><h2>Coach health</h2>${healthBars(R) || '<div class="empty">No coaches yet.</div>'}</div>
       <div class="card"><div class="tw"><table class="stk"><tr><th>Coach</th>${ps.map(p => `<th class="n" title="${esc(p.name)}">${esc(p.code.replace(/_/g, ' '))}</th>`).join('')}</tr>
       ${D.coaches.map(c => `<tr><td><b>${esc(c.coach_no)}</b><br><small>${c.ctype}</small></td>${ps.map(p => { if (!applies(p, c)) return '<td class="n" style="color:#bbb">·</td>'; const r = R.find(x => x.c.id === c.id && x.p.id === p.id); if (!r) return '<td></td>'; const u = urgency(r);
-        const bg = r.st === 'crit' ? 'var(--crit-bg)' : (r.st === 'warn' || u <= 2) ? 'var(--warn-bg)' : r.st === 'ok' ? 'var(--ok-bg)' : '#fff';
+        const bg = r.st === 'crit' ? '#F6C4BE' : (r.st === 'warn' || u <= 2) ? '#FFE7B0' : r.st === 'ok' ? '#E2F1E8' : '#fff';
         return `<td class="n click" data-an="${c.id}|${p.id}" style="background:${bg};cursor:pointer" title="${esc(p.name)} · ${SL[r.st]}">${fN(p, r.l && r.l.v)}</td>`; }).join('')}</tr>`).join('')}</table></div>
-      <p class="sub" style="margin:8px 0 0">Green normal · amber on watch or forecast to cross a limit within 90 days · red outside limits. Column names are parameter codes; hover for full names.</p></div>
+      <div class="legend"><span><i style="background:#C9E6D4"></i>Normal</span><span><i style="background:#FFE7B0"></i>Watch, or forecast to cross a limit within 90 days</span><span><i style="background:#F6C4BE"></i>Outside critical limit</span><span>Column heads are parameter codes. Tap a value for its trend.</span></div></div>
       <div class="card"><h2>Recent jobs and who recorded them</h2><div class="tw"><table><tr><th>Date</th><th>Coach</th><th>Type</th><th>Work order</th><th>Recorded by</th><th>Values</th></tr>
       ${act.map(j => { const c = X.C[j.coach_id]; const n = D.measurements.filter(x => x.job_id === j.id); return `<tr><td>${fD(j.created_at)}</td><td>${esc(c ? c.coach_no : j.coach_id)}</td><td>${esc(j.job_type)}</td><td>${esc(j.work_order || '–')}</td><td>${esc(nm(j.created_by))}</td><td>${n.filter(x => x.phase === 'before').length} before / ${n.filter(x => x.phase === 'after').length} after${n.some(x => x.source === 'ocr') ? ' · OCR' : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No jobs yet.</td></tr>'}</table></div></div>`;
     $('#prt').onclick = () => window.print();
@@ -277,7 +280,7 @@
     const jobs = D.jobs.filter(j => j.coach_id === coach.id).sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
     if (!a.job || !jobs.find(j => j.id === a.job)) a.job = jobs[0] && jobs[0].id;
     const p = X.P[a.param];
-    m.innerHTML = `<h1>Charts &amp; baseline comparison</h1><p class="sub">Trend against limits, before vs after a job, and coach-to-coach comparison.</p>
+    m.innerHTML = `<div class="ph"><div><h1>Charts &amp; baseline comparison</h1><p class="sub">Trend against limits, before vs after a job, and coach-to-coach comparison.</p></div></div>
       <div class="card"><div class="seg" id="amode">${[['trend', 'Trend'], ['job', 'Before / After'], ['fleet', 'Compare coaches']].map(([k, l]) => `<button data-k="${k}" class="${a.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row">${a.mode !== 'fleet' ? `<div><label>Coach</label><select id="ac">${D.coaches.map(c => `<option value="${c.id}" ${c.id === a.coach ? 'selected' : ''}>${esc(c.coach_no)}</option>`).join('')}</select></div>` : ''}
       ${a.mode !== 'job' ? `<div><label>Parameter</label><select id="ap">${(a.mode === 'fleet' ? D.parameters : ps).map(q => `<option value="${q.id}" ${q.id === a.param ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select></div>` :
@@ -294,7 +297,7 @@
   function trend(body, coach, p) {
     if (!p || !applies(p, coach)) { body.innerHTML = '<div class="card empty">This parameter does not apply to this coach type.</div>'; return; }
     const s = series(coach, p), f = DA.cycleForecast(p, s), st = s.length ? DA.status(p, s[s.length - 1].v) : 'na';
-    body.innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(p.name)} (${esc(p.unit)})</h2><div style="flex:0 0 auto">${pill(st)}</div></div>
+    body.innerHTML = `<div class="card"><div class="ch"><h2>${esc(p.name)} <small>${esc(p.unit)}</small></h2><div class="acts">${pill(st)}</div></div>
       ${s.length ? `<div class="cv tall"><canvas id="tc"></canvas></div>` : '<div class="empty">No readings for this coach yet.</div>'}
       <div class="note">${f.ok ? `Between visits this value is <b>${f.dir}</b> by about <b>${Math.abs(f.rate30).toFixed(p.decimals + 1)} ${esc(p.unit)} per 30 days</b> (${f.cycles} cycles, ${f.conf} confidence). Expected today: ${fN(p, f.nowV)}.
         ${f.warnDays != null ? `Watch limit in ${dTxt(f.warnDays)}.` : ''} ${f.critDays != null ? `Critical limit in ${dTxt(f.critDays)}.` : ''}` : 'At least 3 visits are needed to estimate a degradation rate.'}</div></div>
@@ -317,8 +320,8 @@
     const R = ps.map(p => ({ p, b: get(p, 'before'), a: get(p, 'after') })).filter(r => r.b != null || r.a != null);
     const used = (p, v) => v == null ? null : DA.deviation(p, v).used * 100;
     const meta = D.measurements.filter(x => x.job_id === j.id), by = (USERS.find(u => u.id === j.created_by) || {}).full_name || '';
-    body.innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">${esc(coach.coach_no)} · ${esc(j.job_type)} · ${fD(j.created_at)}</h2>
-      <div style="flex:0 0 auto;display:flex;gap:8px" class="noprint"><button class="btn sec sm" id="jrep">Print job report</button>${ME.role === 'admin' ? '<button class="btn dng sm" id="jdel">Delete job</button>' : ''}</div></div>
+    body.innerHTML = `<div class="card"><div class="ch"><h2>${esc(coach.coach_no)} · ${esc(j.job_type)} · ${fD(j.created_at)}</h2>
+      <div class="acts noprint"><button class="btn sec sm" id="jrep">Print job report</button>${ME.role === 'admin' ? '<button class="btn dng sm" id="jdel">Delete job</button>' : ''}</div></div>
       ${R.length ? `<div class="cv tall"><canvas id="jc"></canvas></div><p class="sub" style="margin:6px 0 0">Bars show how far each value has moved from its baseline toward the critical limit (0% = at baseline, 100% = at critical limit). Shorter after-bars mean maintenance restored the value.</p>` : '<div class="empty">No values on this job.</div>'}</div>
       <div class="card"><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Before</th><th class="n">After</th><th class="n">Recovery</th><th>Result</th></tr>${R.map(({ p, b, a }) => {
         const rec = (b != null && a != null && b !== p.baseline) ? (1 - Math.abs(a - p.baseline) / Math.abs(b - p.baseline)) * 100 : null;
@@ -353,7 +356,7 @@
     const flagged = R.filter(r => urgency(r) <= 3), unusual = R.filter(r => r.an);
     const intv = +(localStorage.getItem('depot_intv') || 30), now = Date.now();
     const due = D.coaches.map(c => { const js = D.jobs.filter(j => j.coach_id === c.id); const last = js.length ? Math.max(...js.map(j => +new Date(j.created_at))) : null; return { c, last, dueIn: last == null ? -1e6 : intv - (now - last) / DAY }; }).sort((a, b) => a.dueIn - b.dueIn);
-    m.innerHTML = `<h1>Predictive &amp; preventive maintenance</h1><p class="sub">Forecasts use the rate each value degrades <i>between maintenance visits</i> (recent visits weigh more), projected from the latest reading to the watch and critical limits.</p>
+    m.innerHTML = `<div class="ph"><div><h1>Predictive &amp; preventive maintenance</h1><p class="sub">Forecasts use the rate each value degrades <i>between maintenance visits</i> (recent visits weigh more), projected from the latest reading to the watch and critical limits.</p></div></div>
       <div class="card"><h2>Preventive schedule</h2><div class="row" style="align-items:flex-end"><div style="max-width:220px"><label>Inspection interval (days)</label><input id="intv" type="number" min="1" value="${intv}"></div><div class="sub" style="margin:0 0 12px">Coaches are listed by how overdue they are.</div></div>
       <div class="tw"><table><tr><th>Coach</th><th>Last job</th><th>Next due</th><th>State</th></tr>${due.map(d => `<tr><td>${esc(d.c.coach_no)}</td><td>${d.last ? fD(d.last) : 'never'}</td><td>${d.last ? fD(d.last + intv * DAY) : 'now'}</td><td>${d.dueIn < 0 ? `<span class="pill crit">Overdue${d.last ? ' ' + Math.ceil(-d.dueIn) + ' d' : ''}</span>` : d.dueIn <= 7 ? `<span class="pill warn">Due in ${Math.ceil(d.dueIn)} d</span>` : `<span class="pill ok">In ${Math.ceil(d.dueIn)} d</span>`}</td></tr>`).join('')}</table></div></div>
       <div class="card"><h2>Condition-based forecast (${flagged.length} flagged)</h2>${flagged.length ? `<div class="tw"><table><tr><th>Priority</th><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th class="n">Trend / 30 d</th><th class="n">To watch</th><th class="n">To critical</th><th>Conf.</th><th>Recommended action</th></tr>${flagged.map(r => { const u = urgency(r), f = r.f; return `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td><span class="pill ${UCLS[u]}">${ULAB[u]}</span></td><td>${esc(r.c.coach_no)}</td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l.v)} ${esc(r.p.unit)}</td><td class="n">${f.ok ? (f.rate30 >= 0 ? '+' : '') + f.rate30.toFixed(r.p.decimals + 1) : '–'}</td><td class="n">${f.ok ? dTxt(f.warnDays) : '–'}</td><td class="n">${f.ok ? dTxt(f.critDays) : '–'}</td><td>${f.ok ? f.conf : 'n/a'}</td><td>${esc(action(r))}</td></tr>`; }).join('')}</table></div>` : '<div class="empty">No parameter is forecast to cross a limit within 90 days.</div>'}
@@ -366,13 +369,13 @@
   function setup(m) {
     if (ME.role !== 'admin') { m.innerHTML = '<div class="card empty">Admins only.</div>'; return; }
     const pend = USERS.filter(u => !u.approved);
-    m.innerHTML = `<h1>Setup</h1><p class="sub">Users, coaches and the baseline/limit values used everywhere in the portal.</p>
+    m.innerHTML = `<div class="ph"><div><h1>Setup</h1><p class="sub">Users, coaches and the baseline/limit values used everywhere in the portal.</p></div></div>
       <div class="card"><h2>Users ${pend.length ? `<span class="pill warn">${pend.length} awaiting approval</span>` : ''}</h2><div class="tw"><table><tr><th>Name</th><th>Emp. ID</th><th>Role</th><th>Approved</th></tr>${USERS.map(u => `<tr><td>${esc(u.full_name || '(no name)')}<br><small>${esc(u.email || '')}</small></td><td>${esc(u.employee_id || '')}</td>
         <td><select data-u="${esc(u.id)}" data-f="role" ${u.id === ME.id ? 'disabled' : ''}>${['staff', 'officer', 'admin'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
         <td><input type="checkbox" style="width:22px;min-height:22px" data-u="${esc(u.id)}" data-f="approved" ${u.approved ? 'checked' : ''} ${u.id === ME.id ? 'disabled' : ''}></td></tr>`).join('')}</table></div></div>
       <div class="card"><h2>Coaches</h2><div class="tw"><table><tr><th>Coach no.</th><th>Type</th><th>Rake</th><th>Active</th><th></th></tr>${D.coaches.map(c => `<tr><td>${esc(c.coach_no)}</td><td>${c.ctype}</td><td>${esc(c.rake || '')}</td><td><input type="checkbox" style="width:22px;min-height:22px" data-cid="${c.id}" ${c.active !== false ? 'checked' : ''}></td><td><button class="btn dng sm" data-del="${c.id}">Remove</button></td></tr>`).join('')}</table></div>
         <form id="cf" class="row" style="align-items:flex-end;margin-top:8px"><div><label>New coach number</label><input id="cn" required maxlength="30"></div><div><label>Type</label><select id="ct"><option>DTC</option><option>MC</option><option>TC</option><option>NDTC</option></select></div><div><label>Rake</label><input id="cr" maxlength="30"></div><button class="btn">Add coach</button></form></div>
-      <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Parameters, baselines and limits</h2><button class="btn sm" id="padd" style="flex:0 0 auto">+ Add parameter</button></div><p class="sub">Tap a row to edit. Values shipped as defaults are illustrative; set them from your approved maintenance manuals.</p><div id="pe"></div><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Watch min</th><th class="n">Watch max</th><th class="n">Crit min</th><th class="n">Crit max</th></tr>${D.parameters.slice().sort((a, b) => a.sort - b.sort).map(p => `<tr class="click" data-pe="${p.id}"><td>${esc(p.name)} <small>(${esc(p.unit)} · ${(p.applies || []).join('/')})</small></td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, p.warn_min)}</td><td class="n">${fN(p, p.warn_max)}</td><td class="n">${fN(p, p.crit_min)}</td><td class="n">${fN(p, p.crit_max)}</td></tr>`).join('')}</table></div></div>
+      <div class="card"><div class="ch"><h2>Parameters, baselines and limits</h2><div class="acts"><button class="btn sm" id="padd">+ Add parameter</button></div></div><p class="sub">Tap a row to edit. Values shipped as defaults are illustrative; set them from your approved maintenance manuals.</p><div id="pe"></div><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Watch min</th><th class="n">Watch max</th><th class="n">Crit min</th><th class="n">Crit max</th></tr>${D.parameters.slice().sort((a, b) => a.sort - b.sort).map(p => `<tr class="click" data-pe="${p.id}"><td>${esc(p.name)} <small>(${esc(p.unit)} · ${(p.applies || []).join('/')})</small></td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, p.warn_min)}</td><td class="n">${fN(p, p.warn_max)}</td><td class="n">${fN(p, p.crit_min)}</td><td class="n">${fN(p, p.crit_max)}</td></tr>`).join('')}</table></div></div>
       ${!Store.live ? '<div class="card"><button class="btn sec" id="rst">Reset demo data</button></div>' : ''}`;
     m.onchange = async e => {
       const t = e.target;
