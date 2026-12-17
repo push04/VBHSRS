@@ -7,7 +7,7 @@
   const DAY = 86400000;
 
   /* ---------------- demo data (clearly synthetic) ---------------- */
-  const DEMO_KEY = 'depot_demo_v1';
+  const DEMO_KEY = 'depot_demo_v3';
   function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   const PARAMS = [
     ['wheel_dia','Wheel diameter','mm','Wheels & bogie',['DTC','MC','TC','NDTC'],915,890,null,870,null,1,10],
@@ -40,7 +40,7 @@
       for (let k = 0; k < 7; k++) {
         const gap = 24 + r() * 5;
         t += gap * DAY;
-        const job = { id: jid++, coach_id: c.id, job_type: k % 3 === 2 ? 'IOH' : 'Trip inspection', work_order: 'DEMO/WO/' + (1000 + jid), odometer_km: Math.round(20000 + k * 9000 + r() * 1500), ambient_c: Math.round(18 + r() * 18), notes: 'Synthetic demo record', created_by: 'demo', created_at: new Date(t).toISOString() };
+        const job = { id: jid++, coach_id: c.id, job_type: k % 6 === 5 ? 'D3' : 'D2', work_order: 'DEMO/WO/' + (1000 + jid), odometer_km: Math.round(20000 + k * 9000 + r() * 1500), ambient_c: Math.round(18 + r() * 18), notes: 'Synthetic demo record', created_by: 'demo', created_at: new Date(t).toISOString() };
         jobs.push(job);
         PARAMS.filter(p => p.applies.includes(c.ctype)).forEach(p => {
           const [d, restores] = beh[p.code];
@@ -56,7 +56,14 @@
         });
       }
     });
-    return { coaches, parameters: PARAMS, jobs, measurements: meas, nid: { coach: 100, param: 100, job: jid, meas: mid }, users: [
+    const rakes = [
+      { id: 1, rake_no: 'DEMO RAKE A', train_nos: '00001/00002', service: 'Demo Express (synthetic)', from_station: 'Demo City A', to_station: 'Demo City B', via: 'Demo Junction', formation: 8, built: 'Demo', inducted_on: '2025-07-11', notes: 'Synthetic demo rake', active: true },
+      { id: 2, rake_no: 'DEMO RAKE B', train_nos: '00003/00004', service: 'Demo Intercity (synthetic)', from_station: 'Demo City A', to_station: 'Demo City C', via: null, formation: 8, built: 'Demo', inducted_on: '2025-09-01', notes: '', active: true }];
+    coaches.forEach((c, i) => { c.rake_id = i < 4 ? 1 : 2; });
+    const cat = ['Air conditioning', 'Door / gangway', 'Toilet / water', 'Lighting / electrical', 'Ride / bogie', 'Interior / seats'];
+    const complaints = [[1, 2, 0, 'high', 'open', 'AC not cooling in rear half of coach', 3], [1, 4, 1, 'medium', 'in_progress', 'Automatic door slow to close', 8], [2, 6, 2, 'low', 'closed', 'Tap in toilet leaking', 20], [2, 7, 5, 'medium', 'open', 'Two seat recliners jammed', 2], [1, 1, 3, 'low', 'closed', 'Reading light flickering', 33], [1, 3, 4, 'high', 'open', 'Vibration felt near doors at speed', 1]]
+      .map((x, i) => ({ id: i + 1, rake_id: x[0], coach_id: x[1], category: cat[x[2]], severity: x[3], status: x[4], description: x[5], reported_by: 'demo', reported_at: new Date(now - x[6] * DAY).toISOString(), closed_at: x[4] === 'closed' ? new Date(now - (x[6] - 2) * DAY).toISOString() : null, resolution: x[4] === 'closed' ? 'Rectified and tested' : null }));
+    return { coaches, parameters: PARAMS, jobs, measurements: meas, rakes, complaints, nid: { coach: 100, param: 100, job: jid, meas: mid, rake: 100, comp: 100 }, users: [
       { id: 'demo-staff', full_name: 'Demo Technician', employee_id: 'T-101', role: 'staff', approved: true },
       { id: 'demo-officer', full_name: 'Demo Depot Officer', employee_id: 'O-201', role: 'officer', approved: true },
       { id: 'demo-admin', full_name: 'Demo Admin', employee_id: 'A-001', role: 'admin', approved: true },
@@ -96,10 +103,12 @@
     },
     /* ----- reads ----- */
     async all() {
-      if (!LIVE) { const d = demo.load(); return { coaches: d.coaches, parameters: d.parameters, jobs: d.jobs, measurements: d.measurements }; }
+      if (!LIVE) { const d = demo.load(); Store.v2 = true; return { coaches: d.coaches, parameters: d.parameters, jobs: d.jobs, measurements: d.measurements, rakes: d.rakes, complaints: d.complaints }; }
       const page = async (t, order) => { let out = [], from = 0; for (;;) { const { data, error } = await sb.from(t).select('*').order(order).range(from, from + 999); if (error) throw error; out = out.concat(data); if (data.length < 1000) break; from += 1000; } return out; };
       const [coaches, parameters, jobs, measurements] = await Promise.all([page('coaches', 'id'), page('parameters', 'sort'), page('jobs', 'id'), page('measurements', 'id')]);
-      return { coaches, parameters, jobs, measurements };
+      let rakes = [], complaints = []; Store.v2 = true;
+      try { rakes = await page('rakes', 'id'); complaints = await page('complaints', 'id'); } catch (e) { Store.v2 = false; rakes = []; complaints = []; }   // schema_v2.sql not run yet
+      return { coaches, parameters, jobs, measurements, rakes, complaints };
     },
     async users() {
       if (!LIVE) return demo.load().users;
@@ -119,7 +128,7 @@
     },
     async addMeasurements(jobId, coachId, rows) {   // add the "after" values to an existing job
       const me = await Store.session();
-      if (!LIVE) { const d = demo.load(); rows.forEach(m => d.measurements.push(Object.assign({}, m, { id: d.nid.meas++, job_id: jobId, coach_id: coachId, recorded_by: me.id, recorded_at: new Date().toISOString() }))); demo.save(d); return; }
+      if (!LIVE) { const d = demo.load(); rows.forEach(m => d.measurements.push(Object.assign({}, m, { id: d.nid.meas++, job_id: jobId, coach_id: coachId, recorded_by: me.id, recorded_at: m.recorded_at || new Date().toISOString() }))); demo.save(d); return; }
       const { error } = await sb.from('measurements').insert(rows.map(m => Object.assign({}, m, { job_id: jobId, coach_id: coachId }))); if (error) throw error;
     },
     async saveCoach(c) {
@@ -133,6 +142,29 @@
     async setUser(id, patch) {
       if (!LIVE) { const d = demo.load(); Object.assign(d.users.find(u => u.id === id), patch); demo.save(d); return; }
       const { error } = await sb.from('profiles').update(patch).eq('id', id); if (error) throw error;
+    },
+    /* ----- rakes (admin) and complaints (staff, officer, admin) ----- */
+    async saveRake(r) {
+      if (!LIVE) { const d = demo.load(); if (r.id) Object.assign(d.rakes.find(x => x.id === r.id), r); else d.rakes.push(Object.assign({ id: d.nid.rake++, active: true }, r)); demo.save(d); return; }
+      const { error } = r.id ? await sb.from('rakes').update(r).eq('id', r.id) : await sb.from('rakes').insert(r); if (error) throw error;
+    },
+    async deleteRake(id) {                       // coaches stay, they are just un-assigned; complaints stay without a rake
+      if (!LIVE) { const d = demo.load(); d.rakes = d.rakes.filter(r => r.id !== id); d.coaches.forEach(c => { if (c.rake_id === id) c.rake_id = null; }); d.complaints.forEach(c => { if (c.rake_id === id) c.rake_id = null; }); demo.save(d); return; }
+      const { error } = await sb.from('rakes').delete().eq('id', id); if (error) throw error;
+    },
+    async setCoachRake(coachId, rakeId) { return Store.saveCoach({ id: coachId, rake_id: rakeId || null }); },
+    async addComplaint(c) {
+      const me = await Store.session();
+      if (!LIVE) { const d = demo.load(); d.complaints.push(Object.assign({ id: d.nid.comp++, status: 'open', reported_by: me.id, reported_at: new Date().toISOString(), closed_at: null, resolution: null }, c)); demo.save(d); return; }
+      const { error } = await sb.from('complaints').insert(c); if (error) throw error;
+    },
+    async updateComplaint(id, patch) {
+      if (!LIVE) { const d = demo.load(); Object.assign(d.complaints.find(x => x.id === id), patch); demo.save(d); return; }
+      const { error } = await sb.from('complaints').update(patch).eq('id', id); if (error) throw error;
+    },
+    async deleteComplaint(id) {
+      if (!LIVE) { const d = demo.load(); d.complaints = d.complaints.filter(x => x.id !== id); demo.save(d); return; }
+      const { error } = await sb.from('complaints').delete().eq('id', id); if (error) throw error;
     },
     async updatePassword(pw) {
       if (!LIVE) throw new Error('Demo mode: password cannot be changed.');
