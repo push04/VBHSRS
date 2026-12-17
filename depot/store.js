@@ -138,6 +138,14 @@
       if (!LIVE) throw new Error('Demo mode: password cannot be changed.');
       const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error;
     },
+    async deleteCoach(id) {                     // admin only; also removes the coach's jobs and readings (cascade)
+      if (!LIVE) { const d = demo.load(); d.coaches = d.coaches.filter(c => c.id !== id); const js = d.jobs.filter(j => j.coach_id === id).map(j => j.id); d.jobs = d.jobs.filter(j => j.coach_id !== id); d.measurements = d.measurements.filter(m => m.coach_id !== id && !js.includes(m.job_id)); demo.save(d); return; }
+      const { error } = await sb.from('coaches').delete().eq('id', id); if (error) throw error;
+    },
+    async deleteParam(id) {                     // admin only; its readings are removed too (cascade)
+      if (!LIVE) { const d = demo.load(); d.parameters = d.parameters.filter(p => p.id !== id); d.measurements = d.measurements.filter(m => m.parameter_id !== id); demo.save(d); return; }
+      const { error } = await sb.from('parameters').delete().eq('id', id); if (error) throw error;
+    },
     async deleteJob(id) {                       // admin only (row-level security); measurements go with it
       if (!LIVE) { const d = demo.load(); d.jobs = d.jobs.filter(j => j.id !== id); d.measurements = d.measurements.filter(m => m.job_id !== id); demo.save(d); return; }
       const { error } = await sb.from('jobs').delete().eq('id', id); if (error) throw error;

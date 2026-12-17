@@ -370,9 +370,9 @@
       <div class="card"><h2>Users ${pend.length ? `<span class="pill warn">${pend.length} awaiting approval</span>` : ''}</h2><div class="tw"><table><tr><th>Name</th><th>Emp. ID</th><th>Role</th><th>Approved</th></tr>${USERS.map(u => `<tr><td>${esc(u.full_name || '(no name)')}<br><small>${esc(u.email || '')}</small></td><td>${esc(u.employee_id || '')}</td>
         <td><select data-u="${esc(u.id)}" data-f="role" ${u.id === ME.id ? 'disabled' : ''}>${['staff', 'officer', 'admin'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
         <td><input type="checkbox" style="width:22px;min-height:22px" data-u="${esc(u.id)}" data-f="approved" ${u.approved ? 'checked' : ''} ${u.id === ME.id ? 'disabled' : ''}></td></tr>`).join('')}</table></div></div>
-      <div class="card"><h2>Coaches</h2><div class="tw"><table><tr><th>Coach no.</th><th>Type</th><th>Rake</th><th>Active</th></tr>${D.coaches.map(c => `<tr><td>${esc(c.coach_no)}</td><td>${c.ctype}</td><td>${esc(c.rake || '')}</td><td><input type="checkbox" style="width:22px;min-height:22px" data-cid="${c.id}" ${c.active !== false ? 'checked' : ''}></td></tr>`).join('')}</table></div>
+      <div class="card"><h2>Coaches</h2><div class="tw"><table><tr><th>Coach no.</th><th>Type</th><th>Rake</th><th>Active</th><th></th></tr>${D.coaches.map(c => `<tr><td>${esc(c.coach_no)}</td><td>${c.ctype}</td><td>${esc(c.rake || '')}</td><td><input type="checkbox" style="width:22px;min-height:22px" data-cid="${c.id}" ${c.active !== false ? 'checked' : ''}></td><td><button class="btn dng sm" data-del="${c.id}">Remove</button></td></tr>`).join('')}</table></div>
         <form id="cf" class="row" style="align-items:flex-end;margin-top:8px"><div><label>New coach number</label><input id="cn" required maxlength="30"></div><div><label>Type</label><select id="ct"><option>DTC</option><option>MC</option><option>TC</option><option>NDTC</option></select></div><div><label>Rake</label><input id="cr" maxlength="30"></div><button class="btn">Add coach</button></form></div>
-      <div class="card"><h2>Parameters, baselines and limits</h2><p class="sub">Tap a row to edit. Values shipped as defaults are illustrative; set them from your approved maintenance manuals.</p><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Watch min</th><th class="n">Watch max</th><th class="n">Crit min</th><th class="n">Crit max</th></tr>${D.parameters.slice().sort((a, b) => a.sort - b.sort).map(p => `<tr class="click" data-pe="${p.id}"><td>${esc(p.name)} <small>(${esc(p.unit)} · ${(p.applies || []).join('/')})</small></td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, p.warn_min)}</td><td class="n">${fN(p, p.warn_max)}</td><td class="n">${fN(p, p.crit_min)}</td><td class="n">${fN(p, p.crit_max)}</td></tr>`).join('')}</table></div><div id="pe"></div></div>
+      <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Parameters, baselines and limits</h2><button class="btn sm" id="padd" style="flex:0 0 auto">+ Add parameter</button></div><p class="sub">Tap a row to edit. Values shipped as defaults are illustrative; set them from your approved maintenance manuals.</p><div id="pe"></div><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Watch min</th><th class="n">Watch max</th><th class="n">Crit min</th><th class="n">Crit max</th></tr>${D.parameters.slice().sort((a, b) => a.sort - b.sort).map(p => `<tr class="click" data-pe="${p.id}"><td>${esc(p.name)} <small>(${esc(p.unit)} · ${(p.applies || []).join('/')})</small></td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, p.warn_min)}</td><td class="n">${fN(p, p.warn_max)}</td><td class="n">${fN(p, p.crit_min)}</td><td class="n">${fN(p, p.crit_max)}</td></tr>`).join('')}</table></div></div>
       ${!Store.live ? '<div class="card"><button class="btn sec" id="rst">Reset demo data</button></div>' : ''}`;
     m.onchange = async e => {
       const t = e.target;
@@ -381,17 +381,56 @@
         else if (t.dataset.cid) { await Store.saveCoach({ id: +t.dataset.cid, active: t.checked }); await reload(); toast('Saved'); }
       } catch (er) { toast('Failed: ' + er.message); }
     };
+    m.onclick = async e => {
+      const b = e.target.closest('[data-del]'); if (!b) return;
+      const c = X.C[+b.dataset.del]; if (!c) return;
+      const nj = D.jobs.filter(j => j.coach_id === c.id).length, nm = D.measurements.filter(x => x.coach_id === c.id).length;
+      if (!confirm(`Remove coach ${c.coach_no}?\n\nThis also permanently deletes its ${nj} job(s) and ${nm} reading(s).\n` + (nj ? 'To keep the history, untick "Active" instead.\n' : '') + '\nContinue?')) return;
+      try { await Store.deleteCoach(c.id); await reload(); toast('Coach removed'); setup(m); } catch (er) { toast('Remove failed: ' + er.message); }
+    };
     $('#cf').onsubmit = async e => { e.preventDefault(); try { await Store.saveCoach({ coach_no: $('#cn').value.trim(), ctype: $('#ct').value, rake: $('#cr').value.trim() || null, position: D.coaches.length + 1 }); await reload(); toast('Coach added'); setup(m); } catch (er) { toast('Failed: ' + er.message); } };
+    $('#padd').onclick = () => editParam(null);
     if ($('#rst')) $('#rst').onclick = async () => { if (confirm('Reset demo data?')) { Store.resetDemo(); await reload(); setup(m); } };
   }
+  /* add (id = null) or edit a parameter: name, unit, category, coach types, baseline and all four limits */
   function editParam(id) {
-    const p = X.P[id], box = $('#pe'); if (!p || !box) return;
-    const f = (k, l) => `<div><label>${l}</label><input data-k="${k}" type="number" step="any" value="${p[k] == null ? '' : p[k]}"></div>`;
-    box.innerHTML = `<div class="note" style="margin-top:12px"><b>${esc(p.name)}</b><div class="row">${f('baseline', 'Baseline')}${f('warn_min', 'Watch min')}${f('warn_max', 'Watch max')}${f('crit_min', 'Critical min')}${f('crit_max', 'Critical max')}</div><button class="btn" style="margin-top:10px" id="psv">Save limits</button></div>`;
+    const box = $('#pe'); if (!box) return;
+    const isNew = id == null, p = isNew ? { name: '', code: '', unit: '', category: '', applies: ['DTC', 'MC', 'TC', 'NDTC'], baseline: '', warn_min: null, warn_max: null, crit_min: null, crit_max: null, decimals: 1, sort: (D.parameters.reduce((a, q) => Math.max(a, q.sort || 0), 0) + 10) } : X.P[id];
+    if (!p) return;
+    const num = (k, l, extra) => `<div><label>${l}</label><input data-k="${k}" type="number" step="any" inputmode="decimal" value="${p[k] == null ? '' : esc(p[k])}" ${extra || ''}></div>`;
+    const cats = [...new Set(D.parameters.map(q => q.category))];
+    box.innerHTML = `<div class="note" style="margin-top:12px"><b>${isNew ? 'New parameter' : 'Edit: ' + esc(p.name)}</b>
+      <div class="row"><div><label>Name</label><input data-t="name" maxlength="80" value="${esc(p.name)}" placeholder="e.g. Brake disc thickness"></div>
+        <div><label>Code ${isNew ? '(a-z, 0-9, _)' : '(fixed)'}</label><input data-t="code" maxlength="30" value="${esc(p.code)}" ${isNew ? 'placeholder="brake_disc"' : 'disabled'}></div>
+        <div><label>Unit</label><input data-t="unit" maxlength="12" value="${esc(p.unit)}" placeholder="mm"></div>
+        <div><label>Category</label><input data-t="category" list="catl" maxlength="40" value="${esc(p.category)}" placeholder="Brakes"><datalist id="catl">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>
+      <label>Applies to coach types</label><div class="chips" id="pap">${['DTC', 'MC', 'TC', 'NDTC'].map(t => `<label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500"><input type="checkbox" style="width:20px;min-height:20px" data-ap="${t}" ${(p.applies || []).includes(t) ? 'checked' : ''}>${t}</label>`).join('')}</div>
+      <div class="row">${num('baseline', 'Baseline (new / ideal value)')}${num('warn_min', 'Watch below')}${num('warn_max', 'Watch above')}${num('crit_min', 'Critical below')}${num('crit_max', 'Critical above')}${num('decimals', 'Decimals', 'min="0" max="4" step="1"')}</div>
+      <p class="sub" style="margin:6px 0 0">Leave a limit empty if it does not apply. Example: wheel diameter only has "below" limits.</p>
+      <div class="row" style="margin-top:10px"><button class="btn" id="psv">${isNew ? 'Add parameter' : 'Save changes'}</button>${isNew ? '' : '<button class="btn dng" id="pdl">Delete parameter</button>'}<button class="btn sec" id="pcl">Cancel</button></div></div>`;
+    $('#pcl').onclick = () => box.innerHTML = '';
+    if ($('#pdl')) $('#pdl').onclick = async () => {
+      const n = D.measurements.filter(x => x.parameter_id === p.id).length;
+      if (!confirm(`Delete "${p.name}"?\n\nThis also permanently deletes its ${n} reading(s) on all coaches.\n\nContinue?`)) return;
+      try { await Store.deleteParam(p.id); await reload(); toast('Parameter deleted'); setup($('#shell')); } catch (er) { toast('Delete failed: ' + er.message); }
+    };
     $('#psv').onclick = async () => {
-      const patch = { id: p.id }; box.querySelectorAll('[data-k]').forEach(i => patch[i.dataset.k] = i.value === '' ? null : +i.value);
-      if (patch.baseline == null) return toast('Baseline is required.');
-      try { await Store.saveParam(patch); await reload(); toast('Saved'); setup($('#shell')); } catch (er) { toast('Failed: ' + er.message); }
+      const row = { }; box.querySelectorAll('[data-k]').forEach(i => row[i.dataset.k] = i.value === '' ? null : +i.value);
+      box.querySelectorAll('[data-t]').forEach(i => { if (!i.disabled) row[i.dataset.t] = i.value.trim(); });
+      row.applies = [...box.querySelectorAll('[data-ap]')].filter(i => i.checked).map(i => i.dataset.ap);
+      const name = row.name != null ? row.name : p.name, code = isNew ? row.code : p.code;
+      if (!name) return toast('Enter a name.');
+      if (isNew) { if (!/^[a-z][a-z0-9_]{1,29}$/.test(code)) return toast('Code: lowercase letters, digits and _, starting with a letter.'); if (D.parameters.some(q => q.code === code)) return toast('That code already exists.'); }
+      if (!(row.category || p.category)) return toast('Enter a category.');
+      if (!row.applies.length) return toast('Pick at least one coach type.');
+      if (row.baseline == null) return toast('Baseline is required.');
+      const b = row.baseline, wmin = row.warn_min, wmax = row.warn_max, cmin = row.crit_min, cmax = row.crit_max;
+      if ([wmin, cmin].some(v => v != null && v > b) || [wmax, cmax].some(v => v != null && v < b)) return toast('"Below" limits must not exceed the baseline, and "above" limits must not be under it.');
+      if ((wmin != null && cmin != null && cmin > wmin) || (wmax != null && cmax != null && cmax < wmax)) return toast('Critical limits must lie beyond the watch limits.');
+      if (wmin == null && wmax == null && cmin == null && cmax == null) return toast('Set at least one limit.');
+      if (row.decimals == null) row.decimals = 1;
+      if (isNew) row.sort = p.sort; else row.id = p.id;
+      try { await Store.saveParam(row); await reload(); toast(isNew ? 'Parameter added' : 'Saved'); setup($('#shell')); } catch (er) { toast('Save failed: ' + er.message); }
     };
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
