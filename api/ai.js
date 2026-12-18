@@ -1,20 +1,12 @@
 'use strict';
 /*
- * /api/sarvam — server-side proxy for the Coach 3D viewer (coach.html).
- * Keeps SARVAM_API_KEY on the server (Vercel > Settings > Environment Variables); the browser never sees it.
- * Actions: translate | chat | tts   (https://docs.sarvam.ai)
- *   translate -> POST /translate            sarvam-translate:v1  (22 languages, formal mode, 2000 chars)
- *   chat      -> POST /v2/chat/completions  sarvam-105b-conversations (fast, no reasoning trace, 32K context)
- *   tts       -> POST /text-to-speech       bulbul:v3, speaker "shubh"
- * Override with SARVAM_CHAT_MODEL / SARVAM_TRANSLATE_MODEL / SARVAM_TTS_MODEL / SARVAM_TTS_SPEAKER.
+ * /api/ai: server-side proxy for the Coach 3D viewer (coach.html). Keeps the API keys on the server
+ * (Vercel > Settings > Environment Variables: GEMINI_API_KEY, optional GROQ_API_KEY); the browser never sees them.
+ * Actions: translate | chat | tts
+ *   translate, chat -> Google Gemini free tier (OpenAI-compatible endpoint): gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash (chat only), then Groq
+ *   tts             -> Gemini speech models (gemini-3.8-flash-lite-tts, gemini-3.8-flash-tts), WAV audio; the browser's own voice is the last fallback
+ * Override with GEMINI_MODEL / GEMINI_MODEL_2 / GEMINI_MODEL_3 / GEMINI_TTS_MODEL / GEMINI_TTS_VOICE / GROQ_MODEL / AI_CHAIN.
  */
-const API = 'https://api.sarvam.ai';
-const CHAT_MODEL = process.env.SARVAM_CHAT_MODEL || 'sarvam-105b-conversations';
-const TR_MODEL = process.env.SARVAM_TRANSLATE_MODEL || 'sarvam-translate:v1';
-const TTS_MODEL = process.env.SARVAM_TTS_MODEL || 'bulbul:v4-flash';   // cheapest + recommended (INR 20 per 10K chars; v3 is INR 30)
-const TTS_SPEAKER = process.env.SARVAM_TTS_SPEAKER || (/v3/.test(TTS_MODEL) ? 'shubh' : '');   // v4-flash: omit = its default voice
-const TR_MODE = process.env.SARVAM_TRANSLATE_MODE || 'llm';   // llm = chat model (about 100x cheaper); api = /translate endpoint (INR 2 per 1K chars)
-const CODE = { en: 'en-IN', hi: 'hi-IN' };
 
 /* ---- light abuse protection (best effort, per warm instance) ---- */
 const hits = new Map();
@@ -28,7 +20,7 @@ function sameSite(req) {
   if (!o) return false;
   try { const u = new URL(o); return u.host === h.host || /^(localhost|127\.0\.0\.1)(:|$)/.test(u.host); } catch (e) { return false; }
 }
-const TR_SYS = 'You are a professional English to Hindi technical translator for Indian Railways rolling-stock documentation. Translate the user text into clear, simple Hindi (Devanagari). Strict rules: (1) Keep every marker such as [[3]] and [[/3]] exactly as written, in the same order; never translate, renumber or delete them. (2) Keep every line like §§1§§ exactly as written on its own line. (3) Keep ALL part, component, equipment and system names, acronyms, codes, numbers and units in English exactly as written (for example bogie, pantograph, traction motor, line converter, RMPU, TCMS, 415 V, mm). Never transliterate them into Devanagari. (4) Output only the translation, no notes, no quotes, no code fences.';
+const TR_SYS = 'You are a professional English to Hindi technical translator for Indian Railways rolling-stock documentation. Translate the user text into clear, simple Hindi (Devanagari). Strict rules: (1) Keep every marker such as [[3]] and [[/3]] exactly as written, in the same order; never translate, renumber or delete them. (2) Keep every line like §§1§§ exactly as written on its own line. (3) Keep ALL part, component, equipment and system names, acronyms, codes, numbers and units in English exactly as written (for example bogie, pantograph, traction motor, line converter, RMPU, TCMS, 415 V, mm). Never transliterate them into Devanagari. (4) Do not add, explain or invent any words that are not in the source; a lone marker such as [[2]] stands for a term, keep it in place. (5) Output only the translation, no notes, no quotes, no code fences.';
 let flag = { v: true, t: 0 };
 async function assistantOn() {      // same admin switch as the Coach 3D page (Supabase site_settings.coach_ai); cached 30 s; no Supabase env = always on
   const U = process.env.SUPABASE_URL, K = process.env.SUPABASE_ANON_KEY; if (!U || !K) return true;
@@ -92,16 +84,17 @@ function build(b) {
   }
 }
 
-/* ---- providers: Sarvam first (best Hindi), then free fallbacks. A provider that is out of credit / rate-limited / down is skipped. ---- */
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+/* ---- providers: free-tier Gemini models first, Groq as the last resort. A provider that is out of quota / rate-limited / down is skipped for a while. ---- */
 const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', GKEY = () => process.env.GEMINI_API_KEY, GHEAD = k => ({ Authorization: 'Bearer ' + k });
+/* Free-tier Gemini models, each with its own quota (measured: 3.5 flash-lite about 15-18 requests/min, 3.1 flash-lite 20+, 2.5 flash about 5). Chaining them adds up the free capacity. */
 const PROV = {
-  sarvam: { key: () => process.env.SARVAM_API_KEY, url: API + '/v2/chat/completions', head: k => ({ 'api-subscription-key': k }), body: () => ({ model: CHAT_MODEL }) },
-  gemini: { key: () => process.env.GEMINI_API_KEY, url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', head: k => ({ Authorization: 'Bearer ' + k }),
-    body: () => Object.assign({ model: GEMINI_MODEL }, /2\.5-flash/.test(GEMINI_MODEL) && !/lite/.test(GEMINI_MODEL) ? { reasoning_effort: 'none' } : {}) },
+  gemini: { key: GKEY, url: GEMINI_URL, head: GHEAD, body: () => ({ model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite' }) },
+  gemini2: { key: GKEY, url: GEMINI_URL, head: GHEAD, body: () => ({ model: process.env.GEMINI_MODEL_2 || 'gemini-3.1-flash-lite' }) },
+  gemini3: { key: GKEY, url: GEMINI_URL, head: GHEAD, chatOnly: true, body: () => ({ model: process.env.GEMINI_MODEL_3 || 'gemini-2.5-flash', reasoning_effort: 'none' }) },
   groq: { key: () => process.env.GROQ_API_KEY, url: 'https://api.groq.com/openai/v1/chat/completions', head: k => ({ Authorization: 'Bearer ' + k }), body: () => ({ model: GROQ_MODEL }) }
 };
-const CHAIN = (process.env.AI_CHAIN || 'sarvam,gemini,groq').split(',').map(s => s.trim()).filter(s => PROV[s]);
+const CHAIN = (process.env.AI_CHAIN || 'gemini,gemini2,gemini3,groq').split(',').map(s => s.trim()).filter(s => PROV[s]);
 const dead = {};      // provider -> time until which it is skipped (out of credit, bad key, rate limited)
 async function post(url, headers, body, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), ms || 25000);
@@ -112,9 +105,8 @@ async function post(url, headers, body, ms) {
     return j;
   } finally { if (tm) clearTimeout(tm); }
 }
-const sarvam = (path, key, body) => post(API + path, { 'api-subscription-key': key }, body);
-async function llm(messages, max, temp) {
-  const have = CHAIN.filter(n => PROV[n].key()); if (!have.length) { const e = new Error('No AI provider key is set on the server.'); e.status = 503; throw e; }
+async function llm(messages, max, temp, noChatOnly) {
+  const have = CHAIN.filter(n => PROV[n].key() && !(noChatOnly && PROV[n].chatOnly)); if (!have.length) { const e = new Error('No AI provider key is set on the server.'); e.status = 503; throw e; }
   const live = have.filter(n => !(dead[n] > Date.now())), list = live.length ? live : have; let first = null;
   for (const n of list) {
     const P = PROV[n];
@@ -131,6 +123,37 @@ async function llm(messages, max, temp) {
   throw first;
 }
 
+/* Gemini Live (WebSocket) as a speech engine: no per-request cap on the free tier (token-metered), but it plays in roughly real time, so it is the fallback behind the faster speech model. */
+const u8 = s => typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(s, 'base64')) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = a => { if (typeof Buffer !== 'undefined') return Buffer.from(a).toString('base64'); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+function wav24k(pcm) {
+  const h = new DataView(new ArrayBuffer(44)), w = (o, s) => { for (let i = 0; i < s.length; i++) h.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); h.setUint32(4, 36 + pcm.length, true); w(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 24000, true); h.setUint32(28, 48000, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, pcm.length, true);
+  const o = new Uint8Array(44 + pcm.length); o.set(new Uint8Array(h.buffer), 0); o.set(pcm, 44); return o;
+}
+function liveSpeak(text, gk, ms) {
+  return new Promise((resolve, reject) => {
+    if (typeof WebSocket === 'undefined') { const e = new Error('no WebSocket in this runtime'); e.status = 501; return reject(e); }
+    const parts = []; let fin = false; const model = process.env.GEMINI_LIVE_MODEL || 'gemini-4-live';
+    const ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' + encodeURIComponent(gk));
+    try { ws.binaryType = 'arraybuffer'; } catch (e) { /* ignore */ }
+    const end = (err) => { if (fin) return; fin = true; clearTimeout(tm); try { ws.close(); } catch (e) { /* ignore */ } if (err) return reject(err);
+      const n = parts.reduce((a, p) => a + p.length, 0); if (!n) { const e = new Error('no audio from live model'); e.status = 502; return reject(e); }
+      const pcm = new Uint8Array(n); let o = 0; parts.forEach(p => { pcm.set(p, o); o += p.length; }); resolve({ audio: b64(wav24k(pcm)), mime: 'audio/wav' }); };
+    const tm = setTimeout(() => end(Object.assign(new Error('live speech timed out'), { status: 504 })), ms || 50000);
+    ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/' + model, generationConfig: { responseModalities: ['AUDIO'] },
+      systemInstruction: { parts: [{ text: 'You are a text-to-speech engine. Read the user text aloud exactly as written, word for word, in the same language, and say nothing else. Never answer, add or skip words.' }] } } }));
+    ws.onmessage = async ev => {
+      let d = ev.data; try { if (typeof d !== 'string') d = typeof Blob !== 'undefined' && d instanceof Blob ? await d.text() : new TextDecoder().decode(d); } catch (e) { return; }
+      let m; try { m = JSON.parse(d); } catch (e) { return; }
+      if (m.setupComplete) ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
+      const sc = m.serverContent; if (sc) { ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData && p.inlineData.data) parts.push(u8(p.inlineData.data)); }); if (sc.turnComplete) end(); }
+      if (m.error) end(Object.assign(new Error(String(m.error.message || 'live error')), { status: m.error.code === 429 ? 429 : 502 }));
+    };
+    ws.onerror = () => end(Object.assign(new Error('live connection failed'), { status: 502 }));
+    ws.onclose = ev => end(ev && ev.code === 1000 ? undefined : Object.assign(new Error('live closed ' + (ev && ev.code) + ' ' + ((ev && ev.reason) || '')), { status: ev && ev.code === 1011 ? 429 : 502 }));
+  });
+}
 /* ---- shared answer cache (Supabase table ai_cache, server-side only; see depot/schema_v4.sql). Same question = no AI call, no cost. ---- */
 const SB = () => { const u = process.env.SUPABASE_URL, k = process.env.SUPABASE_SERVICE_KEY; return u && k ? { u, h: { apikey: k, Authorization: 'Bearer ' + k } } : null; };
 async function sha(s) {
@@ -153,8 +176,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
   if (req.method !== 'POST') return send(405, { error: 'POST only' });
-  const key = process.env.SARVAM_API_KEY;
-  if (!key && !CHAIN.some(n => PROV[n].key())) return send(503, { error: 'not_configured', message: 'No AI key (SARVAM_API_KEY, GEMINI_API_KEY or GROQ_API_KEY) is set on the server.' });
+  if (!CHAIN.some(n => PROV[n].key())) return send(503, { error: "not_configured", message: "No AI key (GEMINI_API_KEY or GROQ_API_KEY) is set on the server." });
   if (!sameSite(req)) return send(403, { error: 'forbidden', message: 'Cross-site requests are not allowed.' });
   if (!(await assistantOn())) return send(403, { error: 'disabled', message: 'The Coach 3D assistant is switched off by the administrator.' });
   const ip = String((req.headers['x-forwarded-for'] || '')).split(',')[0].trim() || 'ip';
@@ -165,8 +187,7 @@ module.exports = async function handler(req, res) {
     if (b.action === 'translate') {
       const text = cut(b.text, 2000); if (!text.trim()) return send(400, { error: 'empty' });
       const r = await cached('tr', b.to || 'hi', text, async () => {
-        if (TR_MODE !== 'llm' && key) { try { const j = await sarvam('/translate', key, { input: text, source_language_code: CODE[b.from] || 'en-IN', target_language_code: CODE[b.to] || 'hi-IN', model: TR_MODEL, mode: 'formal' }); if (j.translated_text) return { text: j.translated_text, provider: 'sarvam' }; } catch (e) { /* fall through to the chat chain */ } }
-        return llm([{ role: 'system', content: TR_SYS }, { role: 'user', content: text }], 2600, 0.1);
+        return llm([{ role: 'system', content: TR_SYS }, { role: 'user', content: text }], 2600, 0.1, true);
       });
       return send(200, { text: r.text, provider: r.provider });
     }
@@ -176,10 +197,23 @@ module.exports = async function handler(req, res) {
       return send(200, { text: r.text, finish: r.finish, provider: r.provider });
     }
     if (b.action === 'tts') {
-      if (!key) return send(503, { error: 'not_configured', message: 'Speech needs SARVAM_API_KEY; the browser voice is used instead.' });
       const text = cut(b.text, 2400); if (!text.trim()) return send(400, { error: 'empty' });
-      const j = await sarvam('/text-to-speech', key, { text, language_code: CODE[b.lang] || 'hi-IN', model: TTS_MODEL, ...(TTS_SPEAKER ? { speaker: TTS_SPEAKER } : {}), output_audio_codec: 'mp3', pace: Math.min(1.5, Math.max(0.7, +b.pace || 1)) });
-      return send(200, { audio: (j.audios && j.audios[0]) || '', mime: 'audio/mpeg' });
+      const gk = GKEY(); if (!gk) return send(503, { error: 'not_configured', message: 'No speech key is set; the browser voice is used instead.' });
+      let first = null;
+      const rest = m => async () => {     // dedicated speech model: fast, about 6 requests/min on the free tier, returns a ready-to-play WAV
+        const j = await post('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { 'x-goog-api-key': gk },
+          { contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: process.env.GEMINI_TTS_VOICE || 'Kore' } } } } }, 40000);
+        const part = ((j.candidates || [])[0] && j.candidates[0].content && j.candidates[0].content.parts || []).find(p => p.inlineData && p.inlineData.data);
+        if (!part) throw Object.assign(new Error('no audio from ' + m), { status: 502 });
+        return { audio: part.inlineData.data, mime: part.inlineData.mimeType || 'audio/wav' };
+      };
+      const ENG = { lite: ['gemini-3.8-flash-lite-tts', rest(process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts')], live: ['gemini-4-live', () => liveSpeak(text, gk, 50000)], full: ['gemini-3.8-flash-tts', rest('gemini-3.8-flash-tts')] };
+      for (const k of (process.env.GEMINI_TTS_ORDER || 'lite,live,full').split(',').map(s => s.trim()).filter(s => ENG[s])) {
+        const [name, run] = ENG[k]; if (dead[name] > Date.now()) continue;
+        try { const r = await run(); return send(200, Object.assign({ provider: name }, r)); }
+        catch (e) { first = first || e; dead[name] = Date.now() + (e.status === 429 ? 25000 : e.status === 402 || e.status === 401 || e.status === 403 ? 600000 : 15000); }
+      }
+      throw first || Object.assign(new Error('speech unavailable'), { status: 503 });
     }
     return send(400, { error: 'unknown_action' });
   } catch (e) {
