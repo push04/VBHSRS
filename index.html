@@ -2886,7 +2886,7 @@
     let lastSyncTime = 0;
     let _chartTick = 0; // separate timer so chart updates aren't blocked by localStorage timer
 
-    // Telemetry DOM elements written every rAF frame — looked up once instead of
+    // Telemetry DOM elements written every rAF frame - looked up once instead of
     // via getElementById on every tick (these nodes never get replaced).
     const telemetryEls = {
       bSpeed: document.getElementById('bSpeed'), bPow: document.getElementById('bPow'),
@@ -2937,7 +2937,7 @@
       S.brakeTemp = Math.max(30, S.brakeTemp + ((dyn.E_thermal_rate - cooling) * dt) / (mass_disc * Cp));
 
       telemetryEls.bSpeed.innerHTML = `${dyn.v_kmh.toFixed(0)} <span>km/h</span>`;
-      // Actual delivered traction power = TE x v, not notch x nameplate max —
+      // Actual delivered traction power = TE x v, not notch x nameplate max -
       // dyn.TE already accounts for both the power-curve limit (P_max/v) and
       // the adhesion limit (mu x W_N) at the current speed, so this correctly
       // shows less than nameplate power whenever the train is adhesion-limited
@@ -3199,7 +3199,7 @@
       if (!el) return; // canvas not present in current layout - skip silently
 
       // If the chart already exists with the same type, update its data in place
-      // instead of destroy+recreate — same datasets/order every call, so this is
+      // instead of destroy+recreate - same datasets/order every call, so this is
       // safe and avoids rebuilding canvas context, options, scales and legend
       // on every slider tick.
       const existing = charts[id];
@@ -3293,7 +3293,7 @@
 
     // VB_BASELINE / MAHSR_TARGET never change at runtime, so their derived series
     // (chart data, creep curves, hunting curves, constants) are pure functions of
-    // fixed inputs — compute them once and reuse instead of redoing the work on
+    // fixed inputs - compute them once and reuse instead of redoing the work on
     // every updateCharts() call (i.e. every slider tick).
     let _staticChartCache = null;
     function getStaticChartCache() {
@@ -3683,7 +3683,7 @@
     const matDeckConcrete = new THREE.MeshStandardMaterial({ color: 0xACA89C, roughness: 0.82, metalness: 0.05 }); // box-girder deck, slightly darker than pier concrete
 
     // ── Shared car-body materials (hoisted out of createCarBody so they're
-    // created once instead of once per car — up to 16x fewer material objects,
+    // created once instead of once per car - up to 16x fewer material objects,
     // and lets mergeByMaterial() below collapse same-material meshes per car). ──
     const matWinPane = new THREE.MeshStandardMaterial({ color: 0x1A2C40, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.65 });
     const matWinFrame = new THREE.MeshStandardMaterial({ color: 0x080A0C, roughness: 0.8 });
@@ -3703,7 +3703,7 @@
     const matHeadcode = new THREE.MeshBasicMaterial({ color: 0x0A0E14 });
     const matAntenna = new THREE.MeshStandardMaterial({ color: 0x2A2E35, roughness: 0.5, metalness: 0.7 });
 
-    // ── Shared bogie materials (hoisted out of createBogie — was recreated on
+    // ── Shared bogie materials (hoisted out of createBogie - was recreated on
     // every one of up to 32 bogie builds). ──
     const matBogieFrame = new THREE.MeshStandardMaterial({ color: 0x1E2228, roughness: 0.75, metalness: 0.65 });
     const matBogieDamper = new THREE.MeshStandardMaterial({ color: 0x3A3A3A, roughness: 0.6, metalness: 0.5 });
@@ -3725,7 +3725,7 @@
     // down by roughly an order of magnitude with zero visual difference, since
     // each mesh's local transform is baked into the merged geometry before
     // combining. Dynamic parts (wheels that spin, the nose cone that scales,
-    // the pantograph that bounces) are left untouched — they're Groups or are
+    // the pantograph that bounces) are left untouched - they're Groups or are
     // listed in `skipSet`, and this only ever touches direct Mesh children.
     function mergeByMaterial(group, skipSet) {
       const byMat = new Map();
@@ -5023,7 +5023,7 @@
       }
 
       // Everything below is cab-dashboard DOM (station approach calc + ~35
-      // element writes) — only relevant/visible when the cab view is active,
+      // element writes) - only relevant/visible when the cab view is active,
       // so skip it otherwise. The cheap regen accumulator above still runs
       // every frame regardless of view.
       if (camMode !== 4) return;
@@ -7581,7 +7581,7 @@
   </script>
 
   <!-- ═══════════════════════════════════════════════════════════════════════
-       PROCEDURAL AUDIO ENGINE v3.0 — "Ultra-Realism" Physical Sound Engine
+       PROCEDURAL AUDIO ENGINE v3.0 - "Ultra-Realism" Physical Sound Engine
        All sounds generated via Web Audio API. Zero external audio files.
        Fully replicates Indian Railways Vande Bharat VVVF phases, multi-axle 
        click-clack joint rhythms, curve flange squeal, and compressor cycles.
@@ -7737,7 +7737,7 @@
       }
 
       // ══════════════════════════════════════════════════════════════════
-      // 1. VVVF PROPULSION MOTOR — 5-oscillator, 5-phase Vande Bharat Express PWM
+      // 1. VVVF PROPULSION MOTOR - 5-oscillator, 5-phase Vande Bharat Express PWM
       // ══════════════════════════════════════════════════════════════════
       _buildMotorSynth() {
         this.motorGain = this.ctx.createGain();
@@ -7894,7 +7894,7 @@
       }
 
       // ══════════════════════════════════════════════════════════════════
-      // 2. RAIL-WHEEL ROLLING NOISE — 3-band spectral model
+      // 2. RAIL-WHEEL ROLLING NOISE - 3-band spectral model
       // ══════════════════════════════════════════════════════════════════
       _buildRollingNoise() {
         this.rollingMaster = this.ctx.createGain();
@@ -8017,7 +8017,7 @@
       }
 
       // ══════════════════════════════════════════════════════════════════
-      // 3. AERODYNAMIC WIND NOISE — speed³ power law
+      // 3. AERODYNAMIC WIND NOISE - speed³ power law
       // ══════════════════════════════════════════════════════════════════
       _buildWindNoise() {
         this.windSource = this.ctx.createBufferSource();
@@ -8066,7 +8066,7 @@
       }
 
       // ══════════════════════════════════════════════════════════════════
-      // 4. HORN — 4-chime wind horn + pink noise air rush
+      // 4. HORN - 4-chime wind horn + pink noise air rush
       // ══════════════════════════════════════════════════════════════════
       _buildHornSynth() {
         this.hornGain = this.ctx.createGain();
@@ -8297,7 +8297,7 @@
       }
 
       // ══════════════════════════════════════════════════════════════════
-      // 7. WHEEL FLANGE SQUEAL — curve friction stick-slip
+      // 7. WHEEL FLANGE SQUEAL - curve friction stick-slip
       // ══════════════════════════════════════════════════════════════════
       _buildSquealSynth() {
         this.squealGain = this.ctx.createGain();
@@ -8361,7 +8361,7 @@
       }
 
       // ══════════════════════════════════════════════════════════════════
-      // 8. CATENARY SPARK ARCS — irregular pantograph electrical snaps
+      // 8. CATENARY SPARK ARCS - irregular pantograph electrical snaps
       // ══════════════════════════════════════════════════════════════════
       _buildSparkSynth() {
         this.sparkGain = this.ctx.createGain();

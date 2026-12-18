@@ -1,4 +1,4 @@
-/* rail.js — shared railway-vehicle-dynamics physics (node + browser) */
+/* rail.js - shared railway-vehicle-dynamics physics (node + browser) */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./mathlib.js'));
   else root.RAIL = factory(root.ML);
@@ -174,7 +174,7 @@
   };
 
   /* =====================================================================
-     3. SINGLE WHEELSET (Wickens, 4 states)  — linear critical speed with restraint
+     3. SINGLE WHEELSET (Wickens, 4 states)  - linear critical speed with restraint
      m ÿ + 2f22/V ẏ − 2f22 ψ + ky y = 0 ;  Iz ψ̈ + 2f11 b²/V ψ̇ + 2f11 λ b/r0 y + kψ ψ = 0
      ===================================================================== */
   R.wheelsetMatrix = function (p, V) {

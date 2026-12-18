@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2D Train-Nose CFD — WebGL2 Fluid Sim</title>
+<title>2D Train-Nose CFD - WebGL2 Fluid Sim</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#07090f;color:#b4c8de;font-family:'JetBrains Mono','Consolas',monospace;font-size:11px;display:flex;flex-direction:column;height:100vh;overflow:hidden}
@@ -30,12 +30,12 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 <body>
 <!-- ═══════════ HEADER ═══════════ -->
 <div id="hdr">
-  <div class="ttl">2D Train-Nose CFD — WebGL2</div>
-  <div class="st">Re&nbsp;=&nbsp;<b id="sRe">—</b></div>
-  <div class="st">FPS&nbsp;=&nbsp;<b id="sFps">—</b></div>
-  <div class="st">Grid&nbsp;<b id="sRes">—</b></div>
-  <div class="st">ν&nbsp;=&nbsp;<b id="sNu">—</b></div>
-  <div class="st">β&nbsp;=&nbsp;<b id="sBeta">—</b></div>
+  <div class="ttl">2D Train-Nose CFD - WebGL2</div>
+  <div class="st">Re&nbsp;=&nbsp;<b id="sRe">-</b></div>
+  <div class="st">FPS&nbsp;=&nbsp;<b id="sFps">-</b></div>
+  <div class="st">Grid&nbsp;<b id="sRes">-</b></div>
+  <div class="st">ν&nbsp;=&nbsp;<b id="sNu">-</b></div>
+  <div class="st">β&nbsp;=&nbsp;<b id="sBeta">-</b></div>
 </div>
 <!-- ═══════════ CONTROLS ═══════════ -->
 <div id="ctl">
@@ -88,28 +88,28 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   <canvas id="c"></canvas>
   <div id="ov">
     <div><span class="ok">View</span>&nbsp;<span class="ov" id="sMode">Dye</span></div>
-    <div><span class="ok">Inflow</span>&nbsp;<span class="ov" id="sVel">—</span>&nbsp;km/h</div>
-    <div><span class="ok">Max|ω|</span>&nbsp;<span class="ov" id="sVmax">—</span></div>
-    <div><span class="ok">Substeps</span>&nbsp;<span class="ov" id="sSs">—</span>/frame</div>
+    <div><span class="ok">Inflow</span>&nbsp;<span class="ov" id="sVel">-</span>&nbsp;km/h</div>
+    <div><span class="ok">Max|ω|</span>&nbsp;<span class="ov" id="sVmax">-</span></div>
+    <div><span class="ok">Substeps</span>&nbsp;<span class="ov" id="sSs">-</span>/frame</div>
   </div>
 </div>
 <!-- ═══════════ EXPLANATION PANEL ═══════════ -->
 <div id="inf">
   <h3>Artificial Compressibility (Chorin 1967)</h3>
-  <p>Incompressible Navier–Stokes normally needs a pressure Poisson solve every step — expensive and iterative.
+  <p>Incompressible Navier–Stokes normally needs a pressure Poisson solve every step - expensive and iterative.
   Chorin's method replaces it with <em>∂p/∂τ = −β²∇·u</em>. Pressure evolves pseudo-dynamically, pushing the
   flow toward zero-divergence without any iterative solver. β is an artificial "speed of sound"; when M = U/β ≪ 1,
   the flow looks nearly incompressible. Trade-off: transient pressure propagates at speed β (not ∞), so
   short-duration pressure transients are not exactly physical.</p>
   <h3>Smagorinsky SGS Eddy-Viscosity Model</h3>
-  <p>DNS resolves every turbulent scale — prohibitively expensive. LES (large-eddy simulation) resolves
+  <p>DNS resolves every turbulent scale - prohibitively expensive. LES (large-eddy simulation) resolves
   large eddies and <em>models</em> sub-grid ones. The Smagorinsky model adds eddy viscosity
-  <em>ν_t = (Cs·Δ)²·|S̄|</em> — proportional to grid spacing Δ and the local strain-rate magnitude |S̄|.
+  <em>ν_t = (Cs·Δ)²·|S̄|</em> - proportional to grid spacing Δ and the local strain-rate magnitude |S̄|.
   This damps motions the grid cannot resolve. <b>Known limitation:</b> over-dissipates near walls (too much
   ν_t in boundary layers where the true SGS contribution is small). Improved variants: dynamic Smagorinsky,
   WALE model, σ-model.</p>
   <h3>What This Is (and Isn't)</h3>
-  <p>Educational 2D LES toy — not a sign-off CFD code. 2D turbulence has an <em>inverse energy cascade</em>
+  <p>Educational 2D LES toy - not a sign-off CFD code. 2D turbulence has an <em>inverse energy cascade</em>
   (energy flows to larger scales), opposite to 3D. Real train aero is 3D and needs RANS/LES codes
   (OpenFOAM, STAR-CCM+, Ansys Fluent) with wall functions, proper 3D meshing, and validation against
   wind-tunnel data for engineering decisions.</p>
@@ -123,7 +123,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 let NX = 512, NY = 256;          // Grid resolution
 let U_KMH  = 180;                // Display velocity (km/h)
 let U_IN   = 0.08;               // Simulation inflow velocity (cells/step)
-let NU     = 0.01;               // Kinematic viscosity (cells²/step)  — auto-derived
+let NU     = 0.01;               // Kinematic viscosity (cells²/step)  - auto-derived
 let BETA   = 2.0;                // Artificial compressibility speed
 let CS     = 0.13;               // Smagorinsky constant
 let RE     = 1000;               // Target Reynolds number
@@ -131,14 +131,14 @@ let USE_RE = true;               // Auto-derive ν from Re
 let VIEW   = 0;                  // 0=dye 1=velocity 2=vorticity
 let SS     = 8;                  // Substeps/frame
 
-// Obstacle geometry — 2D cross-section of streamlined train nose (UV [0,1])
+// Obstacle geometry - 2D cross-section of streamlined train nose (UV [0,1])
 // Shape: quarter-ellipse nose → rectangular body → blunt tail
 const OX0 = 0.14;  // nose tip x
 const OX1 = 0.28;  // shoulder (body begins)
 const OX2 = 0.62;  // tail (blunt end, triggers vortex shedding)
 const OH  = 0.115; // body half-height
 
-// GLSL code shared across all shaders — defines obstacle shape and obs() predicate
+// GLSL code shared across all shaders - defines obstacle shape and obs() predicate
 function makeObstGLSL() {
   return `
 // ── Parametric train-nose obstacle ─────────────────────────────────────
@@ -155,7 +155,7 @@ bool obs(vec2 p){ float h=obstH(p.x); return h>0.&&abs(p.y-.5)<h; }`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// VERTEX SHADER — fullscreen quad (reused by every pass)
+// VERTEX SHADER - fullscreen quad (reused by every pass)
 // layout(location=0) binds directly to our VAO attribute slot 0
 // ═══════════════════════════════════════════════════════════════════════
 const VS = `#version 300 es
@@ -164,7 +164,7 @@ out vec2 uv;
 void main(){ gl_Position=vec4(pos,0,1); uv=pos*.5+.5; }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 1 — BOUNDARY CONDITIONS
+// PASS 1 - BOUNDARY CONDITIONS
 // Left:  inflow u=U_in with small sinusoidal perturbation (triggers instability)
 // Right: Neumann outflow (copy left neighbour)
 // Top/Bottom: free-slip (zero normal velocity, copy tangential)
@@ -178,12 +178,12 @@ in vec2 uv; out vec4 frag;
 void main(){
   vec2 px=1./res;
   if(obs(uv)){ frag=vec4(0,0,0,1); return; }
-  // Inflow — small sinusoidal perturbation essential for breaking symmetry at high Re
+  // Inflow - small sinusoidal perturbation essential for breaking symmetry at high Re
   if(uv.x<px.x*1.5){
     float p=sin(uv.y*62.8+t*.06)*uIn*.05;
     frag=vec4(uIn+p,p*.4,0,1); return;
   }
-  // Outflow Neumann — copy from left neighbour
+  // Outflow Neumann - copy from left neighbour
   if(uv.x>1.-px.x*1.5){ frag=texture(vel,uv-vec2(px.x,0)); return; }
   // Free-slip walls: zero normal (v), copy tangential (u)
   if(uv.y<px.y*1.5){ vec4 q=texture(vel,vec2(uv.x,px.y*2.)); frag=vec4(q.r,0,0,1); return; }
@@ -192,9 +192,9 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 2 — SEMI-LAGRANGIAN VELOCITY ADVECTION (RK2 backtracing)
+// PASS 2 - SEMI-LAGRANGIAN VELOCITY ADVECTION (RK2 backtracing)
 // For each grid point, trace a particle path backward by dt steps,
-// sample velocity at the departure point. Unconditionally stable —
+// sample velocity at the departure point. Unconditionally stable -
 // allows large CFL numbers without blow-up (at cost of numerical diffusion).
 // ═══════════════════════════════════════════════════════════════════════
 const mkAdvV = O => `#version 300 es
@@ -217,8 +217,8 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 3 — SEMI-LAGRANGIAN DYE ADVECTION (identical backtracing, RGB field)
-// Dye is a passive scalar — it marks fluid parcels without affecting dynamics.
+// PASS 3 - SEMI-LAGRANGIAN DYE ADVECTION (identical backtracing, RGB field)
+// Dye is a passive scalar - it marks fluid parcels without affecting dynamics.
 // ═══════════════════════════════════════════════════════════════════════
 const mkAdvD = O => `#version 300 es
 precision highp float;
@@ -235,12 +235,12 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 4 — SMAGORINSKY SUBGRID-SCALE EDDY VISCOSITY
+// PASS 4 - SMAGORINSKY SUBGRID-SCALE EDDY VISCOSITY
 // Computes ν_t = (Cs·Δ)² · |S̄| per cell, where:
 //   Strain-rate tensor: Sij = ½(∂ui/∂xj + ∂uj/∂xi)
 //   Magnitude: |S̄| = √(2·Sij·Sij) = √(2(S11²+S22²+2S12²))
 //   Δ = 1 cell (filter width = grid spacing for this implicit LES)
-// Output r channel = ν_t (cells²/step) — added to molecular ν in diffusion.
+// Output r channel = ν_t (cells²/step) - added to molecular ν in diffusion.
 // ═══════════════════════════════════════════════════════════════════════
 const mkSmag = O => `#version 300 es
 precision highp float;
@@ -257,7 +257,7 @@ void main(){
   if(obs(uv-vec2(px.x,0))) W=vec2(0);
   if(obs(uv+vec2(0,px.y))) N=vec2(0);
   if(obs(uv-vec2(0,px.y))) S=vec2(0);
-  // Velocity gradients — central differences in cell units (÷2 for 2-cell span)
+  // Velocity gradients - central differences in cell units (÷2 for 2-cell span)
   float dudx=(E.r-W.r)*.5, dudy=(N.r-S.r)*.5;
   float dvdx=(E.g-W.g)*.5, dvdy=(N.g-S.g)*.5;
   // Strain-rate components: S11=∂u/∂x, S22=∂v/∂y, S12=½(∂u/∂y+∂v/∂x)
@@ -269,10 +269,10 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 5 — DIFFUSION
+// PASS 5 - DIFFUSION
 // Explicit 5-point Laplacian: u += dt · ν_eff · ∇²u
 // ν_eff = ν_molecular + ν_t(Smagorinsky)
-// Stability requires: ν_eff·dt < 0.25 (2D) — enforced by dt choice.
+// Stability requires: ν_eff·dt < 0.25 (2D) - enforced by dt choice.
 // No-slip BC at obstacle: obstacle-neighbour cells get zero ghost velocity.
 // ═══════════════════════════════════════════════════════════════════════
 const mkDiff = O => `#version 300 es
@@ -296,9 +296,9 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 6 — ARTIFICIAL COMPRESSIBILITY PRESSURE UPDATE (Chorin 1967)
+// PASS 6 - ARTIFICIAL COMPRESSIBILITY PRESSURE UPDATE (Chorin 1967)
 // ∂p/∂τ = −β²·∇·u  →  p_new = p − dt·β²·div(u)
-// div(u) = ∂u/∂x + ∂v/∂y — central differences in cell units.
+// div(u) = ∂u/∂x + ∂v/∂y - central differences in cell units.
 // When div→0, the flow becomes incompressible. No Poisson solver needed.
 // Neumann BC at obstacle: ∂p/∂n = 0 (use current cell's p for solid neighbours).
 // ═══════════════════════════════════════════════════════════════════════
@@ -319,7 +319,7 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 7 — PROJECTION (pressure-gradient velocity correction)
+// PASS 7 - PROJECTION (pressure-gradient velocity correction)
 // u^(n+1) = u^* − dt·∇p
 // Subtracting ∇p drives the velocity field toward divergence-free.
 // ═══════════════════════════════════════════════════════════════════════
@@ -339,7 +339,7 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// PASS 8 — DYE INJECTION
+// PASS 8 - DYE INJECTION
 // Injects rainbow-striped dye at the left inflow boundary.
 // Multiple hues make individual streamlines distinguishable and
 // turbulent mixing clearly visible.
@@ -364,10 +364,10 @@ void main(){
 }`;
 
 // ═══════════════════════════════════════════════════════════════════════
-// DISPLAY SHADER — renders to screen (not to FBO)
-// Mode 0: Dye density — shows coloured streamlines + train silhouette
-// Mode 1: Velocity magnitude — jet heatmap (blue→cyan→green→yellow→red)
-// Mode 2: Vorticity ω = ∂v/∂x − ∂u/∂y — diverging red/blue colormap
+// DISPLAY SHADER - renders to screen (not to FBO)
+// Mode 0: Dye density - shows coloured streamlines + train silhouette
+// Mode 1: Velocity magnitude - jet heatmap (blue→cyan→green→yellow→red)
+// Mode 2: Vorticity ω = ∂v/∂x − ∂u/∂y - diverging red/blue colormap
 //         Red = CCW (positive ω), Blue = CW (negative ω)
 //         Turbulent eddies become spectacularly visible in this mode.
 // ═══════════════════════════════════════════════════════════════════════
@@ -397,7 +397,7 @@ void main(){
   vec3 col;
   if(mode==0){
     if(isO){
-      // Metallic train silhouette — edge highlight + Indian Railways blue stripe
+      // Metallic train silhouette - edge highlight + Indian Railways blue stripe
       bool edge=!obs(uv+vec2(px.x,0))||!obs(uv-vec2(px.x,0))||!obs(uv+vec2(0,px.y))||!obs(uv-vec2(0,px.y));
       col=edge?vec3(.38,.44,.52):vec3(.13,.16,.21);
       if(uv.x>OX1&&uv.x<OX2-.04&&abs(uv.y-.5)<.016) col=mix(col,vec3(.04,.18,.70),.9);
@@ -425,9 +425,9 @@ void main(){
 // ═══════════════════════════════════════════════════════════════════════
 const canvas = document.getElementById('c');
 const gl = canvas.getContext('webgl2',{antialias:false});
-if(!gl) alert('WebGL2 required — please use Chrome 56+, Firefox 51+, or Edge 79+.');
+if(!gl) alert('WebGL2 required - please use Chrome 56+, Firefox 51+, or Edge 79+.');
 if(!gl.getExtension('EXT_color_buffer_float'))
-  console.warn('EXT_color_buffer_float missing — float FBOs may fail on this device.');
+  console.warn('EXT_color_buffer_float missing - float FBOs may fail on this device.');
 
 // Compile one shader stage
 function mkSh(src, type){
@@ -459,7 +459,7 @@ const u1i=(p,n,v)=>gl.uniform1i(p.u[n],v);
 const u1f=(p,n,v)=>gl.uniform1f(p.u[n],v);
 const u2f=(p,n,x,y)=>gl.uniform2f(p.u[n],x,y);
 
-// Fullscreen quad VAO — attribute 0 matches layout(location=0) in VS
+// Fullscreen quad VAO - attribute 0 matches layout(location=0) in VS
 const vao=gl.createVertexArray();
 gl.bindVertexArray(vao);
 const qbuf=gl.createBuffer();
@@ -506,7 +506,7 @@ function pass(prog,targetFBO,bindFn,uniFn){
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// SIMULATION STATE — ping-pong float texture pairs
+// SIMULATION STATE - ping-pong float texture pairs
 // ═══════════════════════════════════════════════════════════════════════
 let velA,velB,presA,presB,dyeA,dyeB,smagT;
 let pBC,pAdvV,pAdvD,pSmag,pDiff,pPres,pProj,pInj,pDisp;

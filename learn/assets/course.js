@@ -1,4 +1,4 @@
-/* course.js — module registry and page chrome for the Rail Vehicle Dynamics course */
+/* course.js - module registry and page chrome for the Rail Vehicle Dynamics course */
 (function () {
   'use strict';
   const MODS = [
@@ -47,7 +47,7 @@
   }
   function addFooter() {
     const f = document.createElement('div'); f.className = 'footer';
-    f.textContent = 'High Speed Rolling Stock Analysis Platform — Learning Modules. Simulations are simplified engineering models for instruction and are not a substitute for certified multi-body simulation or type testing.';
+    f.textContent = 'High Speed Rolling Stock Analysis Platform - Learning Modules. Simulations are simplified engineering models for instruction and are not a substitute for certified multi-body simulation or type testing.';
     document.body.appendChild(f);
   }
   window.COURSE = { modules: MODS, mount };

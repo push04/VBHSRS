@@ -32,10 +32,11 @@ const cut = (s, n) => String(s == null ? '' : s).slice(0, n);
 
 /* ---- prompts ---- */
 const KEEP_EN = 'Keep every part, component, equipment, system and technical name in English exactly as written (for example bogie, pantograph, traction motor, line converter, RMPU, air spring, brake chopper, TCMS, wheelset, gearbox). Never translate or transliterate them into Devanagari. Only the explanation around them is in Hindi.';
+const noDash = s => String(s || '').replace(/\s*\u2014\s*/g, ', ');   // no em dashes in AI text
 function system(lang, extra) {
   const L = lang === 'hi'
     ? 'Reply in simple, clear Hindi (Devanagari script) for Indian Railways depot staff, engineers and students. ' + KEEP_EN
-    : 'Reply in clear, simple English for Indian Railways depot staff, engineers and students.';
+    : 'Reply in clear, simple English for Indian Railways depot staff, engineers and students. Never use em dashes.';
   return 'You are a patient, accurate tutor inside the 3D coach viewer of the Vande Bharat (Train 18) 16-car electric trainset used at Rajendra Nagar Coaching Complex, Patna (Danapur Division, East Central Railway). ' + L +
     ' Prefer the facts given in the supplied context; when you add general engineering knowledge say "generally" or "typically". Never invent specifications (kW, kVA, voltages, limits, part numbers) that are not in the context; say they are not given. ' +
     'Format: short paragraphs, **bold** for key terms, "-" bullet lists, numbered steps; no tables; headings only with ##. ' + (extra || '');
@@ -189,12 +190,12 @@ module.exports = async function handler(req, res) {
       const r = await cached('tr', b.to || 'hi', text, async () => {
         return llm([{ role: 'system', content: TR_SYS }, { role: 'user', content: text }], 2600, 0.1, true);
       });
-      return send(200, { text: r.text, provider: r.provider });
+      return send(200, { text: noDash(r.text), provider: r.provider });
     }
     if (b.action === 'chat') {
       const p = build(b), max = Math.min(+p.max || 900, 1800), same = b.task === 'part' || b.task === 'narrate' || b.task === 'card';   // same question, same answer: share it
       const r = same ? await cached(b.task, b.lang === 'hi' ? 'hi' : 'en', JSON.stringify(p.messages), () => llm(p.messages, max, 0.3)) : await llm(p.messages, max, 0.3);
-      return send(200, { text: r.text, finish: r.finish, provider: r.provider });
+      return send(200, { text: noDash(r.text), finish: r.finish, provider: r.provider });
     }
     if (b.action === 'tts') {
       const text = cut(b.text, 2400); if (!text.trim()) return send(400, { error: 'empty' });
@@ -210,7 +211,7 @@ module.exports = async function handler(req, res) {
       const ENG = { lite: ['gemini-3.8-flash-lite-tts', rest(process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts')], live: ['gemini-4-live', () => liveSpeak(text, gk, 50000)], full: ['gemini-3.8-flash-tts', rest('gemini-3.8-flash-tts')] };
       for (const k of (process.env.GEMINI_TTS_ORDER || 'lite,live,full').split(',').map(s => s.trim()).filter(s => ENG[s])) {
         const [name, run] = ENG[k]; if (dead[name] > Date.now()) continue;
-        try { const r = await run(); return send(200, Object.assign({ provider: name }, r)); }
+        try { const r = await run(); return send(200, Object.assign({ provider: name }, first ? { skipped: String(first.status) + ' ' + String(first.message).slice(0, 160) } : {}, r)); }
         catch (e) { first = first || e; dead[name] = Date.now() + (e.status === 429 ? 25000 : e.status === 402 || e.status === 401 || e.status === 403 ? 600000 : 15000); }
       }
       throw first || Object.assign(new Error('speech unavailable'), { status: 503 });

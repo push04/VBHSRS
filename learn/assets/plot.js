@@ -1,4 +1,4 @@
-/* plot.js — dependency-free canvas charts + UI builders for the Rail Dynamics Learning Lab */
+/* plot.js - dependency-free canvas charts + UI builders for the Rail Dynamics Learning Lab */
 (function (root) {
   'use strict';
   const PAL = ['#003FA5', '#D97706', '#00875A', '#B91C1C', '#7C3AED', '#0891B2', '#64748B', '#DB2777'];
@@ -214,7 +214,7 @@
   UI.readouts = function (host, defs) {
     const nodes = {};
     for (const d of defs) {
-      const c = el('div', 'ro'); c.innerHTML = '<div class="ro-l">' + d.label + '</div><div class="ro-v"><b>—</b><i>' + (d.unit || '') + '</i></div>';
+      const c = el('div', 'ro'); c.innerHTML = '<div class="ro-l">' + d.label + '</div><div class="ro-v"><b>-</b><i>' + (d.unit || '') + '</i></div>';
       host.appendChild(c); nodes[d.k] = c;
     }
     return {

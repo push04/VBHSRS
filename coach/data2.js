@@ -1,4 +1,4 @@
-/* Vande Bharat coach viewer — coach-type data, formation, numbering and the extra components for DTC / MC / TC / NDTC.
+/* Vande Bharat coach viewer - coach-type data, formation, numbering and the extra components for DTC / MC / TC / NDTC.
    Confidence tags as in data.js: S = stated in the IRIMEE / SSB slides, D = read from their GA drawings, G = general or supplier knowledge. */
 
 /* ───────── formation (SSB slide 3: end BU = DTC-MC-TC-MC, middle BU = NDTC-MC-TC-MC) ───────── */

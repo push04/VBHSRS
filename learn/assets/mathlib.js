@@ -1,4 +1,4 @@
-/* mathlib.js — numerical toolkit for the Rail Dynamics Learning Lab
+/* mathlib.js - numerical toolkit for the Rail Dynamics Learning Lab
    Works in browser (window.ML) and node (module.exports) so physics can be unit-tested. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

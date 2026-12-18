@@ -1,4 +1,4 @@
-/* Vande Bharat motor coach — 3D anatomy viewer.
+/* Vande Bharat motor coach - 3D anatomy viewer.
    Geometry notes: x = along the coach, y = up (rail head = 0), z = across. Dimensions come from the ICF GA drawings
    in the IRIMEE/SSB presentations: body 23,100 mm, 24,000 mm over gangway shrouds, width 3,240 mm, bogie centres 14,900 mm,
    wheelbase 2,700 mm (assumed from the bogie slide proportions), floor 1,320 mm, broad gauge 1,676 mm. */
@@ -1428,6 +1428,23 @@ function renderLayers() {
 
 /* ───────────────────────── camera presets ───────────────────────── */
 const DEFAULT_SEL = { DTC: 'nose', MC: 'ltc', TC: 'pantograph', NDTC: 'seats' };
+/* focus(id): select the part and glide the camera to it (used while a narration mentions it) */
+function focusPart(id) {
+  if (!COMP_MAP[id] || (!state.run && !onCoach(id, state.type))) return false;   // not on the coach on screen: leave the view alone
+  select(id, false);
+  if (state.run) return true;
+  let best = null, bd = 1e9;
+  const groups = {};
+  picks.forEach(m => { if (m.userData.comp === id && m.visible !== false) (groups[m.parent ? m.parent.uuid : 0] = groups[m.parent ? m.parent.uuid : 0] || []).push(m); });
+  Object.keys(groups).forEach(k => {
+    const b = new THREE.Box3(); groups[k].forEach(m => b.expandByObject(m)); if (b.isEmpty()) return;
+    const c = b.getCenter(new THREE.Vector3()), d = c.distanceTo(cam.tTgt); if (d < bd) { bd = d; best = b; }
+  });
+  if (!best) return true;
+  const c = best.getCenter(new THREE.Vector3()), s = best.getSize(new THREE.Vector3()).length();
+  cam.tTgt.copy(c); cam.tDist = Math.max(5, Math.min(26, s * 2.6 + 3));
+  return true;
+}
 function preset(p) {
   state.preset = p; const DX = state.type === 'DTC' ? 1.2 : 0;
   const set = (yaw, pitch, dist, x, y, z, e, layers, cut) => {
@@ -1731,7 +1748,7 @@ function updateCoachUI() {
 
 /* ───────────────────────── init ───────────────────────── */
 function init() {
-  window.__cv = { state, select, deselect, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, AI tutor, quiz, tour)
+  window.__cv = { state, select, deselect, focus: focusPart, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, AI tutor, quiz, tour)
   renderLayers(); renderStatic();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
   $('q').oninput = e => renderParts(e.target.value);

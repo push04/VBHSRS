@@ -95,3 +95,5 @@ body.dockoff #cvTour{left:calc(50% + 24px)}
 .cv-basis.b-doc{color:var(--green);background:var(--green-pale);border-color:var(--green)}.cv-basis.b-part{color:#8A5A00;background:#FFF4DC;border-color:#E3C27A}.cv-basis.b-gen{color:var(--mut,#66758C)}
 .cv-fy,.cv-codes{margin:6px 0 6px 18px;padding:0}.cv-fy li,.cv-codes li{margin:5px 0;line-height:1.5}.cv-codes li b{font-variant-numeric:tabular-nums;margin-right:4px}
 .cv-gap{border-left:3px solid #E3C27A;padding-left:8px}
+.cv-b.ld{position:relative}.cv-b.ld .ic{opacity:0}.cv-b.ld::after{content:"";position:absolute;left:9px;top:50%;width:13px;height:13px;margin-top:-7px;border:2px solid var(--blue-pale,#cfe0f5);border-top-color:var(--blue,#1f5fbf);border-radius:50%;animation:cvspin .8s linear infinite}
+@keyframes cvspin{to{transform:rotate(360deg)}}

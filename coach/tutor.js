@@ -1,4 +1,4 @@
-/* tutor.js — Coach 3D viewer add-on: collapsible left panel + wider/resizable right panel, English / Hindi (Gemini),
+/* tutor.js - Coach 3D viewer add-on: collapsible left panel + wider/resizable right panel, English / Hindi (Gemini),
    per-part deep dive, tutor chat, listen (TTS), quiz, guided tour and study progress.
    Server calls go to /api/ai (key stays on the server). RULE: part / component / equipment names stay English in Hindi text. */
 (function () {
@@ -37,7 +37,7 @@
 
   /* ============================================================ strings */
   const U = {
-    listen: ['Listen', 'सुनें'], stop: ['Stop', 'रोकें'], deep: ['Deep dive', 'विस्तार से'], ask: ['Ask tutor', 'ट्यूटर से पूछें'], studied: ['Mark studied', 'पढ़ लिया'], studiedOn: ['Studied', 'पढ़ लिया'],
+    prep: ['Preparing voice...', 'आवाज़ तैयार हो रही है...'], listen: ['Listen', 'सुनें'], stop: ['Stop', 'रोकें'], deep: ['Deep dive', 'विस्तार से'], ask: ['Ask tutor', 'ट्यूटर से पूछें'], studied: ['Mark studied', 'पढ़ लिया'], studiedOn: ['Studied', 'पढ़ लिया'],
     simple: ['Simple', 'आसान'], standard: ['Standard', 'मानक'], expert: ['Expert', 'विशेषज्ञ'], regen: ['Regenerate', 'दोबारा'], close: ['Close', 'बंद'], thinking: ['Thinking…', 'सोच रहा है…'],
     tutorTab: ['Tutor', 'ट्यूटर'], learnTab: ['Learn', 'सीखें'], send: ['Send', 'भेजें'], ph: ['Ask about the selected part, this coach, or maintenance…', 'चुने गए part, इस कोच या रखरखाव के बारे में पूछें…'],
     aiNote: ['AI-generated (Google Gemini) from the viewer data. Verify against the manual before relying on it.', 'Google Gemini द्वारा viewer के डेटा से बनाया गया। भरोसा करने से पहले मैनुअल से जाँच लें।'],
@@ -233,18 +233,42 @@
     sents.forEach(s => { if (cur.length + s.length > max && cur) { out.push(cur.trim()); cur = ''; } cur += s; if (cur.length > max * 1.5) { out.push(cur.trim()); cur = ''; } });
     if (cur.trim()) out.push(cur.trim()); return out.filter(x => /[A-Za-z\u0900-\u097F]/.test(x));
   }
+  function setLoad(btn, on) { if (!btn) return; btn.classList.toggle('ld', on); const lb = btn.querySelector('.lb'); if (lb && btn.dataset.u && btn.classList.contains('on')) lb.textContent = on ? T('prep') : T('stop'); }
   function setPlay(btn, on) { if (!btn) return; btn.classList.toggle("on", on); const lb = btn.querySelector(".lb"); if (lb && btn.dataset.u) lb.textContent = on ? T("stop") : T(btn.dataset.u); }
-  function stopSpeech() { speakId++; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (player) { try { player.pause(); } catch (e) { /* ignore */ } player = null; } setPlay(activeBtn, false); activeBtn = null; }
+  function stopSpeech() { speakId++; setLoad(activeBtn, false); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (player) { try { player.pause(); } catch (e) { /* ignore */ } player = null; } setPlay(activeBtn, false); activeBtn = null; }
   const ttsMem = new Map();      // replaying the same text costs no speech quota
+  /* ---- follow along: when the narration names a part, select it and move the camera to it ---- */
+  let nameIdx = null;
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function buildNames() {
+    const list = [];
+    COMPONENTS.forEach(c => {
+      const full = c.name.replace(/\s+/g, ' ').trim(), sh = short(c.name), ac = (c.name.match(/\(([A-Z][A-Z0-9\/ -]{2,9})\)/) || [])[1];
+      new Set([full, sh]).forEach(n => { if (n.length >= 5) list.push([n, c.id, false]); });
+      if (ac) list.push([ac, c.id, true]);
+    });
+    list.sort((a, b) => b[0].length - a[0].length);
+    return list.map(x => ({ id: x[1], re: new RegExp('(?<![A-Za-z])' + escRe(x[0]) + '(?![A-Za-z])', x[2] ? 'g' : 'gi') }));
+  }
+  function mentions(text) {
+    if (!nameIdx) nameIdx = buildNames(); const taken = [], out = [];
+    nameIdx.forEach(n => { n.re.lastIndex = 0; let m; while ((m = n.re.exec(text))) { const a = m.index, b = a + m[0].length; if (!taken.some(t => a < t[1] && b > t[0])) { taken.push([a, b]); out.push({ pos: a, id: n.id }); } if (m[0].length === 0) n.re.lastIndex++; } });
+    return out.sort((a, b) => a.pos - b.pos);
+  }
+  function followFor(text, on) {
+    if (!on || !window.__cv || !window.__cv.focus) return null;
+    const ms = mentions(text); if (!ms.length) return null; let cur = -1;
+    return pos => { let k = -1; for (let i = 0; i < ms.length; i++) if (ms[i].pos <= pos + 6) k = i; if (k >= 0 && k !== cur) { cur = k; try { window.__cv.focus(ms[k].id); } catch (e) { /* ignore */ } } };
+  }
   let ttsOff = 0;      // server voice is skipped until this time after it fails (credits used up, offline); the browser's own voice is used instead
-  function browserSay(text, l) {
+  function browserSay(text, l, onPos) {
     return new Promise(res => {
       const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return res('none');
       const want = l === 'hi' ? 'hi' : 'en', vs = ss.getVoices(), low = v => v.lang.toLowerCase().replace('_', '-');
       const v = vs.find(x => low(x).startsWith(want === 'hi' ? 'hi' : 'en-in')) || vs.find(x => low(x).startsWith(want));
       if (want === 'hi' && !v) return res('novoice');
       const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = v ? v.lang : 'en-IN'; u.rate = 0.95;
-      u.onend = () => res('ok'); u.onerror = () => res('err'); ss.speak(u);
+      u.onend = () => res('ok'); u.onerror = () => res('err'); if (onPos) u.onboundary = e => onPos(e.charIndex); ss.speak(u);
     });
   }
   async function speak(text, btn) {            // resolves true when it played to the end
@@ -255,14 +279,14 @@
       let next = Date.now() < ttsOff ? null : get(0); if (next) next.catch(() => {});
       for (let i = 0; i < chunks.length; i++) {
         let r = null;
-        if (next) { try { r = await next; } catch (e) { ttsOff = Date.now() + 300000; next = null; } }
+        if (next) { setLoad(btn, true); try { r = await next; } catch (e) { ttsOff = Date.now() + 300000; next = null; } }
         if (me !== speakId) return false;
         if (r && r.audio) {
           if (i + 1 < chunks.length) { next = get(i + 1); next.catch(() => {}); }
-          const a = new Audio('data:' + (r.mime || 'audio/mpeg') + ';base64,' + r.audio); player = a;
+          const a = new Audio('data:' + (r.mime || 'audio/mpeg') + ';base64,' + r.audio); player = a; a.onplaying = () => setLoad(btn, false); const fol = followFor(chunks[i], !!btn); if (fol) { fol(0); a.ontimeupdate = () => { if (a.duration) fol(a.currentTime / a.duration * chunks[i].length); }; }
           await new Promise((res, rej) => { a.onended = res; a.onerror = rej; a.play().catch(rej); });
         } else {
-          next = null; const s = await browserSay(chunks[i], L(i)); if (me !== speakId) return false;
+          next = null; setLoad(btn, false); const s = await browserSay(chunks[i], L(i), followFor(chunks[i], !!btn)); if (me !== speakId) return false;
           if (s !== 'ok') { toast(T(s === 'novoice' ? 'novoice' : 'err'), 4500); stopSpeech(); return false; }
         }
         if (me !== speakId) return false;
@@ -296,7 +320,7 @@
     const body = Q('.ai-b', bx); body.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i> <span>' + esc(T('thinking')) + '</span></div>';
     const p = Object.assign({}, bx.__p, bx.__depth ? { depth: bx.__depth } : {}, fresh ? { n: Date.now() } : {});
     try { const t = await chat(p); body.innerHTML = mdToHtml(t); bx.__text = t; }
-    catch (e) { body.innerHTML = '<p class="ai-err">' + esc(T('err')) + (apiDown ? ' — ' + esc(creditsOut ? T('credits') : 'API offline') : ': ' + esc(e.message)) + '</p><button class="cv-b" data-act="regen">' + esc(T('retry')) + '</button>'; }
+    catch (e) { body.innerHTML = '<p class="ai-err">' + esc(T('err')) + (apiDown ? ' - ' + esc(creditsOut ? T('credits') : 'API offline') : ': ' + esc(e.message)) + '</p><button class="cv-b" data-act="regen">' + esc(T('retry')) + '</button>'; }
   }
 
   /* ============================================================ inspector actions */
@@ -465,7 +489,7 @@
       case 'lang': setLang(b.dataset.l); break;
       case 'dock': setDock(!document.body.classList.contains('dockoff')); break;
       case 'listenpart': speak(inspectorText(), b); break;
-      case 'deep': { const c = COMP_MAP[st.sel]; if (c) { const ps = $('tab-inspect'); makeBox(Q('.cv-actions', ps), 'deep', T('deep') + ' — ' + short(c.name), { task: 'part', title: c.name, coach: coachName(), context: partCtx(c.id) }, { depth: true }); markStudied(c.id, true); } break; }
+      case 'deep': { const c = COMP_MAP[st.sel]; if (c) { const ps = $('tab-inspect'); makeBox(Q('.cv-actions', ps), 'deep', T('deep') + ' - ' + short(c.name), { task: 'part', title: c.name, coach: coachName(), context: partCtx(c.id) }, { depth: true }); markStudied(c.id, true); } break; }
       case 'askpart': { const c = COMP_MAP[st.sel]; if (c) ask(lang === 'hi' ? '"' + short(c.name) + '" के बारे में बताइए: यह क्या करता है और डिपो में इसका ध्यान कैसे रखें?' : 'Tell me about "' + short(c.name) + '": what it does and how the depot looks after it.'); break; }
       case 'studiedtog': markStudied(st.sel, !studied.has(st.sel)); break;
       case 'gotype': V.setCoach(b.dataset.t); break;
