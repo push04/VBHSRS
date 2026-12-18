@@ -143,6 +143,17 @@
       if (!LIVE) { const d = demo.load(); Object.assign(d.users.find(u => u.id === id), patch); demo.save(d); return; }
       const { error } = await sb.from('profiles').update(patch).eq('id', id); if (error) throw error;
     },
+    /* ----- site settings: public read, admin write (schema_v3.sql) ----- */
+    async getSetting(key) {
+      if (!LIVE) { try { return { ok: true, value: JSON.parse(localStorage.getItem('depot_demo_settings') || '{}')[key] }; } catch (e) { return { ok: true, value: undefined }; } }
+      const { data, error } = await sb.from('site_settings').select('value').eq('key', key).maybeSingle();
+      return error ? { ok: false, value: undefined } : { ok: true, value: data ? data.value : undefined };
+    },
+    async setSetting(key, value) {
+      if (!LIVE) { const s = JSON.parse(localStorage.getItem('depot_demo_settings') || '{}'); s[key] = value; localStorage.setItem('depot_demo_settings', JSON.stringify(s)); return; }
+      const me = await Store.session();
+      const { error } = await sb.from('site_settings').upsert({ key, value, updated_at: new Date().toISOString(), updated_by: me ? me.id : null }); if (error) throw error;
+    },
     /* ----- rakes (admin) and complaints (staff, officer, admin) ----- */
     async saveRake(r) {
       if (!LIVE) { const d = demo.load(); if (r.id) Object.assign(d.rakes.find(x => x.id === r.id), r); else d.rakes.push(Object.assign({ id: d.nid.rake++, active: true }, r)); demo.save(d); return; }

@@ -3,5 +3,8 @@
   "devCommand": null,
   "installCommand": "npm install",
   "framework": null,
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "functions": {
+    "api/sarvam.js": { "maxDuration": 30 }
+  }
 }

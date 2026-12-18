@@ -177,3 +177,87 @@ th.n{font-size:10.5px}
 .route .stop.end{background:var(--navy);color:#fff;border-color:var(--navy)}
 .route .leg{flex:1 1 24px;min-width:24px;height:2px;background:repeating-linear-gradient(90deg,var(--saffron) 0 6px,transparent 6px 10px)}
 .rkh .btn.dng{background:#fff;color:var(--crit);border-color:#E3B5B0;min-height:28px;padding:0 9px;font-size:11px}.rkh .btn.dng:hover{background:var(--crit-bg)}
+
+/* ======== v4: plain, work-focused look. Overrides everything above. ======== */
+:root{--navy:#1F3A5F;--blue:#1F5FA8;--blue2:#2A6FBF;--blue-pale:#EEF2F7;--saffron:#C8791A;
+  --bg:#F5F4F0;--line:#D9D6CE;--line2:#E8E5DE;--tx:#1E2430;--tx2:#4A5260;--mut:#6D7480;--r:6px;--hdr:56px;--nav:62px;
+  --ok:#2F7D4F;--warn:#9A6200;--crit:#B3261E}
+html,body{font:15px/1.55 "Segoe UI","Noto Sans",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg)}
+code{background:#EBE8E0}
+/* header: light, quiet */
+#hdr{background:#fff;color:var(--tx);border-bottom:1px solid var(--line)}
+#hdr img{background:none;padding:0}
+#hdr .t b{font-size:15px;font-weight:600;color:var(--tx)}
+#hdr .t span{text-transform:none;letter-spacing:0;font-size:12px;color:var(--mut)}
+.chip{background:#EFEDE7;color:var(--tx2);border-radius:20px;padding:4px 12px}
+.chip.demo{background:#FBE9C2;color:#5A3D00}
+#hdr .out{border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:6px 12px;font-size:13px}
+#hdr .out:hover{background:#F0EEE8}
+/* side nav: just words */
+#nav{background:var(--bg)}
+#nav button{font-size:12px;color:var(--tx2)}
+@media(min-width:860px){
+  #nav{background:var(--bg);border-right:1px solid var(--line);width:188px;padding:18px 10px;gap:2px}
+  #nav button{font-size:15px;padding:11px 14px;border-left:0;border-radius:6px;color:var(--tx2)}
+  #nav button svg{width:19px;height:19px;opacity:.75}
+  #nav button:hover{background:#EBE9E2}
+  #nav button.on{background:#fff;color:var(--tx);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+  #shell{padding:calc(var(--hdr) + 26px) 32px 40px 220px}
+}
+#nav button.on{border-top-color:var(--blue);color:var(--tx)}
+/* headings in plain sentence case */
+.ph{border-bottom:0;margin-bottom:18px;padding-bottom:0}
+h1{font-size:24px;font-weight:600;letter-spacing:0}
+.sub{font-size:14px;color:var(--mut)}
+h2{font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx)}
+h3{font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx);border-bottom:0;margin:22px 0 8px}
+.card h2 small{font-size:13px}
+.card{border-radius:8px;padding:18px;box-shadow:none;border-color:var(--line)}
+.card>h2:first-child,.card>.ch:first-child{margin:0 0 12px;padding:0;background:none;border:0;border-radius:0}
+details.card>summary{font-size:15px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx)}
+details.card>summary::before{content:"\25B8  ";color:var(--mut)}details.card[open]>summary::before{content:"\25BE  "}
+/* tables */
+th{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--mut);background:none;border-top:0;border-bottom:1px solid var(--line);padding:8px 10px}
+td{padding:11px 10px;font-size:14px}
+tr.click:hover td{background:#F7F6F2}
+td.n,th.n{font-family:inherit;font-size:14px}
+table.stk th:first-child{background:#fff}
+/* status words, not badges */
+.pill{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;border-radius:20px;padding:1px 9px}
+/* big status sentence + task buttons on Home */
+.say{border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:16px;border:1px solid}
+.say.good{background:#EAF4EC;border-color:#BCD9C3;color:#1E5A36}
+.say.mid{background:#FCF3DC;border-color:#EBD28C;color:#6B4600}
+.say.bad{background:#FBE9E7;border-color:#EDB5B0;color:#8A1C14}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.task{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;cursor:pointer;min-height:84px}
+.task b{font-size:17px;font-weight:600}.task span{font-size:13px;color:var(--mut)}
+.task:hover{border-color:var(--blue);background:#FBFCFE}
+.task.main{background:var(--blue);border-color:var(--blue);color:#fff}.task.main span{color:#D5E3F5}.task.main:hover{background:var(--navy)}
+/* forms: roomy */
+label{font-size:13.5px;font-weight:600;color:var(--tx);letter-spacing:0;margin:12px 0 4px}
+input,select,textarea{min-height:46px;font-size:16px;border-color:#BDB9AF;border-radius:6px}
+input[type=number]{font-family:inherit}
+.btn{min-height:46px;font-size:15px;font-weight:600;letter-spacing:0;border-radius:6px}
+.btn.sm{min-height:38px;font-size:13.5px}
+.btn.sec{border-color:#BDB9AF;color:var(--tx)}.btn.sec:hover{background:#EFEDE7}
+.seg{border-color:#BDB9AF}.seg button{min-height:46px;font-size:15px;border-color:#BDB9AF}.seg button.on{background:var(--blue)}
+.field{border-radius:6px;border-left-width:4px;padding:10px 12px}
+.field .nm{font-size:15px}.field .bl{font-family:inherit;font-size:12.5px}
+.field input{font-size:20px}
+.savebar{border-top:1px solid var(--line);border-radius:8px}
+.savebar .cnt{font-size:14px}.savebar .cnt b{font-family:inherit}
+.chips button{font-family:inherit;font-size:14px;border-radius:20px;padding:6px 14px;border-color:#BDB9AF}
+.chips button.on{background:var(--blue);border-color:var(--blue)}
+.note{font-size:14px;background:#fff;border-radius:6px;border-color:var(--line)}
+.legend{font-size:13px}
+.hrow .hn{font-size:14px}.hrow .hs{font-family:inherit;font-weight:600;font-size:15px}
+.rkc{border-radius:8px;border-left-width:1px}.rkc.sel{box-shadow:0 0 0 2px var(--blue) inset;border-color:var(--blue)}
+.lnk{border-bottom:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#B5C8E0}
+/* login */
+.lc{border-radius:10px;box-shadow:0 6px 24px rgba(30,36,48,.1)}
+.lc .hd{background:#fff;color:var(--tx);border-bottom:1px solid var(--line)}
+.lc .hd .d{color:var(--mut);text-transform:none;letter-spacing:0;font-size:12.5px}
+.lc .hd img{background:none}
+.modal .mc{border-top:0;border-radius:10px}
+#toast{background:#2A2F3A;border-radius:6px}

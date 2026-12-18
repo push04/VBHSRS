@@ -1133,7 +1133,7 @@ function matFor(mesh) {
   let m = mesh.userData.m0; const id = mesh.userData.comp, layer = (COMP_MAP[id] || { layer: 2 }).layer;
   if (state.mode === 'blueprint') m = variant(m, 'bp');
   else if (state.mode === 'xray' && (layer <= 2 || id === 'floor' || id === 'underframe' || id === 'cover_sheet')) m = variant(m, 'xr');
-  if (id === state.sel) m = variant(m, 'hi'); else if (id === state.hov) m = variant(m, 'hv');
+  if (id === state.sel || (state.multi && state.multi.has(id))) m = variant(m, 'hi'); else if (id === state.hov) m = variant(m, 'hv');
   return m;
 }
 let edgesBuilt = false;
@@ -1356,7 +1356,7 @@ function select(id, scrollTab) {
   if (id === null) {
     state.sel = null;
     $('tab-inspect').innerHTML = `<div class="hd"><span class="tag">NOTHING SELECTED</span><div class="ttl">Click a part to explain it</div><div class="lyl">Click a part in the 3D view, a callout, or the Parts tab. Esc, or a click on empty space, clears the selection.</div></div>`;
-    document.querySelectorAll('.pr').forEach(r => r.classList.remove('sel')); applyMaterials(); if (scrollTab) tab('inspect'); return;
+    document.querySelectorAll('.pr').forEach(r => r.classList.remove('sel')); applyMaterials(); if (scrollTab) tab('inspect'); document.dispatchEvent(new CustomEvent('coach:select', { detail: { id: null } })); return;
   }
   if (!COMP_MAP[id] || (!state.run && !onCoach(id, state.type))) id = DEFAULT_SEL[state.type];
   state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][state.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][state.type];
@@ -1373,6 +1373,7 @@ function select(id, scrollTab) {
   document.querySelectorAll('.pr').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
   if (!state.vis[c.layer]) { state.vis[c.layer] = true; renderLayers(); }
   applyMaterials(); if (scrollTab) tab('inspect');
+  document.dispatchEvent(new CustomEvent('coach:select', { detail: { id } }));
 }
 function tab(name) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -1725,10 +1726,12 @@ function updateCoachUI() {
   vis('openGear', T === 'MC'); $('openBogie').querySelector('b').textContent = T === 'MC' ? 'Motor bogie lab' : 'Trailer bogie lab';
   $('brandSub').innerHTML = `Rajendra Nagar Coaching Complex, Patna · Danapur Division, ECR`;
   renderRake(); renderTrain();
+  document.dispatchEvent(new CustomEvent('coach:type', { detail: { type: T, pos: state.pos } }));
 }
 
 /* ───────────────────────── init ───────────────────────── */
 function init() {
+  window.__cv = { state, select, deselect, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, AI tutor, quiz, tour)
   renderLayers(); renderStatic();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
   $('q').oninput = e => renderParts(e.target.value);

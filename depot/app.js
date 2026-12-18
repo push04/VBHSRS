@@ -96,10 +96,10 @@
   const canEnter = () => ME.role === 'staff' || ME.role === 'admin';
   function tabs() {
     const t = [['home', 'Home', 'home']];
-    if (canEnter()) t.push(['enter', 'Enter', 'enter']);
-    if (ME.role !== 'staff') t.push(['monitor', 'Monitor', 'monitor']);
-    t.push(['analyze', 'Charts', 'chart'], ['predict', 'Predict', 'predict']);
-    if (ME.role === 'admin') t.push(['setup', 'Setup', 'setup']);
+    if (canEnter()) t.push(['enter', 'Enter readings', 'enter']);
+    if (ME.role !== 'staff') t.push(['monitor', 'All coaches', 'monitor']);
+    t.push(['analyze', 'Charts', 'chart'], ['predict', 'Forecast', 'predict']);
+    if (ME.role === 'admin') t.push(['setup', 'Settings', 'setup']);
     return t;
   }
   function nav() {
@@ -118,31 +118,25 @@
   function home(m) {
     const R = rows(), cnt = { ok: 0, warn: 0, crit: 0 };
     R.forEach(r => { if (cnt[r.st] != null) cnt[r.st]++; });
-    const soon = R.filter(r => urgency(r) <= 2 && r.st !== 'crit').length;
-    const m30 = D.jobs.filter(j => Date.now() - new Date(j.created_at) < 30 * DAY).length;
     const alerts = R.filter(r => urgency(r) <= 2).sort((a, b) => urgency(a) - urgency(b)).slice(0, 8);
-    const now = new Date(), asof = now.getDate() + ' ' + MON[now.getMonth()] + ' ' + now.getFullYear() + ', ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    m.innerHTML = `<div class="ph"><div><h1>Fleet status</h1><p class="sub">${D.coaches.length} coaches · ${D.parameters.length} monitored parameters · limits as configured under Setup</p></div><div class="asof">As on ${asof}</div></div>
-      ${!Store.live ? '<div class="note warn"><b>Demo data.</b> Synthetic records stored in this browser only. Supabase is not configured in <code>depot/config.js</code>.</div>' : ''}
-      <div class="strip">
-        <div class="sc crit"><b>${cnt.crit}</b><span>Outside critical limit</span></div>
-        <div class="sc warn"><b>${cnt.warn}</b><span>On watch</span></div>
-        <div class="sc warn"><b>${soon}</b><span>Forecast to need work in 90 d</span></div>
-        <div class="sc"><b>${m30}</b><span>Jobs in last 30 days</span></div></div>
+    const now = new Date(), h = now.getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const first = ((ME.full_name || ME.email || '').split(/[ @]/)[0]) || '';
+    const msg = cnt.crit ? `<div class="say bad"><b>${cnt.crit} reading${cnt.crit > 1 ? 's are' : ' is'} outside the safe limit.</b> Please look at ${cnt.crit > 1 ? 'them' : 'it'} first.</div>`
+      : alerts.length ? `<div class="say mid"><b>${alerts.length} item${alerts.length > 1 ? 's' : ''} to keep an eye on.</b> Nothing is outside its limit right now.</div>`
+      : `<div class="say good"><b>All coaches are within limits.</b> Nothing needs attention.</div>`;
+    m.innerHTML = `<div class="ph"><div><h1>${greet}${first ? ', ' + esc(first) : ''}</h1><p class="sub">${now.getDate()} ${MON[now.getMonth()]} ${now.getFullYear()} · ${D.coaches.length} coaches in the depot <span id="wx"></span></p></div></div>
+      ${!Store.live ? '<div class="note warn"><b>Demo data.</b> These records are stored in this browser only.</div>' : ''}
+      ${msg}
+      <div class="tasks">
+        ${canEnter() ? '<button class="task main" data-v="enter"><b>Enter readings</b><span>Before or after maintenance</span></button>' : ''}
+        ${ME.role !== 'staff' ? '<button class="task" data-v="monitor"><b>All coaches</b><span>Latest reading of everything</span></button>' : ''}
+        <button class="task" data-v="analyze"><b>Charts</b><span>Trend of any reading</span></button>
+        <button class="task" data-v="predict"><b>Forecast</b><span>What will need work soon</span></button></div>
       <div class="grid g21">
-        <div class="card"><h2>Needs attention</h2>${alerts.length ? `<div class="tw"><table><tr><th>Coach</th><th>Parameter</th><th class="n">Latest</th><th>Status</th><th>Advice</th></tr>${alerts.map(r =>
-          `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td><b class="lnk" data-coach="${r.c.id}">${esc(r.c.coach_no)}</b></td><td>${esc(r.p.name)}</td><td class="n">${fN(r.p, r.l && r.l.v)} ${esc(r.p.unit)}</td><td>${r.st === 'ok' ? '<span class="pill warn">Forecast</span>' : pill(r.st)}</td><td>${esc(action(r))}</td></tr>`).join('')}</table></div>` : '<div class="empty">Nothing needs attention. All parameters are within limits and no breach is forecast within 90 days.</div>'}</div>
-        <div class="card"><h2>Coach health <small>score out of 100, worst first</small></h2>${healthBars(R) || '<div class="empty">No coaches yet. An admin can add them under Setup.</div>'}</div></div>
-      <div class="grid g2">
-        <div class="card"><h2>Condition by coach</h2><div class="cv"><canvas id="c1"></canvas></div></div>
-        <div class="card"><h2>Maintenance jobs per month</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
-      <div class="card" id="wx"><h2>Patna weather <small>Open-Meteo</small></h2><div class="sub" style="margin:0">Loading…</div></div>`;
-    const perCoach = D.coaches.map(c => { const o = { ok: 0, warn: 0, crit: 0 }; R.filter(r => r.c.id === c.id && o[r.st] != null).forEach(r => o[r.st]++); return { c, o }; });
-    mk('c1', { type: 'bar', data: { labels: perCoach.map(x => x.c.coach_no.replace('DEMO-', '')), datasets: ['ok', 'warn', 'crit'].map(k => ({ label: SL[k], data: perCoach.map(x => x.o[k]), backgroundColor: COL[k] })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'parameters' } } }, plugins: { legend: { position: 'bottom' } } } });
-    const mo = {}; D.jobs.forEach(j => { const d = new Date(j.created_at), k = d.getFullYear() * 12 + d.getMonth(); mo[k] = (mo[k] || 0) + 1; });
-    const ks = Object.keys(mo).map(Number).sort((a, b) => a - b).slice(-8);
-    mk('c2', { type: 'bar', data: { labels: ks.map(k => MON[k % 12] + ' ' + String(Math.floor(k / 12)).slice(2)), datasets: [{ label: 'Jobs', data: ks.map(k => mo[k]), backgroundColor: COL.blue }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
-    weather().then(w => { const el = $('#wx .sub'); if (el) el.innerHTML = w ? `<b style="font-size:20px">${w.t} °C</b> · humidity ${w.h}% · wind ${w.w} km/h` : 'Weather unavailable offline.'; });
+        <div class="card"><h2>Needs attention</h2>${alerts.length ? `<div class="tw"><table><tr><th>Coach</th><th>Reading</th><th class="n">Latest</th><th>What to do</th></tr>${alerts.map(r =>
+          `<tr class="click" data-an="${r.c.id}|${r.p.id}"><td><b class="lnk" data-coach="${r.c.id}">${esc(r.c.coach_no)}</b></td><td>${esc(r.p.name)}${r.st === 'crit' ? ' <span class="pill crit">Critical</span>' : ''}</td><td class="n">${fN(r.p, r.l && r.l.v)} ${esc(r.p.unit)}</td><td>${esc(action(r))}</td></tr>`).join('')}</table></div>` : '<div class="empty">Nothing right now.</div>'}</div>
+        <div class="card"><h2>Coach health <small>out of 100, lowest first</small></h2>${healthBars(R) || '<div class="empty">No coaches yet. An admin can add them in Settings.</div>'}</div></div>`;
+    weather().then(w => { const el = $('#wx'); if (el && w) el.textContent = '· Patna ' + w.t + ' °C'; });
   }
   async function weather() {
     try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CFG.LAT}&longitude=${CFG.LON}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`); const j = await r.json(); return { t: j.current.temperature_2m, h: j.current.relative_humidity_2m, w: j.current.wind_speed_10m }; } catch (e) { return null; }
@@ -159,7 +153,7 @@
     const open = jobs.filter(j => !hasAfter(j.id)).slice(0, 15);
     if (es.phase === 'after' && !open.find(j => j.id === es.job)) es.job = open[0] && open[0].id;
     const cats = [...new Set(ps.map(p => p.category))];
-    m.innerHTML = `<div class="ph"><div><h1>Enter maintenance values</h1><p class="sub">Record condition <b>before</b> maintenance, then the <b>after</b> values on the same job.</p></div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Enter readings</h1><p class="sub">Step 1: save the <b>before</b> readings. Step 2: after the work, save the <b>after</b> readings.</p></div></div>
       <div class="card"><div class="seg" id="phase"><button data-p="before" class="${es.phase === 'before' ? 'on' : ''}">Before maintenance</button><button data-p="after" class="${es.phase === 'after' ? 'on' : ''}">After maintenance</button></div>
         <div class="row"><div><label>Coach</label><select id="coach">${D.coaches.filter(c => c.active !== false).map(c => `<option value="${c.id}" ${c.id === coach.id ? 'selected' : ''}>${esc(c.coach_no)} (${c.ctype})</option>`).join('')}</select></div>
         <div><label>Date of maintenance</label><input type="date" id="mdate" value="${es.date || todayStr()}" max="${todayStr()}"></div>
@@ -168,9 +162,9 @@
           <div><label>Odometer (km)</label><input id="odo" type="number" inputmode="decimal" min="0"></div>
           <div><label>Ambient °C <small id="wxn"></small></label><input id="amb" type="number" inputmode="decimal"></div>` :
           `<div><label>Job to complete</label><select id="jobsel">${open.length ? open.map(j => `<option value="${j.id}" ${j.id === es.job ? 'selected' : ''}>${fD(j.created_at)} · ${esc(j.job_type)}${j.work_order ? ' · ' + esc(j.work_order) : ''}</option>`).join('') : '<option value="">No open job: enter Before values first</option>'}</select></div>`}</div></div>
-      <div class="card noprint"><h2>Read values from a photo (OCR)</h2><p class="sub" style="margin:0 0 8px">Photograph a gauge display, job card or logbook line. Text is read on this device with Tesseract.js (open source). Always check the numbers before saving.</p>
-        <input type="file" id="ocrf" accept="image/*" capture="environment"><div id="ocrout"></div></div>
-      <details class="card noprint"><summary style="cursor:pointer;font-weight:700">Bulk import from CSV / Excel</summary>
+      <details class="card noprint"><summary>Read values from a photo</summary><p class="sub" style="margin:8px 0">Photograph a gauge display, job card or logbook line. Text is read on this device with Tesseract.js (open source). Always check the numbers before saving.</p>
+        <input type="file" id="ocrf" accept="image/*" capture="environment"><div id="ocrout"></div></details>
+      <details class="card noprint"><summary>Import many readings from a CSV / Excel file</summary>
         <p class="sub" style="margin:8px 0">Columns: <code>coach_no, parameter_code, phase, value, date</code> (date optional, YYYY-MM-DD; phase = before or after). One job is created per coach per date. In Excel use Save As &gt; CSV.</p>
         <div class="row"><button type="button" class="btn sec sm" id="tpl">Download template</button><input type="file" id="csvf" accept=".csv,text/csv"></div><div id="csvout"></div></details>
       <form id="ef">${cats.map(cat => `<h3>${esc(cat)}</h3>${ps.filter(p => p.category === cat).map(p => {
@@ -278,7 +272,7 @@
     const sel = ui.rake, cl = D.coaches.filter(c => sel === 'all' ? true : sel === 'none' ? !c.rake_id : c.rake_id === sel), clIds = new Set(cl.map(c => c.id));
     const act = D.jobs.filter(j => clIds.has(j.coach_id)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 20);
     const nm = id => { const u = USERS.find(u => u.id === id); return u ? (u.full_name || u.email || 'user') : (id === 'demo' ? 'Demo data' : id ? String(id).slice(0, 8) : '–'); };
-    m.innerHTML = `<div class="ph"><div><h1>Fleet monitor</h1><p class="sub">Latest reading of every parameter on every coach. Tap a cell for its trend.</p></div>
+    m.innerHTML = `<div class="ph"><div><h1>All coaches</h1><p class="sub">Latest reading of every item on every coach. Tap a number to see its trend.</p></div>
       <div class="acts noprint"><button class="btn sec sm" id="csv">Export CSV</button><button class="btn sec sm" id="prt">Print</button></div></div>
       <div class="card"><div class="ch"><h2>Vande Bharat rakes <small>${D.rakes.length} in this depot · tap a rake for its route, coaches, maintenance and complaints</small></h2>${ME.role === 'admin' && Store.v2 ? '<div class="acts noprint"><button class="btn sm" id="rkaddb">+ Add rake</button></div>' : ''}</div>
         <div id="rkbox"></div>
@@ -315,7 +309,7 @@
     const jobs = D.jobs.filter(j => j.coach_id === coach.id).sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
     if (!a.job || !jobs.find(j => j.id === a.job)) a.job = jobs[0] && jobs[0].id;
     const p = X.P[a.param];
-    m.innerHTML = `<div class="ph"><div><h1>Charts &amp; baseline comparison</h1><p class="sub">Trend against limits, before vs after a job, and coach-to-coach comparison.</p></div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Charts</h1><p class="sub">Trend against limits, before vs after a job, and coach-to-coach comparison.</p></div></div>
       <div class="card"><div class="seg" id="amode">${[['trend', 'Trend'], ['job', 'Before / After'], ['fleet', 'Compare coaches']].map(([k, l]) => `<button data-k="${k}" class="${a.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row">${a.mode !== 'fleet' ? `<div><label>Coach</label><select id="ac">${D.coaches.map(c => `<option value="${c.id}" ${c.id === a.coach ? 'selected' : ''}>${esc(c.coach_no)}</option>`).join('')}</select></div>` : ''}
       ${a.mode !== 'job' ? `<div><label>Parameter</label><select id="ap">${(a.mode === 'fleet' ? D.parameters : ps).map(q => `<option value="${q.id}" ${q.id === a.param ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select></div>` :
@@ -390,7 +384,7 @@
     const R = rows().filter(r => r.l).sort((a, b) => urgency(a) - urgency(b) || ((a.f.critDays == null ? 1e9 : a.f.critDays) - (b.f.critDays == null ? 1e9 : b.f.critDays)));
     const flagged = R.filter(r => urgency(r) <= 3), unusual = R.filter(r => r.an);
     const due = D.coaches.filter(c => c.active !== false).map(c => { const sd = schedDue(c.id); const lefts = SORDER.map(k => sd[k].left).filter(v => v != null); return { c, sd, worst: lefts.length ? Math.min(...lefts) : -1e6 }; }).sort((a, b) => a.worst - b.worst);
-    m.innerHTML = `<div class="ph"><div><h1>Predictive &amp; preventive maintenance</h1><p class="sub">Forecasts use the rate each value degrades <i>between maintenance visits</i> (recent visits weigh more), projected from the latest reading to the watch and critical limits.</p></div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Forecast</h1><p class="sub">Forecasts use the rate each value degrades <i>between maintenance visits</i> (recent visits weigh more), projected from the latest reading to the watch and critical limits.</p></div></div>
       <div class="card"><h2>Preventive schedule <small>D1 trip/weekly · D2 monthly ±3 d · D3 half-yearly ±15 d. A higher D schedule also counts for the lower ones. Worst first.</small></h2>
       <div class="tw"><table><tr><th>Coach</th><th>D1</th><th>D2</th><th>D3</th></tr>${due.map(d => `<tr><td><b class="lnk" data-coach="${d.c.id}">${esc(d.c.coach_no)}</b><br><small>${esc(d.c.ctype)}</small></td>${SORDER.map(k => `<td>${schedCell(d.sd[k])}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="4" class="empty">No coaches yet.</td></tr>'}</table></div>
       <p class="sub" style="margin:8px 0 0">Shop schedules (SS-I 18 months / 6 lakh km, SS-II 36 months / 12 lakh km, SS-III 72 months / 24 lakh km) are shown on each coach's page. Tap a coach name.</p></div>
@@ -577,21 +571,31 @@
   }
 
   /* ------------------------------------------------------------ SETUP (admin) ---- */
+  function aiPill(m, on) { const p = m.querySelector('#aipill'); if (p) { p.textContent = on ? 'ON' : 'OFF'; p.className = 'pill ' + (on ? 'blue' : 'warn'); } }
+  async function aiFlagInit(m) {
+    const cb = m.querySelector('#aiflag'); if (!cb) return; const r = await Store.getSetting('coach_ai');
+    if (!r.ok) { const p = m.querySelector('#aipill'); p.textContent = 'setup needed'; p.className = 'pill warn'; m.querySelector('#ainote').innerHTML = '<small>Run <b>depot/schema_v3.sql</b> once in the Supabase SQL Editor, then reload this page.</small>'; return; }
+    const on = !(r.value && r.value.enabled === false); cb.checked = on; cb.disabled = false; aiPill(m, on);
+  }
   function setup(m) {
     if (ME.role !== 'admin') { m.innerHTML = '<div class="card empty">Admins only.</div>'; return; }
     const pend = USERS.filter(u => !u.approved);
-    m.innerHTML = `<div class="ph"><div><h1>Setup</h1><p class="sub">Users, coaches and the baseline/limit values used everywhere in the portal.</p></div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Settings</h1><p class="sub">Users, coaches and the baseline/limit values used everywhere in the portal.</p></div></div>
       <div class="card"><h2>Users ${pend.length ? `<span class="pill warn">${pend.length} awaiting approval</span>` : ''}</h2><div class="tw"><table><tr><th>Name</th><th>Emp. ID</th><th>Role</th><th>Approved</th></tr>${USERS.map(u => `<tr><td>${esc(u.full_name || '(no name)')}<br><small>${esc(u.email || '')}</small></td><td>${esc(u.employee_id || '')}</td>
         <td><select data-u="${esc(u.id)}" data-f="role" ${u.id === ME.id ? 'disabled' : ''}>${['staff', 'officer', 'admin'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
         <td><input type="checkbox" style="width:22px;min-height:22px" data-u="${esc(u.id)}" data-f="approved" ${u.approved ? 'checked' : ''} ${u.id === ME.id ? 'disabled' : ''}></td></tr>`).join('')}</table></div></div>
+      <div class="card"><h2>Coach 3D assistant <span class="pill" id="aipill">…</span></h2><p class="sub">The Hindi language switch, AI tutor, deep dive, listen, quiz and guided tour on the Coach 3D page. When it is off they are hidden from visitors and the AI service refuses requests, so no Sarvam credits are used (the change can take up to 30 seconds to reach the AI service). The collapsible panels on the Coach 3D page stay.</p>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="aiflag" style="width:22px;min-height:22px" disabled> Show the assistant on Coach 3D</label><div id="ainote" style="margin-top:6px"></div></div>
       <div class="card"><h2>Coaches</h2><div class="tw"><table><tr><th>Coach no.</th><th>Type</th><th>Rake</th><th>Active</th><th></th></tr>${D.coaches.map(c => `<tr class="click" data-ce="${c.id}"><td>${esc(c.coach_no)}</td><td>${c.ctype}</td><td>${rakeOf(c) ? '<b>' + esc(rakeOf(c).rake_no) + '</b>' + (c.rake ? '<br><small>' + esc(c.rake) + '</small>' : '') : esc(c.rake || '')}</td><td><input type="checkbox" style="width:22px;min-height:22px" data-cid="${c.id}" ${c.active !== false ? 'checked' : ''}></td><td><button class="btn dng sm" data-del="${c.id}">Remove</button></td></tr>`).join('')}</table></div>
         <div id="ce"></div>
         <form id="cf" class="row" style="align-items:flex-end;margin-top:8px"><div><label>New coach number</label><input id="cn" required maxlength="30"></div><div><label>Type</label><select id="ct"><option>DTC</option><option>MC</option><option>TC</option><option>NDTC</option></select></div>${Store.v2 ? `<div><label>Rake</label><select id="crk"><option value="">No rake</option>${D.rakes.map(r => `<option value="${r.id}">${esc(r.rake_no)}</option>`).join('')}</select></div>` : ''}<div><label>Position label</label><input id="cr" maxlength="40" placeholder="e.g. C3"></div><button class="btn">Add coach</button></form></div>
       <div class="card"><div class="ch"><h2>Parameters, baselines and limits</h2><div class="acts"><button class="btn sm" id="padd">+ Add parameter</button></div></div><p class="sub">Tap a row to edit. Values shipped as defaults are illustrative; set them from your approved maintenance manuals.</p><div id="pe"></div><div class="tw"><table><tr><th>Parameter</th><th class="n">Baseline</th><th class="n">Watch min</th><th class="n">Watch max</th><th class="n">Crit min</th><th class="n">Crit max</th></tr>${D.parameters.slice().sort((a, b) => a.sort - b.sort).map(p => `<tr class="click" data-pe="${p.id}"><td>${esc(p.name)} <small>(${esc(p.unit)} · ${(p.applies || []).join('/')})</small></td><td class="n">${fN(p, p.baseline)}</td><td class="n">${fN(p, p.warn_min)}</td><td class="n">${fN(p, p.warn_max)}</td><td class="n">${fN(p, p.crit_min)}</td><td class="n">${fN(p, p.crit_max)}</td></tr>`).join('')}</table></div></div>
       ${!Store.live ? '<div class="card"><button class="btn sec" id="rst">Reset demo data</button></div>' : ''}`;
+    aiFlagInit(m);
     m.onchange = async e => {
       const t = e.target;
       try {
+        if (t.id === 'aiflag') { await Store.setSetting('coach_ai', { enabled: t.checked }); aiPill(m, t.checked); toast(t.checked ? 'Assistant turned ON' : 'Assistant turned OFF: hidden on Coach 3D'); return; }
         if (t.dataset.u) { await Store.setUser(t.dataset.u, { [t.dataset.f]: t.dataset.f === 'approved' ? t.checked : t.value }); USERS = await Store.users(); toast('Saved'); }
         else if (t.dataset.cid) { await Store.saveCoach({ id: +t.dataset.cid, active: t.checked }); await reload(); toast('Saved'); }
       } catch (er) { toast('Failed: ' + er.message); }
@@ -672,7 +676,7 @@
 
   /* ------------------------------------------------------------ boot ---- */
   document.addEventListener('click', e => {
-    const n = e.target.closest('#nav button'); if (n) return go(n.dataset.v);
+    const n = e.target.closest('#nav button, .task[data-v]'); if (n) return go(n.dataset.v);
     const rd = e.target.closest('[data-rdel]'); if (rd) { removeRake(+rd.dataset.rdel); return; }
     const ca = e.target.closest('[data-cact]'); if (ca) { complaintAction(ca.dataset.cact, +ca.dataset.cid); return; }
     const co = e.target.closest('[data-coach]'); if (co) { ui.coachId = +co.dataset.coach; if (view !== 'coach') ui.back = view; return go('coach'); }
