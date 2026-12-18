@@ -1564,7 +1564,7 @@
       <div class="sect">
         <div class="sect-hdr open"
           onclick="this.classList.toggle('open');this.nextElementSibling.style.display=this.classList.contains('open')?'block':'none'">
-          Rail-Wheel Interaction <span class="arr">▶</span></div>
+          Rail-Wheel Interaction <span class="arr"></span></div>
         <div class="sect-body">
           <div class="ctrl">
             <div class="ctrl-row"><span class="ctrl-name">Surface Condition (&psi;)</span><span class="ctrl-val"
@@ -1597,7 +1597,7 @@
       <div class="sect">
         <div class="sect-hdr open"
           onclick="this.classList.toggle('open');this.nextElementSibling.style.display=this.classList.contains('open')?'block':'none'"
-          style="border-left-color:var(--red);">Rail-Wheel Research Lab <span class="arr">▶</span></div>
+          style="border-left-color:var(--red);">Rail-Wheel Research Lab <span class="arr"></span></div>
         <div class="sect-body">
           <div
             style="font-size:9px;color:var(--acc);font-family:var(--mono);font-weight:700;margin-bottom:12px;letter-spacing:1px;">
@@ -3120,7 +3120,7 @@
         ctx.font = "bold 10px 'JetBrains Mono', Arial, sans-serif";
         ctx.textAlign = 'center';
         ctx.fillStyle = '#D32F2F';
-        ctx.fillText('▶ LIVE', xPixel, yAxis.top - 2);
+        ctx.fillText('LIVE', xPixel, yAxis.top - 2);
 
         // --- Live value dot ---
         let liveY = null, liveLabel = '';
@@ -6701,7 +6701,7 @@
             ds('DISC (kN)',  spds.map(v => +(forceTypeOnly('disc',  v/3.6, T0)/1e3).toFixed(2)), '#C62828'),
             ds('EDDY (kN)', spds.map(v => +(forceTypeOnly('eddy',  v/3.6, T0)/1e3).toFixed(2)), '#6A1B9A'),
             ds('Mech (kN)',  spds.map(v => +(forceTypeOnly('mech',  v/3.6, T0)/1e3).toFixed(2)), '#4E342E'),
-            { ...ds('▶ Selected Combo (kN)', spds.map(v => +(bk_F_total(v/3.6, C, T0)/1e3).toFixed(2)), '#B71C1C'), borderWidth: 3 }
+            { ...ds('Selected Combo (kN)', spds.map(v => +(bk_F_total(v/3.6, C, T0)/1e3).toFixed(2)), '#B71C1C'), borderWidth: 3 }
           ]
         }, { scales: { x: { title: { display: true, text: 'Speed (km/h)', font: { family: 'JetBrains Mono', size: 9 } } }, y: { title: { display: true, text: 'Force (kN)', font: { family: 'JetBrains Mono', size: 9 } }, min: 0 } } });
 
@@ -6729,7 +6729,7 @@
               const a = v > 1 ? (bk_F_total(v/3.6,C,T0) + C.A_davis + C.B_davis*(v/3.6)) / (C.totalMass_kg * C.lambda) : 0;
               Object.assign(BK, prev2); return +a.toFixed(3);
             }), '#4E342E'),
-            { ...ds('▶ Selected Combo (m/s²)', spds.map(v => {
+            { ...ds('Selected Combo (m/s²)', spds.map(v => {
               const a = v > 1 ? (bk_F_total(v/3.6,C,T0) + C.A_davis + C.B_davis*(v/3.6)) / (C.totalMass_kg * C.lambda) : 0;
               return +a.toFixed(3);
             }), '#B71C1C'), borderWidth: 3 },
@@ -6746,7 +6746,7 @@
           { label: 'Mech only',            cfg: { regen:false, disc:false, eddy:false, mech:true  }, c: '#4E342E' },
           { label: 'REGEN+DISC (VB)', cfg: { regen:true,  disc:true,  eddy:false, mech:false }, c: '#000080' },
           { label: 'REGEN+DISC+EDDY (MAHSR)',        cfg: { regen:true,  disc:true,  eddy:true,  mech:false }, c: '#FF9933' },
-          { label: '▶ Selected Combo',       cfg: { ...BK },                                            c: '#B71C1C' }
+          { label: 'Selected Combo',       cfg: { ...BK },                                            c: '#B71C1C' }
         ];
         const stopDs = scenariosStop.map(sc => {
           const prev2 = { ...BK }; Object.assign(BK, sc.cfg);
@@ -6908,7 +6908,7 @@
           { label: 'REGEN+DISC (VB)',              cfg: { regen:true,  disc:true,  eddy:false, mech:false } },
           { label: 'REGEN+DISC+EDDY (MAHSR)',        cfg: { regen:true,  disc:true,  eddy:true,  mech:false } },
           { label: 'DISC+EDDY+MECH (EMERGENCY)',    cfg: { regen:false, disc:true,  eddy:true,  mech:true  } },
-          { label: '▶ Current Selection',   cfg: { ...BK } }
+          { label: 'Current Selection',   cfg: { ...BK } }
         ];
         const v160 = 160 / 3.6;
         const cmpDecel = cmpScenarios.map(sc => {

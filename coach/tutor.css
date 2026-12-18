@@ -25,7 +25,7 @@ body.dockoff .kv{grid-template-columns:minmax(120px,170px) 1fr}
 .cv-chip{font:500 10.5px var(--sans);padding:2px 8px;border:1px solid var(--line);background:var(--surf);color:var(--tx2);border-radius:99px;cursor:pointer}.cv-chip:hover{border-color:var(--blue);color:var(--blue)}.cv-chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .cv-actions{margin:2px 0 12px}.cv-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.cv-b.st.on{background:var(--green-pale);color:var(--green);border-color:var(--green)}
 .cv-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}.cv-l{font:700 9.5px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--tx3);margin-right:2px}
-.pr.done::after{content:'✓';color:var(--green);font-weight:700;margin-left:6px}
+.pr.done::after{content:'';display:inline-block;width:5px;height:9px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:9px;vertical-align:1px}
 /* language switch */
 .cv-lang{display:inline-flex;margin-left:10px;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:center}.cv-lang button{border:0;background:var(--surf);color:var(--tx2);font:700 12px var(--sans);padding:5px 11px;cursor:pointer}.cv-lang button[aria-pressed=true]{background:var(--blue);color:#fff}
 html.hi body{font-family:'Inter','Noto Sans Devanagari','Segoe UI',Arial,sans-serif}html.hi .tbody .t,html.hi .tbody li,html.hi .kv span{line-height:1.8}
@@ -82,3 +82,16 @@ body.dockoff #cvTour{left:calc(50% + 24px)}
   #cvPrint ul,#cvPrint ol{margin:2px 0 2px 18px;padding:0}#cvPrint li{margin:1px 0}#cvPrint p{margin:2px 0}
   #cvPrint .pc-foot{margin-top:10px;font-size:11px;color:#333}#cvPrint .pc-sign{margin-top:26px;font-size:12px}
 }
+
+/* ---- custom icons ---- */
+.ic{width:1.15em;height:1.15em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;margin-right:.4em}
+.ic .fl{fill:currentColor;stroke:none}
+.cv-b:has(> .ic:only-child),.cv-rail button .ic,#cvTour .tb-h .ic,.ai-h .cv-b .ic{margin-right:0}
+.cv-rail button .ic{width:18px;height:18px}
+#btnRun .ic{width:1em;height:1em;margin-right:.5em;fill:currentColor;stroke:none}
+.cv-b .ic{width:13px;height:13px}
+.cv-b{display:inline-flex;align-items:center;gap:2px;justify-content:center}
+.cv-basis{display:inline-block;font:600 11px var(--sans);padding:3px 9px;border-radius:3px;margin:2px 0 8px;border:1px solid var(--line)}
+.cv-basis.b-doc{color:var(--green);background:var(--green-pale);border-color:var(--green)}.cv-basis.b-part{color:#8A5A00;background:#FFF4DC;border-color:#E3C27A}.cv-basis.b-gen{color:var(--mut,#66758C)}
+.cv-fy,.cv-codes{margin:6px 0 6px 18px;padding:0}.cv-fy li,.cv-codes li{margin:5px 0;line-height:1.5}.cv-codes li b{font-variant-numeric:tabular-nums;margin-right:4px}
+.cv-gap{border-left:3px solid #E3C27A;padding-left:8px}

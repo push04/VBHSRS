@@ -48,7 +48,7 @@ window.coachExtras = function (A) {
   const hl = (s, toks) => { let h = esc(s); toks.forEach(t => { if (t.length > 1) h = h.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return h; };
 
   const gs = el('div'); gs.id = 'gs';
-  gs.innerHTML = '<span class="gsi" aria-hidden="true">&#128269;</span><input id="gsq" type="search" autocomplete="off" spellcheck="false" aria-label="Search every part of the coach" placeholder="Search any part: yaw damper, pantograph, OHE mast, traction motor…  ( / )"><div id="gsr" role="listbox"></div>';
+  gs.innerHTML = '<svg class="gsi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/></svg><input id="gsq" type="search" autocomplete="off" spellcheck="false" aria-label="Search every part of the coach" placeholder="Search any part: yaw damper, pantograph, OHE mast, traction motor…  ( / )"><div id="gsr" role="listbox"></div>';
   document.querySelector('#top .brandwrap').after(gs);
   const gq = $('gsq'), gr = $('gsr'); let cur = [], act = -1, isolate = true;
 

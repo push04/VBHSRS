@@ -1285,7 +1285,7 @@ function setScene(night) {
 }
 function setRun(on) {
   if (on === state.run || state.building) return;
-  const label = () => { $('btnRun').innerHTML = state.run ? '&#9632; Stop train' : '&#9654; Run train (assembled view)'; };
+  const label = () => { $('btnRun').innerHTML = state.run ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z" fill="currentColor" stroke="none"/></svg> Stop train' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg> Run train (assembled view)'; };
   if (on) {
     if (state.ga) $('btnGA').click();
     state.building = true; $('btnRun').textContent = 'Building the 16-car train…';
@@ -1361,7 +1361,7 @@ function select(id, scrollTab) {
   if (!COMP_MAP[id] || (!state.run && !onCoach(id, state.type))) id = DEFAULT_SEL[state.type];
   state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][state.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][state.type];
   $('tab-inspect').innerHTML = `
-    <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect &#10005;</button><span class="tag">${c.code}</span><span class="conf ${c.conf}" title="${CONF[c.conf].title}">${CONF[c.conf].label}</span>
+    <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect</button><span class="tag">${c.code}</span><span class="conf ${c.conf}" title="${CONF[c.conf].title}">${CONF[c.conf].label}</span>
     <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type} C${state.pos}</div></div>
     <h4>What it is</h4><p class="t">${esc(c.desc)}</p>
     <h4>How it works</h4><p class="t">${esc(c.how)}</p>

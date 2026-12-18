@@ -54,8 +54,8 @@ const DEPTH = {
   expert: 'Depth: EXPERT. Include operating principle, interfaces with neighbouring systems, fault modes, and inspection logic.'
 };
 const HEAD = {
-  en: '1) Purpose in the train 2) How it works, step by step 3) Where it sits and what it connects to 4) What can go wrong (symptoms) 5) What a depot would check, and how often (generally; D1/D2/D3 style schedules) 6) Safety points 7) Three self-check questions (no answers)',
-  hi: '1) ट्रेन में इसका उद्देश्य 2) यह कैसे काम करता है, चरण-दर-चरण 3) यह कहाँ लगा है और किससे जुड़ा है 4) क्या खराबी आ सकती है (लक्षण) 5) डिपो में क्या जाँचा जाता है और कितनी बार (सामान्यतः; D1/D2/D3 जैसे schedule) 6) सुरक्षा बिंदु 7) स्व-जाँच के तीन प्रश्न (उत्तर के बिना)'
+  en: '1) Purpose in the train 2) How it works, step by step 3) Where it sits and what it connects to 4) What can go wrong (symptoms) 5) What a depot would check, and how often (generally, following the Vande Bharat schedules: daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) 6) Safety points 7) Three self-check questions (no answers)',
+  hi: '1) ट्रेन में इसका उद्देश्य 2) यह कैसे काम करता है, चरण-दर-चरण 3) यह कहाँ लगा है और किससे जुड़ा है 4) क्या खराबी आ सकती है (लक्षण) 5) डिपो में क्या जाँचा जाता है और कितनी बार (सामान्यतः; Vande Bharat के schedule के अनुसार: daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) 6) सुरक्षा बिंदु 7) स्व-जाँच के तीन प्रश्न (उत्तर के बिना)'
 };
 function build(b) {
   const lang = b.lang === 'hi' ? 'hi' : 'en', ctx = cut(b.context, 4200), q = cut(b.question, 800);
@@ -72,8 +72,8 @@ function build(b) {
         (lang === 'hi'
           ? 'इस part का एक कार्ड लिखिए, ठीक इन चार ## शीर्षकों के साथ, इसी क्रम में:\n## उद्देश्य\n## क्या जाँचें\n## कितनी बार\n## सुरक्षा बिंदु\n'
           : 'Write the card with exactly these four ## headings, in this order:\n## Purpose\n## What to check\n## How often\n## Safety points\n') +
-        (lang === 'hi' ? 'उद्देश्य: 2 वाक्य। क्या जाँचें: 5 छोटे बिंदु जो तकनीशियन आँख या हाथ से जाँच सके। कितनी बार: सामान्यतः depot schedule (D1/D2/D3 जैसे) और maintenance manual के अनुसार; कोई अंतराल न गढ़ें; 1-2 वाक्य। सुरक्षा बिंदु: 3-4 बिंदु।'
-          : 'Purpose: 2 sentences. What to check: 5 short bullets a technician can do by eye or by hand. How often: say generally that it follows the depot schedule (D1/D2/D3 style) and the maintenance manual; do not invent intervals; 1-2 sentences. Safety points: 3-4 bullets.') }
+        (lang === 'hi' ? 'उद्देश्य: 2 वाक्य। क्या जाँचें: 5 छोटे बिंदु जो तकनीशियन आँख या हाथ से जाँच सके। कितनी बार: सामान्यतः Vande Bharat के schedule (daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) और maintenance manual के अनुसार; कोई अंतराल न गढ़ें; 1-2 वाक्य। सुरक्षा बिंदु: 3-4 बिंदु।'
+          : 'Purpose: 2 sentences. What to check: 5 short bullets a technician can do by eye or by hand. How often: say generally that it follows the Vande Bharat schedules (daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) and the maintenance manual; do not invent intervals; 1-2 sentences. Safety points: 3-4 bullets.') }
     ], max: 1000 };
     case 'why': return { messages: [
       { role: 'system', content: system(lang) },

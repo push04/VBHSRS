@@ -8,6 +8,21 @@
   const LS = (function () { try { return window.localStorage; } catch (e) { return { getItem() { return null; }, setItem() {} }; } })();
   const $ = id => document.getElementById(id), Q = (s, r) => (r || document).querySelector(s), QA = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* custom line icons (inline SVG, drawn for this viewer; they take the colour of the text around them) */
+  const IC = {
+    listen: '<path d="M4 9.5v5h3.5l4.5 3.5V6L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    deep: '<path d="M3.5 6c2.8-1.2 5.9-1 8.5.8 2.6-1.8 5.7-2 8.5-.8v12.5c-2.8-1.2-5.9-1-8.5.8-2.6-1.8-5.7-2-8.5-.8z"/><path d="M12 6.8v12.5"/>',
+    ask: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8.5 10h7"/>',
+    print: '<path d="M7 9V4h10v5"/><path d="M7 17H4.5v-7.5h15V17H17"/><path d="M7 14h10v6H7z"/>',
+    tour: '<path d="M6 21V3.5"/><path d="M6 4.5h11.5L15 8.5l2.5 4H6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>',
+    play: '<path d="M7 4.5v15l12-7.5z" class="fl"/>', pause: '<path d="M8 5v14M16 5v14"/>', stop: '<path d="M7 7h10v10H7z" class="fl"/>',
+    star: '<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/>'
+  };
+  const ico = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>';
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   let lang = LS.getItem('cv_lang') === 'hi' ? 'hi' : 'en', apiDown = false, creditsOut = false;
   const st = V.state;
@@ -42,11 +57,11 @@
     'Coach type': 'कोच का प्रकार', 'Explode': 'अलग-अलग दिखाएँ', 'Appearance': 'रूप', 'Interior': 'आंतरिक भाग', 'Lights & motion': 'लाइट और गति', 'Layers': 'Layers', 'Camera': 'कैमरा',
     'click: show/hide · ISO: isolate': 'क्लिक: दिखाएँ/छिपाएँ · ISO: अलग करें', 'Classic': 'क्लासिक', 'Saffron': 'केसरिया', 'X-ray': 'X-ray', 'Blueprint': 'ब्लूप्रिंट', 'Day': 'दिन', 'Night': 'रात',
     'Lights on': 'लाइट चालू', 'Leading end': 'अग्र सिरा', 'Callouts': 'कॉलआउट', 'Guide lines': 'गाइड लाइन', 'Motion': 'गति', 'Edges': 'किनारे', 'Dark': 'डार्क', 'Pantograph up': 'Pantograph ऊपर',
-    '▶ Run train (assembled view)': '▶ ट्रेन चलाएँ (जुड़ा दृश्य)', 'Speed': 'गति', '2D GA drawing view': '2D GA ड्रॉइंग दृश्य', 'assembled view only': 'केवल जुड़े दृश्य में',
+    'Run train (assembled view)': 'ट्रेन चलाएँ (जुड़ा दृश्य)', 'Speed': 'गति', '2D GA drawing view': '2D GA ड्रॉइंग दृश्य', 'assembled view only': 'केवल जुड़े दृश्य में',
     'Exploded': 'अलग-अलग', 'Assembled': 'जुड़ा हुआ', 'Elevation': 'पार्श्व दृश्य', 'Saloon': 'सैलून', 'Roof': 'छत', 'Plan': 'ऊपरी दृश्य', 'CC 78 seats': 'CC 78 सीटें', 'EC 52 seats': 'EC 52 सीटें',
     'Motor bogie lab': 'Motor bogie लैब', 'Trailer bogie lab': 'Trailer bogie लैब', '3D · explode · speed': '3D · explode · गति', 'cutaway · rpm': 'कटअवे · rpm', 'Power & neutral section': 'Power और neutral section', 'what stays on': 'क्या चालू रहता है',
     'Drag: orbit · Wheel: zoom · Shift-drag: pan · Click a part: explain · Esc / empty space: deselect · I: info panel': 'ड्रैग: घुमाएँ · व्हील: ज़ूम · Shift-ड्रैग: खिसकाएँ · Part पर क्लिक: समझें · Esc / खाली जगह: चयन हटाएँ · I: जानकारी पैनल',
-    'What it is': 'यह क्या है', 'How it works': 'यह कैसे काम करता है', 'Key data': 'मुख्य जानकारी', 'Sub-components': 'Sub-components', 'Depot field note.': 'डिपो फ़ील्ड नोट।', 'Deselect ✕': 'चयन हटाएँ ✕',
+    'What it is': 'यह क्या है', 'How it works': 'यह कैसे काम करता है', 'Key data': 'मुख्य जानकारी', 'Sub-components': 'Sub-components', 'Depot field note.': 'डिपो फ़ील्ड नोट।', 'Deselect': 'चयन हटाएँ',
     'NOTHING SELECTED': 'कुछ चुना नहीं गया', 'Click a part to explain it': 'समझने के लिए किसी part पर क्लिक करें', 'No part matches.': 'कोई part मेल नहीं खाता।', 'Basic units': 'Basic units',
     'Where': 'कहाँ', 'Seats': 'सीटें', 'Location': 'स्थान', 'Maintenance': 'रखरखाव', 'Control': 'नियंत्रण', 'Close': 'बंद करें'
   };
@@ -218,7 +233,7 @@
     sents.forEach(s => { if (cur.length + s.length > max && cur) { out.push(cur.trim()); cur = ''; } cur += s; if (cur.length > max * 1.5) { out.push(cur.trim()); cur = ''; } });
     if (cur.trim()) out.push(cur.trim()); return out.filter(x => /[A-Za-z\u0900-\u097F]/.test(x));
   }
-  function setPlay(btn, on) { if (!btn) return; btn.classList.toggle('on', on); if (btn.dataset.ic) btn.textContent = btn.dataset.ic + ' ' + (on ? T('stop') : T(btn.dataset.u)); }
+  function setPlay(btn, on) { if (!btn) return; btn.classList.toggle("on", on); const lb = btn.querySelector(".lb"); if (lb && btn.dataset.u) lb.textContent = on ? T("stop") : T(btn.dataset.u); }
   function stopSpeech() { speakId++; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (player) { try { player.pause(); } catch (e) { /* ignore */ } player = null; } setPlay(activeBtn, false); activeBtn = null; }
   let ttsOff = 0;      // server voice is skipped until this time after it fails (credits used up, offline); the browser's own voice is used instead
   function browserSay(text, l) {
@@ -272,7 +287,7 @@
     opts = opts || {}; const ex = host.parentElement && host.parentElement.querySelector('.ai-box[data-k="' + key + '"]'); if (ex) { ex.remove(); return null; }
     const bx = document.createElement('div'); bx.className = 'rvd ai-box'; bx.dataset.k = key; bx.__p = params;
     bx.innerHTML = '<div class="ai-h"><b>' + esc(title) + '</b><span class="ai-tabs">' + (opts.depth ? ['simple', 'standard', 'expert'].map(d => '<button class="cv-b" data-act="depth" data-d="' + d + '">' + esc(T(d)) + '</button>').join('') : '') + '</span><span class="sp"></span>' +
-      '<button class="cv-b" data-act="boxlisten" title="Listen">🔊</button><button class="cv-b" data-act="regen">' + esc(T('regen')) + '</button><button class="cv-b" data-act="boxclose">✕</button></div><div class="ai-b"></div><div class="ai-f">' + esc(T('aiNote')) + '</div>';
+      '<button class="cv-b" data-act="boxlisten" title="Listen">' + ico('listen') + '</button><button class="cv-b" data-act="regen">' + esc(T('regen')) + '</button><button class="cv-b" data-act="boxclose">' + ico('close') + '</button></div><div class="ai-b"></div><div class="ai-f">' + esc(T('aiNote')) + '</div>';
     host.after(bx); bx.__depth = opts.depth ? 'standard' : null; markDepth(bx); runBox(bx); return bx;
   }
   const markDepth = bx => QA('[data-d]', bx).forEach(b => b.classList.toggle('on', b.dataset.d === bx.__depth));
@@ -284,18 +299,18 @@
   }
 
   /* ============================================================ inspector actions */
-  const btn = (act, ic, u, extra) => '<button class="cv-b" data-act="' + act + '" data-u="' + u + '" data-ic="' + ic + '"' + (extra || '') + '>' + ic + ' ' + esc(T(u)) + '</button>';
+  const btn = (act, ic, u, extra) => "<button class=\"cv-b\" data-act=\"" + act + "\" data-u=\"" + u + "\"" + (extra || "") + ">" + ico(ic) + "<span class=\"lb\">" + esc(T(u)) + "</span></button>";
   function decorateInspector() {
     if (!AI) return;
     const pane = $('tab-inspect'), id = st.sel; if (!pane || !id || !COMP_MAP[id]) return; const hd = Q('.hd', pane); if (!hd || Q('.cv-actions', pane)) return;
     const c = COMP_MAP[id], same = onThis().filter(x => x.layer === c.layer && x.id !== id).slice(0, 5), types = Object.keys(COACH_TYPES).filter(t => onCoach(id, t));
     const wrap = document.createElement('div'); wrap.className = 'rvd cv-actions';
-    wrap.innerHTML = '<div class="cv-row">' + btn('listenpart', '🔊', 'listen') + btn('deep', '💡', 'deep') + btn('askpart', '💬', 'ask') + btn('printcard', '🖨', 'printcard') + '<button class="cv-b st" data-act="studiedtog"></button></div>' +
+    wrap.innerHTML = '<div class="cv-row">' + btn('listenpart', 'listen', 'listen') + btn('deep', 'deep', 'deep') + btn('askpart', 'ask', 'ask') + btn('printcard', 'print', 'printcard') + '<button class="cv-b st" data-act="studiedtog"></button></div>' +
       '<div class="cv-chips"><span class="cv-l">' + esc(T('fitted')) + '</span>' + types.map(t => '<button class="cv-chip' + (t === st.type ? ' on' : '') + '" data-act="gotype" data-t="' + t + '">' + t + '</button>').join('') + '</div>' +
       (same.length ? '<div class="cv-chips"><span class="cv-l">' + esc(T('same')) + '</span>' + same.map(x => '<button class="cv-chip" data-act="gopart" data-id="' + x.id + '" title="' + esc(x.name) + '">' + esc(short(x.name)) + '</button>').join('') + '</div>' : '');
     hd.after(wrap); refreshActions();
   }
-  function refreshActions() { const b = Q('.cv-actions .st'); if (!b) return; const on = studied.has(st.sel); b.classList.toggle('on', on); b.textContent = (on ? '✓ ' : '☆ ') + T(on ? 'studiedOn' : 'studied'); }
+  function refreshActions() { const b = Q('.cv-actions .st'); if (!b) return; const on = studied.has(st.sel); b.classList.toggle('on', on); b.innerHTML = ico(on ? 'check' : 'star') + '<span class="lb">' + esc(T(on ? 'studiedOn' : 'studied')) + '</span>'; }
   function inspectorText() { const pane = $('tab-inspect'); const t = []; const n = Q('.ttl', pane); if (n) t.push(n.textContent + '.'); QA('p.t, .note', pane).forEach(p => t.push(p.textContent)); return t.join('\n'); }
   let studyT = 0;
   document.addEventListener('coach:select', e => {
@@ -321,7 +336,7 @@
   function chips() { Q('#tab-tutor .tchips').innerHTML = U.sugg[lang === 'hi' ? 1 : 0].map(t => '<button type="button" class="cv-chip" data-act="chip">' + esc(t) + '</button>').join(''); }
   function refreshCtx() { const c = COMP_MAP[st.sel], el = Q('#tab-tutor .cv-ctx'); if (el) el.innerHTML = (c ? '<b>' + esc(c.name.replace(/\s*\(.*$/, '')) + '</b> · ' : '') + esc(COACH_TYPES[st.type].short) + ' C' + st.pos; }
   document.addEventListener('coach:select', refreshCtx); document.addEventListener('coach:type', refreshCtx);
-  function addMsg(role, text) { const m = document.createElement('div'); m.className = 'tm-' + role; m.innerHTML = role === 'user' ? '<p>' + esc(text) + '</p>' : mdToHtml(text) + '<button class="cv-b sm" data-act="msglisten" title="Listen">🔊</button>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(m); box.scrollTop = 1e6; return m; }
+  function addMsg(role, text) { const m = document.createElement('div'); m.className = 'tm-' + role; m.innerHTML = role === 'user' ? '<p>' + esc(text) + '</p>' : mdToHtml(text) + '<button class="cv-b sm" data-act="msglisten" title="Listen">' + ico('listen') + '</button>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(m); box.scrollTop = 1e6; return m; }
   async function ask(q) {
     V.tab('tutor'); addMsg('user', q);
     const w = document.createElement('div'); w.className = 'tm-assistant'; w.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i></div>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(w); box.scrollTop = 1e6;
@@ -394,8 +409,8 @@
   async function tourGo(i) {
     if (!tour) return; tour.i = Math.max(0, Math.min(tour.list.length - 1, i)); const my = ++tour.run, id = tour.list[tour.i], c = COMP_MAP[id], b = tourBar(); stopSpeech();
     V.preset(TOUR_CAM[c.layer] || 'iso'); V.select(id, false);
-    b.style.display = 'block'; b.innerHTML = '<div class="tb-h"><b>' + esc(T('step')) + ' ' + (tour.i + 1) + ' / ' + tour.list.length + '</b><span>' + esc(short(c.name)) + '</span><button class="cv-b" data-act="tourstop">✕</button></div><div class="tb-t ai-wait"><i></i><i></i><i></i></div>' +
-      '<div class="tb-c"><button class="cv-b" data-act="tourprev">◀ ' + esc(T('prev')) + '</button><button class="cv-b" data-act="tourplay">' + (tour.on ? '⏸ ' + esc(T('pause')) : '▶ ' + esc(T('play'))) + '</button><button class="cv-b" data-act="tournext">' + esc(T('next')) + ' ▶</button><label><input type="checkbox" id="tourVoice"' + (tour.voice ? ' checked' : '') + '> ' + esc(T('auto')) + '</label></div>';
+    b.style.display = 'block'; b.innerHTML = '<div class="tb-h"><b>' + esc(T('step')) + ' ' + (tour.i + 1) + ' / ' + tour.list.length + '</b><span>' + esc(short(c.name)) + '</span><button class="cv-b" data-act="tourstop">' + ico('close') + '</button></div><div class="tb-t ai-wait"><i></i><i></i><i></i></div>' +
+      '<div class="tb-c"><button class="cv-b" data-act="tourprev">' + ico('prev') + esc(T('prev')) + '</button><button class="cv-b" data-act="tourplay">' + (tour.on ? ico('pause') + esc(T('pause')) : ico('play') + esc(T('play'))) + '</button><button class="cv-b" data-act="tournext">' + esc(T('next')) + ico('next') + '</button><label><input type="checkbox" id="tourVoice"' + (tour.voice ? ' checked' : '') + '> ' + esc(T('auto')) + '</label></div>';
     $('tourVoice').onchange = e => { tour.voice = e.target.checked; };
     let text = ''; try { text = await chat({ task: 'narrate', title: c.name, coach: coachName(), context: partCtx(id) }); } catch (e) { text = (lang === 'hi' && Q('#tab-inspect p.t') ? Q('#tab-inspect p.t').textContent : c.desc).split(/(?<=[.।])\s/).slice(0, 2).join(' '); }
     if (!tour || tour.run !== my) return; text = String(text).replace(/[#*`]+/g, '').replace(/\s*\n\s*/g, ' ').trim(); const tt = Q('.tb-t', b); tt.className = 'tb-t'; tt.textContent = text;
@@ -415,8 +430,8 @@
   function buildPanels() {
     const dock = $('dock'), stage = $('stage');
     const hide = document.createElement('button'); hide.className = 'rvd cv-dockbtn'; hide.dataset.act = 'dock'; hide.textContent = '«'; hide.title = T('hideCtl'); dock.insertBefore(hide, dock.firstChild);
-    const rail = document.createElement('div'); rail.className = 'rvd cv-rail'; rail.innerHTML = '<button data-act="dock" title="' + esc(T('showCtl')) + '">☰</button>' + (AI ? '<button data-act="tourstart" title="' + esc(T('tour')) + '">🎓</button><button data-act="tutorgo" title="' + esc(T('tutorTab')) + '">💬</button>' : ''); stage.appendChild(rail);
-    const side = $('side'), rs = document.createElement('div'); rs.className = 'rvd cv-resize'; rs.title = '⇔'; side.appendChild(rs);
+    const rail = document.createElement('div'); rail.className = 'rvd cv-rail'; rail.innerHTML = '<button data-act="dock" title="' + esc(T('showCtl')) + '">' + ico('menu') + '</button>' + (AI ? '<button data-act="tourstart" title="' + esc(T('tour')) + '">' + ico('tour') + '</button><button data-act="tutorgo" title="' + esc(T('tutorTab')) + '">' + ico('ask') + '</button>' : ''); stage.appendChild(rail);
+    const side = $('side'), rs = document.createElement('div'); rs.className = 'rvd cv-resize'; rs.title = 'Drag to resize'; side.appendChild(rs);
     let drag = false; rs.addEventListener('pointerdown', e => { drag = true; rs.setPointerCapture(e.pointerId); document.body.classList.add('resizing'); });
     rs.addEventListener('pointermove', e => { if (!drag) return; const w = Math.max(340, Math.min(window.innerWidth * 0.72, window.innerWidth - e.clientX)); document.body.style.setProperty('--sidew', Math.round(w) + 'px'); });
     rs.addEventListener('pointerup', () => { drag = false; document.body.classList.remove('resizing'); const w = parseInt(getComputedStyle(document.body).getPropertyValue('--sidew'), 10); if (w) LS.setItem('cv_sidew_' + (document.body.classList.contains('dockoff') ? 'off' : 'on'), w); });
@@ -435,7 +450,7 @@
     if (lang === 'hi') { apiDown = false; l1(document.body); schedulePass(0); } else { l1Revert(); revertBlocks(); setProg(null); }
   }
   function refreshLabels() {
-    QA('[data-u]').forEach(n => { const k = n.dataset.u; if (!U[k]) return; if (n.dataset.ic != null) { if (!n.classList.contains('on') || !/stop/i.test(n.textContent)) n.textContent = n.dataset.ic + ' ' + T(k); } else n.textContent = T(k); });
+    QA('[data-u]').forEach(n => { const k = n.dataset.u; if (!U[k]) return; const lb = n.querySelector(".lb"); if (lb) { if (!n.classList.contains("on") || !/stop/i.test(lb.textContent)) lb.textContent = T(k); } else n.textContent = T(k); });
     QA('[data-u2]').forEach(n => { n.textContent = T(n.dataset.u2); });
     QA('.cv-lang [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false'));
     const ta = Q('#tab-tutor textarea'); if (ta) ta.placeholder = T('ph'); if ($('tab-tutor')) chips(); if ($('tab-learn')) { buildLearnTab(); if (quiz && quiz.qs) quizShow(); } if ($('tab-fault')) buildFaultTab();
@@ -466,7 +481,7 @@
       case 'boxlisten': if (bx && bx.__text) speak(bx.__text, b); break;
       case 'chip': ask(b.textContent); break;
       case 'tutorgo': V.tab('tutor'); if (document.body.classList.contains('noside')) document.body.classList.remove('noside'); break;
-      case 'msglisten': speak(b.parentElement.textContent.replace('🔊', ''), b); break;
+      case 'msglisten': speak(b.parentElement.textContent, b); break;
       case 'quizstart': quiz = { qs: mkQuiz(), i: 0, score: 0 }; quizShow(); break;
       case 'qopt': quizPick(+b.dataset.i, b); break;
       case 'qnext': quiz.i++; quizShow(); break;
@@ -485,7 +500,7 @@
     const s = window.getSelection(), t = s ? s.toString().trim() : ''; if (!selBtn) { selBtn = document.createElement('button'); selBtn.className = 'rvd cv-b pri cv-sel'; selBtn.dataset.act = 'selask'; document.body.appendChild(selBtn); }
     const p = s && s.anchorNode && (s.anchorNode.parentElement || null);
     if (!(t.length > 15 && t.length < 1200 && p && p.closest('#side .tbody') && !p.closest('.rvd'))) { selBtn.style.display = 'none'; return; }
-    const r = s.getRangeAt(0).getBoundingClientRect(); selBtn.textContent = '💬 ' + T('selExp'); selBtn.style.display = 'block'; selBtn.style.left = Math.max(8, Math.min(window.innerWidth - 220, r.left)) + 'px'; selBtn.style.top = (r.bottom + 6) + 'px'; selBtn.__t = t;
+    const r = s.getRangeAt(0).getBoundingClientRect(); selBtn.innerHTML = ico('ask') + '<span class="lb">' + esc(T('selExp')) + '</span>'; selBtn.style.display = 'block'; selBtn.style.left = Math.max(8, Math.min(window.innerWidth - 220, r.left)) + 'px'; selBtn.style.top = (r.bottom + 6) + 'px'; selBtn.__t = t;
   }, 10));
   document.addEventListener('keydown', e => {
     const t = e.target, typing = t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'checkbox' && t.type !== 'range';
@@ -512,7 +527,10 @@
     faultPh: ['e.g. bogie vibration, AC not cooling', 'जैसे bogie vibration, AC not cooling'], find: ['Find', 'खोजें'], noMatch: ['No matching symptom. Pick one below or ask the tutor.', 'कोई मेल खाता लक्षण नहीं मिला। नीचे से चुनें या ट्यूटर से पूछें।'],
     alsoQ: ['Also possible:', 'यह भी हो सकता है:'], likelyParts: ['Likely parts (most likely first)', 'संभावित parts (सबसे संभावित पहले)'], firstChecks: ['First checks', 'पहले ये जाँचें'], safetyL: ['Safety', 'सुरक्षा'],
     clearHl: ['Clear highlight', 'highlight हटाएँ'], printList: ['Print checklist', 'सूची प्रिंट करें'], notFitted: ['part(s) of this list are not fitted on this coach type.', 'इस सूची के part(s) इस coach type में नहीं लगे हैं।'],
-    faultNote: ['General guidance to point you at the right area. It is not the maker\'s fault tree. Follow the depot schedule and the maintenance manual.', 'सही हिस्से तक पहुँचने के लिए सामान्य मार्गदर्शन। यह निर्माता का fault tree नहीं है। Depot schedule और maintenance manual का पालन करें।'],
+    faultNote: ['Guidance to point you at the right area. It does not replace the maintenance manual. The documents describe the Medha-propulsion chair car: confirm your set matches.', 'सही हिस्से तक पहुँचने के लिए मार्गदर्शन। यह maintenance manual का विकल्प नहीं है। दस्तावेज़ Medha-propulsion chair car के हैं: अपने set से मिलान करें।'],
+    whyL: ['Why it happens', 'यह क्यों होता है'], whereL: ['Where', 'कहाँ'], gapL: ['Not found in the documents', 'दस्तावेज़ों में नहीं मिला'], codesL: ['Related Medha fault codes', 'संबंधित Medha fault code'], codeL: ['Medha code', 'Medha code'], srcL: ['Source', 'स्रोत'],
+    codeNote: ['From the Medha IM-430 troubleshooting manual, TCMS chapter. Confirm against the manual for your set.', 'Medha IM-430 troubleshooting manual (TCMS अध्याय) से। अपने set के manual से मिलान करें।'],
+    basisDoc: ['Based on IRCAMTECH and Medha documents', 'IRCAMTECH और Medha दस्तावेज़ों पर आधारित'], basisPart: ['Partly documented. Gaps are general guidance', 'आंशिक रूप से दस्तावेज़ित। बाकी सामान्य मार्गदर्शन'], basisGen: ['General guidance. No Vande Bharat document found', 'सामान्य मार्गदर्शन। Vande Bharat का दस्तावेज़ नहीं मिला'],
     printcard: ['Print card', 'कार्ड प्रिंट'], cardWait: ['Preparing the card…', 'कार्ड तैयार हो रहा है…']
   });
   const FAULTS = window.FAULTS || [], FSAFE = window.FAULT_SAFE || {}, li = a => a[lang === 'hi' ? 1 : 0];
@@ -529,22 +547,39 @@
       '<p class="t">' + esc(T('faultHelp')) + '</p><form class="cv-ff"><input type="text" maxlength="120" placeholder="' + esc(T('faultPh')) + '" value="' + esc(fQ) + '"><button class="cv-b pri" type="submit">' + esc(T('find')) + '</button></form>' +
       '<div class="cv-chips" id="cvFpick">' + FAULTS.map(f => '<button type="button" class="cv-chip' + (fSel === f.id ? ' on' : '') + '" data-act="fpick" data-id="' + f.id + '">' + esc(fname(f)) + '</button>').join('') + '</div><div id="cvFres"></div>';
     const inp = Q('input', el); inp.addEventListener('keydown', e => e.stopPropagation());
-    Q('form', el).addEventListener('submit', e => { e.preventDefault(); fQ = inp.value.trim(); if (!fQ) return; const r = faultFind(fQ); showFault(r[0] ? r[0].id : null, r.slice(1, 4), fQ); });
+    Q('form', el).addEventListener('submit', e => { e.preventDefault(); fQ = inp.value.trim(); if (!fQ) return; const cd = faultCodeFind(fQ); if (cd) { showCode(cd, fQ.match(/\b\d{1,5}\b/)[0]); return; } const r = faultFind(fQ); showFault(r[0] ? r[0].id : null, r.slice(1, 4), fQ); });
     if (fSel) showFault(fSel, [], fQ, true);
+  }
+  const CODES = window.FAULT_CODES || [], SRC = window.FAULT_SRC || {};
+  const faultCodeFind = q => { const m = q.match(/\b\d{1,5}\b/); if (!m) return null; const n = +m[0]; return CODES.find(x => x.c.indexOf(n) >= 0) || null; };
+  const codeStr = c => c.length > 6 ? c[0] + ' to ' + c[c.length - 1] : c.join(', ');
+  const BASIS = { doc: 'basisDoc', part: 'basisPart', gen: 'basisGen' };
+  function showCode(cd, n) {
+    const res = $('cvFres'); if (!res) return; fSel = null; V.highlight([]); QA('#cvFpick .cv-chip').forEach(c => c.classList.remove('on'));
+    const f = FAULTS.find(x => x.id === cd.sym);
+    res.innerHTML = '<h4>' + esc(T('codeL')) + ' ' + n + '</h4><p class="t"><b>' + esc(lang === 'hi' ? cd.hi : cd.en) + '</b></p><h4 class="cv-h5">' + esc(T('firstChecks')) + '</h4><p class="t">' + esc(li(cd.ac)) + '</p>' +
+      (f ? '<button class="cv-b" data-act="fpick" data-id="' + f.id + '">' + esc(fname(f)) + '</button>' : '') + '<p class="t cv-fnote">' + esc(T('codeNote')) + '</p>';
   }
   function showFault(id, alts, q, keep) {
     fSel = id; const res = $('cvFres'); if (!res) return;
     QA('#cvFpick .cv-chip').forEach(c => c.classList.toggle('on', c.dataset.id === id));
-    if (!id) { V.highlight([]); res.innerHTML = '<p class="t">' + esc(T('noMatch')) + '</p>' + (q ? '<button class="cv-b" data-act="fask" data-q="' + esc(q) + '">💬 ' + esc(T('ask')) + '</button>' : ''); return; }
+    if (!id) { V.highlight([]); res.innerHTML = '<p class="t">' + esc(T('noMatch')) + '</p>' + (q ? '<button class="cv-b" data-act="fask" data-q="' + esc(q) + '">' + ico('ask') + esc(T('ask')) + '</button>' : ''); return; }
     const f = FAULTS.find(x => x.id === id); if (!f) return;
     const all = f.parts.filter(p => COMP_MAP[p]), ids = all.filter(p => onCoach(p, st.type));
     V.highlight(ids); if (!keep && ids[0]) V.preset(TOUR_CAM[COMP_MAP[ids[0]].layer] || 'iso');
+    const cds = CODES.filter(x => x.sym === id);
     res.innerHTML = (alts && alts.length ? '<div class="cv-chips"><span class="cv-l">' + esc(T('alsoQ')) + '</span>' + alts.map(a => '<button class="cv-chip" data-act="fpick" data-id="' + a.id + '">' + esc(fname(a)) + '</button>').join('') + '</div>' : '') +
-      '<h4>' + esc(fname(f)) + '</h4><h4 class="cv-h5">' + esc(T('likelyParts')) + '</h4><ol class="cv-fp">' + ids.map((p, i) => '<li><button class="cv-fb" data-act="fshow" data-id="' + p + '"><b>' + (i + 1) + '</b>' + esc(short(COMP_MAP[p].name)) + '<small>' + esc(COMP_MAP[p].code) + '</small></button></li>').join('') + '</ol>' +
+      '<h4>' + esc(fname(f)) + '</h4><div class="cv-basis b-' + f.basis + '">' + esc(T(BASIS[f.basis])) + '</div>' +
+      (f.where ? '<p class="t"><b>' + esc(T('whereL')) + '.</b> ' + esc(li(f.where)) + '</p>' : '') +
+      '<h4 class="cv-h5">' + esc(T('likelyParts')) + '</h4><ol class="cv-fp">' + ids.map((p, i) => '<li><button class="cv-fb" data-act="fshow" data-id="' + p + '"><b>' + (i + 1) + '</b>' + esc(short(COMP_MAP[p].name)) + '<small>' + esc(COMP_MAP[p].code) + '</small></button></li>').join('') + '</ol>' +
       (all.length > ids.length ? '<p class="t">' + (all.length - ids.length) + ' ' + esc(T('notFitted')) + '</p>' : '') +
+      '<h4 class="cv-h5">' + esc(T('whyL')) + '</h4><ul class="cv-fy">' + f.why.map(c => '<li>' + esc(li(c)) + '</li>').join('') + '</ul>' +
       '<h4 class="cv-h5">' + esc(T('firstChecks')) + '</h4><ol class="cv-fc">' + f.chk.map(c => '<li>' + esc(li(c)) + '</li>').join('') + '</ol>' +
+      (f.note ? '<p class="t cv-gap"><b>' + esc(T('gapL')) + '.</b> ' + esc(li(f.note)) + '</p>' : '') +
       '<div class="note"><b>' + esc(T('safetyL')) + '.</b> ' + esc(li(FSAFE[f.safe] || FSAFE.gen)) + '</div>' +
-      '<div class="cv-row"><button class="cv-b" data-act="fclear">' + esc(T('clearHl')) + '</button><button class="cv-b" data-act="fprint">🖨 ' + esc(T('printList')) + '</button><button class="cv-b" data-act="fask" data-q="' + esc(fname(f)) + '">💬 ' + esc(T('ask')) + '</button></div>' +
+      (cds.length ? '<h4 class="cv-h5">' + esc(T('codesL')) + '</h4><ul class="cv-codes">' + cds.map(x => '<li><b>' + esc(codeStr(x.c)) + '</b> ' + esc(lang === 'hi' ? x.hi : x.en) + '</li>').join('') + '</ul>' : '') +
+      '<div class="cv-row">' + '<button class="cv-b" data-act="fclear">' + esc(T('clearHl')) + '</button><button class="cv-b" data-act="fprint">' + ico('print') + esc(T('printList')) + '</button><button class="cv-b" data-act="fask" data-q="' + esc(fname(f)) + '">' + ico('ask') + esc(T('ask')) + '</button></div>' +
+      (f.src && f.src.length ? '<p class="t cv-fnote">' + esc(T('srcL')) + ': ' + f.src.map(k => esc(SRC[k] || k)).join('; ') + '.</p>' : '') +
       '<p class="t cv-fnote">' + esc(T('faultNote')) + '</p>';
   }
   function printDoc(html) {
@@ -556,7 +591,7 @@
     const f = FAULTS.find(x => x.id === fSel); if (!f) return; const ids = f.parts.filter(p => COMP_MAP[p] && onCoach(p, st.type));
     const col = l => '<div class="pc-col"><h3>' + esc(f[l]) + '</h3><h4>' + (l === 'hi' ? 'संभावित parts' : 'Likely parts') + '</h4><ol>' + ids.map(p => '<li>' + esc(short(COMP_MAP[p].name)) + ' <small>(' + esc(COMP_MAP[p].code) + ')</small></li>').join('') + '</ol>' +
       '<h4>' + (l === 'hi' ? 'पहले ये जाँचें' : 'First checks') + '</h4><ol>' + f.chk.map(c => '<li>' + esc(c[l === 'hi' ? 1 : 0]) + '</li>').join('') + '</ol><h4>' + (l === 'hi' ? 'सुरक्षा' : 'Safety') + '</h4><p>' + esc((FSAFE[f.safe] || FSAFE.gen)[l === 'hi' ? 1 : 0]) + '</p></div>';
-    printDoc(PHEAD + '<h2>Fault checklist · खराबी जाँच सूची</h2><div class="pc-cols">' + col('en') + col('hi') + '</div><p class="pc-foot">General guidance, not the maker\'s fault tree. Follow the depot schedule and maintenance manual. · सामान्य मार्गदर्शन; depot schedule और manual का पालन करें।</p><div class="pc-sign">Checked by / जाँचकर्ता: ______________ &nbsp; Coach: ____________ &nbsp; Date / दिनांक: ________</div>');
+    printDoc(PHEAD + '<h2>Fault checklist · खराबी जाँच सूची</h2><div class="pc-cols">' + col('en') + col('hi') + '</div><p class="pc-foot">Guidance only. It does not replace the maintenance manual. · केवल मार्गदर्शन; maintenance manual का विकल्प नहीं।</p><div class="pc-sign">Checked by / जाँचकर्ता: ______________ &nbsp; Coach: ____________ &nbsp; Date / दिनांक: ________</div>');
   }
   /* part card: AI text when available (cached on the server), otherwise a general checklist from the viewer data */
   const CARD_LBL = { en: ['Purpose', 'What to check', 'How often', 'Safety points'], hi: ['उद्देश्य', 'क्या जाँचें', 'कितनी बार', 'सुरक्षा बिंदु'] };
@@ -579,7 +614,7 @@
     const en = await get('en'), hi = await get('hi');   // one after the other: the shared request limit is per minute
     const ul = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>', L = c.layer, S = FSAFE[LSAFE[L] || 'gen'];
     const stat = l => { const k = l === 'hi' ? 1 : 0; return [l === 'hi' ? '<p>' + esc(short(c.name)) + ' (' + esc(c.code) + '): विस्तृत हिंदी विवरण अभी उपलब्ध नहीं है; English column देखें।</p>' : '<p>' + esc(c.desc) + '</p>', ul((LCHK[L] || LCHK[5])[k]),
-      '<p>' + (l === 'hi' ? 'Depot schedule (D1/D2/D3 जैसे) और maintenance manual के अनुसार। अंतराल viewer data में नहीं दिए गए हैं।' : 'As per the depot schedule (D1/D2/D3 style) and the maintenance manual. Intervals are not given in the viewer data.') + '</p>', ul([S[k]])]; };
+      '<p>' + (l === 'hi' ? 'Vande Bharat के schedule (daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) और maintenance manual के अनुसार। अंतराल viewer data में नहीं दिए गए हैं।' : 'As per the Vande Bharat schedules (daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) and the maintenance manual. Intervals are not given in the viewer data.') + '</p>', ul([S[k]])]; };
     const col = (l, ai) => { const s = ai || stat(l); return '<div class="pc-col"><h3>' + (l === 'hi' ? 'हिन्दी' : 'English') + '</h3>' + s.map((h, i) => '<h4>' + CARD_LBL[l][i] + '</h4>' + h).join('') + '</div>'; };
     const qty = (QTY_BY[id] && QTY_BY[id][st.type]) || c.qty;
     printDoc(PHEAD + '<h2>' + esc(c.name) + '</h2><p class="pc-meta">' + esc(c.code) + ' · ' + esc(LAYERS[L - 1] ? LAYERS[L - 1].name : '') + ' · ' + esc(COACH_TYPES[st.type].name) + ' (' + esc(st.type) + ') · ' + esc(String(qty)) + '</p>' +
