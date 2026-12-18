@@ -1445,6 +1445,28 @@ function focusPart(id) {
   cam.tTgt.copy(c); cam.tDist = Math.max(5, Math.min(26, s * 2.6 + 3));
   return true;
 }
+/* snapshot(id): a picture of one part for printed cards. Shows only that part's layer, the part highlighted, from a fixed three-quarter view; the viewer is put back afterwards. */
+function snapshot(id) {
+  if (!renderer || state.run || state.ga || !COMP_MAP[id] || !onCoach(id, state.type)) return null;
+  const keep = { sel: state.sel, vis: Object.assign({}, state.vis), multi: state.multi, cam: { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, tYaw: cam.tYaw, tPitch: cam.tPitch, tDist: cam.tDist, tgt: cam.tgt.clone(), tTgt: cam.tTgt.clone() } };
+  let url = null;
+  try {
+    const L = COMP_MAP[id].layer; state.multi = new Set();
+    Object.keys(state.vis).forEach(k => { state.vis[k] = Number(k) === L; });
+    select(id, false); const ok = focusPart(id);
+    cam.tYaw = -0.62; cam.tPitch = 0.3; cam.yaw = cam.tYaw; cam.pitch = cam.tPitch; cam.dist = cam.tDist; cam.tgt.copy(cam.tTgt);
+    placeCam(camera, cam); camera.updateMatrixWorld(true);
+    parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide; });
+    if (oheRoot) oheRoot.visible = false; trackGroup.visible = false;
+    applyMaterials(); renderer.render(scene, camera);
+    const src = renderer.domElement, out = document.createElement('canvas'); out.width = src.width; out.height = src.height;
+    const g = out.getContext('2d'); g.fillStyle = '#F4F7FB'; g.fillRect(0, 0, out.width, out.height); g.drawImage(src, 0, 0);
+    if (ok) url = out.toDataURL('image/jpeg', 0.88);
+  } catch (e) { url = null; }
+  Object.assign(state.vis, keep.vis); state.multi = keep.multi; Object.assign(cam, keep.cam, { tgt: keep.cam.tgt, tTgt: keep.cam.tTgt });
+  select(keep.sel, false); renderLayers(); applyMaterials();
+  return url;
+}
 function preset(p) {
   state.preset = p; const DX = state.type === 'DTC' ? 1.2 : 0;
   const set = (yaw, pitch, dist, x, y, z, e, layers, cut) => {
@@ -1748,7 +1770,7 @@ function updateCoachUI() {
 
 /* ───────────────────────── init ───────────────────────── */
 function init() {
-  window.__cv = { state, select, deselect, focus: focusPart, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, AI tutor, quiz, tour)
+  window.__cv = { state, select, deselect, focus: focusPart, snapshot, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, AI tutor, quiz, tour)
   renderLayers(); renderStatic();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
   $('q').oninput = e => renderParts(e.target.value);

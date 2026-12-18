@@ -271,6 +271,14 @@
       u.onend = () => res('ok'); u.onerror = () => res('err'); if (onPos) u.onboundary = e => onPos(e.charIndex); ss.speak(u);
     });
   }
+  /* click the speaker at the right edge of a paragraph to hear just that paragraph */
+  const PARA = '#tab-inspect p.t, #tab-inspect .note, .ai-b p, .ai-b li';
+  document.addEventListener('mousemove', e => { const p = e.target.closest && e.target.closest(PARA); if (p) p.style.cursor = e.clientX > p.getBoundingClientRect().right - 30 ? 'pointer' : ''; });
+  document.addEventListener('click', e => {
+    const p = e.target.closest && e.target.closest(PARA); if (!p || e.target.closest('button,a,input')) return;
+    if (e.clientX < p.getBoundingClientRect().right - 30) return;
+    e.preventDefault(); speak(p.textContent, p);
+  });
   async function speak(text, btn) {            // resolves true when it played to the end
     const was = btn && activeBtn === btn; stopSpeech(); if (was || !text) return false;
     const chunks = chunkText(text, 450); if (!chunks.length) return false; const me = speakId; activeBtn = btn || null; setPlay(btn, true);
@@ -433,7 +441,7 @@
   function tourStop() { if (tour) { tour.on = false; tour.run++; } stopSpeech(); const b = $('cvTour'); if (b) b.style.display = 'none'; tour = null; }
   async function tourGo(i) {
     if (!tour) return; tour.i = Math.max(0, Math.min(tour.list.length - 1, i)); const my = ++tour.run, id = tour.list[tour.i], c = COMP_MAP[id], b = tourBar(); stopSpeech();
-    V.preset(TOUR_CAM[c.layer] || 'iso'); V.select(id, false);
+    V.preset(TOUR_CAM[c.layer] || 'iso'); V.select(id, false); if (V.focus) V.focus(id);
     b.style.display = 'block'; b.innerHTML = '<div class="tb-h"><b>' + esc(T('step')) + ' ' + (tour.i + 1) + ' / ' + tour.list.length + '</b><span>' + esc(short(c.name)) + '</span><button class="cv-b" data-act="tourstop">' + ico('close') + '</button></div><div class="tb-t ai-wait"><i></i><i></i><i></i></div>' +
       '<div class="tb-c"><button class="cv-b" data-act="tourprev">' + ico('prev') + esc(T('prev')) + '</button><button class="cv-b" data-act="tourplay">' + (tour.on ? ico('pause') + esc(T('pause')) : ico('play') + esc(T('play'))) + '</button><button class="cv-b" data-act="tournext">' + esc(T('next')) + ico('next') + '</button><label><input type="checkbox" id="tourVoice"' + (tour.voice ? ' checked' : '') + '> ' + esc(T('auto')) + '</label></div>';
     $('tourVoice').onchange = e => { tour.voice = e.target.checked; };
@@ -611,7 +619,7 @@
     let p = $('cvPrint'); if (!p) { p = document.createElement('div'); p.id = 'cvPrint'; p.className = 'rvd'; document.body.appendChild(p); }
     p.innerHTML = html; setTimeout(() => window.print(), 120);
   }
-  const PHEAD = '<div class="pc-top"><b>Rajendra Nagar Coaching Complex, Patna</b><span>Vande Bharat (Train 18) · ' + new Date().toLocaleDateString('en-GB') + '</span></div>';
+  const PHEAD = '<div class="pc-top"><img class="pc-logo" src="images/indian-railways-logo.png" alt=""><div class="pc-org"><b>Rajendra Nagar Coaching Complex, Patna</b><span>Danapur Division, East Central Railway</span></div><div class="pc-date">Vande Bharat (Train 18)<br>' + new Date().toLocaleDateString('en-GB') + '</div></div>';
   function printFault() {
     const f = FAULTS.find(x => x.id === fSel); if (!f) return; const ids = f.parts.filter(p => COMP_MAP[p] && onCoach(p, st.type));
     const col = l => '<div class="pc-col"><h3>' + esc(f[l]) + '</h3><h4>' + (l === 'hi' ? 'संभावित parts' : 'Likely parts') + '</h4><ol>' + ids.map(p => '<li>' + esc(short(COMP_MAP[p].name)) + ' <small>(' + esc(COMP_MAP[p].code) + ')</small></li>').join('') + '</ol>' +
@@ -633,7 +641,7 @@
     const parts = String(t || '').split(/^\s*##\s*.*$/m).map(s => s.trim()).filter(Boolean); return parts.length >= 4 ? parts.slice(0, 4).map(mdToHtml) : null;
   }
   async function printCard(id) {
-    const c = COMP_MAP[id]; if (!c) return; toast(T('cardWait'), 9000);
+    const c = COMP_MAP[id]; if (!c) return; const shot = V.snapshot ? V.snapshot(id) : null; toast(T('cardWait'), 9000);
     const base = { action: 'chat', task: 'card', title: c.name, coach: coachName(), context: partCtx(id) };
     const get = l => apiDown ? Promise.resolve(null) : api(Object.assign({ lang: l }, base)).then(r => parseCard(r.text)).catch(() => null);
     const en = await get('en'), hi = await get('hi');   // one after the other: the shared request limit is per minute
@@ -642,8 +650,10 @@
       '<p>' + (l === 'hi' ? 'Vande Bharat के schedule (daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) और maintenance manual के अनुसार। अंतराल viewer data में नहीं दिए गए हैं।' : 'As per the Vande Bharat schedules (daily safety examination, depot examination, monthly, quarterly, 9-monthly, SS-1/2/3) and the maintenance manual. Intervals are not given in the viewer data.') + '</p>', ul([S[k]])]; };
     const col = (l, ai) => { const s = ai || stat(l); return '<div class="pc-col"><h3>' + (l === 'hi' ? 'हिन्दी' : 'English') + '</h3>' + s.map((h, i) => '<h4>' + CARD_LBL[l][i] + '</h4>' + h).join('') + '</div>'; };
     const qty = (QTY_BY[id] && QTY_BY[id][st.type]) || c.qty;
-    printDoc(PHEAD + '<h2>' + esc(c.name) + '</h2><p class="pc-meta">' + esc(c.code) + ' · ' + esc(LAYERS[L - 1] ? LAYERS[L - 1].name : '') + ' · ' + esc(COACH_TYPES[st.type].name) + ' (' + esc(st.type) + ') · ' + esc(String(qty)) + '</p>' +
-      '<div class="pc-cols">' + col('en', en) + col('hi', hi) + '</div><p class="pc-foot">' + (en || hi ? 'Text prepared by AI from the viewer data. ' : 'General checklist. ') + 'Verify against the maintenance manual before use. · ' + esc(CONF[c.conf].title) + '.</p><div class="pc-sign">Checked by / जाँचकर्ता: ______________ &nbsp; Coach: ____________ &nbsp; Date / दिनांक: ________</div>');
+    const kv = (c.kv || []).slice(0, 6).map(k => '<tr><th>' + esc(k[0]) + '</th><td>' + esc(k[1]) + '</td></tr>').join('');
+    printDoc(PHEAD + '<div class="pc-hero"><div class="pc-ttl"><p class="pc-kicker">Component card · घटक कार्ड</p><h2>' + esc(c.name) + '</h2><p class="pc-meta">' + esc(c.code) + ' · ' + esc(LAYERS[L - 1] ? LAYERS[L - 1].name : '') + ' · ' + esc(COACH_TYPES[st.type].name) + ' (' + esc(st.type) + ') · ' + esc(String(qty)) + '</p>' + (kv ? '<table class="pc-kv">' + kv + '</table>' : '') + '</div>' +
+      (shot ? '<figure class="pc-fig"><img src="' + shot + '" alt=""><figcaption>' + esc(short(c.name)) + ' (highlighted)</figcaption></figure>' : '') + '</div>' +
+      '<div class="pc-cols">' + col('en', en) + col('hi', hi) + '</div><p class="pc-foot">' + (en || hi ? 'Text prepared with AI assistance from the viewer data. ' : 'General checklist. ')  + 'Verify against the maintenance manual before use.</p><div class="pc-sign"><span>Checked by / जाँचकर्ता</span><span>Coach no.</span><span>Date / दिनांक</span></div>');
   }
 
   /* ============================================================ boot */
