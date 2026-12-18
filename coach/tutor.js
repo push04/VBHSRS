@@ -37,6 +37,7 @@
 
   /* ============================================================ strings */
   const U = {
+    resetL: ['Reset learning', 'सीखना रीसेट करें'], resetAsk: ['Clear your studied parts, quiz and tour progress on this device?', 'इस डिवाइस पर आपके पढ़े हुए parts, quiz और tour की progress मिटानी है?'], resetDone: ['Learning progress cleared.', 'सीखने की progress मिट गई।'],
     prep: ['Preparing voice...', 'आवाज़ तैयार हो रही है...'], listen: ['Listen', 'सुनें'], stop: ['Stop', 'रोकें'], deep: ['Deep dive', 'विस्तार से'], ask: ['Ask tutor', 'ट्यूटर से पूछें'], studied: ['Mark studied', 'पढ़ लिया'], studiedOn: ['Studied', 'पढ़ लिया'],
     simple: ['Simple', 'आसान'], standard: ['Standard', 'मानक'], expert: ['Expert', 'विशेषज्ञ'], regen: ['Regenerate', 'दोबारा'], close: ['Close', 'बंद'], thinking: ['Thinking…', 'सोच रहा है…'],
     tutorTab: ['Tutor', 'ट्यूटर'], learnTab: ['Learn', 'सीखें'], send: ['Send', 'भेजें'], ph: ['Ask about the selected part, this coach, or maintenance…', 'चुने गए part, इस कोच या रखरखाव के बारे में पूछें…'],
@@ -388,7 +389,8 @@
   function buildLearnTab() {
     $('tab-learn').innerHTML = '<div class="hd" style="border-left-color:#B45309"><span class="tag" data-notr>' + esc(T('learnTab')).toUpperCase() + '</span><div class="ttl" id="cvProg"></div><div class="lyl"><div class="cv-bar"><i id="cvBar"></i></div></div></div>' +
       '<h4>' + esc(T('tour')) + '</h4><p class="t" id="cvTourP"></p><button class="cv-b pri" data-act="tourstart" id="cvTourBtn">' + esc(T('startTour')) + '</button>' +
-      '<h4>' + esc(T('quiz')) + '</h4><div id="cvQuiz"></div>';
+      '<h4>' + esc(T('quiz')) + '</h4><div id="cvQuiz"></div>' +
+      '<h4>' + esc(T('resetL')) + '</h4><button class="cv-b" data-act="learnreset">' + ico('close') + esc(T('resetL')) + '</button>';
     updateLearn(); quizHome();
   }
   function updateLearn() {
@@ -515,6 +517,7 @@
       case 'chip': ask(b.textContent); break;
       case 'tutorgo': V.tab('tutor'); if (document.body.classList.contains('noside')) document.body.classList.remove('noside'); break;
       case 'msglisten': speak(b.parentElement.textContent, b); break;
+      case 'learnreset': { if (!window.confirm(T('resetAsk'))) break; tourStop(); quiz = null; studied = new Set(); try { LS.removeItem('cv_studied'); } catch (e) { /* ignore */ } decorateParts(); refreshActions(); updateLearn(); quizHome(); toast(T('resetDone'), 3000); break; }
       case 'quizstart': quiz = { qs: mkQuiz(), i: 0, score: 0 }; quizShow(); break;
       case 'qopt': quizPick(+b.dataset.i, b); break;
       case 'qnext': quiz.i++; quizShow(); break;
@@ -602,7 +605,7 @@
     V.highlight(ids); if (!keep && ids[0]) V.preset(TOUR_CAM[COMP_MAP[ids[0]].layer] || 'iso');
     const cds = CODES.filter(x => x.sym === id);
     res.innerHTML = (alts && alts.length ? '<div class="cv-chips"><span class="cv-l">' + esc(T('alsoQ')) + '</span>' + alts.map(a => '<button class="cv-chip" data-act="fpick" data-id="' + a.id + '">' + esc(fname(a)) + '</button>').join('') + '</div>' : '') +
-      '<h4>' + esc(fname(f)) + '</h4><div class="cv-basis b-' + f.basis + '">' + esc(T(BASIS[f.basis])) + '</div>' +
+      '<h4>' + esc(fname(f)) + '</h4>' +
       (f.where ? '<p class="t"><b>' + esc(T('whereL')) + '.</b> ' + esc(li(f.where)) + '</p>' : '') +
       '<h4 class="cv-h5">' + esc(T('likelyParts')) + '</h4><ol class="cv-fp">' + ids.map((p, i) => '<li><button class="cv-fb" data-act="fshow" data-id="' + p + '"><b>' + (i + 1) + '</b>' + esc(short(COMP_MAP[p].name)) + '<small>' + esc(COMP_MAP[p].code) + '</small></button></li>').join('') + '</ol>' +
       (all.length > ids.length ? '<p class="t">' + (all.length - ids.length) + ' ' + esc(T('notFitted')) + '</p>' : '') +
@@ -612,7 +615,7 @@
       '<div class="note"><b>' + esc(T('safetyL')) + '.</b> ' + esc(li(FSAFE[f.safe] || FSAFE.gen)) + '</div>' +
       (cds.length ? '<h4 class="cv-h5">' + esc(T('codesL')) + '</h4><ul class="cv-codes">' + cds.map(x => '<li><b>' + esc(codeStr(x.c)) + '</b> ' + esc(lang === 'hi' ? x.hi : x.en) + '</li>').join('') + '</ul>' : '') +
       '<div class="cv-row">' + '<button class="cv-b" data-act="fclear">' + esc(T('clearHl')) + '</button><button class="cv-b" data-act="fprint">' + ico('print') + esc(T('printList')) + '</button><button class="cv-b" data-act="fask" data-q="' + esc(fname(f)) + '">' + ico('ask') + esc(T('ask')) + '</button></div>' +
-      (f.src && f.src.length ? '<p class="t cv-fnote">' + esc(T('srcL')) + ': ' + f.src.map(k => esc(SRC[k] || k)).join('; ') + '.</p>' : '') +
+      
       '<p class="t cv-fnote">' + esc(T('faultNote')) + '</p>';
   }
   function printDoc(html) {
