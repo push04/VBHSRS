@@ -25,3 +25,9 @@ scripts/.out.txt
 agent/data/
 
 scripts/.*.log
+
+agent/vercel.env
+*.env.secret
+
+ecr/data/imported_*.json
+agent/data/

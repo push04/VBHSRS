@@ -1,0 +1,2 @@
+event_time,train_no,section_or_station,cause_code,cause_text,stop_minutes,downstream_delay_minutes,coach_type,rake_id,remarks
+2025-01-31 06:40,12345,DHN-GMO,BRAKE_BINDING,,22,35,ICF,RAKE-0001,

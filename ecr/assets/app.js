@@ -15,7 +15,7 @@ const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog'
 const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
 /* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
 function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
-const state = { base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
+const state = { imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
 async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -151,7 +151,23 @@ function tabData() {
     cap('These need written permission from ECR. Nothing is simulated to fill the gap; the corresponding views stay empty until real records are imported.'), h('h4', null, 'Notes'), h('ul', { class: 'bl' }, b.notes.map(n => h('li', null, n))),
     h('p', { class: 'unv' }, 'Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system.')];
 }
-const TABS = { over: tabOver, wx: tabWx, time: tabTime, data: tabData };
+function tabImp() {
+  const d = state.imp;
+  if (d === undefined) return [hd('Imported records'), h('p', { class: 'plain' }, 'Checking…')];
+  if (d === null) return [hd('Imported records', 'None loaded'), h('p', { class: 'plain' }, 'No internal records have been imported on this site. Internal data is only shown on your own PC after you run:'), h('pre', { class: 'plain' }, 'run_ecr.bat import-failures <your file.csv>'), cap('The summary stays in a git-ignored local file and is never deployed. Template: docs/templates/failures_template.csv. Required columns: event_time, stop_minutes, and cause_code or cause_text.')];
+  const mx = Math.max(...d.by_dept.map(x => x.stop_min), 1), hm = Math.max(...d.by_hour, 1);
+  const bars = h('svg:svg', { viewBox: '0 0 480 100', class: 'bars' }, d.by_hour.map((v, i) => h('svg:g', null, h('svg:rect', { x: 10 + i * 19, y: 80 - (v / hm) * 70, width: 15, height: (v / hm) * 70, fill: css('--blue') }), h('svg:text', { x: 17.5 + i * 19, y: 94, 'text-anchor': 'middle', class: 'pct' }, i % 3 === 0 ? i : ''))));
+  return [hd('Imported failure records', `${d.period.from} to ${d.period.to} · provenance: ${d.provenance} · local only`),
+    h('table', { class: 'dt', style: 'margin-top:8px' }, [['Rows read', d.cleaning.rows_read], ['Accepted', d.cleaning.accepted], ['Rejected (time / minutes / duplicate)', `${d.cleaning.rejected_bad_time} / ${d.cleaning.rejected_bad_minutes} / ${d.cleaning.rejected_duplicates}`], ['Cause not mapped', d.unmapped_events], ['Stop minutes (total)', d.totals.stop_min]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))),
+    h('h4', null, 'By department'), h('table', { class: 'dt' }, th('Department', 'Events', 'Stop min', 'Share', 'Median', 'P90'), d.by_dept.map(x => h('tr', null, h('td', { class: 'k' }, x.dept), h('td', { class: 'r' }, x.events), h('td', { class: 'r' }, x.stop_min), h('td', { class: 'r' }, Math.round(100 * x.share) + '%'), h('td', { class: 'r' }, x.median), h('td', { class: 'r' }, x.p90)))),
+    h('h4', null, 'By cause'), h('table', { class: 'dt' }, th('Cause', 'Events', 'Median', 'Mean', 'P90', 'ln σ'), d.by_cause.slice(0, 15).map(x => h('tr', null, h('td', { class: 'k' }, x.cause.replace(/_/g, ' ').toLowerCase()), h('td', { class: 'r' }, x.events), h('td', { class: 'r' }, x.median), h('td', { class: 'r' }, x.mean), h('td', { class: 'r' }, x.p90), h('td', { class: 'r' }, x.ln_sigma ?? 'n/a')))),
+    cap('ln σ is the lognormal spread (shown from 30 events). The foreign-data prior for comparison is in config/duration_priors.yaml.'),
+    h('h4', null, 'By hour of day'), h('div', null, bars),
+    h('h4', null, 'Worst sections (stop minutes)'), h('table', { class: 'dt' }, th('Section', 'Events', 'Stop min'), d.top_sections.map(x => h('tr', null, h('td', { class: 'k' }, x.section), h('td', { class: 'r' }, x.events), h('td', { class: 'r' }, x.stop_min)))),
+    ...(d.repeat_rakes_hashed.length ? [h('h4', null, 'Rakes with repeat failures (hashed IDs)'), h('table', { class: 'dt' }, d.repeat_rakes_hashed.map(x => h('tr', null, h('td', { class: 'k' }, x.rake), h('td', { class: 'r' }, x.events))))] : []),
+    h('p', { class: 'unv' }, 'Internal data. Do not deploy this file or share a screenshot without permission.')];
+}
+const TABS = { over: tabOver, wx: tabWx, time: tabTime, imp: tabImp, data: tabData };
 function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
 function render() { banner(); drawMap(); insets(); renderTab(); }
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; state.tab = t.dataset.tab; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === t)); renderTab(); });
@@ -160,6 +176,7 @@ $('tTheme').addEventListener('change', e => { document.body.classList.toggle('da
 window.addEventListener('resize', () => M.map && M.map.invalidateSize());
 const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[0]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === hs[0])); }
 if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
+getJson('data/imported_summary.json', 3000).then(d => { state.imp = d; renderTab(); }, () => { state.imp = null; renderTab(); });
 legends();
 loadBase().then(loadLive).catch(e => { $('body').replaceChildren(h('p', { class: 'cap' }, 'Could not load data/real_base.json: ' + e.message + '. Run run_ecr.bat realbase.')); });
 setInterval(loadLive, REFRESH_MS); setInterval(banner, 30000);

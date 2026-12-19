@@ -139,6 +139,29 @@ def cmd_realbase(a) -> int:
     return 0
 
 
+def cmd_import_failures(a) -> int:
+    """Summarise a real failures export locally. Writes ecr/data/imported_summary.json (git-ignored, local only)."""
+    from .imports import failures
+    st = config.settings()
+    summary = failures.run(Path(a.file), st.salt)
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    c = summary["cleaning"]
+    print(f"read {c['rows_read']}, accepted {c['accepted']}, rejected {c['rejected_bad_time'] + c['rejected_bad_minutes'] + c['rejected_duplicates']}, unmapped causes {summary['unmapped_events']}")
+    print(f"wrote {out}. Open http://localhost:3000/ecr/#imp (local only; this file is git-ignored).")
+    return 0
+
+
+def cmd_import_template(a) -> int:
+    from .imports import failures
+    p = Path(a.out)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(failures.template(), encoding="utf-8")
+    print(f"wrote {p}")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ecr_agent", description=f"ECR-OPT agent {__version__} (unofficial research prototype)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -152,6 +175,8 @@ def main(argv=None) -> int:
     g.add_argument("--years", type=float, default=3.0); g.add_argument("--seed", type=int, default=42); g.add_argument("--fmt", default="parquet"); g.set_defaults(fn=cmd_data)
     b = sub.add_parser("backtest"); b.add_argument("--data", default=str(config.ROOT / "data" / "synthetic")); b.set_defaults(fn=cmd_backtest)
     rb = sub.add_parser("realbase"); rb.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rb.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_base.json")); rb.set_defaults(fn=cmd_realbase)
+    ti = sub.add_parser("import-template"); ti.add_argument("--out", default=str(config.ROOT.parent / "docs" / "templates" / "failures_template.csv")); ti.set_defaults(fn=cmd_import_template)
+    fi = sub.add_parser("import-failures"); fi.add_argument("--file", required=True); fi.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "imported_summary.json")); fi.set_defaults(fn=cmd_import_failures)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
     return a.fn(a)

@@ -1,0 +1,23 @@
+# Keyword rules mapping free-text cause descriptions to taxonomy.yaml codes. Lower-case substring match; first hit wins.
+# Anything unmatched stays UNMAPPED and is reported, never guessed. Edit freely; verify against your own codes.
+verified: false
+rules:
+  BRAKE_BINDING: ["brake bind", "brake binding", "brakes bind", "binding of brake", "bb "]
+  PRESSURE_TROUBLE: ["pressure", "bp ", "bp pressure", "air leak", "air brake", "dv ", "distributor"]
+  ANGLE_COCK: ["angle cock"]
+  HOT_AXLE: ["hot axle", "hot box", "habd", "bearing", "hotbox"]
+  WHEEL_FLAT: ["wheel flat", "flat wheel", "flat tyre", "flat tire", "skid flat"]
+  WHEEL_CHANGE: ["wheel change", "wheel replac", "wheel crack"]
+  WHEEL_SKIDDING: ["skid", "wsp"]
+  BROKEN_SPRING: ["spring", "suspension"]
+  HANGING_PART: ["hanging", "dragging", "loose part", "underframe", "brake block"]
+  TRAIN_PARTING: ["parting", "coupling", "buffer", "knuckle"]
+  LOCO_FAILURE: ["loco fail", "engine fail", "locomotive", "loco "]
+  COACH_DARK: ["coach dark", "no light", "fan", "ac fail", "alternator", "battery"]
+  OHE_FAILURE: ["ohe", "overhead", "pantograph", "traction power", "power block"]
+  SIGNAL_FAILURE: ["signal", "point failure", "track circuit", "axle counter", "s&t", "s & t"]
+  TSR_BLOCK: ["tsr", "speed restriction", "track", "rail fracture", "permanent way"]
+  CROSSING_WAIT: ["crossing", "precedence", "line clear", "waiting for"]
+  LATE_PLACEMENT: ["late placement", "rake late", "late rake", "late running of connecting"]
+  ACP: ["acp", "chain pull", "alarm chain"]
+  FOG: ["fog", "visibility"]

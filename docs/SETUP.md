@@ -23,6 +23,17 @@ Developer-only (simulated data, never shown on the dashboard): `init`, `doctor`,
 2. Vercel redeploys automatically. Open `https://vbhsrs.vercel.app/ecr/`.
 3. Check that the map tiles and the weather status in the top bar load. A blocker such as an ad blocker can stop the weather call.
 
+## Vercel environment file (one-click import)
+`agent\vercel.env` is already generated with your ingest secret (git-ignored, never commit it). In Vercel: Project, Settings, Environment Variables, **Import .env**, choose that file, select Production and Preview, then redeploy. Add the two Upstash lines (uncomment them) after you create the database.
+
+## Importing your real records (local only)
+```
+run_ecr.bat import-template                      (writes docs\templates\failures_template.csv)
+run_ecr.bat import-failures "C:\path\to\your_export.csv"
+run_ecr.bat serve                                (open http://localhost:3000/ecr/#imp)
+```
+Required columns: `event_time`, `stop_minutes`, and `cause_code` or `cause_text`. Dates like 31/12/2024 are read day-first, 2024-12-31 as ISO. Bad rows, duplicates and unmapped causes are counted and shown, never guessed (edit `agent\config\cause_aliases.yaml` to map your wording). The summary goes to `ecr\data\imported_summary.json`, which is git-ignored and in `.vercelignore`, so it is not deployed. Rake IDs are shown as salted hashes.
+
 ## Only when you start importing internal ECR data (later)
 Add these in Vercel, Project, Settings, Environment Variables (Production and Preview), then redeploy:
 
