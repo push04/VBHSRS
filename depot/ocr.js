@@ -1,5 +1,5 @@
 /* OCR for photographed gauge readouts, job cards and logbook pages.
-   Engine: Tesseract.js (open source, runs in the browser; the photo never leaves the device). */
+   Reads text in the browser; the photo never leaves the device. */
 (function (g) {
   'use strict';
   const ALIAS = {

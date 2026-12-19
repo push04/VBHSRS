@@ -5,6 +5,6 @@
   "framework": null,
   "outputDirectory": ".",
   "functions": {
-    "api/ai.js": { "maxDuration": 60 }
+    "api/assist.js": { "maxDuration": 60 }
   }
 }

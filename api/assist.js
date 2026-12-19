@@ -1,6 +1,6 @@
 'use strict';
 /*
- * /api/ai: server-side proxy for the Coach 3D viewer (coach.html). Keeps the API keys on the server
+ * /api/assist: server-side proxy for the Coach 3D viewer (coach.html). Keeps the API keys on the server
  * (Vercel > Settings > Environment Variables: GEMINI_API_KEY, optional GROQ_API_KEY); the browser never sees them.
  * Actions: translate | chat | tts
  *   translate, chat -> Google Gemini free tier (OpenAI-compatible endpoint): gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash (chat only), then Groq
@@ -36,7 +36,7 @@ const noDash = s => String(s || '').replace(/\s*\u2014\s*/g, ', ');   // no em d
 function system(lang, extra) {
   const L = lang === 'hi'
     ? 'Reply in simple, clear Hindi (Devanagari script) for Indian Railways depot staff, engineers and students. ' + KEEP_EN
-    : 'Reply in clear, simple English for Indian Railways depot staff, engineers and students. Never use em dashes.';
+    : 'Reply in clear, simple English for Indian Railways depot staff, engineers and students. Never use em dashes. Never say that you are an AI or a language model.';
   return 'You are a patient, accurate tutor inside the 3D coach viewer of the Vande Bharat (Train 18) 16-car electric trainset used at Rajendra Nagar Coaching Complex, Patna (Danapur Division, East Central Railway). ' + L +
     ' Prefer the facts given in the supplied context; when you add general engineering knowledge say "generally" or "typically". Never invent specifications (kW, kVA, voltages, limits, part numbers) that are not in the context; say they are not given. ' +
     'Format: short paragraphs, **bold** for key terms, "-" bullet lists, numbered steps; no tables; headings only with ##. ' + (extra || '');
@@ -72,6 +72,12 @@ function build(b) {
       { role: 'system', content: system(lang) },
       { role: 'user', content: 'Quiz question: ' + cut(b.question, 400) + '\nCorrect answer: ' + cut(b.answer, 200) + '\nLearner chose: ' + cut(b.chosen, 200) + '\n\nViewer data:\n"""' + ctx + '"""\n\nIn under 120 words explain why the correct answer is right and, if the learner was wrong, the likely confusion. Give one memory trick.' }
     ], max: 450 };
+    case 'quiz': { const n = Math.max(3, Math.min(6, +b.n || 5)); return { messages: [
+      { role: 'system', content: system(lang, 'Reply with one JSON object only, no markdown fences.') },
+      { role: 'user', content: 'Write ' + n + ' multiple-choice quiz questions for depot staff from the parts below. Use ONLY facts in the data; never invent numbers or limits. Each question tests understanding (function, how it works, what happens in a case, what to inspect), not memorising a code. Use different parts. 4 options, exactly one correct, plausible wrong options, one short sentence explaining the answer. Do not use em dashes.\n' +
+        (lang === 'hi' ? 'Write question, options and explanation in simple Hindi; keep part names, acronyms and units in English.\n' : '') +
+        'Shape: {"qs":[{"part":"<PART_ID exactly as given>","q":"","o":["","","",""],"a":0,"w":""}]} where a is the zero-based index of the correct option and differs between questions.\n\nParts:\n"""' + cut(b.context, 7500) + '"""' }
+    ], max: 1800 }; }
     case 'narrate': return { messages: [
       { role: 'system', content: system(lang, 'Write for spoken audio: plain sentences only, no lists, no symbols, no markdown.') },
       { role: 'user', content: 'Narrate this part for a guided tour in 3 to 4 short sentences (about 60 words): what it is, what it does, and one thing to notice on this coach (' + cut(b.coach, 80) + ').\n\nViewer data:\n"""' + ctx + '"""' }

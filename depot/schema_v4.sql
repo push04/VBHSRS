@@ -1,4 +1,4 @@
--- Shared AI answer cache for the Coach 3D assistant (api/ai.js).
+-- Shared AI answer cache for the Coach 3D assistant (api/assist.js).
 -- Run once in the Supabase SQL Editor. Safe to re-run.
 -- Row-level security is ON with NO policies: the browser (anon / signed-in users) can neither read nor write it.
 -- Only the server function can, using SUPABASE_SERVICE_KEY from Vercel environment variables (never put that key in the repo).

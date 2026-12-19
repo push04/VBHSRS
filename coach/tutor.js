@@ -1,10 +1,10 @@
-/* tutor.js - Coach 3D viewer add-on: collapsible left panel + wider/resizable right panel, English / Hindi (Gemini),
+/* tutor.js - Coach 3D viewer add-on: collapsible left panel + wider/resizable right panel, English / Hindi,
    per-part deep dive, tutor chat, listen (TTS), quiz, guided tour and study progress.
-   Server calls go to /api/ai (key stays on the server). RULE: part / component / equipment names stay English in Hindi text. */
+   Server calls go to /api/assist (key stays on the server). RULE: part / component / equipment names stay English in Hindi text. */
 (function () {
   'use strict';
   const V = window.__cv; if (!V) return;
-  const API = window.RVD_API || '/api/ai';
+  const API = window.RVD_API || '/api/assist';
   const LS = (function () { try { return window.localStorage; } catch (e) { return { getItem() { return null; }, setItem() {} }; } })();
   const $ = id => document.getElementById(id), Q = (s, r) => (r || document).querySelector(s), QA = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -41,8 +41,8 @@
     prep: ['Preparing voice...', 'आवाज़ तैयार हो रही है...'], listen: ['Listen', 'सुनें'], stop: ['Stop', 'रोकें'], deep: ['Deep dive', 'विस्तार से'], ask: ['Ask tutor', 'ट्यूटर से पूछें'], studied: ['Mark studied', 'पढ़ लिया'], studiedOn: ['Studied', 'पढ़ लिया'],
     simple: ['Simple', 'आसान'], standard: ['Standard', 'मानक'], expert: ['Expert', 'विशेषज्ञ'], regen: ['Regenerate', 'दोबारा'], close: ['Close', 'बंद'], thinking: ['Thinking…', 'सोच रहा है…'],
     tutorTab: ['Tutor', 'ट्यूटर'], learnTab: ['Learn', 'सीखें'], send: ['Send', 'भेजें'], ph: ['Ask about the selected part, this coach, or maintenance…', 'चुने गए part, इस कोच या रखरखाव के बारे में पूछें…'],
-    aiNote: ['AI-generated (Google Gemini) from the viewer data. Verify against the manual before relying on it.', 'Google Gemini द्वारा viewer के डेटा से बनाया गया। भरोसा करने से पहले मैनुअल से जाँच लें।'],
-    err: ['Could not get an answer', 'उत्तर नहीं मिल सका'], novoice: ['This device has no Hindi voice installed. Install one in system settings, or use English.', 'इस डिवाइस में हिंदी आवाज़ इंस्टॉल नहीं है। सिस्टम सेटिंग्स में जोड़ें, या English चुनें।'], credits: ['The AI service is unavailable (quota used up). Built-in labels and saved translations still work.', 'AI सेवा अभी उपलब्ध नहीं है (quota समाप्त)। अंतर्निहित लेबल और सहेजे गए अनुवाद काम करेंगे।'], busy: ['The AI service is busy. Wait a minute and try again.', 'AI सेवा व्यस्त है। एक मिनट रुककर फिर कोशिश करें।'], retry: ['Try again', 'फिर कोशिश करें'], offline: ['AI is unavailable right now. Built-in Hindi labels and saved translations still work.', 'AI अभी उपलब्ध नहीं है। अंतर्निहित हिंदी लेबल और सहेजे गए अनुवाद काम करेंगे।'],
+    aiNote: ['Prepared from the viewer data. Verify against the manual before relying on it.', 'viewer के डेटा से तैयार किया गया। भरोसा करने से पहले मैनुअल से जाँच लें।'],
+    err: ['Could not get an answer', 'उत्तर नहीं मिल सका'], novoice: ['This device has no Hindi voice installed. Install one in system settings, or use English.', 'इस डिवाइस में हिंदी आवाज़ इंस्टॉल नहीं है। सिस्टम सेटिंग्स में जोड़ें, या English चुनें।'], credits: ['The assistant is unavailable (quota used up). Built-in labels and saved translations still work.', 'सहायक अभी उपलब्ध नहीं है (quota समाप्त)। अंतर्निहित लेबल और सहेजे गए अनुवाद काम करेंगे।'], busy: ['The assistant is busy. Wait a minute and try again.', 'सहायक व्यस्त है। एक मिनट रुककर फिर कोशिश करें।'], retry: ['Try again', 'फिर कोशिश करें'], offline: ['The assistant is unavailable right now. Built-in Hindi labels and saved translations still work.', 'सहायक अभी उपलब्ध नहीं है। अंतर्निहित हिंदी लेबल और सहेजे गए अनुवाद काम करेंगे।'],
     xlate: ['Translating to Hindi', 'हिंदी में अनुवाद'], ctl: ['Controls', 'नियंत्रण'], hideCtl: ['Hide controls (press [ )', 'नियंत्रण छिपाएँ ( [ दबाएँ )'], showCtl: ['Show controls (press [ )', 'नियंत्रण दिखाएँ ( [ दबाएँ )'],
     tour: ['Guided tour', 'गाइडेड टूर'], fitted: ['Fitted on', 'लगा है'], same: ['More in this layer', 'इसी layer के और parts'], progress: ['parts studied on this coach', 'parts इस कोच पर पढ़े गए'],
     quiz: ['Quiz', 'क्विज़'], startQuiz: ['Start quiz (6 questions)', 'क्विज़ शुरू करें (6 प्रश्न)'], next: ['Next', 'अगला'], again: ['Try again', 'फिर से'], why: ['Why?', 'क्यों?'], score: ['Score', 'स्कोर'],
@@ -100,7 +100,7 @@
   let PROTECT = null;
 
   /* ============================================================ server calls */
-  // Gemini free tier: roughly 15 requests/min per model for chat and translation, about 6/min for speech, shared by all visitors. Space our calls out and retry once on 429.
+  // Free tier: roughly 15 requests/min per model for chat and translation, about 6/min for speech, shared by all visitors. Space our calls out and retry once on 429.
   let gate = Promise.resolve(), lastAt = 0;
   const slot = gap => { const p = gate.then(() => new Promise(r => { setTimeout(() => { lastAt = Date.now(); r(); }, Math.max(0, lastAt + gap - Date.now())); })); gate = p; return p; };
   async function api(body, tried) {
@@ -316,7 +316,7 @@
   function markStudied(id, on) { if (on) studied.add(id); else studied.delete(id); saveStudied(); decorateParts(); refreshActions(); updateLearn(); }
   const onThis = () => COMPONENTS.filter(c => onCoach(c.id, st.type));
 
-  /* ============================================================ AI box */
+  /* ============================================================ answer box */
   function makeBox(host, key, title, params, opts) {
     opts = opts || {}; const ex = host.parentElement && host.parentElement.querySelector('.ai-box[data-k="' + key + '"]'); if (ex) { ex.remove(); return null; }
     const bx = document.createElement('div'); bx.className = 'rvd ai-box'; bx.dataset.k = key; bx.__p = params;
@@ -385,19 +385,20 @@
   /* ============================================================ learn tab: progress, quiz, tour */
   const rnd = n => Math.floor(Math.random() * n), shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   const short = n => n.replace(/\s*\(.*$/, '').trim();
-  let quiz = null, tour = null;
+  const LL = (e, h) => lang === 'hi' ? h : e;
+  const PRE = () => window.COACH_PRE || {};
+  let lastMiss = [], quiz = null, tour = null, qn = +(LS.getItem('cv_qn') || 10) || 10;
   function buildLearnTab() {
     $('tab-learn').innerHTML = '<div class="hd" style="border-left-color:#B45309"><span class="tag" data-notr>' + esc(T('learnTab')).toUpperCase() + '</span><div class="ttl" id="cvProg"></div><div class="lyl"><div class="cv-bar"><i id="cvBar"></i></div></div></div>' +
-      '<h4>' + esc(T('tour')) + '</h4><p class="t" id="cvTourP"></p><button class="cv-b pri" data-act="tourstart" id="cvTourBtn">' + esc(T('startTour')) + '</button>' +
+      '<h4>' + esc(T('tour')) + '</h4><div id="cvTourHost"></div>' +
       '<h4>' + esc(T('quiz')) + '</h4><div id="cvQuiz"></div>' +
       '<h4>' + esc(T('resetL')) + '</h4><button class="cv-b" data-act="learnreset">' + ico('close') + esc(T('resetL')) + '</button>';
-    updateLearn(); quizHome();
+    updateLearn();
   }
   function updateLearn() {
     const el = $('cvProg'); if (!el) return; const mine = onThis(), n = mine.filter(c => studied.has(c.id)).length;
     el.textContent = n + ' / ' + mine.length + ' ' + T('progress'); $('cvBar').style.width = Math.round(100 * n / Math.max(1, mine.length)) + '%';
-    const p = $('cvTourP'); if (p) p.textContent = lang === 'hi' ? 'हर layer के मुख्य parts पर कैमरा अपने-आप घूमता है; हर पड़ाव पर छोटा विवरण (और चाहें तो आवाज़)।' : 'The camera visits the key parts of every layer on this coach, with a short narration at each stop (and voice if you like).';
-    const tb = $('cvTourBtn'); if (tb) tb.textContent = T('startTour');
+    if (!tour) tourHome(); if (!quiz) quizHome();
   }
   /* quiz (questions built from the viewer's own data, so they work without the API) */
   function mkQuiz() {
@@ -415,43 +416,120 @@
     for (let k = 0; qs.length < 6 && k < 40; k++) { const q = take(gens[k % gens.length]); if (q) qs.push(q); }
     return qs;
   }
-  function quizHome() { $('cvQuiz').innerHTML = '<button class="cv-b pri" data-act="quizstart">' + esc(T('startQuiz')) + '</button>'; }
-  function quizShow() {
-    const q = quiz.qs[quiz.i], host = $('cvQuiz');
-    if (!q) { host.innerHTML = '<div class="cv-score"><b>' + esc(T('score')) + ': ' + quiz.score + ' / ' + quiz.qs.length + '</b></div><button class="cv-b pri" data-act="quizstart">' + esc(T('again')) + '</button>'; return; }
-    host.innerHTML = '<div class="cv-q"><div class="cv-qn">' + (quiz.i + 1) + ' / ' + quiz.qs.length + '</div><div class="cv-qs">' + esc(q.stem[lang === 'hi' ? 1 : 0]).replace(/\n/g, '<br>') + '</div>' +
-      q.opts.map((o, i) => '<button class="cv-opt" data-act="qopt" data-i="' + i + '">' + esc(o) + '</button>').join('') + '<div class="cv-qf"></div></div>';
+  /* ---- quiz: questions written ahead of time (pre.js) and fresh ones on request, mixed with questions built from the viewer data ---- */
+  const QKIND = { ai: ['Concept', 'अवधारणा'], spot: ['Spot the part', 'part पहचानें'], fact: ['Quick fact', 'त्वरित तथ्य'], fresh: ['New question', 'नया प्रश्न'] };
+  const normFact = q => ({ kind: 'fact', id: q.id, stem: q.stem, opts: q.opts.map(o => [o, o]), a: q.opts.indexOf(q.ans), why: null });
+  const reorder = q => { const ix = shuf(q.opts.map((_, i) => i)); return Object.assign({}, q, { opts: ix.map(i => q.opts[i]), a: ix.indexOf(q.a) }); };
+  function bankQs(n) {
+    const P = PRE(), out = [];
+    shuf(onThis().filter(c => P[c.id] && P[c.id].q && P[c.id].q.length)).slice(0, n).forEach(c => { const q = P[c.id].q[rnd(P[c.id].q.length)]; out.push(reorder({ kind: 'ai', id: c.id, stem: q.q, opts: q.o, a: q.a, why: q.w })); });
+    return out;
   }
-  function quizPick(i, b) {
-    const q = quiz.qs[quiz.i]; if (q.done) return; q.done = true; const right = q.opts[i] === q.ans; if (right) quiz.score++;
-    QA('.cv-opt', $('cvQuiz')).forEach((o, k) => { o.disabled = true; if (q.opts[k] === q.ans) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
-    const c = COMP_MAP[q.id]; if (right && c) { studied.add(c.id); saveStudied(); decorateParts(); updateLearn(); }
-    Q('.cv-qf', $('cvQuiz')).innerHTML = '<div class="' + (right ? 'okt' : 'badt') + '">' + (right ? (lang === 'hi' ? 'सही!' : 'Correct!') : (lang === 'hi' ? 'सही उत्तर: ' : 'Answer: ') + esc(q.ans)) + '</div>' +
-      '<button class="cv-b" data-act="qwhy">' + esc(T('why')) + '</button> <button class="cv-b" data-act="qshow" data-id="' + q.id + '">' + (lang === 'hi' ? '3D में दिखाएँ' : 'Show in 3D') + '</button> <button class="cv-b pri" data-act="qnext">' + esc(T('next')) + '</button><div class="cv-qw"></div>';
-    q.chosen = q.opts[i];
+  function spotQs(n) {
+    const pool = shuf(onThis()), out = [];
+    for (const c of pool) {
+      if (out.length >= n) break;
+      const same = shuf(pool.filter(x => x.id !== c.id && x.layer === c.layer && short(x.name) !== short(c.name))), others = same.length >= 3 ? same : same.concat(shuf(pool.filter(x => x.layer !== c.layer)));
+      const names = [short(c.name)].concat(others.slice(0, 3).map(x => short(x.name))); if (new Set(names).size < 4) continue;
+      const first = (c.desc.match(/^[^.]+\./) || [c.desc])[0];
+      out.push(reorder({ kind: 'spot', id: c.id, stem: ['Which part is highlighted in the 3D view?', '3D view में कौन सा part हाइलाइट है?'], opts: names.map(x => [x, x]), a: 0, why: [first, first] }));
+    }
+    return out;
+  }
+  function factQs(n) { const out = [], seen = new Set(); for (let k = 0; k < 4 && out.length < n; k++) mkQuiz().forEach(q => { if (out.length < n && !seen.has(q.stem[0])) { seen.add(q.stem[0]); out.push(normFact(q)); } }); return out; }
+  function buildQuiz(n) {
+    const hasBank = Object.keys(PRE()).length > 0, nb = hasBank ? Math.round(n * 0.6) : 0, ns = Math.round(n * 0.25), nf = Math.max(0, n - nb - ns);
+    const qs = bankQs(nb).concat(spotQs(ns), factQs(nf)); const need = n - qs.length; if (need > 0) qs.push.apply(qs, spotQs(need + 8).filter(q => !qs.some(x => x.id === q.id)).slice(0, need));
+    return shuf(qs).slice(0, n);
+  }
+  async function freshQs(n) {
+    const pool = shuf(onThis()).slice(0, 6), ctx = pool.map(c => 'PART_ID: ' + c.id + '\n' + partCtx(c.id)).join('\n---\n');
+    const r = await api({ action: 'chat', lang, task: 'quiz', n, context: ctx, nonce: Date.now() });
+    const j = JSON.parse(String(r.text).replace(/^[\s\S]*?(\{[\s\S]*\})[^}]*$/, '$1'));
+    return (j.qs || []).filter(q => q && q.q && Array.isArray(q.o) && q.o.length === 4 && q.a >= 0 && q.a < 4 && COMP_MAP[q.part]).map(q => reorder({ kind: 'fresh', id: q.part, stem: [q.q, q.q], opts: q.o.map(o => [String(o), String(o)]), a: +q.a, why: q.w ? [q.w, q.w] : null }));
+  }
+  function quizHome() {
+    const h = $('cvQuiz'); if (!h) return; const best = LS.getItem('cv_qbest');
+    h.innerHTML = '<p class="t">' + esc(LL('Mixed questions: concepts, spotting the highlighted part in 3D, and quick facts. Every answer comes with a short explanation.', 'मिले-जुले प्रश्न: concepts, 3D में हाइलाइट part पहचानना और त्वरित तथ्य। हर उत्तर के साथ छोटी व्याख्या।')) + '</p>' +
+      '<div class="cv-seg">' + [5, 10, 15].map(k => '<button class="cv-b' + (k === qn ? ' on' : '') + '" data-act="qlen" data-n="' + k + '">' + k + '</button>').join('') + '<span class="cv-l">' + esc(LL('questions', 'प्रश्न')) + '</span></div>' +
+      '<div class="cv-row"><button class="cv-b pri" data-act="quizstart">' + ico('play') + esc(LL('Start quiz', 'क्विज़ शुरू करें')) + '</button><button class="cv-b" data-act="quizfresh">' + ico('ask') + esc(LL('New questions', 'नए प्रश्न')) + '</button></div>' +
+      (best ? '<p class="cv-note">' + esc(LL('Best score', 'सर्वश्रेष्ठ स्कोर')) + ': ' + esc(best) + '</p>' : '');
+  }
+  function quizShow() {
+    if (!quiz) return quizHome(); if (quiz.i >= quiz.qs.length) return quizEnd();
+    const host = $('cvQuiz'), q = quiz.qs[quiz.i], L = lang === 'hi' ? 1 : 0;
+    if (V.highlight) { if (q.kind === 'spot') { V.preset(TOUR_CAM[COMP_MAP[q.id].layer] || 'iso'); V.highlight([q.id]); } else V.highlight([]); }
+    const dots = quiz.qs.map((x, k) => '<i class="' + (k < quiz.i ? (x.right ? 'ok' : 'bad') : k === quiz.i ? 'cur' : '') + '"></i>').join('');
+    host.innerHTML = '<div class="cv-q"><div class="cv-dots">' + dots + '</div><div class="cv-qh"><span class="cv-qk">' + esc(QKIND[q.kind][L]) + '</span><span class="cv-qn">' + (quiz.i + 1) + ' / ' + quiz.qs.length + '</span>' +
+      (quiz.streak > 1 ? '<span class="cv-streak">' + esc(LL('Streak', 'लगातार')) + ' ' + quiz.streak + '</span>' : '') + '</div><div class="cv-qs">' + esc(q.stem[L]).replace(/\n/g, '<br>') + '</div>' +
+      q.opts.map((o, i) => '<button class="cv-opt" data-act="qopt" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + esc(o[L]) + '</span></button>').join('') + '<div class="cv-qf"></div></div>';
+  }
+  function quizPick(i) {
+    const q = quiz && quiz.qs[quiz.i]; if (!q || q.done) return; q.done = true; q.right = i === q.a; const L = lang === 'hi' ? 1 : 0, last = quiz.i + 1 >= quiz.qs.length;
+    if (q.right) quiz.score++; quiz.streak = q.right ? quiz.streak + 1 : 0; quiz.best = Math.max(quiz.best, quiz.streak);
+    QA('.cv-opt', $('cvQuiz')).forEach((o, k) => { o.disabled = true; if (k === q.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
+    const c = COMP_MAP[q.id]; if (q.right && c && !studied.has(c.id)) { studied.add(c.id); saveStudied(); decorateParts(); refreshActions(); const el = $('cvProg'); if (el) { const mine = onThis(); el.textContent = mine.filter(x => studied.has(x.id)).length + ' / ' + mine.length + ' ' + T('progress'); $('cvBar').style.width = Math.round(100 * mine.filter(x => studied.has(x.id)).length / Math.max(1, mine.length)) + '%'; } }
+    Q('.cv-qf', $('cvQuiz')).innerHTML = '<div class="' + (q.right ? 'okt' : 'badt') + '">' + (q.right ? esc(LL('Correct', 'सही')) : esc(LL('Not quite. Answer: ', 'सही उत्तर: ')) + esc(q.opts[q.a][L])) + '</div>' +
+      (q.why ? '<p class="cv-why">' + esc(q.why[L]) + '</p>' : '<div class="cv-qw"></div>') + '<div class="cv-row">' + (q.why ? '' : '<button class="cv-b" data-act="qwhy">' + esc(T('why')) + '</button>') +
+      '<button class="cv-b" data-act="qshow" data-id="' + q.id + '">' + esc(LL('Show in 3D', '3D में दिखाएँ')) + '</button><button class="cv-b pri" data-act="qnext">' + esc(last ? LL('See result', 'परिणाम देखें') : T('next')) + '</button></div>';
   }
   async function quizWhy() {
-    const q = quiz.qs[quiz.i], host = Q('.cv-qw', $('cvQuiz')); host.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i></div>';
-    try { const t = await chat({ task: 'why', question: q.stem[0], answer: q.ans, chosen: q.chosen, context: partCtx(q.id) }); host.innerHTML = '<div class="ai-b">' + mdToHtml(t) + '</div>'; } catch (e) { host.innerHTML = '<p class="ai-err">' + esc(T('err')) + '</p>'; }
+    const q = quiz.qs[quiz.i], host = Q('.cv-qw', $('cvQuiz')); if (!host) return; host.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i></div>';
+    try { const t = await chat({ task: 'why', question: q.stem[0], answer: q.opts[q.a][0], chosen: q.opts[q.pick === undefined ? q.a : q.pick][0], context: partCtx(q.id) }); host.innerHTML = '<div class="ai-b">' + mdToHtml(t) + '</div>'; } catch (e) { host.innerHTML = '<p class="ai-err">' + esc(T('err')) + '</p>'; }
   }
-  /* guided tour */
+  function quizEnd() {
+    const host = $('cvQuiz'), n = quiz.qs.length, pct = Math.round(100 * quiz.score / n), miss = quiz.qs.filter(q => !q.right), L = lang === 'hi' ? 1 : 0;
+    if (V.highlight) V.highlight([]);
+    const prev = LS.getItem('cv_qbestp'); if (!prev || pct > +prev) { LS.setItem('cv_qbestp', String(pct)); LS.setItem('cv_qbest', quiz.score + ' / ' + n); }
+    lastMiss = miss.slice(); const by = {}; quiz.qs.forEach(q => { const l = COMP_MAP[q.id].layer; (by[l] = by[l] || [0, 0])[1]++; if (q.right) by[l][0]++; });
+    const msg = pct >= 90 ? LL('Excellent. You know this coach well.', 'बहुत बढ़िया। आप इस coach को अच्छी तरह जानते हैं।') : pct >= 70 ? LL('Good work. Review the parts below.', 'अच्छा काम। नीचे दिए parts दोहराएँ।') : pct >= 40 ? LL('Getting there. Study the parts below and try again.', 'सही दिशा में हैं। नीचे दिए parts पढ़कर फिर कोशिश करें।') : LL('Take the guided tour first, then try again.', 'पहले गाइडेड टूर करें, फिर कोशिश करें।');
+    host.innerHTML = '<div class="cv-score"><div class="cv-big">' + quiz.score + ' / ' + n + '</div><div class="cv-bar"><i style="width:' + pct + '%"></i></div><p>' + esc(msg) + (quiz.best > 1 ? ' ' + esc(LL('Longest streak', 'सबसे लंबी लगातार श्रृंखला')) + ': ' + quiz.best + '.' : '') + '</p></div>' +
+      '<div class="cv-lay">' + Object.keys(by).map(l => '<div><span>' + esc(LAYERS[l - 1].name) + '</span><b>' + by[l][0] + ' / ' + by[l][1] + '</b></div>').join('') + '</div>' +
+      (miss.length ? '<h4>' + esc(LL('Review these parts', 'इन parts को दोहराएँ')) + '</h4><div class="cv-chips">' + Array.from(new Set(miss.map(q => q.id))).map(id => '<button class="cv-chip" data-act="qstudy" data-id="' + id + '">' + esc(short(COMP_MAP[id].name)) + '</button>').join('') + '</div>' : '') +
+      '<div class="cv-row">' + (miss.length ? '<button class="cv-b pri" data-act="qretry">' + esc(LL('Retry missed', 'छूटे प्रश्न फिर से')) + '</button>' : '') + '<button class="cv-b' + (miss.length ? '' : ' pri') + '" data-act="quizstart">' + esc(LL('New quiz', 'नया क्विज़')) + '</button><button class="cv-b" data-act="quizfresh">' + esc(LL('New questions', 'नए प्रश्न')) + '</button></div>';
+    quiz = null;
+  }
+  async function quizFresh() {
+    const host = $('cvQuiz'); host.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i> <span>' + esc(LL('Writing new questions...', 'नए प्रश्न लिखे जा रहे हैं...')) + '</span></div>';
+    let qs = []; try { qs = await freshQs(Math.min(qn, 6)); } catch (e) { qs = []; }
+    if (!qs.length) { toast(LL('New questions are not available right now. Using the standard set.', 'नए प्रश्न अभी उपलब्ध नहीं हैं। सामान्य सेट इस्तेमाल हो रहा है।'), 4000); qs = buildQuiz(qn); }
+    else qs = shuf(qs.concat(spotQs(Math.max(0, qn - qs.length)))).slice(0, qn);
+    quiz = { qs, i: 0, score: 0, streak: 0, best: 0 }; quizShow();
+  }
+  document.addEventListener('keydown', e => {
+    if (!quiz || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return; const q = quiz.qs[quiz.i]; if (!q) return;
+    if (!q.done && /^[1-4]$/.test(e.key) && q.opts[+e.key - 1]) quizPick(+e.key - 1);
+  });
+  /* guided tour: lives in the right-hand panel (Learn tab), so it never covers the 3D view */
   const TOUR_CAM = { 1: 'roof', 2: 'side', 3: 'interior', 4: 'under', 5: 'bogie' };
-  function tourList() { const per = {}; onThis().forEach(c => { (per[c.layer] = per[c.layer] || []).push(c); }); return [1, 2, 3, 4, 5].reduce((a, l) => a.concat((per[l] || []).slice().sort((x, y) => (x.conf === 'S' ? 0 : 1) - (y.conf === 'S' ? 0 : 1)).slice(0, 3)), []).map(c => c.id); }
-  function tourBar() {
-    let b = $('cvTour'); if (!b) { b = document.createElement('div'); b.id = 'cvTour'; b.className = 'rvd'; $('stage').appendChild(b); } return b;
+  function tourList(all) {
+    const per = {}; onThis().forEach(c => { (per[c.layer] = per[c.layer] || []).push(c); });
+    if (all) return LAYERS.reduce((a, l) => a.concat(per[l.id] || []), []).map(c => c.id);
+    return [1, 2, 3, 4, 5].reduce((a, l) => a.concat((per[l] || []).slice().sort((x, y) => (x.conf === 'S' ? 0 : 1) - (y.conf === 'S' ? 0 : 1)).slice(0, 3)), []).map(c => c.id);
   }
-  function tourStop() { if (tour) { tour.on = false; tour.run++; } stopSpeech(); const b = $('cvTour'); if (b) b.style.display = 'none'; tour = null; }
+  function tourHome() {
+    const h = $('cvTourHost'); if (!h) return; const n = onThis().length;
+    h.innerHTML = '<p class="t">' + esc(LL('The camera visits each part, highlights it and reads a short note about it. Voice is optional.', 'कैमरा हर part पर जाकर उसे हाइलाइट करता है और उसका छोटा विवरण देता है। आवाज़ वैकल्पिक है।')) + '</p>' +
+      '<div class="cv-row"><button class="cv-b pri" data-act="tourstart" data-m="key">' + ico('tour') + esc(LL('Quick tour (15 key parts)', 'क्विक टूर (15 मुख्य parts)')) + '</button><button class="cv-b" data-act="tourstart" data-m="all">' + ico('tour') + esc(LL('Full lesson (all ' + n + ' parts)', 'पूरा पाठ (सभी ' + n + ' parts)')) + '</button></div>';
+  }
+  function tourBar() { let b = $('cvTour'); if (!b) { const h = $('cvTourHost'); h.innerHTML = '<div id="cvTour" class="tour-card"></div>'; b = $('cvTour'); } return b; }
+  function tourStop() { if (tour) { tour.on = false; tour.run++; } tour = null; stopSpeech(); if (V.highlight) V.highlight([]); tourHome(); }
   async function tourGo(i) {
     if (!tour) return; tour.i = Math.max(0, Math.min(tour.list.length - 1, i)); const my = ++tour.run, id = tour.list[tour.i], c = COMP_MAP[id], b = tourBar(); stopSpeech();
     V.preset(TOUR_CAM[c.layer] || 'iso'); V.select(id, false); if (V.focus) V.focus(id);
-    b.style.display = 'block'; b.innerHTML = '<div class="tb-h"><b>' + esc(T('step')) + ' ' + (tour.i + 1) + ' / ' + tour.list.length + '</b><span>' + esc(short(c.name)) + '</span><button class="cv-b" data-act="tourstop">' + ico('close') + '</button></div><div class="tb-t ai-wait"><i></i><i></i><i></i></div>' +
-      '<div class="tb-c"><button class="cv-b" data-act="tourprev">' + ico('prev') + esc(T('prev')) + '</button><button class="cv-b" data-act="tourplay">' + (tour.on ? ico('pause') + esc(T('pause')) : ico('play') + esc(T('play'))) + '</button><button class="cv-b" data-act="tournext">' + esc(T('next')) + ico('next') + '</button><label><input type="checkbox" id="tourVoice"' + (tour.voice ? ' checked' : '') + '> ' + esc(T('auto')) + '</label></div>';
+    const pre = PRE()[id], key = lang === 'hi' ? 'hi' : 'en', ready = pre && pre.n && pre.n[key] ? String(pre.n[key]) : '', pct = Math.round(100 * (tour.i + 1) / tour.list.length);
+    b.innerHTML = '<div class="tb-h"><b>' + esc(T('step')) + ' ' + (tour.i + 1) + ' / ' + tour.list.length + '</b><span>' + esc(LAYERS[c.layer - 1].name) + '</span><button class="cv-b" data-act="tourstop" title="' + esc(LL('End', 'समाप्त')) + '">' + ico('close') + '</button></div>' +
+      '<div class="tb-bar"><i style="width:' + pct + '%"></i></div><div class="tb-name">' + esc(short(c.name)) + '</div><div class="tb-code">' + esc(c.code) + '</div>' +
+      (ready ? '<div class="tb-t">' + esc(ready) + '</div>' : '<div class="tb-t ai-wait"><i></i><i></i><i></i></div>') +
+      '<div class="tb-c"><button class="cv-b" data-act="tourprev">' + ico('prev') + esc(T('prev')) + '</button><button class="cv-b" data-act="tourplay">' + (tour.on ? ico('pause') + esc(T('pause')) : ico('play') + esc(T('play'))) + '</button><button class="cv-b" data-act="tournext">' + esc(T('next')) + ico('next') + '</button></div>' +
+      '<label class="tb-v"><input type="checkbox" id="tourVoice"' + (tour.voice ? ' checked' : '') + '> ' + esc(T('auto')) + '</label>';
     $('tourVoice').onchange = e => { tour.voice = e.target.checked; };
-    let text = ''; try { text = await chat({ task: 'narrate', title: c.name, coach: coachName(), context: partCtx(id) }); } catch (e) { text = (lang === 'hi' && Q('#tab-inspect p.t') ? Q('#tab-inspect p.t').textContent : c.desc).split(/(?<=[.।])\s/).slice(0, 2).join(' '); }
+    let text = ready; if (!text) { try { text = await chat({ task: 'narrate', title: c.name, coach: coachName(), context: partCtx(id) }); } catch (e) { text = (lang === 'hi' && Q('#tab-inspect p.t') ? Q('#tab-inspect p.t').textContent : c.desc).split(/(?<=[.।])\s/).slice(0, 2).join(' '); } }
     if (!tour || tour.run !== my) return; text = String(text).replace(/[#*`]+/g, '').replace(/\s*\n\s*/g, ' ').trim(); const tt = Q('.tb-t', b); tt.className = 'tb-t'; tt.textContent = text;
     if (tour.on) {
-      if (tour.voice) { const done = await speak(text, null); if (done && tour && tour.run === my && tour.on) setTimeout(() => { if (tour && tour.run === my && tour.on) { if (tour.i + 1 < tour.list.length) tourGo(tour.i + 1); else { tour.on = false; tourGo(tour.i); } } }, 1200); }
-      else setTimeout(() => { if (tour && tour.run === my && tour.on) { if (tour.i + 1 < tour.list.length) tourGo(tour.i + 1); else { tour.on = false; tourGo(tour.i); } } }, Math.max(6000, text.length * 55));
+      const nxt = () => { if (tour && tour.run === my && tour.on) { if (tour.i + 1 < tour.list.length) tourGo(tour.i + 1); else { tour.on = false; tourGo(tour.i); } } };
+      if (tour.voice) { const done = await speak(text, null); if (done && tour && tour.run === my && tour.on) setTimeout(nxt, 1200); }
+      else setTimeout(nxt, Math.max(6000, text.length * 55));
     }
   }
 
@@ -517,13 +595,17 @@
       case 'chip': ask(b.textContent); break;
       case 'tutorgo': V.tab('tutor'); if (document.body.classList.contains('noside')) document.body.classList.remove('noside'); break;
       case 'msglisten': speak(b.parentElement.textContent, b); break;
-      case 'learnreset': { if (!window.confirm(T('resetAsk'))) break; tourStop(); quiz = null; studied = new Set(); try { LS.removeItem('cv_studied'); } catch (e) { /* ignore */ } decorateParts(); refreshActions(); updateLearn(); quizHome(); toast(T('resetDone'), 3000); break; }
-      case 'quizstart': quiz = { qs: mkQuiz(), i: 0, score: 0 }; quizShow(); break;
-      case 'qopt': quizPick(+b.dataset.i, b); break;
-      case 'qnext': quiz.i++; quizShow(); break;
+      case 'learnreset': { if (!window.confirm(T('resetAsk'))) break; tourStop(); quiz = null; studied = new Set(); try { LS.removeItem('cv_studied'); LS.removeItem('cv_qbest'); LS.removeItem('cv_qbestp'); } catch (e) { /* ignore */ } if (V.highlight) V.highlight([]); decorateParts(); refreshActions(); updateLearn(); toast(T('resetDone'), 3000); break; }
+      case 'qlen': qn = +b.dataset.n || 10; LS.setItem('cv_qn', String(qn)); quizHome(); break;
+      case 'quizstart': quiz = { qs: buildQuiz(qn), i: 0, score: 0, streak: 0, best: 0 }; quizShow(); break;
+      case 'quizfresh': quizFresh(); break;
+      case 'qopt': quizPick(+b.dataset.i); break;
+      case 'qnext': if (quiz) { quiz.i++; quizShow(); } break;
       case 'qwhy': quizWhy(); break;
-      case 'qshow': V.select(b.dataset.id, false); break;
-      case 'tourstart': { document.body.classList.remove('noside'); tour = { list: tourList(), i: 0, on: false, run: 0, voice: false }; tourGo(0); break; }
+      case 'qshow': V.select(b.dataset.id, false); if (V.focus) V.focus(b.dataset.id); break;
+      case 'qstudy': V.select(b.dataset.id, true); if (V.focus) V.focus(b.dataset.id); break;
+      case 'qretry': { const miss = lastMiss; if (miss && miss.length) { quiz = { qs: miss.map(q => reorder(Object.assign({}, q, { done: false, right: undefined, pick: undefined }))), i: 0, score: 0, streak: 0, best: 0 }; quizShow(); } break; }
+      case 'tourstart': { document.body.classList.remove('noside'); V.tab('learn'); tour = { list: tourList(b.dataset.m === 'all'), i: 0, on: false, run: 0, voice: false }; tourGo(0); break; }
       case 'tourstop': tourStop(); break;
       case 'tourprev': if (tour) { tour.on = false; tourGo(tour.i - 1); } break;
       case 'tournext': if (tour) { tour.on = false; tourGo(tour.i + 1); } break;
@@ -549,11 +631,11 @@
     const b = Q('.cv-pregen'); b.disabled = true; const saved = st.type, savedSel = st.sel, strs = []; PROTECT = PROTECT || buildGlossary();
     const types = Object.keys(COACH_TYPES), seen = new Set();
     for (const t of types) for (const c of COMPONENTS) { if (!onCoach(c.id, t)) continue; st.type = t; V.select(c.id, false); pending('#tab-inspect').forEach(x => strs.push(x.s)); }
-    st.type = saved; V.select(savedSel, false); pending('#tab-train,#tab-specs,#tab-field,#tab-src').forEach(x => strs.push(x.s));
+    st.type = saved; V.select(savedSel, false); pending('#tab-train,#tab-specs').forEach(x => strs.push(x.s));
     const uniq = Array.from(new Set(strs)).filter(s => cache[s] == null); b.textContent = uniq.length + ' strings to translate…';
     await fill(uniq, p => { b.textContent = 'Translating… ' + Math.round(p * 100) + '%'; });
     const out = {}; Object.keys(cache).forEach(k => { out[k] = cache[k]; });
-    const blob = new Blob(['/* Pre-translated Hindi (generated with Gemini). Maps tokenised English block -> Hindi. */\nwindow.COACH_HI = ' + JSON.stringify(out) + ';\n'], { type: 'text/javascript' });
+    const blob = new Blob(['/* Pre-translated Hindi. Maps tokenised English block -> Hindi. */\nwindow.COACH_HI = ' + JSON.stringify(out) + ';\n'], { type: 'text/javascript' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hi.js'; a.click(); b.textContent = 'Done: ' + Object.keys(out).length + ' entries saved as hi.js'; b.disabled = false;
   }
 
@@ -629,7 +711,7 @@
       '<h4>' + (l === 'hi' ? 'पहले ये जाँचें' : 'First checks') + '</h4><ol>' + f.chk.map(c => '<li>' + esc(c[l === 'hi' ? 1 : 0]) + '</li>').join('') + '</ol><h4>' + (l === 'hi' ? 'सुरक्षा' : 'Safety') + '</h4><p>' + esc((FSAFE[f.safe] || FSAFE.gen)[l === 'hi' ? 1 : 0]) + '</p></div>';
     printDoc(PHEAD + '<h2>Fault checklist · खराबी जाँच सूची</h2><div class="pc-cols">' + col('en') + col('hi') + '</div><p class="pc-foot">Guidance only. It does not replace the maintenance manual. · केवल मार्गदर्शन; maintenance manual का विकल्प नहीं।</p><div class="pc-sign">Checked by / जाँचकर्ता: ______________ &nbsp; Coach: ____________ &nbsp; Date / दिनांक: ________</div>');
   }
-  /* part card: AI text when available (cached on the server), otherwise a general checklist from the viewer data */
+  /* part card: written text when available (cached on the server), otherwise a general checklist from the viewer data */
   const CARD_LBL = { en: ['Purpose', 'What to check', 'How often', 'Safety points'], hi: ['उद्देश्य', 'क्या जाँचें', 'कितनी बार', 'सुरक्षा बिंदु'] };
   const LCHK = {
     1: [['Look for cracks, loose fittings, damaged cables and insulators.', 'Check for water entry and blocked inlets or filters.', 'Check earthing and bonding connections are tight.'], ['दरार, ढीली fitting, क्षतिग्रस्त cable और insulator देखें।', 'पानी घुसने और बंद inlet या filter की जाँच करें।', 'Earthing और bonding connection कसे हुए हैं या नहीं देखें।']],
@@ -656,7 +738,7 @@
     const kv = (c.kv || []).slice(0, 6).map(k => '<tr><th>' + esc(k[0]) + '</th><td>' + esc(k[1]) + '</td></tr>').join('');
     printDoc(PHEAD + '<div class="pc-hero"><div class="pc-ttl"><p class="pc-kicker">Component card · घटक कार्ड</p><h2>' + esc(c.name) + '</h2><p class="pc-meta">' + esc(c.code) + ' · ' + esc(LAYERS[L - 1] ? LAYERS[L - 1].name : '') + ' · ' + esc(COACH_TYPES[st.type].name) + ' (' + esc(st.type) + ') · ' + esc(String(qty)) + '</p>' + (kv ? '<table class="pc-kv">' + kv + '</table>' : '') + '</div>' +
       (shot ? '<figure class="pc-fig"><img src="' + shot + '" alt=""><figcaption>' + esc(short(c.name)) + ' (highlighted)</figcaption></figure>' : '') + '</div>' +
-      '<div class="pc-cols">' + col('en', en) + col('hi', hi) + '</div><p class="pc-foot">' + (en || hi ? 'Text prepared with AI assistance from the viewer data. ' : 'General checklist. ')  + 'Verify against the maintenance manual before use.</p><div class="pc-sign"><span>Checked by / जाँचकर्ता</span><span>Coach no.</span><span>Date / दिनांक</span></div>');
+      '<div class="pc-cols">' + col('en', en) + col('hi', hi) + '</div><p class="pc-foot">' + (en || hi ? 'Prepared from the viewer data. ' : 'General checklist. ')  + 'Verify against the maintenance manual before use.</p><div class="pc-sign"><span>Checked by / जाँचकर्ता</span><span>Coach no.</span><span>Date / दिनांक</span></div>');
   }
 
   /* ============================================================ boot */
@@ -673,7 +755,7 @@
     }).observe($('app'), { childList: true, subtree: true });
     new MutationObserver(() => decorateParts()).observe($('partlist'), { childList: true });
     if (lang === 'hi') { l1(document.body); schedulePass(200); }
-    if (/[?&]pregen=1/.test(location.search)) { const pb = document.createElement('button'); pb.className = 'rvd cv-b pri cv-pregen'; pb.textContent = 'Generate Hindi pack (uses the free Gemini quota)'; pb.onclick = pregen; document.body.appendChild(pb); }
+    if (/[?&]pregen=1/.test(location.search)) { const pb = document.createElement('button'); pb.className = 'rvd cv-b pri cv-pregen'; pb.textContent = 'Generate Hindi pack'; pb.onclick = pregen; document.body.appendChild(pb); }
     window.CV = { setLang, fill, pending, ser, deser, cache: () => cache, partCtx, mkQuiz, tourList, translatePanes, buildGlossary, mdToHtml, get lang() { return lang; } };
   }
   boot();

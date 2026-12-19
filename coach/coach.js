@@ -1429,7 +1429,7 @@ function renderLayers() {
 /* ───────────────────────── camera presets ───────────────────────── */
 const DEFAULT_SEL = { DTC: 'nose', MC: 'ltc', TC: 'pantograph', NDTC: 'seats' };
 /* focus(id): select the part and glide the camera to it (used while a narration mentions it) */
-function focusPart(id) {
+function focusPart(id, minD) {
   if (!COMP_MAP[id] || (!state.run && !onCoach(id, state.type))) return false;   // not on the coach on screen: leave the view alone
   select(id, false);
   if (state.run) return true;
@@ -1442,7 +1442,7 @@ function focusPart(id) {
   });
   if (!best) return true;
   const c = best.getCenter(new THREE.Vector3()), s = best.getSize(new THREE.Vector3()).length();
-  cam.tTgt.copy(c); cam.tDist = Math.max(5, Math.min(26, s * 2.6 + 3));
+  cam.tTgt.copy(c); cam.tDist = Math.max(minD || 12, Math.min(30, s * 2.6 + 3));
   return true;
 }
 /* snapshot(id): a picture of one part for printed cards. Shows only that part's layer, the part highlighted, from a fixed three-quarter view; the viewer is put back afterwards. */
@@ -1453,7 +1453,7 @@ function snapshot(id) {
   try {
     const L = COMP_MAP[id].layer; state.multi = new Set();
     Object.keys(state.vis).forEach(k => { state.vis[k] = Number(k) === L; });
-    select(id, false); const ok = focusPart(id);
+    select(id, false); const ok = focusPart(id, 5);
     cam.tYaw = -0.62; cam.tPitch = 0.3; cam.yaw = cam.tYaw; cam.pitch = cam.tPitch; cam.dist = cam.tDist; cam.tgt.copy(cam.tTgt);
     placeCam(camera, cam); camera.updateMatrixWorld(true);
     parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide; });
@@ -1770,7 +1770,7 @@ function updateCoachUI() {
 
 /* ───────────────────────── init ───────────────────────── */
 function init() {
-  window.__cv = { state, select, deselect, focus: focusPart, snapshot, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, AI tutor, quiz, tour)
+  window.__cv = { state, select, deselect, focus: focusPart, snapshot, setCoach, preset, tab, onCoach, setExplode, setRun, highlight: ids => { state.multi = new Set(ids || []); (ids || []).forEach(i => { const c = COMP_MAP[i]; if (c && !state.vis[c.layer]) state.vis[c.layer] = true; }); renderLayers(); applyMaterials(); } };   // hook for tutor.js (language, tutor, quiz, tour)
   renderLayers(); renderStatic();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
   $('q').oninput = e => renderParts(e.target.value);

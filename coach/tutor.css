@@ -1,4 +1,4 @@
-/* tutor.js add-on: collapsible left panel, wider/resizable right panel, English/Hindi, AI tutor, quiz, tour */
+/* tutor.js add-on: collapsible left panel, wider/resizable right panel, English/Hindi, tutor, quiz, tour */
 :root{--sidew:410px}
 #app{grid-template-columns:1fr var(--sidew)}
 body.dockoff{--sidew:clamp(480px,38vw,640px)}
@@ -29,7 +29,7 @@ body.dockoff .kv{grid-template-columns:minmax(120px,170px) 1fr}
 /* language switch */
 .cv-lang{display:inline-flex;margin-left:10px;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:center}.cv-lang button{border:0;background:var(--surf);color:var(--tx2);font:700 12px var(--sans);padding:5px 11px;cursor:pointer}.cv-lang button[aria-pressed=true]{background:var(--blue);color:#fff}
 html.hi body{font-family:'Inter','Noto Sans Devanagari','Segoe UI',Arial,sans-serif}html.hi .tbody .t,html.hi .tbody li,html.hi .kv span{line-height:1.8}
-/* AI boxes */
+/* answer boxes */
 .ai-box{border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--surf);margin:4px 0 14px;border-radius:3px;box-shadow:0 1px 6px rgba(0,63,165,.08)}
 .ai-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:var(--blue-pale);border-bottom:1px solid var(--line);font-size:12px}.ai-h b{color:var(--blue)}.ai-h .sp{flex:1}.ai-tabs{display:inline-flex;gap:3px;margin-left:4px}
 .ai-b{padding:8px 13px 4px;font-size:13px;line-height:1.6}.ai-b h4{font-size:12.5px;color:var(--blue);margin:12px 0 4px}.ai-b p{margin-bottom:7px}.ai-b ul,.ai-b ol{margin:0 0 8px 20px}.ai-f{font-size:10.5px;color:var(--tx3);padding:4px 13px 8px}.ai-err{color:var(--red)}
@@ -48,8 +48,6 @@ html.hi body{font-family:'Inter','Noto Sans Devanagari','Segoe UI',Arial,sans-se
 .cv-opt.ok{background:var(--green-pale);border-color:var(--green)}.cv-opt.bad{background:#FCEDED;border-color:var(--red)}body.dark .cv-opt.bad{background:#3A1717}.cv-qf{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cv-qf .okt{color:var(--green);font-weight:700;width:100%}.cv-qf .badt{color:var(--red);font-weight:700;width:100%}.cv-qw{width:100%}
 .cv-score{font-size:16px;padding:10px 0}
 /* guided tour bar */
-#cvTour{display:none;position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:min(620px,calc(100% - 120px));z-index:7;background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:6px;box-shadow:0 8px 28px rgba(10,30,70,.22);padding:8px 14px 10px}
-body.dockoff #cvTour{left:calc(50% + 24px)}
 .tb-h{display:flex;align-items:center;gap:10px}.tb-h b{font:700 10.5px var(--mono);color:var(--tx3)}.tb-h span{flex:1;font-weight:700;color:var(--blue)}.tb-t{font-size:13px;line-height:1.6;margin:6px 0 8px;min-height:40px}.tb-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tb-c label{font-size:11px;color:var(--tx2);margin-left:auto;display:flex;gap:4px;align-items:center;cursor:pointer}
 /* misc */
 .cv-toast{position:fixed;left:16px;bottom:16px;z-index:95;background:#0B1A2E;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:420px}.cv-toast.on{opacity:.95}
@@ -115,3 +113,18 @@ body.dockoff #cvTour{left:calc(50% + 24px)}
 #tab-inspect p.t.on::after,#tab-inspect .note.on::after,.ai-b p.on::after,.ai-b li.on::after{opacity:1;border-color:var(--blue,#1f5fbf);background-color:var(--blue-pale,#E6EEF9)}
 #tab-inspect p.t.ld::after,#tab-inspect .note.ld::after,.ai-b p.ld::after,.ai-b li.ld::after{opacity:1;background-image:none;border:2px solid var(--blue-pale,#cfe0f5);border-top-color:var(--blue,#1f5fbf);border-radius:50%;width:16px;height:16px;right:5px;top:4px;animation:cvspin .8s linear infinite}
 #tab-inspect p.t.on,#tab-inspect .note.on,.ai-b p.on,.ai-b li.on{background:linear-gradient(90deg,var(--blue-pale,#E6EEF9),transparent);border-radius:3px}
+/* guided lesson card (in the Learn tab) */
+.tour-card{border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:4px;background:var(--surf);padding:10px 12px 10px}
+.tour-card .tb-h{display:flex;align-items:center;gap:10px}.tour-card .tb-h b{font:700 10.5px var(--mono);color:var(--tx3)}.tour-card .tb-h span{flex:1;font-size:11px;color:var(--tx2)}
+.tb-bar{height:4px;background:var(--line2,#E3E9F2);border-radius:2px;margin:8px 0}.tb-bar i{display:block;height:100%;background:var(--blue);border-radius:2px;transition:width .3s}
+.tb-name{font-size:15px;font-weight:700;color:var(--blue);line-height:1.3}.tb-code{font:500 10.5px var(--mono);color:var(--tx3);margin-bottom:4px}
+.tour-card .tb-t{font-size:13px;line-height:1.65;margin:6px 0 10px;min-height:96px}.tb-v{display:block;margin-top:8px;font-size:11.5px;color:var(--tx2)}
+/* quiz */
+.cv-seg{display:flex;align-items:center;gap:6px;margin:6px 0 8px}.cv-seg .cv-l{font-size:11.5px;color:var(--tx2);margin-left:4px}.cv-note{font-size:11.5px;color:var(--tx3);margin:8px 0 0}
+.cv-dots{display:flex;gap:4px;margin-bottom:8px}.cv-dots i{flex:1;height:4px;border-radius:2px;background:var(--line2,#E3E9F2)}.cv-dots i.ok{background:var(--green)}.cv-dots i.bad{background:var(--red)}.cv-dots i.cur{background:var(--blue)}
+.cv-qh{display:flex;align-items:center;gap:8px}.cv-qk{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--blue);background:var(--blue-pale);padding:2px 7px;border-radius:3px}.cv-qh .cv-qn{margin-left:auto}.cv-streak{font:600 10.5px var(--mono);color:#B45309}
+.cv-opt{display:flex;gap:9px;align-items:flex-start}.cv-opt b{flex:none;width:20px;height:20px;border:1px solid var(--line);border-radius:3px;font:600 11px/18px var(--mono);text-align:center;color:var(--tx2);background:var(--surf)}.cv-opt span{flex:1;line-height:1.45}
+.cv-opt.ok b{background:var(--green);border-color:var(--green);color:#fff}.cv-opt.bad b{background:var(--red);border-color:var(--red);color:#fff}
+.cv-why{margin:6px 0 4px;font-size:12.5px;line-height:1.55;color:var(--tx2);width:100%}
+.cv-score{padding:6px 0}.cv-big{font-size:28px;font-weight:700;color:var(--blue);line-height:1.2}.cv-score p{margin:8px 0 0;font-size:12.5px}
+.cv-lay{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:8px 0;font-size:11.5px}.cv-lay div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line2,#E3E9F2);padding:2px 0}.cv-lay b{font-family:var(--mono)}
