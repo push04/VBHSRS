@@ -46,7 +46,7 @@ function banner() {
 
 /* ---------- map: Leaflet over OpenStreetMap, live and interactive ---------- */
 const COND_HEX = { dry: '#00724D', damp: '#1A5FBF', wet: '#003FA5', dew_or_fog: '#B45309', leaf_or_oil: '#B91C1C' };
-const M = { map: null, rail: null, radar: null, routes: null, stations: null, probe: null, started: false };
+const M = { sec: null, secLines: {}, map: null, rail: null, radar: null, routes: null, stations: null, probe: null, started: false };
 const wxRows = v => [['Condition', CONDLAB[v.cond]], ['Temp', v.temperature_2m + ' °C'], ['Humidity', v.relative_humidity_2m + ' %'], ['Dew spread', (v.temperature_2m - v.dew_point_2m).toFixed(1) + ' °C'], ['Visibility', v.visibility == null ? 'n/a' : Math.round(v.visibility) + ' m'], ['Rain', v.precipitation + ' mm'], ['Wind', v.wind_speed_10m + ' km/h'], ['Adhesion ×', FACTOR[v.cond]]];
 function popupFor(s) {
   const lv = state.live && state.live[s.code], d = h('div', null, h('b', null, `${s.name} (${s.code})`), h('div', null, `${s.ecr_trains} ECR-zone trains, ${s.trains} total scheduled (2016)`));
@@ -67,6 +67,12 @@ function initMap() {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(M.map);
   M.rail = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, opacity: .85, attribution: '<a href="https://www.openrailwaymap.org/" target="_blank" rel="noopener">OpenRailwayMap</a>' });
   M.routes = L.layerGroup(b.routes.map(r => L.polyline(r.map(p => [p[1], p[0]]), { color: '#003FA5', weight: 1.4, opacity: .45, interactive: false })));
+  const nm = c => (S.find(x => x.code === c) || {}).name || c, by = Object.fromEntries(S.map(x => [x.code, x])), mxT = Math.max(...b.sections.map(x => x.trains), 1);
+  M.sec = L.layerGroup(b.sections.map(x => {
+    const f = x.trains / mxT, ln = L.polyline([[by[x.a].lat, by[x.a].lon], [by[x.b].lat, by[x.b].lon]], { color: f > .75 ? '#B91C1C' : f > .5 ? '#E4572E' : f > .25 ? '#B45309' : '#1A5FBF', weight: 3 + 6 * f, opacity: .85 });
+    ln.bindPopup(() => h('div', null, h('b', null, `${nm(x.a)} – ${nm(x.b)}`), h('div', null, `${x.trains} scheduled trains (2016), peak ${String(x.peak_hour).padStart(2, '0')}:00 with ${x.peak_trains}`), h('div', { style: 'color:#667;margin-top:3px' }, 'Timetable count, not measured loading. Line capacity is unknown.')));
+    M.secLines[x.a + '-' + x.b] = ln; return ln;
+  }));
   M.stations = L.layerGroup(); M.probe = L.layerGroup().addTo(M.map);
   M.map.on('click', async e => {
     M.probe.clearLayers(); const pin = L.circleMarker(e.latlng, { radius: 6, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(M.probe).bindPopup('Loading live weather…').openPopup();
@@ -76,12 +82,12 @@ function initMap() {
       pin.setPopupContent(h('div', null, h('b', null, `${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)}`), h('table', null, wxRows(c).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + c.time.replace('T', ' ') + ' IST. Model weather, not a gauge.')));
     } catch (err) { pin.setPopupContent('Live weather unavailable: ' + err.message); }
   });
-  ['lyRoutes', 'lyRail', 'lyRadar', 'lyLabels'].forEach(id => $(id).addEventListener('change', syncLayers));
+  ['lySec', 'lyRoutes', 'lyRail', 'lyRadar', 'lyLabels'].forEach(id => $(id).addEventListener('change', syncLayers));
   syncLayers();
 }
 async function syncLayers() {
   const on = (id, layer) => { const c = $(id).checked; if (layer && c !== M.map.hasLayer(layer)) c ? layer.addTo(M.map) : M.map.removeLayer(layer); };
-  on('lyRoutes', M.routes); on('lyRail', M.rail); M.stations.addTo(M.map);
+  on('lySec', M.sec); on('lyRoutes', M.routes); on('lyRail', M.rail); M.stations.addTo(M.map);
   if ($('lyRadar').checked && !M.radar) { try { M.radar = await radarLayer(); } catch (e) { $('lyRadar').checked = false; $('radarNote').textContent = 'Radar unavailable: ' + e.message; } }
   if (M.radar) on('lyRadar', M.radar);
   drawStations();
@@ -91,7 +97,7 @@ function drawStations() {
   const wx = $('lyWx').checked, lab = $('lyLabels').checked;
   state.base.stations.forEach((s, i) => {
     const lv = state.live && state.live[s.code], sel = s.code === state.sel;
-    const m = L.circleMarker([s.lat, s.lon], { radius: 4 + Math.sqrt(s.ecr_trains) * 0.8 + (sel ? 2 : 0), weight: sel ? 3 : 1.5, color: sel ? '#111' : '#fff', fillColor: wx && lv ? COND_HEX[lv.cond] : '#6b7a90', fillOpacity: .92 });
+    const m = L.circleMarker([s.lat, s.lon], { radius: 2.5 + Math.sqrt(s.ecr_trains) * 0.45 + (sel ? 2 : 0), weight: sel ? 3 : 1, color: sel ? '#111' : '#fff', fillColor: wx && lv ? COND_HEX[lv.cond] : '#6b7a90', fillOpacity: .92 });
     m.bindPopup(() => popupFor(s)); m.on('click', () => { state.sel = s.code; if (state.tab === 'time') renderTab(); });
     m.bindTooltip(s.name.replace(/ Jn$/, ''), { direction: 'right', offset: [6, 0], className: 'stl', permanent: lab && i < 14 });
     m.addTo(M.stations);
@@ -133,6 +139,15 @@ function tabWx() {
     h('h4', null, 'Emergency stopping distance by rail condition (m)'),
     h('table', { class: 'dt' }, th('Class @ km/h', ...Object.keys(FACTOR).map(c => CONDLAB[c])), Object.entries(BRAKE).map(([k, p]) => h('tr', null, h('td', { class: 'k' }, `${k} @ ${p.v}`), ...Object.keys(FACTOR).map(c => h('td', { class: 'r' }, Math.round(stoppingM(p.v, p.emg, p.build, muAvailable(p.v, c)))))))),
     cap('Braking rates and build-up times are placeholders until taken from brake-power certificates, so read the change between columns, not the absolute metres. Model: unvalidated. Worst live condition now: ' + CONDLAB[worst] + '.')];
+}
+function tabTraf() {
+  const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, tot = Array(24).fill(0);
+  b.sections.forEach(x => x.hourly.forEach((v, i) => { tot[i] += v; }));
+  const mx = Math.max(...tot, 1), bars = h('svg:svg', { viewBox: '0 0 480 100', class: 'bars' }, tot.map((v, i) => h('svg:g', null, h('svg:rect', { x: 10 + i * 19, y: 80 - (v / mx) * 70, width: 15, height: (v / mx) * 70, fill: css('--blue') }), h('svg:text', { x: 17.5 + i * 19, y: 94, 'text-anchor': 'middle', class: 'pct' }, i % 3 === 0 ? i : ''))));
+  return [hd('Scheduled traffic between stops', `${b.sections.length} busiest station pairs, 2016 timetable`),
+    h('h4', null, 'Departures by hour (all listed pairs)'), h('div', null, bars),
+    h('h4', null, 'Busiest pairs'), h('table', { class: 'dt' }, th('Between', 'Trains', 'Peak hour', 'At peak'), b.sections.slice(0, 25).map(x => h('tr', { onclick: () => { initMap(); const l = M.secLines[x.a + '-' + x.b]; if (l) { M.map.fitBounds(l.getBounds().pad(2)); l.openPopup(); } } }, h('td', { class: 'k' }, nm(x.a) + ' – ' + nm(x.b)), h('td', { class: 'r' }, x.trains), h('td', { class: 'r' }, String(x.peak_hour).padStart(2, '0') + ':00'), h('td', { class: 'r' }, x.peak_trains)))),
+    cap('Counts are distinct trains moving between consecutive timetable stops, any day, from the 2016 timetable. They are a proxy for how much the timetable asks of a section. They are not utilisation: line capacity, block sections and today\'s services are not in public data. Click a row to zoom to it.')];
 }
 function tabTime() {
   const b = state.base, s = b.stations.find(x => x.code === state.sel) || b.stations[0], mx = Math.max(...s.hourly, 1);
@@ -186,7 +201,7 @@ function impFailures(d) {
     ...(d.repeat_rakes_hashed.length ? [h('h4', null, 'Rakes with repeat failures (hashed IDs)'), h('table', { class: 'dt' }, d.repeat_rakes_hashed.map(x => h('tr', null, h('td', { class: 'k' }, x.rake), h('td', { class: 'r' }, x.events))))] : []),
   ];
 }
-const TABS = { over: tabOver, wx: tabWx, time: tabTime, imp: tabImp, data: tabData };
+const TABS = { over: tabOver, wx: tabWx, traf: tabTraf, time: tabTime, imp: tabImp, data: tabData };
 function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
 function render() { banner(); drawMap(); insets(); renderTab(); }
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; state.tab = t.dataset.tab; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === t)); renderTab(); });

@@ -3,9 +3,7 @@
 Unofficial student research prototype. Not an Indian Railways/ECR/CRIS system. Synthetic data. Not for operational or safety use.
 
 ## Quick start (Windows)
-1. `agent\run_ecr.bat all` — creates the venv, generates `.env` (secret and salt stay local), runs `doctor`, starts the local server, opens http://localhost:3000/ecr/ and starts pushing simulated snapshots.
-2. `agent\run_ecr.bat test` — ruff + pytest + API tests (also `scripts\check_all.bat`).
-3. `agent\run_ecr.bat export` — regenerate the dashboard's bundled demo data.
+1. `run_ecr.bat` (repo root, the only launcher) sets up Python, builds the real data file, starts the local server and opens http://localhost:3000/ecr/. `run_ecr.bat help` lists the other commands (test, init, import-*).
 4. For the deployed site set `ECR_INGEST_SECRET` (same value as `agent/.env`) and optionally Upstash/KV REST env vars in Vercel, then set `ECR_API_URL=https://vbhsrs.vercel.app/api/ecr` in `agent/.env`.
 
 ## Layout

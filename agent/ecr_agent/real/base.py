@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from itertools import pairwise
 from pathlib import Path
 
 BBOX = (82.0, 22.3, 88.6, 27.9)  # lon_min, lat_min, lon_max, lat_max: generous box around ECR; used only to clip the map
@@ -65,6 +66,26 @@ def build(real_dir: Path, top_n: int = 260) -> dict:
             if h is not None:
                 hourly[c][h] += 1
 
+    # scheduled movements between consecutive stops, per undirected station pair (distinct train numbers, any day)
+    by_train: dict[str, list] = defaultdict(list)
+    for r in sch:
+        by_train[r["train_number"]].append(r)
+    pair_trains: dict[tuple[str, str], set] = defaultdict(set)
+    pair_hours: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0] * 24)
+    for tn, stops in by_train.items():
+        stops.sort(key=lambda r: r["id"])
+        for a, b in pairwise(stops):
+            ca, cb = a["station_code"], b["station_code"]
+            if ca == cb or ca not in coords or cb not in coords or not _inside(coords[ca][1]) or not _inside(coords[cb][1]):
+                continue
+            k = (ca, cb) if ca < cb else (cb, ca)
+            if tn in pair_trains[k]:
+                continue
+            pair_trains[k].add(tn)
+            hh = _hour(a.get("departure")) if _hour(a.get("departure")) is not None else _hour(a.get("arrival"))
+            if hh is not None:
+                pair_hours[k][hh] += 1
+
     rows = []
     for c in on_ecr_route:
         if c not in coords or not _inside(coords[c][1]):
@@ -74,9 +95,19 @@ def build(real_dir: Path, top_n: int = 260) -> dict:
                      "ecr_trains": len(ecr_trains_at[c]), "hourly": hourly[c]})
     rows = [r for r in rows if r["ecr_trains"] > 0]
     rows.sort(key=lambda r: (-r["ecr_trains"], -r["trains"]))
+    keep = {r["code"] for r in rows[:top_n]}
+    secs = []
+    for (ca, cb), tr in pair_trains.items():
+        if ca in keep and cb in keep:
+            hr = pair_hours[(ca, cb)]
+            pk = max(range(24), key=lambda i: hr[i])
+            secs.append({"a": ca, "b": cb, "trains": len(tr), "peak_hour": pk, "peak_trains": hr[pk], "hourly": hr})
+    secs.sort(key=lambda x: -x["trains"])
+    secs = secs[:600]
     return {"schema": "ecr-real-base/1", "provenance": "observed", "as_of": "about 2016",
             "sources": [{"name": "datameet/railways (stations, trains, schedules)", "licence": "CC0", "url": "https://github.com/datameet/railways"}],
             "notes": ["Timetable data is about 2016 and the zone tag marks 258 trains as ECR. Counts are distinct train numbers calling at the station on any day.",
                       "Route lines join consecutive stations with straight chords; they are not surveyed track.",
-                      "Stations are those on ECR-zone train routes inside a bounding box; the dataset has gaps and renamed stations."],
-            "stations": rows[:top_n], "routes": uniq, "totals": {"ecr_trains": len(ecr), "stations_on_routes": len(rows)}}
+                      "Stations are those on ECR-zone train routes inside a bounding box; the dataset has gaps and renamed stations.",
+                      "Section traffic counts distinct trains moving between consecutive stops of the timetable. Express trains skip stops, so long chords overlap shorter ones; line capacity is not in the data, so no utilisation percentage is computed."],
+            "stations": rows[:top_n], "routes": uniq, "sections": secs, "totals": {"ecr_trains": len(ecr), "stations_on_routes": len(rows)}}

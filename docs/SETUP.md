@@ -9,13 +9,12 @@ Nothing is simulated. Rolling-stock, depot, wheel, WSP and delay views are absen
 
 ## Run it on your PC
 ```
-cd C:\Users\DELL\vbhsrs-git\agent
-run_ecr.bat all
+cd C:\Users\DELL\vbhsrs-git
+run_ecr.bat
 ```
 This installs the Python packages, rebuilds `ecr\data\real_base.json` if `agent\data\real\datameet\` exists (otherwise it uses the committed file), starts the local server and opens http://localhost:3000/ecr/. You need Node.js installed. The dashboard needs internet for the map tiles and weather.
 
-Other commands: `run_ecr.bat serve` (server only), `run_ecr.bat realbase` (rebuild the real data file), `run_ecr.bat test` (ruff, pytest, node tests), `run_ecr.bat weather` (optional: download 2015-2025 ERA5 history, large).
-Developer-only (simulated data, never shown on the dashboard): `init`, `doctor`, `run`, `export`.
+There is one launcher, `run_ecr.bat` in the repo root (double-click works). `run_ecr.bat help` lists everything: `serve`, `realbase`, `test`, `init`, `weather`, `import-*`.
 
 ## Put it on Vercel (vbhsrs.vercel.app)
 **You do not need to add any environment variables for the current dashboard.** It is static files plus browser calls to public APIs.
