@@ -5,6 +5,8 @@
   "framework": null,
   "outputDirectory": ".",
   "functions": {
-    "api/assist.js": { "maxDuration": 60 }
+    "api/assist.js": { "maxDuration": 60 },
+    "api/ecr/ask.js": { "maxDuration": 30 },
+    "api/ecr/ntes.js": { "maxDuration": 30 }
   }
 }

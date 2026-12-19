@@ -47,7 +47,8 @@ Depot file: `rake_id, depot, arrival_time, exam_start, exam_end` required; add `
 |---|---|---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | sign-in; the live API checks the user with them | Supabase, Project Settings, API. The depot portal already needs them for its build step, so they are probably set | public values, never use `service_role` |
 | `ECR_NTES_ENABLED` | turns on the NTES live reader (`true`); leave unset to keep it off | you decide | no |
-| `ECR_NTES_DAILY_MAX` | optional, default `300` NTES reads per day | | no |
+| `ECR_AI_API_KEY` | optional: the AI assistant. If unset it reuses the key the Coach 3D assistant already has on this Vercel project, so usually nothing to add | your AI provider | **secret**, server only |
+| `ECR_AI_MODEL` | optional: model id for the assistant | your AI provider | no |
 | `ECR_INGEST_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | only if a PC agent pushes internal data later | `agent\vercel.env` | **secret** |
 
 **`run_ecr.bat` needs no Vercel variables.** It runs on your PC. Locally it reads the Supabase URL and anon key from `depot\config.js` automatically (so the same logins work at http://localhost:3000/ecr/) and `RAILRADAR_API_KEY` from `agent\.env`. Vercel only matters for the deployed site: add the variables above, then redeploy.
@@ -57,7 +58,11 @@ To import everything in one go: Vercel, Settings, Environment Variables, Import 
 The Live tab and the station popups read the public NTES pages (Indian Railways) through this site's own server. No third-party feed and no API key are involved.
 1. On Vercel (or in `agent\.env` locally) set `ECR_NTES_ENABLED=true`, then redeploy. Sign-in with a depot account is always required.
 2. Open the Live tab. Look up a train (live position, full route, usual delays) or fetch a station board.
-3. Limits: each read is cached 5 minutes, at least 2 seconds apart, 300 reads a day (`ECR_NTES_DAILY_MAX`). Any block, CAPTCHA or error pauses reads for 30 minutes. See `docs/DATA_SOURCES.md` section O, including the terms-of-use note.
+3. Limits: each read is cached 5 minutes. There is no request quota. Any block, CAPTCHA or error pauses reads for 30 minutes. See `docs/DATA_SOURCES.md` section O, including the terms-of-use note.
+
+## Where to turn things on
+- **NTES live data:** Vercel, your project, Settings, Environment Variables, add `ECR_NTES_ENABLED` = `true` (Production), then Deployments, Redeploy. Locally add `ECR_NTES_ENABLED=true` to `agent\.env` and run `run_ecr.bat`. Then open the Live tab and sign in.
+- **AI assistant:** nothing to turn on if the Coach 3D assistant already works on this Vercel project (same key). Otherwise add `ECR_AI_API_KEY`. The Overview and Live tabs have the "Ask the AI assistant" box; it needs sign-in.
 
 ## Only when you start importing internal ECR data (later)
 Add these in Vercel, Project, Settings, Environment Variables (Production and Preview), then redeploy:

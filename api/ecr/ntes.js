@@ -4,13 +4,12 @@
    kind=route   &train=13237&date=2026-12-19              full route incl. platform and km (running status)
    kind=station &station=PNBE[&hours=2|4|8]               trains due at a station with delay and platform (Live Station)
    kind=avg     &train=13237                              historical average delay per stop (Average Delay)
-   Off unless ECR_NTES_ENABLED=true. Always needs a depot login. Each read is cached for 5 minutes, calls are spaced at least 2 s apart, there is a
-   daily cap, and the user-agent is honest. The pages other than "spot" want the same session cookie and one-time token NTES's own web page uses;
+   Off unless ECR_NTES_ENABLED=true. Always needs a depot login. Each read is cached for 5 minutes and the user-agent is honest; there is no request quota. The pages other than "spot" want the same session cookie and one-time token NTES's own web page uses;
    this takes them the way a browser does. On any block, HTTP error, CAPTCHA, timeout or changed layout it pauses for 30 minutes. It never solves or
    avoids a CAPTCHA. Whoever deploys it must check NTES's terms of use (docs/DATA_SOURCES.md section O). */
 const store = require('./_lib/store'), supa = require('./_lib/supa'), P = require('./_lib/ntesparse');
-const BASE = 'https://enquiry.indianrail.gov.in/mntes/', TTL = 5 * 60 * 1000, GAP = 2000, BREAK = 30 * 60 * 1000;
-const DAILY = () => Number(process.env.ECR_NTES_DAILY_MAX || 300), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const BASE = 'https://enquiry.indianrail.gov.in/mntes/', TTL = 5 * 60 * 1000, BREAK = 30 * 60 * 1000;
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const UA = 'ECR-OPT student research prototype (open source; on-demand, cached, rate-limited)';
 const send = (res, code, obj, extra) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); if (extra) for (const [k, v] of Object.entries(extra)) res.setHeader(k, v); res.end(JSON.stringify(obj)); };
 class Stop extends Error { constructor(code, error, message, reason) { super(error); this.code = code; this.error = error; this.msg = message; this.reason = reason; } }
@@ -69,11 +68,6 @@ module.exports = async function handler(req, res) {
   if (hit && Date.now() - hit.at < TTL) return send(res, 200, { ...hit.body, cached: true, age_s: Math.round((Date.now() - hit.at) / 1000) });
   const brk = await store.get('ecr:ntes:breaker');
   if (brk && Date.now() - brk.at < BREAK) return send(res, 503, { error: 'paused', message: 'NTES reads are paused after an error or block. Not retrying until ' + new Date(brk.at + BREAK).toISOString() + '.', reason: brk.reason });
-  const day = 'ecr:ntes:day:' + new Date().toISOString().slice(0, 10), used = (await store.get(day)) || { n: 0 };
-  if (used.n >= DAILY()) return send(res, 429, { error: 'daily_cap', message: 'Daily NTES read cap reached.', cap: DAILY() });
-  const last = await store.get('ecr:ntes:last');
-  if (last && Date.now() - last.at < GAP) return send(res, 429, { error: 'slow_down', message: 'One NTES read at a time, a couple of seconds apart.' }, { 'Retry-After': '3' });
-  await store.set('ecr:ntes:last', { at: Date.now() }); await store.set(day, { n: used.n + 1 });
   let html;
   try { html = await K.get(q); }
   catch (e) {

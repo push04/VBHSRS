@@ -152,7 +152,7 @@ function tabOver() {
   const b = state.base, lv = state.live ? Object.entries(state.live) : [];
   const worst = lv.filter(([, v]) => v.cond !== 'dry').sort((x, y) => FACTOR[x[1].cond] - FACTOR[y[1].cond]).slice(0, 8);
   const name = c => (b.stations.find(s => s.code === c) || {}).name || c;
-  return [...findings(), hd('East Central Railway area', 'Public data and live weather only'),
+  return [...findings(), askPanel(), hd('East Central Railway area', 'Public data and live weather only'),
     h('table', { class: 'dt', style: 'margin-top:8px' }, [['ECR-zone trains in the 2016 timetable', b.totals.ecr_trains], ['Stations mapped (called at by ECR-zone trains)', b.stations.length], ['Stations with live weather', lv.length],
       ['Rail condition worse than dry now', lv.length ? worst.length ? lv.filter(([, v]) => v.cond !== 'dry').length : 0 : 'n/a']].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))),
     h('h4', null, 'Lowest adhesion now'), worst.length ? h('table', { class: 'dt' }, th('Station', 'Condition', 'Temp °C', 'RH %', 'Visibility m'), worst.map(([c, v]) => h('tr', null, h('td', { class: 'k' }, name(c)), h('td', null, CONDLAB[v.cond]), h('td', { class: 'r' }, v.temperature_2m), h('td', { class: 'r' }, v.relative_humidity_2m), h('td', { class: 'r' }, v.visibility == null ? 'n/a' : Math.round(v.visibility))))) : h('p', { class: 'plain' }, lv.length ? 'All live stations read dry or near-dry right now.' : 'Waiting for live weather.'),
@@ -404,9 +404,34 @@ function ntesReader() {
   return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'Train look-up (NTES, read by this site)'), h('div', { class: 'cap', style: 'margin:2px 0 6px' }, 'Live position needs the station the run started from. Full route and usual delays need only the train number (and date for the route).'),
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, tn, st, dt, b('Live position', 'spot', true), b('Full route', 'route'), b('Usual delays', 'avg'), msg), out);
 }
+/* AI assistant: sends the question plus the figures already on this page to the server, which asks the AI service. Sign-in required; off until the server has a key. */
+function askContext() {
+  const c = state.cong || {}, parts = [];
+  parts.push('FINDINGS (Feb 2025 - Feb 2026, community data of unverified origin): trains reach ECR about 35 min late and add about 12 min inside it, so about three quarters of the delay at the end of ECR is brought in. Density effect about 0.4 min per extra train within 10 min. Padding 100 allowance minutes over 89 sections saves under 1 min of 63. Forecast beats carry-forward by 28 percent. Patna Jn is the one clear congestion station. Foreign practice: Netherlands buffers by analysis, Switzerland fixes capacity nodes, Japan central real-time control.');
+  for (const k of ['density_effect', 'imported_vs_generated', 'recovery', 'forecast', 'risk_table']) if (c[k]) parts.push(k.toUpperCase() + ': ' + JSON.stringify(c[k]).slice(0, 1800));
+  const live = Object.entries(state.boards || {}).flatMap(([st, bd]) => (bd.j.trains || []).filter(t => t.delay_min != null && t.delay_min >= 15).map(t => `${st} ${t.number} ${t.name} late ${t.delay_min} min`)).slice(0, 40);
+  if (live.length) parts.push('LIVE ROWS ON SCREEN (NTES): ' + live.join('; '));
+  return parts.join('\n').slice(0, 13500);
+}
+function askPanel() {
+  const q = h('input', { type: 'text', maxlength: 600, class: 'sel', style: 'width:100%;max-width:560px', placeholder: 'Ask about the delays, congestion or what other countries do', 'aria-label': 'Question for the AI assistant' });
+  const out = h('div', { class: 'plain' }), msg = h('span', { class: 'cap' }, '');
+  const go = async () => {
+    if (!q.value.trim()) return;
+    if (!canUseLive()) { msg.textContent = 'Sign in with your depot account to use the assistant.'; return; }
+    msg.textContent = 'Thinking…'; out.replaceChildren();
+    try {
+      const r = await fetch('../api/ecr/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ question: q.value.trim(), context: askContext() }) }), j = await r.json();
+      if (!r.ok) { msg.textContent = j.message || j.error; return; }
+      msg.textContent = ''; out.replaceChildren(...j.answer.split(/\n+/).map(t => h('p', { class: 'plain' }, t)), cap(j.note));
+    } catch (e) { msg.textContent = 'Could not reach the assistant on this server.'; }
+  };
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'Ask the AI assistant'), h('div', { class: 'cap', style: 'margin:2px 0 6px' }, 'Answers only from the figures on this page. Sign-in required. AI can be wrong; unofficial, not for operational use.'), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, q, h('button', { class: 'lnk', style: 'font-weight:700', onclick: go }, 'Ask'), msg), out);
+}
 function tabLive() {
   const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, watch = WATCH.filter(c => b.stations.some(s => s.code === c));
-  const head = [ntesPanel(), ...(canUseLive() ? [ntesReader()] : []), hd('Live traffic and delay watch', 'NTES, read by this site · sign-in required · cached 5 min'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The data comes from the public NTES site (Indian Railways), read by the server of this site only when you ask, and cached for five minutes.')];
+  const head = [askPanel(), ntesPanel(), ...(canUseLive() ? [ntesReader()] : []), hd('Live traffic and delay watch', 'NTES, read by this site · sign-in required · cached 5 min'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The data comes from the public NTES site (Indian Railways), read by the server of this site only when you ask, and cached for five minutes.')];
   if (!auth.available) return [...head, h('p', { class: 'plain' }, 'Sign-in is not configured on this site, so the live feed is off.')];
   if (!canUseLive()) return [...head, h('p', { class: 'plain' }, auth.session ? 'Your account is waiting for admin approval in the depot portal.' : 'Sign in with your depot portal account to use live data. New accounts are requested and approved in the depot portal.'), h('div', null, h('button', { class: 'lnk', onclick: openAuth }, 'Sign in'), ' ', h('a', { href: '../depot/index.html' }, 'Request an account (depot portal)'))];
   const rows = Object.entries(state.boards).flatMap(([c, bd]) => (bd.j.trains || []).filter(t => t.delay_min != null).map(t => ({ ...t, st: c, flags: flagsFor(t) })));
