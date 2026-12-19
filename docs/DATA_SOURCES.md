@@ -97,13 +97,8 @@ Everything consulted, with licence, status and use. "Verified" means I read the 
 
 Known limits of the RSTGCN data (also shown in the dashboard): one month in the monsoon, delays clipped at zero, identical arrival and departure delay columns, long-distance trains only, third-party origin.
 
-## J. Live delay feed (optional, December 2026)
-| Source | What | Terms read |
-|---|---|---|
-| RailRadar API, https://railradar.in/docs/station-live-board (terms: https://railradar.in/terms) | live arrivals/departures with `delayMinutes` per train for a station | Independent third party, "not affiliated with Indian Railways, CRIS or IRCTC". Free plan 500 calls per billing period. "You may show API data in your own apps and websites. You may not resell it, redistribute it in bulk." Key must stay on the server. Used only on demand via `api/ecr/live.js`; nothing is stored or republished |
-| RailCore (https://railcore.tech/docs) | similar keyed API, free tier 500 calls/month, 100/day, evaluation and personal projects only | read, not integrated |
-| TrainTrack, Railway Engine, RailKit, IRCTC.dev | other third-party APIs | not read in detail, not used |
-| NTES / IRCTC / enquiry.indianrail.gov.in | the official sites | no public API; automated access not used |
+## J. Live delay feed (superseded)
+A third-party live-delay API (RailRadar) was integrated earlier and has been removed at the owner's request. Live data now comes only from the NTES reader in section O.
 
 ## K. Accidents, elevation and sources considered but not used (December 2026)
 | Source | Use | Licence / reason |
@@ -144,5 +139,5 @@ Tested once (manual, honest user-agent, no workaround): a plain GET of that URL 
 - **Off by default.** Set `ECR_NTES_ENABLED=true` to turn it on. Sign-in with a depot account is always required.
 - **Polite:** one upstream call per train/date per 5 minutes (cached), at least 2 s between calls, a daily cap (`ECR_NTES_DAILY_MAX`, default 300), an honest user-agent, no scheduled crawling.
 - **Stops on any block:** an HTTP error, a CAPTCHA page, a timeout or a changed layout pauses reads for 30 minutes. It never solves, avoids or retries around a CAPTCHA or block.
-- **Other NTES pages (tested once each, not wired in).** Without a session they return an empty 200. NTES's own front-end first calls `GetCSRFToken` (same session cookie) and adds that one-time token to the form; with it, one manual test each returned real data: Live Station (board of trains with scheduled/expected time and delay, platform), Train Running full route (`fullR`: every station including non-stopping ones, km, platform, arrival/departure with delay), Average Delay (per-station average arrival/departure delay for a train). Exceptional Trains answered "ERR000 User Input Invalid" for the type I guessed, so its allowed values are unknown. No CAPTCHA appeared. Only the spot-train reader is built into the API.
+- **Other NTES pages (tested once each, not wired in).** Without a session they return an empty 200. NTES's own front-end first calls `GetCSRFToken` (same session cookie) and adds that one-time token to the form; with it, one manual test each returned real data: Live Station (board of trains with scheduled/expected time and delay, platform), Train Running full route (`fullR`: every station including non-stopping ones, km, platform, arrival/departure with delay), Average Delay (per-station average arrival/departure delay for a train). Exceptional Trains answered "ERR000 User Input Invalid" for the type I guessed, so its allowed values are unknown. No CAPTCHA appeared. All four are built into `api/ecr/ntes.js` (`kind=spot|route|station|avg`) except Exceptional Trains, whose allowed input values are not known.
 - **Terms:** the NTES terms of use for automated reads are unconfirmed. Anyone who deploys or forks this is responsible for checking them. CRIS permission is recommended.

@@ -46,20 +46,18 @@ Depot file: `rake_id, depot, arrival_time, exam_start, exam_end` required; add `
 | Variable | Needed for | Where it comes from | Secret? |
 |---|---|---|---|
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | sign-in; the live API checks the user with them | Supabase, Project Settings, API. The depot portal already needs them for its build step, so they are probably set | public values, never use `service_role` |
-| `RAILRADAR_API_KEY` | live delay feed | free key at railradar.in | **secret**, server only |
-| `ECR_LIVE_REQUIRE_LOGIN` | optional, default `true` | | no |
-| `RAILRADAR_RESERVE` | optional, default `25` calls kept in reserve | | no |
+| `ECR_NTES_ENABLED` | turns on the NTES live reader (`true`); leave unset to keep it off | you decide | no |
+| `ECR_NTES_DAILY_MAX` | optional, default `300` NTES reads per day | | no |
 | `ECR_INGEST_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | only if a PC agent pushes internal data later | `agent\vercel.env` | **secret** |
 
 **`run_ecr.bat` needs no Vercel variables.** It runs on your PC. Locally it reads the Supabase URL and anon key from `depot\config.js` automatically (so the same logins work at http://localhost:3000/ecr/) and `RAILRADAR_API_KEY` from `agent\.env`. Vercel only matters for the deployed site: add the variables above, then redeploy.
 To import everything in one go: Vercel, Settings, Environment Variables, Import .env, choose `agent\vercel.env` after uncommenting the lines you need.
 
-## Live delay data (optional, needs your own free key)
-There is **no official public live-delay API** from Indian Railways (NTES and IRCTC are not open to automated use, and the project does not scrape them). The dashboard can instead call **RailRadar**, an independent third-party service with a documented keyed API (https://railradar.in/docs/station-live-board). It is not affiliated with Indian Railways, and its delay accuracy is unverified.
-1. Create a free key at https://railradar.in (free plan: 500 calls per billing period, 30 per minute).
-2. On Vercel: add `RAILRADAR_API_KEY` (the `agent\vercel.env` file has a commented line for it), then redeploy. Locally: add `RAILRADAR_API_KEY=...` to `agent\.env` and run `run_ecr.bat`.
-3. Click any station on the map, then **Live board now**. The server calls the API once, caches the answer 5 minutes per station, and stops calling when 25 calls remain (change with `RAILRADAR_RESERVE`). The key never reaches the browser.
-At 500 calls a month this is for spot checks, not continuous monitoring (about 16 calls a day). Paid plans raise the quota. Their terms allow showing the data in your own app, not reselling or bulk redistribution.
+## Live delay data (optional, off by default)
+The Live tab and the station popups read the public NTES pages (Indian Railways) through this site's own server. No third-party feed and no API key are involved.
+1. On Vercel (or in `agent\.env` locally) set `ECR_NTES_ENABLED=true`, then redeploy. Sign-in with a depot account is always required.
+2. Open the Live tab. Look up a train (live position, full route, usual delays) or fetch a station board.
+3. Limits: each read is cached 5 minutes, at least 2 seconds apart, 300 reads a day (`ECR_NTES_DAILY_MAX`). Any block, CAPTCHA or error pauses reads for 30 minutes. See `docs/DATA_SOURCES.md` section O, including the terms-of-use note.
 
 ## Only when you start importing internal ECR data (later)
 Add these in Vercel, Project, Settings, Environment Variables (Production and Preview), then redeploy:

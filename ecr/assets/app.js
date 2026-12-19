@@ -58,18 +58,18 @@ function popupFor(s) {
   d.append(h('div', { style: 'margin-top:5px' }, h('a', { href: '#', onclick: e => { e.preventDefault(); state.sel = s.code; state.tab = 'time'; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'time')); renderTab(); } }, 'Show timetable profile')));
   return d;
 }
-/* live arrivals/departures with delay for one station: server-side call to a third-party keyed API (cached 5 min, budget-limited) */
+/* live arrivals/departures with delay for one station: read from NTES by this site's server (sign-in required, cached 5 min) */
 function liveBox(code) {
   const out = h('div', { style: 'margin-top:6px' });
   const btn = h('button', { class: 'lnk', onclick: async () => {
     btn.disabled = true; out.replaceChildren(h('span', { class: 'cap' }, 'Fetching live board…'));
     try {
       if (!canUseLive()) { out.replaceChildren(h('span', { class: 'cap' }, 'Sign in with your depot account to use live data. '), h('a', { href: '#', onclick: e => { e.preventDefault(); openAuth(); } }, 'Sign in')); btn.disabled = false; return; }
-      const r = await fetch('../api/ecr/live?station=' + encodeURIComponent(code), { headers: authHeaders() }), j = await r.json();
-      if (!r.ok) { out.replaceChildren(h('span', { class: 'cap' }, j.message || ({ not_configured: 'Live delay feed is not set up on this server.', station_not_found: 'Station not in the live feed.', budget: 'Monthly call budget used.' }[j.error]) || 'Live feed unavailable (' + (j.error || r.status) + ').')); btn.disabled = false; return; }
-      const rows = j.trains.filter(t => t.delay_min != null).sort((a, b) => (b.delay_min || 0) - (a.delay_min || 0)).slice(0, 12);
+      const r = await fetch('../api/ecr/ntes?kind=station&hours=4&station=' + encodeURIComponent(code), { headers: authHeaders() }), j = await r.json();
+      if (!r.ok) { out.replaceChildren(h('span', { class: 'cap' }, j.message || ({ not_enabled: 'The NTES reader is not switched on for this server.', no_live_data: 'NTES has no board for this station.' }[j.error]) || 'Live board unavailable (' + (j.error || r.status) + ').')); btn.disabled = false; return; }
+      const rows = j.trains.map(t => { const x = t.arr && t.arr.delay_min != null ? t.arr : t.dep; return { number: t.number, name: t.name, state: t.platform ? 'platform ' + t.platform : '', delay_min: x ? x.delay_min : null }; }).filter(t => t.delay_min != null).sort((a, b) => (b.delay_min || 0) - (a.delay_min || 0)).slice(0, 12);
       out.replaceChildren(h('table', null, h('tr', null, ...['Train', 'Status', 'Late'].map(x => h('td', { style: 'font-weight:600' }, x))), rows.map(t => h('tr', null, h('td', null, `${t.number} ${(t.name || '').slice(0, 18)}`), h('td', null, (t.state || '').replace('-', ' ')), h('td', { style: t.delay_min > 15 ? 'color:#B91C1C;font-weight:600' : '' }, t.delay_min + ' min')))),
-        h('div', { style: 'color:#667;margin-top:3px' }, `${j.trains.length} trains in the next 4 h${j.cached ? ` (cached ${j.age_s} s)` : ''}. Source: ${j.source.name}, independent of Indian Railways; delay accuracy unverified.${j.quota_remaining != null ? ' Calls left: ' + j.quota_remaining + '.' : ''}`));
+        h('div', { style: 'color:#667;margin-top:3px' }, `${j.trains.length} trains in the next 4 h${j.cached ? ` (cached ${j.age_s} s)` : ''}. Source: ${j.source.name}. Not an official system.`));
     } catch (e) { out.replaceChildren(h('span', { class: 'cap' }, 'Live feed unavailable: ' + e.message)); btn.disabled = false; }
   } }, 'Live board now');
   return h('div', null, btn, out);
@@ -246,7 +246,7 @@ function tabData() {
   return [hd('Data in use', 'Only public, real inputs are shown'),
     h('table', { class: 'dt', style: 'margin-top:8px' }, th('Input', 'Source', 'As of'),
       h('tr', null, h('td', { class: 'k' }, 'Live weather'), h('td', null, 'Open-Meteo forecast API (global model)'), h('td', null, state.liveAt ? new Date(state.liveAt).toLocaleTimeString() : 'n/a')),
-      [['Year of delays (2025-26)', 'Hugging Face pjay-in/indian-railways-delays, CC BY 4.0 as declared; converted Kaggle set plus NTES-derived data, origin unverified', 'huggingface.co/datasets/pjay-in/indian-railways-delays', '2025-02 to 2026-12'], ['Station zone and division', 'GatiShakti / Indian Railways station list on Hugging Face (licence: other)', 'huggingface.co/datasets/therajasekhar/india-public-railway-stations', '2026'], ['Station elevation', 'Copernicus DEM 90 m via Open-Meteo elevation API (CC BY 4.0)', 'open-meteo.com/en/docs/elevation-api', '2026'], ['Notable accidents', 'Wikipedia list of railway accidents in India (CC BY-SA 4.0)', 'en.wikipedia.org', '2026'], ['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live station boards (optional)', 'RailRadar API, independent third party, key kept on the server', 'railradar.in', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
+      [['Year of delays (2025-26)', 'Hugging Face pjay-in/indian-railways-delays, CC BY 4.0 as declared; converted Kaggle set plus NTES-derived data, origin unverified', 'huggingface.co/datasets/pjay-in/indian-railways-delays', '2025-02 to 2026-12'], ['Station zone and division', 'GatiShakti / Indian Railways station list on Hugging Face (licence: other)', 'huggingface.co/datasets/therajasekhar/india-public-railway-stations', '2026'], ['Station elevation', 'Copernicus DEM 90 m via Open-Meteo elevation API (CC BY 4.0)', 'open-meteo.com/en/docs/elevation-api', '2026'], ['Notable accidents', 'Wikipedia list of railway accidents in India (CC BY-SA 4.0)', 'en.wikipedia.org', '2026'], ['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live trains and delays (optional)', 'NTES, Indian Railways public pages, read on request by this site\'s server (sign-in, cached 5 min); not an official system', 'enquiry.indianrail.gov.in/mntes', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
       b.sources.map(s => h('tr', null, h('td', { class: 'k' }, 'Stations, trains, timetable'), h('td', null, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), ' · ' + s.licence), h('td', null, b.as_of)))),
     state.acc && h('h4', null, `Notable accidents in Bihar and Jharkhand (${state.acc.n}, Wikipedia, ${state.acc.licence})`),
     state.acc && h('table', { class: 'dt' }, th('Date', 'Killed', 'What the source says'), state.acc.accidents.map(a => h('tr', null, h('td', { class: 'k' }, a.date), h('td', { class: 'r' }, a.deaths == null ? '?' : a.deaths), h('td', null, (a.cause || a.place).slice(0, 110))))),
@@ -325,7 +325,7 @@ $('authBtn').addEventListener('click', () => { if (auth.session) signOut(); else
 $('authForm').addEventListener('submit', async e => { e.preventDefault(); $('authErr').textContent = ''; try { await signIn($('authEmail').value.trim(), $('authPw').value); $('authPw').value = ''; $('authDlg').close(); } catch (err) { $('authErr').textContent = err.message || 'Sign-in failed'; } });
 $('authCancel').addEventListener('click', () => $('authDlg').close());
 onAuth(() => { authChip(); renderTab(); });
-/* ---------- live traffic board: third-party feed, login required, small call budget ---------- */
+/* ---------- live traffic board: read from NTES by this site's server, login required, cached ---------- */
 const mm = t => { if (t == null) return null; const m = /(\d{1,2}):(\d{2})/.exec(String(t)); return m ? (+m[1]) * 60 + (+m[2]) : null; };
 const dd = (a, b) => { if (a == null || b == null) return null; let d = b - a; if (d < -720) d += 1440; if (d > 720) d -= 1440; return d; };
 function riskFor(delay) {
@@ -336,15 +336,17 @@ function riskFor(delay) {
 function flagsFor(t) {
   const f = [], rk = riskFor(t.delay_min);
   if (t.delay_min != null && t.delay_min >= 60) f.push('over 60 min late'); else if (t.delay_min != null && t.delay_min >= 15) f.push('late');
-  const sched = dd(mm(t.arrival), mm(t.departure)), exp = dd(mm(t.expected_arrival), mm(t.expected_departure));
-  if (sched != null && exp != null && exp - sched >= 5) f.push(`held ${exp - sched} min longer than scheduled`);
+  if (t.held_min != null && t.held_min >= 5) f.push(`held ${t.held_min} min longer than scheduled`);
   if (rk && rk.pct_lose_5 >= 20) f.push(`about 1 in ${Math.round(100 / rk.pct_lose_5)} trains this late lose 5+ more min by the next stop`);
   return f;
 }
 async function fetchBoard(code) {
-  const r = await fetch('../api/ecr/live?station=' + encodeURIComponent(code), { headers: authHeaders() }), j = await r.json();
+  const r = await fetch('../api/ecr/ntes?kind=station&hours=4&station=' + encodeURIComponent(code), { headers: authHeaders() }), j = await r.json();
   if (!r.ok) throw new Error(j.message || j.error || r.status);
-  state.boards[code] = { at: Date.now(), j };
+  /* one row per train: use the arrival delay, else the departure delay; held = departure delay minus arrival delay */
+  const rows = j.trains.map(t => { const a = t.arr && t.arr.delay_min != null ? t.arr : null, d = t.dep && t.dep.delay_min != null ? t.dep : null, x = a || d;
+    return { number: t.number, name: t.name, type: t.type, platform: t.platform, delay_min: x ? x.delay_min : null, held_min: a && d ? d.delay_min - a.delay_min : null, expected: x ? x.expected : null, scheduled: x ? x.scheduled : null, from: t.from, to: t.to }; });
+  state.boards[code] = { at: Date.now(), j: { trains: rows, cached: j.cached, fetched_at: j.fetched_at } };
 }
 const WATCH = ['PNBE', 'DNR', 'RJPB', 'MFP', 'GAYA', 'DHN', 'DDU', 'SPJ', 'ARA', 'BGP'];
 const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -372,47 +374,57 @@ function ntesPanel() {
 /* Reads one train run from NTES through this site's server (opt-in on the server, sign-in required, cached 5 min). */
 function ntesReader() {
   const tn = h('input', { type: 'text', inputmode: 'numeric', maxlength: 5, placeholder: 'train no.', class: 'sel', style: 'width:110px;display:inline-block', 'aria-label': 'Train number' });
-  const st = h('input', { type: 'text', maxlength: 5, placeholder: 'start stn', class: 'sel', style: 'width:100px;display:inline-block', 'aria-label': 'Start station code' });
+  const st = h('input', { type: 'text', maxlength: 5, placeholder: 'start stn', class: 'sel', style: 'width:100px;display:inline-block', 'aria-label': 'Start station code (for live position)' });
   const dt = h('input', { type: 'date', class: 'sel', style: 'width:150px;display:inline-block', 'aria-label': 'Journey date', value: new Date(Date.now() + 19800000).toISOString().slice(0, 10) });
   const out = h('div'), msg = h('span', { class: 'cap' }, '');
-  const go = async () => {
+  const cell = x => (x ? (x.delay_min == null ? x.expected || '' : x.delay_min) : '');
+  const run = async kind => {
     msg.textContent = 'Reading NTES…'; out.replaceChildren();
     try {
-      const r = await fetch(`../api/ecr/ntes?train=${encodeURIComponent(tn.value.trim())}&start=${encodeURIComponent(st.value.trim())}&date=${dt.value}`, { headers: authHeaders() }), j = await r.json();
+      const r = await fetch(`../api/ecr/ntes?kind=${kind}&train=${encodeURIComponent(tn.value.trim())}&start=${encodeURIComponent(st.value.trim())}&date=${dt.value}`, { headers: authHeaders() }), j = await r.json();
       if (!r.ok) { msg.textContent = j.message || j.error; return; }
       msg.textContent = j.cached ? `From cache (${j.age_s} s old).` : 'Fresh from NTES.';
-      const late = j.stops.filter(x => x.passed && x.arr && x.arr.delay_min != null), last = late[late.length - 1], held = j.stops.filter(x => x.arr && x.dep && x.arr.delay_min != null && x.dep.delay_min != null && x.dep.delay_min - x.arr.delay_min >= 5);
-      out.replaceChildren(h('p', { class: 'plain' }, `${j.train.number} ${j.train.name}: ${j.current ? j.current.text : 'position not reported'}${last ? ` Last reported delay ${last.arr.delay_min} min at ${last.name}.` : ''}`),
-        late.length > 1 ? figure(null, null, lines({ label: 'Delay along the route so far', unit: ' min', yLabel: 'min late', every: 3, x: late.map(x => x.name.slice(0, 10)), series: [{ name: 'delay', c: 'var(--c1)', values: late.map(x => x.arr.delay_min) }] })) : null,
+      const src = cap('Source: NTES, Indian Railways (public page), read on request and cached for 5 minutes. Not an official system; not for operational use.');
+      if (kind === 'avg') {
+        out.replaceChildren(h('p', { class: 'plain' }, `${j.train.number} ${j.train.name}${j.train.days ? ', runs ' + j.train.days : ''}: usual delay at each stop.`),
+          figure(null, null, lines({ label: 'Average delay by stop', unit: ' min', yLabel: 'min late', every: 3, x: j.stops.map(x => x.code), series: [{ name: 'arrival', c: 'var(--c1)', values: j.stops.map(x => x.avg_arr_delay_min == null ? x.avg_dep_delay_min : x.avg_arr_delay_min) }, { name: 'departure', c: 'var(--c2)', values: j.stops.map(x => x.avg_dep_delay_min == null ? x.avg_arr_delay_min : x.avg_dep_delay_min) }] })),
+          h('table', { class: 'dt' }, th('Station', 'Code', 'Avg late on arrival (min)', 'Avg late on departure (min)'), j.stops.map(x => h('tr', null, h('td', { class: 'k' }, x.name), h('td', null, x.code), h('td', { class: 'r' }, x.avg_arr_delay_min == null ? '' : x.avg_arr_delay_min), h('td', { class: 'r' }, x.avg_dep_delay_min == null ? '' : x.avg_dep_delay_min)))), src);
+        return;
+      }
+      const stops = kind === 'route' ? j.stops.map(x => ({ name: x.name, code: x.code, km: x.km, pf: x.platform, arr: x.arr, dep: x.dep, passed: x.arr ? x.arr.actual : x.dep && x.dep.actual })) : j.stops.map(x => ({ name: x.name, code: x.code, arr: x.arr, dep: x.dep, passed: x.passed })),
+        seen = stops.filter(x => x.passed && x.arr && x.arr.delay_min != null), last = seen[seen.length - 1], held = stops.filter(x => x.arr && x.dep && x.arr.delay_min != null && x.dep.delay_min != null && x.dep.delay_min - x.arr.delay_min >= 5);
+      const where = kind === 'route' ? j.current : j.current ? j.current.text : null;
+      out.replaceChildren(h('p', { class: 'plain' }, `${j.train.number} ${j.train.name}: ${where || 'position not reported'}${last ? ` Last reported delay ${last.arr.delay_min} min at ${last.name}.` : ''}`),
+        seen.length > 1 ? figure(null, null, lines({ label: 'Delay along the route so far', unit: ' min', yLabel: 'min late', every: 3, x: seen.map(x => x.code), series: [{ name: 'delay', c: 'var(--c1)', values: seen.map(x => x.arr.delay_min) }] })) : null,
         held.length ? h('p', { class: 'warnrow', style: 'padding:6px 8px;font-size:12px' }, 'Held 5+ min longer than the stop time: ' + held.map(x => `${x.name} (+${x.dep.delay_min - x.arr.delay_min})`).join(', ')) : null,
-        h('table', { class: 'dt' }, th('Station', 'Arrives', 'Late', 'Departs', 'Late'), j.stops.map(x => h('tr', { class: x.passed ? '' : 'dim' }, h('td', { class: 'k' }, x.name), h('td', null, x.arr ? x.arr.time : ''), h('td', { class: 'r' }, x.arr ? (x.arr.delay_min == null ? '' : x.arr.delay_min) : ''), h('td', null, x.dep ? x.dep.time : ''), h('td', { class: 'r' }, x.dep ? (x.dep.delay_min == null ? '' : x.dep.delay_min) : '')))),
-        cap('Source: NTES, Indian Railways (public spot-train page), read on request and cached for 5 minutes. Times shown are NTES expected/actual times. Not an official system; not for operational use.'));
+        h('table', { class: 'dt' }, th('Station', ...(kind === 'route' ? ['km', 'Pf'] : []), 'Arrives', 'Late', 'Departs', 'Late'), stops.map(x => h('tr', null, h('td', { class: 'k' }, x.name), ...(kind === 'route' ? [h('td', { class: 'r' }, x.km), h('td', { class: 'r' }, x.pf)] : []), h('td', null, x.arr ? (x.arr.expected || x.arr.time || '') : ''), h('td', { class: 'r' }, x.arr && x.arr.delay_min != null ? x.arr.delay_min : ''), h('td', null, x.dep ? (x.dep.expected || x.dep.time || '') : ''), h('td', { class: 'r' }, x.dep && x.dep.delay_min != null ? x.dep.delay_min : '')))), src);
     } catch (e) { msg.textContent = 'Could not reach the NTES reader on this server.'; }
   };
-  return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'NTES live run, read by this site'), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, tn, st, dt, h('button', { class: 'lnk', style: 'font-weight:700', onclick: go }, 'Read live run'), msg), out);
+  const b = (t, k, bold) => h('button', { class: 'lnk', style: bold ? 'font-weight:700' : '', onclick: () => run(k) }, t);
+  return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'Train look-up (NTES, read by this site)'), h('div', { class: 'cap', style: 'margin:2px 0 6px' }, 'Live position needs the station the run started from. Full route and usual delays need only the train number (and date for the route).'),
+    h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, tn, st, dt, b('Live position', 'spot', true), b('Full route', 'route'), b('Usual delays', 'avg'), msg), out);
 }
 function tabLive() {
   const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, watch = WATCH.filter(c => b.stations.some(s => s.code === c));
-  const head = [ntesPanel(), ...(canUseLive() && state.liveCfg && state.liveCfg.ntes_enabled ? [ntesReader()] : []), hd('Live traffic and delay watch', 'Third-party feed · sign-in required · small call budget'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The feed is RailRadar, independent of Indian Railways; its delay accuracy is unverified. Each refresh uses one of a small monthly allowance of calls, so boards are only fetched when you ask.')];
+  const head = [ntesPanel(), ...(canUseLive() ? [ntesReader()] : []), hd('Live traffic and delay watch', 'NTES, read by this site · sign-in required · cached 5 min'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The data comes from the public NTES site (Indian Railways), read by the server of this site only when you ask, and cached for five minutes.')];
   if (!auth.available) return [...head, h('p', { class: 'plain' }, 'Sign-in is not configured on this site, so the live feed is off.')];
   if (!canUseLive()) return [...head, h('p', { class: 'plain' }, auth.session ? 'Your account is waiting for admin approval in the depot portal.' : 'Sign in with your depot portal account to use live data. New accounts are requested and approved in the depot portal.'), h('div', null, h('button', { class: 'lnk', onclick: openAuth }, 'Sign in'), ' ', h('a', { href: '../depot/index.html' }, 'Request an account (depot portal)'))];
   const rows = Object.entries(state.boards).flatMap(([c, bd]) => (bd.j.trains || []).filter(t => t.delay_min != null).map(t => ({ ...t, st: c, flags: flagsFor(t) })));
   const late15 = rows.filter(t => t.delay_min >= 15).length, late60 = rows.filter(t => t.delay_min >= 60).length, held = rows.filter(t => t.flags.some(x => x.startsWith('held'))).length;
   const msg = h('p', { class: 'cap', id: 'liveMsg' }, '');
-  if (state.liveCfg === undefined) { state.liveCfg = null; getJson('../api/ecr/live?status=1', 6000).then(c => { state.liveCfg = c; renderTab(); }, () => { state.liveCfg = { error: true }; renderTab(); }); }
-  const cfg = state.liveCfg, cfgMsg = !cfg ? null : cfg.error ? 'Cannot reach the live API on this server (is the site deployed with the latest version?).' : !cfg.live_feed_configured ? 'The server has no RAILRADAR_API_KEY, so the live feed is off. Add the key in Vercel (Settings, Environment Variables) and redeploy; see docs/SETUP.md.' : !cfg.sign_in_configured ? 'The server has no SUPABASE_URL / SUPABASE_ANON_KEY, so it cannot check your sign-in. Add them in Vercel and redeploy.' : null;
+  if (state.liveCfg === undefined) { state.liveCfg = null; getJson('../api/ecr/ntes?status=1', 6000).then(c => { state.liveCfg = c; renderTab(); }, () => { state.liveCfg = { error: true }; renderTab(); }); }
+  const cfg = state.liveCfg, cfgMsg = !cfg ? null : cfg.error ? 'Cannot reach the live API on this server (is the site deployed with the latest version?).' : !cfg.ntes_enabled ? 'The NTES reader is off on this server. Set ECR_NTES_ENABLED=true in Vercel (Settings, Environment Variables) and redeploy; see docs/SETUP.md.' : !cfg.sign_in_configured ? 'The server has no SUPABASE_URL / SUPABASE_ANON_KEY, so it cannot check your sign-in. Add them in Vercel and redeploy.' : null;
   const run = async codes => { msg.textContent = `Fetching ${codes.length} board(s)…`; let err = ''; for (const c of codes) { try { await fetchBoard(c); } catch (e) { err = `${nm(c)}: ${e.message}`; if (/budget|login|approved/.test(err)) break; } } renderTab(); const m = $('liveMsg'); if (m && err) m.textContent = err; };
   const worst = rows.slice().sort((a, z) => z.delay_min - a.delay_min).slice(0, 25);
-  const qr = Object.values(state.boards).map(x => x.j.quota_remaining).filter(x => x != null).pop();
   return [...head,
     cfgMsg ? h('p', { class: 'warnrow', style: 'padding:6px 8px;font-size:12px' }, cfgMsg) : null,
-    h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0' }, watch.map(c => h('button', { class: 'lnk', onclick: () => run([c]) }, nm(c).replace(/ Jn.*| Junction.*/, ''))), h('button', { class: 'lnk', style: 'font-weight:700', onclick: () => run(watch) }, `Refresh all (${watch.length} calls)`)), msg,
-    Object.keys(state.boards).length ? h('table', { class: 'dt' }, [['Stations fetched', Object.keys(state.boards).length], ['Trains with a live delay', rows.length], ['Late 15+ min', late15], ['Late 60+ min', late60], ['Held longer than scheduled', held], ['Calls left this period (provider)', qr == null ? 'n/a' : qr]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))) : h('p', { class: 'plain' }, 'Pick a station above to fetch its board.'),
+    h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0' }, watch.map(c => h('button', { class: 'lnk', onclick: () => run([c]) }, nm(c).replace(/ Jn.*| Junction.*/, ''))), h('button', { class: 'lnk', style: 'font-weight:700', onclick: () => run(watch) }, `Refresh all (${watch.length} stations)`)), msg,
+    Object.keys(state.boards).length ? h('table', { class: 'dt' }, [['Stations fetched', Object.keys(state.boards).length], ['Trains with a live delay', rows.length], ['Late 15+ min', late15], ['Late 60+ min', late60], ['Held longer than scheduled', held]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))) : h('p', { class: 'plain' }, 'Pick a station above to fetch its board.'),
     rows.length ? h('h4', null, 'How late are the trains on these boards?') : null,
     rows.length ? figure(null, null, cBars({ label: 'Trains by delay band', yLabel: 'trains', data: [['early/on time', -1e9, 1], ['1-14', 1, 15], ['15-29', 15, 30], ['30-59', 30, 60], ['60+', 60, 1e9]].map(([l, a, z]) => ({ label: l, value: rows.filter(t => t.delay_min >= a && t.delay_min < z).length, c: a >= 60 ? 'var(--c2)' : 'var(--c1)' })) })) : null,
     worst.length ? h('h4', null, 'Most delayed trains now') : null,
     worst.length ? h('table', { class: 'dt' }, th('Station', 'Train', 'Late', 'Likely at next stop', 'Flags'), worst.map(t => { const rk = riskFor(t.delay_min); return h('tr', null, h('td', { class: 'k' }, nm(t.st)), h('td', null, `${t.number} ${(t.name || '').slice(0, 16)}`), h('td', { class: 'r' }, t.delay_min), h('td', { class: 'r' }, rk ? `${t.delay_min + rk.median} (${t.delay_min + rk.next_stop_change_p10} to ${t.delay_min + rk.p90})` : 'n/a'), h('td', null, t.flags.join('; ') || '')); })) : null,
-    cap('"Likely at next stop" applies the usual change in delay between consecutive ECR stops for a train this late (median, with the 10th to 90th percentile), from Feb 2025 to Feb 2026. It is a statistical outlook, not a forecast for that train, and says nothing about the cause. "Held longer" compares expected with scheduled dwell in the feed. Not for operational use.'),
+    cap('"Likely at next stop" applies the usual change in delay between consecutive ECR stops for a train this late (median, with the 10th to 90th percentile), from Feb 2025 to Feb 2026. It is a statistical outlook, not a forecast for that train, and says nothing about the cause. "Held longer" is the departure delay minus the arrival delay at that station. Not for operational use.'),
     ...(state.cong && state.cong.risk_table ? [h('h4', null, 'What usually happens to a late train by its next ECR stop'), h('table', { class: 'dt' }, th('Delay now (min)', 'Trains', 'Median change', '10th–90th', 'Lose 15+ more'), state.cong.risk_table.by_current_delay.map(r => h('tr', null, h('td', { class: 'k' }, r.delay_now), h('td', { class: 'r' }, r.n.toLocaleString()), h('td', { class: 'r' }, (r.median > 0 ? '+' : '') + r.median), h('td', { class: 'r' }, `${r.next_stop_change_p10} to +${r.p90}`), h('td', { class: 'r' }, r.pct_lose_15 + '%'))))] : [])];
 }
 function findings() {
