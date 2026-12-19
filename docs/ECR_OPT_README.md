@@ -13,3 +13,6 @@ Unofficial student research prototype. Not an Indian Railways/ECR/CRIS system. S
 
 ## Status
 Phase 1 (walking skeleton) done. Phase 2: periodicity engine, physics port with golden-vector parity tests (`scripts/gen-golden.js`), wheel wear rate fit, conformal RUL (refuses null limits). Dashboard Wheels tab stays gated until `limits.yaml` is sourced.
+
+## Libraries
+In use: ortools, numpy, scipy, pandas, pydantic, tenacity, pyyaml, jsonschema. Installed for Phases 4-6 (`requirements-next.txt`): simpy, networkx, scikit-learn, lightgbm.

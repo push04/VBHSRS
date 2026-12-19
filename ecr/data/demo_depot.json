@@ -1,8 +1,8 @@
 {
  "schema_version": "1.0.0",
- "snapshot_id": "48b4bf1913f14b7dbc51d1204688f8fc",
+ "snapshot_id": "e66202cdc315433fa12b09ad6b30e7cf",
  "snapshot_type": "depot",
- "generated_at": "2026-12-19T12:05:41Z",
+ "generated_at": "2026-12-19T12:29:00Z",
  "agent": {
   "id": "pc-01",
   "version": "0.1.0"
@@ -21,26 +21,22 @@
     {
      "pit_id": "Pit-1",
      "capacity_icf": 17,
-     "capacity_lhb": 16,
-     "occupant": "h_52f943495b"
+     "capacity_lhb": 16
     },
     {
      "pit_id": "Pit-2",
      "capacity_icf": 22,
-     "capacity_lhb": 20,
-     "occupant": "h_f76e3ceb4f"
+     "capacity_lhb": 20
     },
     {
      "pit_id": "Pit-3",
      "capacity_icf": 24,
-     "capacity_lhb": 22,
-     "occupant": null
+     "capacity_lhb": 22
     },
     {
      "pit_id": "Pit-4",
      "capacity_icf": 24,
-     "capacity_lhb": 22,
-     "occupant": null
+     "capacity_lhb": 22
     }
    ],
    "sick_line": {
@@ -49,12 +45,197 @@
     "detention_norm_h": null
    },
    "queue": [],
-   "rake_readiness": [],
-   "plan": [],
+   "plan_origin": "2026-12-19T12:29:00Z",
+   "plan": [
+    {
+     "rake_id": "h_8d7e79ca84",
+     "kind": "exam",
+     "resource": "Pit-3",
+     "start": 108,
+     "end": 442
+    },
+    {
+     "rake_id": "h_8d7e79ca84",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 478,
+     "end": 523
+    },
+    {
+     "rake_id": "h_52f943495b",
+     "kind": "exam",
+     "resource": "Pit-2",
+     "start": 373,
+     "end": 740
+    },
+    {
+     "rake_id": "h_52f943495b",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 740,
+     "end": 785
+    },
+    {
+     "rake_id": "h_5c5c3b78cb",
+     "kind": "exam",
+     "resource": "Pit-2",
+     "start": 740,
+     "end": 1104
+    },
+    {
+     "rake_id": "h_5c5c3b78cb",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 1104,
+     "end": 1149
+    },
+    {
+     "rake_id": "h_f76e3ceb4f",
+     "kind": "exam",
+     "resource": "Pit-4",
+     "start": 216,
+     "end": 587
+    },
+    {
+     "rake_id": "h_f76e3ceb4f",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 587,
+     "end": 632
+    },
+    {
+     "rake_id": "h_7b42b44e34",
+     "kind": "exam",
+     "resource": "Pit-2",
+     "start": 53,
+     "end": 320
+    },
+    {
+     "rake_id": "h_7b42b44e34",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 320,
+     "end": 365
+    },
+    {
+     "rake_id": "h_47a346f9c4",
+     "kind": "exam",
+     "resource": "Pit-1",
+     "start": 73,
+     "end": 433
+    },
+    {
+     "rake_id": "h_47a346f9c4",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 433,
+     "end": 478
+    },
+    {
+     "rake_id": "h_2256340ad7",
+     "kind": "exam",
+     "resource": "Pit-4",
+     "start": 587,
+     "end": 882
+    },
+    {
+     "rake_id": "h_2256340ad7",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 907,
+     "end": 952
+    },
+    {
+     "rake_id": "h_1d4cfd49c0",
+     "kind": "exam",
+     "resource": "Pit-3",
+     "start": 442,
+     "end": 862
+    },
+    {
+     "rake_id": "h_1d4cfd49c0",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 862,
+     "end": 907
+    }
+   ],
+   "rake_readiness": [
+    {
+     "rake_id": "h_8d7e79ca84",
+     "departure_min": 628,
+     "ready_p50_min": 565,
+     "ready_p90_min": 649,
+     "at_risk": true,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_52f943495b",
+     "departure_min": 854,
+     "ready_p50_min": 870,
+     "ready_p90_min": 951,
+     "at_risk": true,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_5c5c3b78cb",
+     "departure_min": 1285,
+     "ready_p50_min": 1271,
+     "ready_p90_min": 1382,
+     "at_risk": true,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_f76e3ceb4f",
+     "departure_min": 780,
+     "ready_p50_min": 699,
+     "ready_p90_min": 771,
+     "at_risk": false,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_7b42b44e34",
+     "departure_min": 621,
+     "ready_p50_min": 370,
+     "ready_p90_min": 434,
+     "at_risk": false,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_47a346f9c4",
+     "departure_min": 626,
+     "ready_p50_min": 508,
+     "ready_p90_min": 586,
+     "at_risk": false,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_2256340ad7",
+     "departure_min": 1106,
+     "ready_p50_min": 1059,
+     "ready_p90_min": 1153,
+     "at_risk": true,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_1d4cfd49c0",
+     "departure_min": 1099,
+     "ready_p50_min": 1009,
+     "ready_p90_min": 1108,
+     "at_risk": true,
+     "provenance": "simulated"
+    }
+   ],
    "recommendations": [],
+   "unplanned": [],
    "kpis": {
-    "pit_utilisation_pct": 50.0,
-    "planner": "not built yet (Phase 3)"
+    "planner": "cp-sat (optimal)",
+    "weighted_lateness_fifo_min": 0,
+    "weighted_lateness_planner_min": 0,
+    "late_ready_departures_p90": 5,
+    "rakes_planned": 8,
+    "pit_utilisation_pct": 60.4,
+    "validated": true
    }
   },
   {
@@ -65,8 +246,7 @@
     {
      "pit_id": "Pit-1",
      "capacity_icf": 15,
-     "capacity_lhb": null,
-     "occupant": "h_0800588904"
+     "capacity_lhb": null
     }
    ],
    "sick_line": {
@@ -74,22 +254,73 @@
     "occupants": 0,
     "detention_norm_h": null
    },
-   "queue": [
+   "queue": [],
+   "plan_origin": "2026-12-19T12:29:00Z",
+   "plan": [
+    {
+     "rake_id": "h_0800588904",
+     "kind": "exam",
+     "resource": "Pit-1",
+     "start": 651,
+     "end": 1006
+    },
+    {
+     "rake_id": "h_0800588904",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 1071,
+     "end": 1116
+    }
+   ],
+   "rake_readiness": [
+    {
+     "rake_id": "h_0800588904",
+     "departure_min": 1116,
+     "ready_p50_min": 1117,
+     "ready_p90_min": 1137,
+     "at_risk": true,
+     "provenance": "simulated"
+    }
+   ],
+   "recommendations": [],
+   "unplanned": [
     {
      "rake_id": "h_391ff426ef",
-     "waiting_for": "pit"
+     "reason": "22 coaches exceed the longest pit (15)"
+    },
+    {
+     "rake_id": "h_2b8b942952",
+     "reason": "22 coaches exceed the longest pit (15)"
+    },
+    {
+     "rake_id": "h_49076b60af",
+     "reason": "22 coaches exceed the longest pit (15)"
+    },
+    {
+     "rake_id": "h_5ef343a63e",
+     "reason": "22 coaches exceed the longest pit (15)"
+    },
+    {
+     "rake_id": "h_f14febd176",
+     "reason": "22 coaches exceed the longest pit (15)"
     },
     {
      "rake_id": "h_b51ce8c995",
-     "waiting_for": "pit"
+     "reason": "22 coaches exceed the longest pit (15)"
+    },
+    {
+     "rake_id": "h_bf80c3a22f",
+     "reason": "22 coaches exceed the longest pit (15)"
     }
    ],
-   "rake_readiness": [],
-   "plan": [],
-   "recommendations": [],
    "kpis": {
-    "pit_utilisation_pct": 100.0,
-    "planner": "not built yet (Phase 3)"
+    "planner": "cp-sat (optimal)",
+    "weighted_lateness_fifo_min": 0,
+    "weighted_lateness_planner_min": 0,
+    "late_ready_departures_p90": 1,
+    "rakes_planned": 1,
+    "pit_utilisation_pct": 31.8,
+    "validated": true
    }
   },
   {
@@ -100,8 +331,7 @@
     {
      "pit_id": "Pit-1",
      "capacity_icf": 13,
-     "capacity_lhb": null,
-     "occupant": null
+     "capacity_lhb": null
     }
    ],
    "sick_line": {
@@ -110,12 +340,78 @@
     "detention_norm_h": null
    },
    "queue": [],
-   "rake_readiness": [],
-   "plan": [],
+   "plan_origin": "2026-12-19T12:29:00Z",
+   "plan": [
+    {
+     "rake_id": "h_a2ce8c19b3",
+     "kind": "exam",
+     "resource": "Pit-1",
+     "start": 722,
+     "end": 1109
+    },
+    {
+     "rake_id": "h_a2ce8c19b3",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 1109,
+     "end": 1154
+    },
+    {
+     "rake_id": "h_6d2263b334",
+     "kind": "exam",
+     "resource": "Pit-1",
+     "start": 377,
+     "end": 722
+    },
+    {
+     "rake_id": "h_6d2263b334",
+     "kind": "wash",
+     "resource": "WASH",
+     "start": 722,
+     "end": 767
+    }
+   ],
+   "rake_readiness": [
+    {
+     "rake_id": "h_a2ce8c19b3",
+     "departure_min": 1097,
+     "ready_p50_min": 1189,
+     "ready_p90_min": 1301,
+     "at_risk": true,
+     "provenance": "simulated"
+    },
+    {
+     "rake_id": "h_6d2263b334",
+     "departure_min": 1003,
+     "ready_p50_min": 774,
+     "ready_p90_min": 849,
+     "at_risk": false,
+     "provenance": "simulated"
+    }
+   ],
    "recommendations": [],
+   "unplanned": [
+    {
+     "rake_id": "h_729316f8a5",
+     "reason": "22 coaches exceed the longest pit (13)"
+    },
+    {
+     "rake_id": "h_65c7eaffd4",
+     "reason": "22 coaches exceed the longest pit (13)"
+    },
+    {
+     "rake_id": "h_9aadc64304",
+     "reason": "22 coaches exceed the longest pit (13)"
+    }
+   ],
    "kpis": {
-    "pit_utilisation_pct": 0.0,
-    "planner": "not built yet (Phase 3)"
+    "planner": "cp-sat (optimal)",
+    "weighted_lateness_fifo_min": 57,
+    "weighted_lateness_planner_min": 57,
+    "late_ready_departures_p90": 1,
+    "rakes_planned": 2,
+    "pit_utilisation_pct": 63.4,
+    "validated": true
    }
   },
   {
@@ -128,18 +424,14 @@
     "occupants": 1,
     "detention_norm_h": null
    },
-   "queue": [
-    {
-     "rake_id": "h_b6d33e1dc1",
-     "waiting_for": "pit"
-    }
-   ],
-   "rake_readiness": [],
+   "queue": [],
+   "plan_origin": "2026-12-19T12:29:00Z",
    "plan": [],
+   "rake_readiness": [],
    "recommendations": [],
+   "unplanned": [],
    "kpis": {
-    "pit_utilisation_pct": null,
-    "planner": "not built yet (Phase 3)"
+    "planner": "no pit data in config"
    }
   }
  ]

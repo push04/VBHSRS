@@ -84,6 +84,18 @@ def cmd_export(a) -> int:
     return 0
 
 
+def cmd_depot(a) -> int:
+    """Benchmark the depot planner against FIFO on seeded instances (paired bootstrap interval)."""
+    from .depot import benchmark
+    df = benchmark.run(a.n, a.rakes, a.tight)
+    print(df.drop(columns=[c for c in df if c.endswith("_valid")]).describe().loc[["mean", "max"]].round(1).to_string())
+    for base in ("fifo", "edf"):
+        print(base, benchmark.summarise(df, base))
+    if a.csv:
+        df.to_csv(a.csv, index=False)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ecr_agent", description=f"ECR-OPT agent {__version__} (unofficial research prototype)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -91,6 +103,8 @@ def main(argv=None) -> int:
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
     r = sub.add_parser("run"); r.add_argument("--once", action="store_true"); r.add_argument("--cycles", type=int, default=0); r.set_defaults(fn=cmd_run)
     e = sub.add_parser("export"); e.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data")); e.set_defaults(fn=cmd_export)
+    d = sub.add_parser("depot"); d.add_argument("--n", type=int, default=50); d.add_argument("--rakes", type=int, default=10)
+    d.add_argument("--tight", type=float, default=0.6); d.add_argument("--csv"); d.set_defaults(fn=cmd_depot)
     a = p.parse_args(argv)
     return a.fn(a)
 

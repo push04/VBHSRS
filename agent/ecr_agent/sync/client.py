@@ -5,6 +5,8 @@ import json
 import urllib.error
 import urllib.request
 
+from tenacity import retry, retry_if_result, stop_after_attempt, wait_fixed
+
 from .. import config
 from ..redact import GovernanceError, assert_public_safe
 from .queue import Queue
@@ -22,6 +24,11 @@ def encode(snapshot: dict) -> bytes:
     return json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def _transient(res: tuple[int, str]) -> bool:
+    return res[0] == 0 or res[0] >= 500   # network error or server error; never retry other 4xx (429 is queued by send())
+
+
+@retry(retry=retry_if_result(_transient), stop=stop_after_attempt(3), wait=wait_fixed(0.3), retry_error_callback=lambda rs: rs.outcome.result())
 def post(api_url: str, secret: str, agent_id: str, snapshot: dict, timeout: float = 10) -> tuple[int, str]:
     body = encode(snapshot)
     ts, sig = sign(secret, body)

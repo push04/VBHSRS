@@ -7,6 +7,7 @@ import uuid
 from datetime import UTC, datetime
 
 from .. import __version__, config
+from ..depot import snapshot as depot_snapshot
 from ..mech.fleet import make_fleet
 from ..mech.recommend import recommend
 
@@ -120,16 +121,16 @@ def snapshots(now: datetime | None = None, seed: int = 11, public_safe: bool = T
                  "en_route_failure_delay_min": round(sum(f["stop_duration_min"] for f in fails if f["dept"].startswith("mechanical")), 1),
                  "detector_coverage_pct": None}})
 
-    # --- depot (Phase 1 stub: pit capacities from config, occupancy from rake status; planner arrives in Phase 3) ---
+    # --- depot: CP-SAT plan per depot with pits (Phase 3); outputs are simulated ---
     deps = []
     for d in dep_cfg["depots"]:
-        at = [r for r in rakes if r["primary_depot"] == d["id"] and r["status"] == "at_pit"]
+        mine = [r for r in rakes if r["primary_depot"] == d["id"] and r["status"] in ("at_pit", "awaiting_placement", "in_service")]
         sick = [r for r in rakes if r["primary_depot"] == d["id"] and r["status"] == "sick_line"]
-        pits = [{"pit_id": p["id"], "capacity_icf": p["icf"], "capacity_lhb": p["lhb"], "occupant": at[i]["rake_id"] if i < len(at) else None} for i, p in enumerate(d["pits"])]
+        pl = depot_snapshot.build(d, mine, now, seed)
+        pits = [{"pit_id": p["id"], "capacity_icf": p["icf"], "capacity_lhb": p["lhb"]} for p in d["pits"]]
         deps.append({"depot_id": d["id"], "name": d["name"], "verified": bool(d["verified"]), "pits": pits,
                      "sick_line": {"capacity": d["sick_line_capacity"], "occupants": len(sick), "detention_norm_h": dep_cfg["sick_line_detention_norm_h"]},
-                     "queue": [{"rake_id": r["rake_id"], "waiting_for": "pit"} for r in at[len(pits):]], "rake_readiness": [], "plan": [], "recommendations": [],
-                     "kpis": {"pit_utilisation_pct": round(100 * min(len(at), len(pits)) / len(pits), 1) if pits else None, "planner": "not built yet (Phase 3)"}})
+                     "queue": [], **pl})
     dep_s = _env("depot", now, agent_id, public_safe, {"simulated": 1.0})
     dep_s["depots"] = deps
     return {"network": net, "mech": mech_s, "depot": dep_s}

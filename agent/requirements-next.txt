@@ -1,0 +1,6 @@
+# needed from Phase 4-6 (traffic simulator, graph, forecasting); not imported yet
+-r requirements.txt
+simpy>=4.1
+networkx>=3.2
+scikit-learn>=1.4
+lightgbm>=4.3

@@ -117,12 +117,26 @@ function tabStock() {
         h('td', { style: od ? 'color:var(--red);font-weight:600' : '' }, ns.type + (od ? ` +${ns.overdue_days}d` : '')), RK.map(([k]) => heat(r.risk[k]))); })),
     cap('Risk columns are synthetic scores ×100 (shading grows with the score). Hover a rake for its main driver. Schedule intervals are unverified config.')];
 }
+function gantt(d) {
+  const jobs = d.plan || []; if (!jobs.length) return null;
+  const rows = [...d.pits.map(p => p.pit_id), 'WASH'], T = Math.max(...jobs.map(j => j.end)), W = 470, L = 46, rh = 20, H = rows.length * rh + 22, sx = m => L + (m / T) * (W - L - 6);
+  const svg = h('svg:svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Depot plan Gantt chart', style: 'display:block;margin:6px 0' });
+  rows.forEach((r, i) => svg.append(h('svg:text', { x: 0, y: i * rh + 14, style: 'font:600 10px Inter,sans-serif;fill:var(--tx2)' }, r), h('svg:line', { x1: L, x2: W - 6, y1: (i + 1) * rh, y2: (i + 1) * rh, stroke: 'var(--line2)' })));
+  for (let t = 0; t <= T; t += 360) svg.append(h('svg:text', { x: sx(t), y: H - 4, 'text-anchor': 'middle', style: 'font:500 9px Inter,sans-serif;fill:var(--tx3)' }, '+' + t / 60 + 'h'));
+  jobs.forEach(j => { const i = rows.indexOf(j.resource); if (i < 0) return; svg.append(h('svg:rect', { x: sx(j.start), y: i * rh + 3, width: Math.max(2, sx(j.end) - sx(j.start)), height: rh - 7, fill: j.kind === 'wash' ? css('--amber') : css('--blue-mid'), opacity: 0.9, onmousemove: e => tip(e, j.rake_id.slice(2, 8) + ' ' + j.kind, `+${j.start} to +${j.end} min on ${j.resource}`), onmouseleave: untip }),
+    j.kind === 'exam' && sx(j.end) - sx(j.start) > 34 && h('svg:text', { x: sx(j.start) + 3, y: i * rh + 14, style: 'font:500 9px Inter,sans-serif;fill:#fff;pointer-events:none' }, j.rake_id.slice(2, 8))); });
+  return svg;
+}
 function tabDepots() {
-  return [hd('Coaching depots', 'Pit capacities from the published ECR depot list; occupancy is simulated'),
-    ...state.depot.depots.map(d => h('div', null, h('h4', null, d.name + (d.verified ? '' : '  (unverified)')),
-      d.pits.length ? h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Pit'), h('th', { class: 'r' }, 'ICF'), h('th', { class: 'r' }, 'LHB'), h('th', null, 'Occupant')), d.pits.map(p => h('tr', null, h('td', { class: 'k' }, p.pit_id), h('td', { class: 'r' }, p.capacity_icf ?? '–'), h('td', { class: 'r' }, p.capacity_lhb ?? '–'), h('td', { class: 'mut' }, p.occupant ? p.occupant.slice(2, 8) : 'free')))) : cap('No pit data in config yet.'),
-      cap(`Sick line: ${d.sick_line.occupants} rake(s). Detention norm: ${d.sick_line.detention_norm_h ?? 'not set (no norm assumed)'}.`))),
-    cap('Planner, Gantt and rake-readiness are not built yet (Phase 3).'), h('a', { href: '../depot/index.html', class: 'lnk' }, 'Open the Depot Portal')];
+  return [hd('Coaching depots', 'Plans are simulated (placeholder durations); pit lengths are from the published ECR depot list'),
+    ...state.depot.depots.map(d => { const k = d.kpis || {}; return h('div', null, h('h4', null, d.name + (d.verified ? '' : '  (unverified)')),
+      d.pits.length ? h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Pit'), h('th', { class: 'r' }, 'ICF'), h('th', { class: 'r' }, 'LHB')), d.pits.map(p => h('tr', null, h('td', { class: 'k' }, p.pit_id), h('td', { class: 'r' }, p.capacity_icf ?? '–'), h('td', { class: 'r' }, p.capacity_lhb ?? '–')))) : cap('No pit data in config yet.'),
+      gantt(d), k.rakes_planned != null && h('table', { class: 'dt' }, row('Solver', k.planner), row('Weighted lateness, FIFO (min)', k.weighted_lateness_fifo_min), row('Weighted lateness, planner (min)', k.weighted_lateness_planner_min), row('Departures at risk (p90)', k.late_ready_departures_p90 + ' of ' + k.rakes_planned), row('Pit utilisation', k.pit_utilisation_pct + '%')),
+      (d.rake_readiness || []).length > 0 && h('table', { class: 'dt', style: 'margin-top:6px' }, h('tr', null, h('th', null, 'Rake'), h('th', { class: 'r' }, 'Departs'), h('th', { class: 'r' }, 'Ready p50'), h('th', { class: 'r' }, 'Ready p90')),
+        d.rake_readiness.map(r => h('tr', null, h('td', { class: 'k' }, r.rake_id.slice(2, 8)), h('td', { class: 'r' }, '+' + r.departure_min), h('td', { class: 'r' }, '+' + r.ready_p50_min), h('td', { class: 'r', style: r.at_risk ? 'color:var(--red);font-weight:600' : '' }, '+' + r.ready_p90_min)))),
+      (d.unplanned || []).map(u => cap(u.rake_id.slice(2, 8) + ' not planned: ' + u.reason, true)),
+      cap(`Sick line: ${d.sick_line.occupants} rake(s). Detention norm: ${d.sick_line.detention_norm_h ?? 'not set (no norm assumed)'}.`)); }),
+    cap('Times are minutes from plan start. Ready p50/p90 come from a Monte Carlo replay with duration noise.'), h('a', { href: '../depot/index.html', class: 'lnk' }, 'Open the Depot Portal')];
 }
 function tabWheels() {
   const w = state.mech.wheels;
