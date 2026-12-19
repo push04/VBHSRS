@@ -125,3 +125,9 @@ The project owner chose to use community datasets whose rights are unclear and t
 | Hugging Face `*/Indian_Railway_maintance` | CC BY 4.0 | **synthetic** by its own description, so not used: the dashboard shows real data only |
 | Kaggle `rxydenxd/indian-railways-delay-dataset` | MIT | reached through the converted Hugging Face copy; direct download needs a Kaggle login |
 Result worth noting: over Feb 2025 to Feb 2026 ECR has the highest mean arrival delay of the 16 zones in this data (52.1 min), peaking October to December. This depends on a dataset of unverified origin and one year, so treat it as a lead, not a finding.
+
+## M. IndianRailAPI tested and not used for delays (December 2026)
+`https://indianrailapi.com/api-collection` (student and academic use only, "not for commercial apps"). With the owner's student key, tested once each against `https://api.indianrailapi.com/api/v2/` (the web host `indianrailapi.com` returns the website, not the API):
+- `StationCodeToName` works (note: its `longitude` and `latitude` fields are swapped).
+- `LiveStation` (PNBE, NDLS) and `LiveTrainStatus` (12301, 12302): every one of 30 + 30 + 8 + 8 rows is "On Time" with expected equal to scheduled, platform "1" for every train, and the response says "served via schedule repository". That is the timetable labelled as live, not running data.
+- Decision: not used as a delay source, because the dashboard shows real data only. The key is not stored in the repository. Re-test if a paid tier is ever bought.

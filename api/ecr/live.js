@@ -22,6 +22,7 @@ function trim(j) {
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'method' });
+  if (new URL(req.url, 'http://x').searchParams.get('status')) return send(res, 200, { login_required: supa.required(), sign_in_configured: !!(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY), live_feed_configured: !!process.env.RAILRADAR_API_KEY, note: 'Configuration flags only; no secrets.' });
   if (supa.required()) { const who = await supa.verify(req); if (!who.ok) return send(res, who.code, { error: who.error, message: who.error === 'login_required' ? 'Sign in with your depot account to use live data.' : who.error === 'not_approved' ? 'Your account is not approved yet. Ask an admin in the depot portal.' : 'Sign-in check is not available on this server.' }); }
   const key = process.env.RAILRADAR_API_KEY;
   if (!key) return send(res, 503, { error: 'not_configured', message: 'Live delay feed is off. Set RAILRADAR_API_KEY on the server (free key at railradar.in, 500 calls per period).' });

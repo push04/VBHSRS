@@ -50,3 +50,10 @@ test('login gate: needs a token, an approved profile, and never leaks the key', 
   delete process.env.SUPABASE_URL; supa.verify._reset(); assert.equal((await call(load(), '/api/ecr/live?station=GAYA', { authorization: 'Bearer good' })).code, 503);
   process.env.ECR_LIVE_REQUIRE_LOGIN = 'false';
 });
+
+test('status endpoint reports configuration flags without secrets or a login', async () => {
+  process.env.ECR_LIVE_REQUIRE_LOGIN = 'true'; process.env.RAILRADAR_API_KEY = 'SECRETKEY'; delete process.env.SUPABASE_URL; delete process.env.SUPABASE_ANON_KEY;
+  const r = await call(load(), '/api/ecr/live?status=1');
+  assert.equal(r.code, 200); assert.deepEqual([r.body.login_required, r.body.sign_in_configured, r.body.live_feed_configured], [true, false, true]); assert.ok(!JSON.stringify(r).includes('SECRETKEY'));
+  process.env.ECR_LIVE_REQUIRE_LOGIN = 'false';
+});
