@@ -26,29 +26,29 @@
   </header>
 
   <div id="banner" role="status">
-    <span id="modeBadge" class="pill sim">SIMULATED</span>
-    <span id="ageBadge" class="pill">no data</span>
-    <span id="demoBadge" class="pill warn" hidden>DEMO DATA</span>
-    <span class="disc">Unofficial student research prototype. Not an Indian Railways/ECR/CRIS system. Synthetic/estimated data. Not for operational or safety use.</span>
+    <span class="dot" id="dot"></span><b id="modeBadge">Simulated</b>
+    <span id="ageBadge">no data</span>
+    <b id="demoBadge" hidden>Demo data (API not reachable)</b>
+    <span class="disc">Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system. Synthetic data. Not for operational or safety use.</span>
   </div>
 
   <main id="stage">
     <svg id="map" role="img" aria-label="Schematic line diagram of pilot corridors"></svg>
     <div id="dock">
-      <div class="dk-h">Layers</div>
+      <div class="dk-h">Show</div>
       <div class="chips one">
-        <label><input type="checkbox" id="lyUtil" checked> Section utilisation</label>
-        <label><input type="checkbox" id="lyTrains" checked> Trains (delay colour)</label>
+        <label><input type="checkbox" id="lyUtil" checked> Section loading</label>
+        <label><input type="checkbox" id="lyTrains" checked> Trains</label>
         <label><input type="checkbox" id="lyDepots" checked> Depots</label>
-        <label><input type="checkbox" id="lyLabels" checked> Station labels</label>
+        <label><input type="checkbox" id="lyLabels" checked> Station names</label>
       </div>
-      <div class="dk-h">Utilisation band <small>Railway Board bands</small></div>
+      <div class="dk-h">Section loading</div>
       <div id="legend"></div>
       <div class="dk-h">Train delay</div>
       <div id="legend2"></div>
-      <div class="dk-h">Appearance</div>
-      <label class="chips one"><span><input type="checkbox" id="tTheme"> Dark theme</span></label>
-      <div class="note sm"><b>Schematic only.</b> Spacing is not to scale and carries no surveyed distances or coordinates.</div>
+      <div class="dk-h">Theme</div>
+      <label class="chips one"><span><input type="checkbox" id="tTheme"> Dark</span></label>
+      <p class="foot">Line diagram, not to scale. Section lengths and order are placeholders.</p>
     </div>
     <div id="insets"></div>
     <div id="tip"><div class="tc"></div><div class="tn"></div></div>
@@ -61,7 +61,7 @@
       <button data-tab="depots" role="tab">Depots</button>
       <button data-tab="wheels" role="tab">Wheels</button>
       <button data-tab="depts" role="tab">Depts</button>
-      <button data-tab="recs" role="tab">Advice</button>
+      <button data-tab="recs" role="tab">Actions</button>
       <button data-tab="method" role="tab">Method</button>
     </div>
     <div class="tbody" id="body"></div>

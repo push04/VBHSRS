@@ -31,129 +31,128 @@ async function load() {
   render();
 }
 
-/* ---------- banner ---------- */
+/* ---------- status line ---------- */
 function banner() {
   const mode = (state.network && state.network.mode) || 'simulated';
-  $('modeBadge').textContent = mode.toUpperCase();
+  $('modeBadge').textContent = mode;
   $('demoBadge').hidden = !state.demo;
-  const a = $('ageBadge');
-  if (state.demo) { a.textContent = 'API not reachable: showing bundled demo'; a.className = 'pill warn'; return; }
-  const s = state.age;
-  a.textContent = s == null ? 'no data' : s > 600 ? `agent offline (${Math.round(s / 60)} min)` : `updated ${s}s ago`;
-  a.className = 'pill ' + (s == null ? '' : s > 600 ? 'bad' : s > 120 ? 'warn' : 'ok');
+  const a = $('ageBadge'), d = $('dot'), s = state.age;
+  if (state.demo) { a.textContent = 'showing bundled sample'; d.className = 'dot warn'; return; }
+  a.textContent = s == null ? 'no data' : s > 600 ? `agent offline, last update ${Math.round(s / 60)} min ago` : `updated ${s} s ago`;
+  d.className = 'dot ' + (s == null ? '' : s > 600 ? 'bad' : s > 120 ? 'warn' : 'ok');
 }
 
-/* ---------- map ---------- */
+/* ---------- line diagram ---------- */
 const tip = (ev, code, text) => { const t = $('tip'); t.querySelector('.tc').textContent = code; t.querySelector('.tn').textContent = text; const r = $('stage').getBoundingClientRect(); t.style.left = ev.clientX - r.left + 12 + 'px'; t.style.top = ev.clientY - r.top + 12 + 'px'; t.style.opacity = 1; };
 const untip = () => { $('tip').style.opacity = 0; };
-function delayColour(m) { return m < 5 ? css('--green') : m < 15 ? css('--amber') : css('--red'); }
+const delayColour = m => (m < 5 ? css('--green') : m < 15 ? css('--amber') : css('--red'));
+const STN = { DDU: 'DDU Jn', SEB: 'Sonnagar', GAYA: 'Gaya', ARA: 'Arrah', DNR: 'Danapur', PNBE: 'Patna Jn', BKP: 'Bakhtiyarpur', JAJ: 'Jhajha', PTRU: 'Patratu', GMO: 'Gomoh', DHN: 'Dhanbad' };
+const CORNAME = { A: 'DDU – Sonnagar – Gaya', B: 'DDU – Patna – Jhajha', C: 'Sonnagar – Patratu – Gomoh – Dhanbad' };
 function drawMap() {
   const svg = $('map'), W = svg.clientWidth || 800, H = svg.clientHeight || 600;
   svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const n = state.network; if (!n) return;
-  const cors = [...new Set(n.sections.map(s => s.corridor))], padL = 270, padR = 60, rowH = Math.min(150, (H - 120) / cors.length);
+  const cors = [...new Set(n.sections.map(s => s.corridor))], padL = 250, padR = 50, rowH = Math.min(170, (H - 120) / cors.length), top = Math.max(60, (H - rowH * cors.length) / 2 - 20);
   const pos = {}, show = { util: $('lyUtil').checked, trains: $('lyTrains').checked, dep: $('lyDepots').checked, lab: $('lyLabels').checked };
   const depIds = new Set(((state.depot && state.depot.depots) || []).map(d => d.depot_id));
   cors.forEach((c, ci) => {
-    const secs = n.sections.filter(s => s.corridor === c), tot = secs.reduce((a, s) => a + (s.km || 1), 0), y = 90 + ci * rowH;
-    svg.append(h('svg:text', { x: padL, y: y - 34, class: 'cor' }, `Corridor ${c}`));
+    const secs = n.sections.filter(s => s.corridor === c), tot = secs.reduce((a, s) => a + (s.km || 1), 0), y = top + ci * rowH + rowH / 2;
+    svg.append(h('svg:text', { x: padL, y: y - 46, class: 'cor' }, 'Corridor ' + c), h('svg:text', { x: padL + 68, y: y - 46, class: 'corsub' }, CORNAME[c] || ''));
     let acc = 0; const xs = [padL];
     secs.forEach(s => { acc += s.km || 1; xs.push(padL + (acc / tot) * (W - padL - padR)); });
     secs.forEach((s, i) => {
-      const col = BANDS.find(b => b[0] === s.band), x1 = xs[i], x2 = xs[i + 1];
+      const x1 = xs[i], x2 = xs[i + 1], col = css(BANDS.find(b => b[0] === s.band)[1]);
       pos[s.section_id] = { x1, x2, y };
-      svg.append(h('svg:line', { x1, x2, y1: y, y2: y, class: 'sec' + (show.util ? '' : ' off'), stroke: show.util ? css(col[1]) : null, onmousemove: e => tip(e, s.section_id, `${s.utilisation_pct}% utilisation (${s.band}), headway ${s.headway_min} min. Simulated.`), onmouseleave: untip }));
+      svg.append(h('svg:rect', { x: x1, y: y + 9, width: x2 - x1, height: 6, class: 'load' + (show.util ? '' : ' off'), fill: show.util ? col : null, onmousemove: e => tip(e, s.section_id, `Loading ${s.utilisation_pct}% (${s.band}), headway ${s.headway_min} min. Simulated.`), onmouseleave: untip }));
+      if (show.util) svg.append(h('svg:text', { x: (x1 + x2) / 2, y: y + 30, 'text-anchor': 'middle', class: 'pct' }, Math.round(s.utilisation_pct) + '%'));
+      svg.append(h('svg:line', { x1, x2, y1: y - 2, y2: y - 2, class: 'rail' }), h('svg:line', { x1, x2, y1: y + 3, y2: y + 3, class: 'rail' }));
     });
-    const names = [secs[0].from, ...secs.map(s => s.to)];
-    names.forEach((code, i) => {
-      svg.append(h('svg:circle', { cx: xs[i], cy: y, r: 6, class: 'st' }));
-      if (show.lab) svg.append(h('svg:text', { x: xs[i], y: y + 24, 'text-anchor': 'middle' }, code));
-      if (show.dep && depIds.has(code)) svg.append(h('svg:rect', { x: xs[i] - 6, y: y - 26, width: 12, height: 12, class: 'dep', onmousemove: e => tip(e, code, 'Coaching depot (config seed, unverified)'), onmouseleave: untip }));
+    [secs[0].from, ...secs.map(s => s.to)].forEach((code, i) => {
+      svg.append(h('svg:line', { x1: xs[i], x2: xs[i], y1: y - 11, y2: y + 17, class: 'tick' }));
+      if (show.lab) svg.append(h('svg:text', { x: xs[i], y: y - 18 - (i > 0 && xs[i] - xs[i - 1] < 90 && i % 2 ? 14 : 0), 'text-anchor': i === 0 ? 'start' : i === xs.length - 1 ? 'end' : 'middle', class: 'stn' }, STN[code] || code));
+      if (show.dep && depIds.has(code)) svg.append(h('svg:rect', { x: xs[i] - 7, y: y + 38, width: 14, height: 12, class: 'dep', onmousemove: e => tip(e, code + ' coaching depot', 'Position from config seed, unverified'), onmouseleave: untip }), h('svg:text', { x: xs[i], y: y + 47.5, 'text-anchor': 'middle', class: 'depl' }, 'D'));
     });
   });
   if (show.trains) n.trains.forEach(t => {
-    const p = pos[t.section_id]; if (!p) return;
-    svg.append(h('svg:circle', { cx: p.x1 + (p.x2 - p.x1) * t.progress, cy: p.y - 15, r: 6, class: 'tr', fill: delayColour(t.delay_min), onmousemove: e => tip(e, t.train_id, `${t.category}, delay ${t.delay_min} min (p90 ${t.p90}). Position: ${t.position_method}.`), onmouseleave: untip }));
+    const p = pos[t.section_id]; if (!p) return; const x = p.x1 + (p.x2 - p.x1) * t.progress, y = p.y + 0.5;
+    svg.append(h('svg:circle', { cx: x, cy: y, r: 5, class: 'tr', fill: delayColour(t.delay_min), onmousemove: e => tip(e, t.train_id, `${t.category}, delay ${t.delay_min} min (p90 ${t.p90}). Position is ${t.position_method}.`), onmouseleave: untip }));
   });
 }
 function legends() {
   $('legend').replaceChildren(...BANDS.map(b => h('div', { class: 'lg' }, h('i', { style: `background:${css(b[1])}` }), b[2])));
-  $('legend2').replaceChildren(...[['--green', 'under 5 min'], ['--amber', '5 to 15 min'], ['--red', 'over 15 min']].map(b => h('div', { class: 'lg' }, h('i', { class: 'dot', style: `background:${css(b[0])}` }), b[1])));
+  $('legend2').replaceChildren(...[['--green', 'under 5 min'], ['--amber', '5 to 15 min'], ['--red', 'over 15 min']].map(b => h('div', { class: 'lg' }, h('i', { class: 'dot2', style: `background:${css(b[0])}` }), b[1])));
 }
 function insets() {
   const n = state.network, m = state.mech; if (!n || !m) return;
-  const box = (v, l) => h('div', { class: 'inset' }, h('b', null, v), h('span', null, l));
-  $('insets').replaceChildren(box(n.kpis.trains_active, 'trains (simulated)'), box(n.kpis.sections_over_100, 'sections ≥ 100%'), box(fmt(m.kpis.rake_availability_pct, 0) + '%', 'rake availability'));
+  const f = (v, l) => h('span', null, h('b', null, v), l);
+  $('insets').replaceChildren(f(n.kpis.trains_active, 'trains'), f(fmt(n.kpis.avg_delay_min, 1) + ' min', 'mean delay'), f(n.kpis.sections_over_100, 'sections at or above 100%'), f(fmt(m.kpis.rake_availability_pct, 0) + '%', 'rake availability'));
 }
 
 /* ---------- tabs ---------- */
-const kpi = (v, l) => h('div', { class: 'kpi' + (v === 'n/a' ? ' na' : '') }, h('b', null, v), h('span', null, l));
-const hd = (title, sub) => h('div', { class: 'hd' }, h('span', { class: 'conf G' }, 'simulated'), h('div', { class: 'ttl' }, title), sub && h('div', { class: 'lyl' }, sub));
-function bars(rows, max) { return rows.map(([l, v, extra]) => h('div', { class: 'bar d' }, h('span', null, l), h('i', { style: `width:${Math.max(2, 100 * v / max)}%`, class: extra || '' }), h('b', null, fmt(v, 0)))); }
-const riskChip = (k, v) => h('span', { class: 'chip' + (v > 0.25 ? ' hi' : v > 0.12 ? ' mid' : ''), title: k + ' ' + v.toFixed(2) }, k.replace('_', ' ') + ' ' + v.toFixed(2));
-
-function tabOver() {
-  const n = state.network, m = state.mech, k = m.kpis;
-  const d = m.delay_by_department, mx = Math.max(...d.map(x => x.minutes), 1);
-  return [hd('Overview', 'Network and mechanical KPIs from the latest snapshot'),
-    h('div', { class: 'kpis' }, kpi(n.kpis.trains_active, 'Active trains'), kpi(fmt(n.kpis.avg_delay_min, 1), 'Avg delay min'), kpi(n.kpis.sections_over_100, 'Sections ≥100%'),
-      kpi(fmt(k.rake_availability_pct, 0) + '%', 'Rake availability'), kpi(fmt(k.overdue_schedules_pct, 0) + '%', 'Overdue schedules'), kpi(fmt(k.en_route_failure_delay_min, 0), 'En-route mech stop min')),
-    h('h4', null, 'Delay minutes by department (last 24 h, simulated)'), ...bars(d.map(x => [DEPT[x.dept] || x.dept, x.minutes, x.dept.startsWith('mech') ? 'm' : '']), mx),
-    h('h4', null, 'Highest simulated utilisation'), h('ul', { class: 'pl' }, n.bottlenecks.map(b => h('li', null, `${b.section_id}: ${b.utilisation_pct}%`))),
-    h('div', { class: 'note' }, h('b', null, 'Reading these numbers. '), 'Everything here is generated by the agent’s simulator. Primary and secondary delay attribution, forecasts and optimisation arrive in later phases.')];
+const hd = (title, sub) => h('div', { class: 'hd' }, h('div', { class: 'ttl' }, title), sub && h('div', { class: 'lyl' }, sub));
+const row = (l, v, extra) => h('tr', null, h('td', { class: 'k' }, l), h('td', { class: 'r' }, v), extra && h('td', { class: 'mut' }, extra));
+const cap = (t, warn) => h('p', { class: 'cap' + (warn ? ' warn' : '') }, t);
+function barTable(rows, max, unit) {
+  return h('table', { class: 'dt' }, rows.map(([l, v, strong, extra]) => h('tr', null, h('td', { class: 'k', style: 'width:42%' }, l), h('td', null, h('div', { class: 'bw' }, h('i', { class: strong ? 'm' : '', style: `width:${Math.max(2, 100 * v / max) * 0.6}%` }), h('span', null, fmt(v, 0) + (unit || '')))), extra != null && h('td', { class: 'r mut' }, extra))));
 }
+function tabOver() {
+  const n = state.network, m = state.mech, k = m.kpis, d = m.delay_by_department, tot = d.reduce((a, x) => a + x.minutes, 0) || 1, mx = Math.max(...d.map(x => x.minutes), 1);
+  return [hd('Overview', 'Latest snapshot, ' + n.generated_at.replace('T', ' ').replace('Z', ' UTC')),
+    h('h4', null, 'Network'), h('table', { class: 'dt' }, row('Trains active', n.kpis.trains_active), row('Mean delay, min', fmt(n.kpis.avg_delay_min, 1)), row('Sections at or above 100% loading', n.kpis.sections_over_100)),
+    h('h4', null, 'Rolling stock'), h('table', { class: 'dt' }, row('Rake availability', fmt(k.rake_availability_pct, 0) + '%'), row('Rakes with a schedule overdue', fmt(k.overdue_schedules_pct, 0) + '%'), row('En-route stop time, mechanical, 24 h (min)', fmt(k.en_route_failure_delay_min, 0))),
+    h('h4', null, 'Delay minutes by department, last 24 h'), barTable(d.map(x => [DEPT[x.dept] || x.dept, x.minutes, x.dept.startsWith('mech'), Math.round(100 * x.minutes / tot) + '%']), mx),
+    h('h4', null, 'Most heavily loaded sections'), h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Section'), h('th', { class: 'r' }, 'Loading')), n.bottlenecks.map(b => h('tr', null, h('td', { class: 'k' }, b.section_id), h('td', { class: 'r' }, fmt(b.utilisation_pct, 0) + '%')))),
+    cap('All figures come from the agent’s simulator. Delay attribution, forecasts and optimisation are not built yet.')];
+}
+const RK = [['brake_binding', 'Brake'], ['wheel_flat', 'Flat'], ['wsp_fault', 'WSP'], ['hot_axle', 'Axle'], ['suspension', 'Susp']];
+function heat(v) { if (!v) return h('td', { class: 'h mut' }, '–'); const a = Math.min(0.55, v * 1.6); return h('td', { class: 'h', style: `background:color-mix(in srgb,var(--amber) ${Math.round(a * 100)}%,transparent)`, title: v.toFixed(3) }, Math.round(v * 100)); }
 function tabStock() {
-  const m = state.mech, depots = [...new Set(m.rakes.map(r => r.primary_depot))], types = [...new Set(m.rakes.map(r => r.type))];
-  const f = state.filter, rows = m.rakes.filter(r => (f.depot === 'all' || r.primary_depot === f.depot) && (f.type === 'all' || r.type === f.type));
-  const sel = (key, opts) => h('select', { class: 'sel', 'aria-label': key, onchange: e => { f[key] = e.target.value; renderTab(); } }, h('option', { value: 'all' }, 'All ' + key + 's'), opts.map(o => h('option', { value: o, selected: f[key] === o }, o)));
-  return [hd('Rolling stock health', `${rows.length} of ${m.rakes.length} synthetic rakes. IDs are salted hashes.`), h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px' }, sel('depot', depots), sel('type', types)),
-    h('table', { class: 'st' }, h('tr', null, ['Rake', 'Type', 'Status', 'Next schedule', 'Risk'].map(t => h('th', null, t))),
-      rows.sort((a, b) => Math.max(...Object.values(b.risk)) - Math.max(...Object.values(a.risk))).map(r => h('tr', null, h('td', { class: 'n' }, r.rake_id, h('br'), r.primary_depot), h('td', null, r.type), h('td', null, r.status.replace('_', ' ')),
-        h('td', null, r.next_schedule.type, h('br'), r.next_schedule.overdue_days > 0 ? h('span', { class: 'chip hi' }, r.next_schedule.overdue_days + ' d overdue') : h('span', { class: 'chip' }, 'due ' + r.next_schedule.due)),
-        h('td', null, Object.entries(r.risk).filter(([, v]) => v > 0).map(([k, v]) => riskChip(k, v)), h('div', { class: 'lyl' }, r.top_risk_driver))))),
-    h('div', { class: 'note' }, h('b', null, 'Periodicities are unverified config. '), 'See agent/config/periodicity.yaml. Risk chips come from a simple synthetic score, not a validated model.')];
+  const m = state.mech, f = state.filter, depots = [...new Set(m.rakes.map(r => r.primary_depot))], types = [...new Set(m.rakes.map(r => r.type))];
+  const key = state.sort || 'risk', sc = r => (key === 'risk' ? Math.max(...Object.values(r.risk)) : r.risk[key]);
+  const rows = m.rakes.filter(r => (f.depot === 'all' || r.primary_depot === f.depot) && (f.type === 'all' || r.type === f.type)).sort((a, b) => sc(b) - sc(a));
+  const sel = (k, opts) => h('select', { class: 'sel', 'aria-label': k, onchange: e => { f[k] = e.target.value; renderTab(); } }, h('option', { value: 'all' }, 'All ' + k + 's'), opts.map(o => h('option', { value: o, selected: f[k] === o }, o)));
+  return [hd('Rolling stock', `${rows.length} of ${m.rakes.length} synthetic rakes`), h('div', { style: 'margin-top:8px' }, sel('depot', depots), sel('type', types)),
+    h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Rake'), h('th', null, 'Type'), h('th', null, 'Status'), h('th', null, 'Next'), RK.map(([k, l]) => h('th', { class: 's r', title: 'Sort by ' + l, onclick: () => { state.sort = k; renderTab(); } }, l))),
+      rows.map(r => { const ns = r.next_schedule, od = ns.overdue_days > 0; return h('tr', null, h('td', { class: 'k', title: r.top_risk_driver }, r.rake_id.slice(2, 8), h('span', { class: 'mut' }, ' ' + r.primary_depot)), h('td', null, r.type), h('td', { class: 'mut' }, r.status.replace('_', ' ')),
+        h('td', { style: od ? 'color:var(--red);font-weight:600' : '' }, ns.type + (od ? ` +${ns.overdue_days}d` : '')), RK.map(([k]) => heat(r.risk[k]))); })),
+    cap('Risk columns are synthetic scores ×100 (shading grows with the score). Hover a rake for its main driver. Schedule intervals are unverified config.')];
 }
 function tabDepots() {
-  return [hd('Coaching depots', 'Pit capacity from the published ECR depot list; occupancy synthetic'),
-    ...state.depot.depots.map(d => h('div', { style: 'margin-bottom:12px' }, h('div', { class: 'gh' }, d.name, !d.verified && h('span', { class: 'vbadge' }, 'verified: false')),
-      d.pits.length ? d.pits.map(p => h('div', { class: 'pit' }, h('span', null, p.pit_id), h('i', { class: p.occupant ? 'busy' : '' }), h('span', null, `${p.capacity_icf ?? '?'} ICF / ${p.capacity_lhb ?? '?'} LHB`))) : h('p', { class: 't' }, 'No pit data in config yet (stub).'),
-      h('p', { class: 't' }, `Sick line: ${d.sick_line.occupants} rake(s), detention norm: ${d.sick_line.detention_norm_h ?? 'not set (no official norm assumed)'}.`),
-      d.kpis.pit_utilisation_pct != null && h('p', { class: 't' }, `Pit utilisation (simulated): ${d.kpis.pit_utilisation_pct}%`))),
-    h('div', { class: 'note' }, h('b', null, 'Planner not built yet. '), 'The CP-SAT depot planner, Gantt and rake-readiness view are Phase 3. ', h('a', { href: '../depot/index.html' }, 'Open the existing Depot Portal')),];
+  return [hd('Coaching depots', 'Pit capacities from the published ECR depot list; occupancy is simulated'),
+    ...state.depot.depots.map(d => h('div', null, h('h4', null, d.name + (d.verified ? '' : '  (unverified)')),
+      d.pits.length ? h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Pit'), h('th', { class: 'r' }, 'ICF'), h('th', { class: 'r' }, 'LHB'), h('th', null, 'Occupant')), d.pits.map(p => h('tr', null, h('td', { class: 'k' }, p.pit_id), h('td', { class: 'r' }, p.capacity_icf ?? '–'), h('td', { class: 'r' }, p.capacity_lhb ?? '–'), h('td', { class: 'mut' }, p.occupant ? p.occupant.slice(2, 8) : 'free')))) : cap('No pit data in config yet.'),
+      cap(`Sick line: ${d.sick_line.occupants} rake(s). Detention norm: ${d.sick_line.detention_norm_h ?? 'not set (no norm assumed)'}.`))),
+    cap('Planner, Gantt and rake-readiness are not built yet (Phase 3).'), h('a', { href: '../depot/index.html', class: 'lnk' }, 'Open the Depot Portal')];
 }
 function tabWheels() {
   const w = state.mech.wheels;
-  return [hd('Wheels & hunting', 'Remaining-life forecast per wheelset group'), h('div', { class: 'kpis' }, kpi(w.wheelsets, 'Wheelsets (synthetic)'), kpi('n/a', 'Near limit'), kpi('n/a', 'Open flats')),
-    h('div', { class: 'note' }, h('b', null, 'No forecast shown. '), w.note || 'Limits available.'), h('p', { class: 't', style: 'margin-top:8px' }, 'The agent refuses to compute remaining life against null limits. Fill agent/config/limits.yaml from IR manuals or RDSO drawings, mark verified, and the forecast appears.'),
-    h('span', { class: 'vbadge' }, 'model: ' + w.model_status), h('p', { class: 't', style: 'margin-top:8px' }, 'Theory and live physics: ', h('a', { href: '../learn/m05-wheelset-hunting.html' }, 'Wheelset hunting module'), ', ', h('a', { href: '../learn/m09-wheel-rail-impact.html' }, 'Wheel-rail impact module'), '.')];
+  return [hd('Wheels and hunting', 'Remaining life to limit'), h('table', { class: 'dt', style: 'margin-top:8px' }, row('Wheelsets (synthetic)', w.wheelsets), row('Near limit', 'n/a'), row('Open flats', 'n/a'), row('Limits loaded', w.limits_available ? 'yes' : 'no')),
+    cap(w.note || '', true), h('p', { class: 'plain' }, 'Remaining life is computed only against sourced limits. Fill agent/config/limits.yaml from IR manuals or the RDSO profile drawing and mark it verified.'),
+    h('p', { class: 'unv' }, 'Model: ' + w.model_status), h('p', { class: 'plain' }, 'Theory: ', h('a', { href: '../learn/m05-wheelset-hunting.html' }, 'wheelset hunting'), ', ', h('a', { href: '../learn/m09-wheel-rail-impact.html' }, 'wheel-rail impact'), '.')];
 }
 function tabDepts() {
-  const d = state.mech.delay_by_department, mx = Math.max(...d.map(x => x.minutes), 1), fails = state.mech.failures_recent, byc = {};
-  fails.forEach(f => { byc[f.cause_code] = (byc[f.cause_code] || 0) + f.stop_duration_min + f.downstream_delay_min; });
+  const d = state.mech.delay_by_department, mx = Math.max(...d.map(x => x.minutes), 1), byc = {}, tot = d.reduce((a, x) => a + x.minutes, 0) || 1;
+  state.mech.failures_recent.forEach(f => { byc[f.cause_code] = (byc[f.cause_code] || 0) + f.stop_duration_min + f.downstream_delay_min; });
   const rows = Object.entries(byc).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  return [hd('Delay by department and cause', 'Stop time plus downstream delay, simulated, last 24 h'), ...bars(d.map(x => [DEPT[x.dept] || x.dept, x.minutes, x.dept.startsWith('mech') ? 'm' : '']), mx),
-    h('h4', null, 'Top causes'), ...bars(rows.map(([c, v]) => [c.replace(/_/g, ' ').toLowerCase(), v, '']), rows[0] ? rows[0][1] : 1),
-    h('div', { class: 'note' }, h('b', null, 'Downstream delay here is a random placeholder factor. '), 'Primary versus secondary attribution via the bottleneck engine is Phase 5.')];
+  return [hd('Delay by department and cause', 'Stop time plus downstream delay, last 24 h, simulated'), h('h4', null, 'Department'), barTable(d.map(x => [DEPT[x.dept] || x.dept, x.minutes, x.dept.startsWith('mech'), Math.round(100 * x.minutes / tot) + '%']), mx),
+    h('h4', null, 'Cause'), barTable(rows.map(([c, v]) => [c.replace(/_/g, ' ').toLowerCase(), v, false]), rows[0] ? rows[0][1] : 1), cap('Downstream delay uses a placeholder factor, not the bottleneck engine. Primary and secondary attribution is Phase 5.')];
 }
 function tabRecs() {
-  const recs = state.mech.mech_recommendations;
-  const vote = (id, v) => { state.votes[id] = v; localStorage.setItem('ecr.votes', JSON.stringify(state.votes)); renderTab(); };
-  return [hd('Advice (advisory only)', `${recs.length} proposed. Accept/Reject is stored in this browser only.`),
-    ...recs.map(r => h('div', { class: 'card ' + (state.votes[r.id] === 'a' ? 'acc' : state.votes[r.id] === 'r' ? 'rej' : '') }, h('b', null, r.type.replace(/_/g, ' ')), h('span', { class: 'tag', style: 'margin-left:6px' }, r.target),
-      h('p', null, r.action_text), h('p', null, r.rationale), h('div', { class: 'row' }, h('span', { class: 'chip mid' }, 'confidence ' + r.confidence), h('span', { class: 'chip' }, 'benefit: not quantified'),
-        h('button', { class: 'btn2', onclick: () => vote(r.id, 'a') }, 'Accept'), h('button', { class: 'btn2', onclick: () => vote(r.id, 'r') }, 'Reject')))),
-    !recs.length && h('p', { class: 't' }, 'No recommendations.')];
+  const recs = state.mech.mech_recommendations, vote = (id, v) => { state.votes[id] = v; localStorage.setItem('ecr.votes', JSON.stringify(state.votes)); renderTab(); };
+  return [hd('Suggested actions', `${recs.length} proposed. Advisory only; your choice is kept in this browser.`),
+    h('div', { style: 'margin-top:6px' }, recs.map(r => h('div', { class: 'item ' + (state.votes[r.id] === 'a' ? 'acc' : state.votes[r.id] === 'r' ? 'rej' : '') }, h('div', { class: 't1' }, r.type.replace(/_/g, ' ') + ' · ' + r.target.slice(2, 8)), h('div', { class: 't2' }, r.action_text), h('div', { class: 't3' }, r.rationale + ' Confidence ' + r.confidence + '. Benefit not quantified.'),
+      h('div', { style: 'margin-top:4px' }, h('button', { class: 'lnk', onclick: () => vote(r.id, 'a') }, 'Accept'), h('button', { class: 'lnk', onclick: () => vote(r.id, 'r') }, 'Reject')))), !recs.length && h('p', { class: 'plain' }, 'None right now.'))];
 }
 function tabMethod() {
-  const planned = [['WSP & adhesion', 4], ['Braking', 4], ['Suspension & ride', 4], ['Detectors', 5], ['Scenario Lab', 6], ['Replay & health', 7]];
-  return [hd('Method & data', 'What this prototype is, and is not'),
-    h('h4', null, 'Honesty rules'), h('ul', { class: 'pl' }, ['Asset-level data is synthetic. Public sources give norms and schedules, not asset health.', 'Physics models are simplified and not validated against measured profiles.', 'Gains shown (when they appear) are simulated, never real-world results.', 'Station order and spacing are schematic. Detectors, limits and periodicities are marked unverified until confirmed.', 'In public mode IDs are salted hashes; real internal data is blocked unless ECR_ALLOW_REAL_DATA is set after written permission.'].map(t => h('li', null, t))),
-    h('h4', null, 'Built so far (Phase 1)'), h('ul', { class: 'pl' }, ['Three data contracts and a signed push pipeline', 'Synthetic fleet, periodicity engine, redaction gate', 'Overview, schematic map, stock, depots (static), wheels (gated), departments, advice'].map(t => h('li', null, t))),
-    h('h4', null, 'Planned tabs'), h('table', { class: 'st' }, planned.map(([n, p]) => h('tr', null, h('td', null, n), h('td', null, 'Phase ' + p)))),
-    h('p', { class: 't' }, 'Snapshot generated ' + state.network.generated_at + ' by agent ' + state.network.agent.id + ' v' + state.network.agent.version + '.')];
+  const planned = [['WSP and adhesion', 4], ['Braking', 4], ['Suspension and ride', 4], ['Detectors', 5], ['Scenario lab', 6], ['Replay and health', 7]];
+  return [hd('Method and data', 'What this is and is not'), h('h4', null, 'Read this first'),
+    h('ul', { class: 'bl' }, ['Asset data is synthetic. Public sources give norms and schedules, not the condition of individual assets.', 'Physics models are simplified and not validated against measured wheel profiles.', 'Any gain shown is simulated, never a real-world result.', 'Line order and spacing are placeholders. Detector sites, wheel limits and schedule intervals are unverified until sourced.', 'IDs are salted hashes. Real internal data stays blocked until written permission is recorded.'].map(t => h('li', null, t))),
+    h('h4', null, 'Built'), h('p', { class: 'plain' }, 'Signed data feed, synthetic fleet, schedule engine, redaction gate, wheel wear and remaining-life code (gated on limits), physics port checked against the lab’s JavaScript.'),
+    h('h4', null, 'Not built yet'), h('table', { class: 'dt' }, planned.map(([n, p]) => h('tr', null, h('td', { class: 'k' }, n), h('td', { class: 'r mut' }, 'Phase ' + p)))),
+    cap(`Agent ${state.network.agent.id} v${state.network.agent.version}, schema ${state.network.schema_version}.`)];
 }
 const TABS = { over: tabOver, stock: tabStock, depots: tabDepots, wheels: tabWheels, depts: tabDepts, recs: tabRecs, method: tabMethod };
-function renderTab() { const b = $('body'), top = b.scrollTop; if (!state.network) { b.replaceChildren(h('p', { class: 't' }, 'Loading…')); return; } b.replaceChildren(...TABS[state.tab]().filter(Boolean)); b.scrollTop = top; }
+function renderTab() { const b = $('body'), top = b.scrollTop; if (!state.network) { b.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } b.replaceChildren(...TABS[state.tab]().filter(Boolean)); b.scrollTop = top; }
 function render() { banner(); drawMap(); insets(); renderTab(); }
 
 /* ---------- wiring ---------- */
