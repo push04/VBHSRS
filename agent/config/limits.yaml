@@ -1,0 +1,3 @@
+# Wheel limits per vehicle class. Deliberately null until sourced from IR manuals / RDSO drawings. Code refuses to compute RUL against null limits.
+LHB:  {verified: false, source: null, new_diameter_mm: null, condemning_diameter_mm: null, min_flange_thickness_mm: null, max_flange_height_mm: null, max_flat_mm: null}
+ICF:  {verified: false, source: null, new_diameter_mm: null, condemning_diameter_mm: null, min_flange_thickness_mm: null, max_flange_height_mm: null, max_flat_mm: null}

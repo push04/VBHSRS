@@ -1,0 +1,265 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://vbhsrs.vercel.app/contracts/mech.schema.json",
+ "title": "ECR-OPT mech snapshot",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "snapshot_id",
+  "snapshot_type",
+  "generated_at",
+  "agent",
+  "mode",
+  "provenance_mix",
+  "public_safe",
+  "fleet",
+  "rakes",
+  "wheels",
+  "failures_recent",
+  "delay_by_department",
+  "mech_recommendations",
+  "kpis"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "snapshot_id": {
+   "type": "string",
+   "minLength": 8,
+   "maxLength": 64
+  },
+  "snapshot_type": {
+   "const": "mech"
+  },
+  "generated_at": {
+   "type": "string",
+   "minLength": 20,
+   "maxLength": 40
+  },
+  "agent": {
+   "type": "object",
+   "required": [
+    "id",
+    "version"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "version": {
+     "type": "string",
+     "maxLength": 32
+    }
+   }
+  },
+  "mode": {
+   "enum": [
+    "simulated",
+    "estimated",
+    "observed",
+    "user_import",
+    "replay"
+   ]
+  },
+  "provenance_mix": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "public_safe": {
+   "type": "boolean"
+  },
+  "fleet": {
+   "type": "object",
+   "required": [
+    "rakes",
+    "coaches",
+    "wagons",
+    "locos",
+    "data_quality"
+   ],
+   "properties": {
+    "rakes": {
+     "type": "number"
+    },
+    "coaches": {
+     "type": "number"
+    },
+    "wagons": {
+     "type": "number"
+    },
+    "locos": {
+     "type": "number"
+    },
+    "data_quality": {
+     "type": "array",
+     "maxItems": 10,
+     "items": {
+      "type": "string",
+      "maxLength": 200
+     }
+    }
+   }
+  },
+  "rakes": {
+   "type": "array",
+   "maxItems": 600,
+   "items": {
+    "type": "object",
+    "required": [
+     "rake_id",
+     "type",
+     "coaches",
+     "primary_depot",
+     "status",
+     "risk"
+    ],
+    "properties": {
+     "rake_id": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "type": {
+      "enum": [
+       "LHB",
+       "ICF",
+       "VB",
+       "MEMU",
+       "EMU",
+       "BOXN",
+       "BCN",
+       "OTHER"
+      ]
+     },
+     "coaches": {
+      "type": "number"
+     },
+     "primary_depot": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "link_id": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "status": {
+      "enum": [
+       "in_service",
+       "at_pit",
+       "sick_line",
+       "ioh",
+       "poh",
+       "awaiting_placement"
+      ]
+     },
+     "next_schedule": {
+      "type": "object"
+     },
+     "risk": {
+      "type": "object"
+     },
+     "top_risk_driver": {
+      "type": "string",
+      "maxLength": 200
+     }
+    }
+   }
+  },
+  "wheels": {
+   "type": "object",
+   "required": [
+    "wheelsets",
+    "model_status",
+    "limits_available",
+    "forecast"
+   ],
+   "properties": {
+    "wheelsets": {
+     "type": "number"
+    },
+    "near_limit": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "open_flats": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "open_shelling": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "model_status": {
+     "const": "unvalidated"
+    },
+    "limits_available": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "forecast": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "failures_recent": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "required": [
+     "ts",
+     "cause_code",
+     "dept",
+     "provenance"
+    ]
+   }
+  },
+  "delay_by_department": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "required": [
+     "dept",
+     "minutes",
+     "share"
+    ]
+   }
+  },
+  "mech_recommendations": {
+   "type": "array",
+   "maxItems": 100,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "target",
+     "action_text",
+     "confidence",
+     "rationale",
+     "status"
+    ]
+   }
+  },
+  "kpis": {
+   "type": "object"
+  }
+ }
+}

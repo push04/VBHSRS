@@ -1,0 +1,146 @@
+{
+ "schema_version": "1.0.0",
+ "snapshot_id": "48b4bf1913f14b7dbc51d1204688f8fc",
+ "snapshot_type": "depot",
+ "generated_at": "2026-12-19T12:05:41Z",
+ "agent": {
+  "id": "pc-01",
+  "version": "0.1.0"
+ },
+ "mode": "simulated",
+ "provenance_mix": {
+  "simulated": 1.0
+ },
+ "public_safe": true,
+ "depots": [
+  {
+   "depot_id": "DHN",
+   "name": "Dhanbad",
+   "verified": false,
+   "pits": [
+    {
+     "pit_id": "Pit-1",
+     "capacity_icf": 17,
+     "capacity_lhb": 16,
+     "occupant": "h_52f943495b"
+    },
+    {
+     "pit_id": "Pit-2",
+     "capacity_icf": 22,
+     "capacity_lhb": 20,
+     "occupant": "h_f76e3ceb4f"
+    },
+    {
+     "pit_id": "Pit-3",
+     "capacity_icf": 24,
+     "capacity_lhb": 22,
+     "occupant": null
+    },
+    {
+     "pit_id": "Pit-4",
+     "capacity_icf": 24,
+     "capacity_lhb": 22,
+     "occupant": null
+    }
+   ],
+   "sick_line": {
+    "capacity": null,
+    "occupants": 0,
+    "detention_norm_h": null
+   },
+   "queue": [],
+   "rake_readiness": [],
+   "plan": [],
+   "recommendations": [],
+   "kpis": {
+    "pit_utilisation_pct": 50.0,
+    "planner": "not built yet (Phase 3)"
+   }
+  },
+  {
+   "depot_id": "GMO",
+   "name": "Gomoh",
+   "verified": false,
+   "pits": [
+    {
+     "pit_id": "Pit-1",
+     "capacity_icf": 15,
+     "capacity_lhb": null,
+     "occupant": "h_0800588904"
+    }
+   ],
+   "sick_line": {
+    "capacity": null,
+    "occupants": 0,
+    "detention_norm_h": null
+   },
+   "queue": [
+    {
+     "rake_id": "h_391ff426ef",
+     "waiting_for": "pit"
+    },
+    {
+     "rake_id": "h_b51ce8c995",
+     "waiting_for": "pit"
+    }
+   ],
+   "rake_readiness": [],
+   "plan": [],
+   "recommendations": [],
+   "kpis": {
+    "pit_utilisation_pct": 100.0,
+    "planner": "not built yet (Phase 3)"
+   }
+  },
+  {
+   "depot_id": "BRKA",
+   "name": "Barkakana",
+   "verified": false,
+   "pits": [
+    {
+     "pit_id": "Pit-1",
+     "capacity_icf": 13,
+     "capacity_lhb": null,
+     "occupant": null
+    }
+   ],
+   "sick_line": {
+    "capacity": null,
+    "occupants": 3,
+    "detention_norm_h": null
+   },
+   "queue": [],
+   "rake_readiness": [],
+   "plan": [],
+   "recommendations": [],
+   "kpis": {
+    "pit_utilisation_pct": 0.0,
+    "planner": "not built yet (Phase 3)"
+   }
+  },
+  {
+   "depot_id": "RJPB",
+   "name": "Rajendra Nagar Terminal, Patna",
+   "verified": false,
+   "pits": [],
+   "sick_line": {
+    "capacity": null,
+    "occupants": 1,
+    "detention_norm_h": null
+   },
+   "queue": [
+    {
+     "rake_id": "h_b6d33e1dc1",
+     "waiting_for": "pit"
+    }
+   ],
+   "rake_readiness": [],
+   "plan": [],
+   "recommendations": [],
+   "kpis": {
+    "pit_utilisation_pct": null,
+    "planner": "not built yet (Phase 3)"
+   }
+  }
+ ]
+}

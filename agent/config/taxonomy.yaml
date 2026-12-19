@@ -1,0 +1,22 @@
+# Cause taxonomy: each cause maps to a responsible department. source: master prompt section 8, merged from Railway Board coaching letters (2017) - verify wording.
+verified: false
+causes:
+  BRAKE_BINDING:   {dept: mechanical, group: air_brake, mean_stop_min: 22, sd_min: 12}
+  PRESSURE_TROUBLE: {dept: mechanical, group: air_brake, mean_stop_min: 18, sd_min: 9}
+  ANGLE_COCK:      {dept: mechanical, group: air_brake, mean_stop_min: 12, sd_min: 6}
+  HOT_AXLE:        {dept: mechanical, group: wheel_bearing, mean_stop_min: 45, sd_min: 20}
+  WHEEL_FLAT:      {dept: mechanical, group: wheel, mean_stop_min: 15, sd_min: 8}
+  WHEEL_CHANGE:    {dept: mechanical, group: wheel, mean_stop_min: 70, sd_min: 25}
+  WHEEL_SKIDDING:  {dept: mechanical, group: wheel, mean_stop_min: 10, sd_min: 5}
+  BROKEN_SPRING:   {dept: mechanical, group: suspension, mean_stop_min: 30, sd_min: 15}
+  HANGING_PART:    {dept: mechanical, group: underframe, mean_stop_min: 25, sd_min: 12}
+  TRAIN_PARTING:   {dept: mechanical, group: coupling, mean_stop_min: 50, sd_min: 20}
+  LOCO_FAILURE:    {dept: mechanical_loco, group: loco, mean_stop_min: 60, sd_min: 30}
+  COACH_DARK:      {dept: electrical, group: coach_electrical, mean_stop_min: 8, sd_min: 4}
+  OHE_FAILURE:     {dept: electrical, group: traction, mean_stop_min: 55, sd_min: 25}
+  SIGNAL_FAILURE:  {dept: snt, group: signalling, mean_stop_min: 28, sd_min: 14}
+  TSR_BLOCK:       {dept: engineering, group: track, mean_stop_min: 20, sd_min: 10}
+  CROSSING_WAIT:   {dept: operating, group: traffic, mean_stop_min: 9, sd_min: 5}
+  LATE_PLACEMENT:  {dept: operating, group: rake_availability, mean_stop_min: 20, sd_min: 10}
+  ACP:             {dept: commercial, group: passenger_action, mean_stop_min: 11, sd_min: 6}
+  FOG:             {dept: external, group: weather, mean_stop_min: 15, sd_min: 8}

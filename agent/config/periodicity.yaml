@@ -1,0 +1,19 @@
+# Maintenance periodicity per coach type. All values VERIFY against the Zonal Railway / LHB manual before use.
+ICF:
+  verified: false
+  source: "Zonal Railway ICF schedules as summarised in master prompt 2.1 (VERIFY)"
+  schedules:
+    A:   {days: 30,  grace_days: 3}
+    B:   {days: 90,  grace_days: 7}
+    IOH: {months: 9,  grace_days: 30}
+    POH: {months: 18, grace_days: 30}
+LHB:
+  verified: false
+  source: "LHB maintenance manual Vol II as summarised in master prompt 2.1 (VERIFY)"
+  schedules:
+    D2: {days: 30,  grace_days: 3}
+    D3: {days: 180, grace_days: 15}
+VB:
+  verified: false
+  source: null
+  schedules: {}

@@ -1,0 +1,9 @@
+# Seed from the published ECR depot-activity PDF (as summarised in the master prompt). Every value VERIFY.
+depots:
+  - {id: DHN,  name: "Dhanbad", division: Dhanbad, verified: false,
+     pits: [{id: "Pit-1", icf: 17, lhb: 16}, {id: "Pit-2", icf: 22, lhb: 20}, {id: "Pit-3", icf: 24, lhb: 22}, {id: "Pit-4", icf: 24, lhb: 22}],
+     sick_line_capacity: null, primary_maintenance_h: 6}
+  - {id: GMO,  name: "Gomoh", division: Dhanbad, verified: false, pits: [{id: "Pit-1", icf: 15, lhb: null}], sick_line_capacity: null, primary_maintenance_h: 6}
+  - {id: BRKA, name: "Barkakana", division: Dhanbad, verified: false, pits: [{id: "Pit-1", icf: 13, lhb: null}], sick_line_capacity: null, primary_maintenance_h: 6}
+  - {id: RJPB, name: "Rajendra Nagar Terminal, Patna", division: Danapur, verified: false, pits: [], sick_line_capacity: null, primary_maintenance_h: null}
+sick_line_detention_norm_h: null   # CAG found no norm; configurable parameter, never assumed

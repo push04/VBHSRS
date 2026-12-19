@@ -9,3 +9,16 @@ node_modules/
 
 # Vercel
 .vercel
+
+# ECR-OPT agent
+agent/.env
+agent/.venv/
+agent/logs/
+agent/cache/
+agent/*.db
+agent/.pytest_cache/
+agent/.ruff_cache/
+__pycache__/
+agent/templates/real_*
+scripts/.dev.log
+scripts/.out.txt

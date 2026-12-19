@@ -1,0 +1,1003 @@
+{
+ "schema_version": "1.0.0",
+ "snapshot_id": "558b7b0b9673416688daacdcd70a0f84",
+ "snapshot_type": "mech",
+ "generated_at": "2026-12-19T12:05:41Z",
+ "agent": {
+  "id": "pc-01",
+  "version": "0.1.0"
+ },
+ "mode": "simulated",
+ "provenance_mix": {
+  "simulated": 1.0
+ },
+ "public_safe": true,
+ "fleet": {
+  "rakes": 32,
+  "coaches": 654,
+  "wagons": 0,
+  "locos": 0,
+  "data_quality": [
+   "synthetic"
+  ]
+ },
+ "rakes": [
+  {
+   "rake_id": "h_8d7e79ca84",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_0c2ad0ff72",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "B",
+    "due": "2026-12-18",
+    "overdue_days": 1,
+    "grace_days": 7
+   },
+   "risk": {
+    "brake_binding": 0.057,
+    "wheel_flat": 0.057,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.049,
+    "suspension": 0.067
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_52f943495b",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_846483c52f",
+   "status": "at_pit",
+   "next_schedule": {
+    "type": "B",
+    "due": "2026-12-21",
+    "overdue_days": 0,
+    "grace_days": 7
+   },
+   "risk": {
+    "brake_binding": 0.07,
+    "wheel_flat": 0.037,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.036,
+    "suspension": 0.041
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_5c5c3b78cb",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_f18d0c4a6b",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "A",
+    "due": "2027-01-01",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.037,
+    "wheel_flat": 0.024,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.029,
+    "suspension": 0.035
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_f76e3ceb4f",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_7078278cc0",
+   "status": "at_pit",
+   "next_schedule": {
+    "type": "B",
+    "due": "2027-01-14",
+    "overdue_days": 0,
+    "grace_days": 7
+   },
+   "risk": {
+    "brake_binding": 0.103,
+    "wheel_flat": 0.087,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.122,
+    "suspension": 0.101
+   },
+   "top_risk_driver": "bearing age"
+  },
+  {
+   "rake_id": "h_7b42b44e34",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_0c2ad0ff72",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "B",
+    "due": "2027-01-03",
+    "overdue_days": 0,
+    "grace_days": 7
+   },
+   "risk": {
+    "brake_binding": 0.039,
+    "wheel_flat": 0.042,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.043,
+    "suspension": 0.066
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_47a346f9c4",
+   "type": "MEMU",
+   "coaches": 12,
+   "primary_depot": "DHN",
+   "link_id": "h_2f336edb25",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "none",
+    "due": "2026-12-19",
+    "overdue_days": 0
+   },
+   "risk": {
+    "brake_binding": 0.04,
+    "wheel_flat": 0.076,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.038,
+    "suspension": 0.053
+   },
+   "top_risk_driver": "low-adhesion exposure"
+  },
+  {
+   "rake_id": "h_2256340ad7",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_7078278cc0",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "POH",
+    "due": "2026-12-19",
+    "overdue_days": 0,
+    "grace_days": 30
+   },
+   "risk": {
+    "brake_binding": 0.025,
+    "wheel_flat": 0.044,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.026,
+    "suspension": 0.025
+   },
+   "top_risk_driver": "low-adhesion exposure"
+  },
+  {
+   "rake_id": "h_1d4cfd49c0",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "DHN",
+   "link_id": "h_d2763a2f97",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "D2",
+    "due": "2026-12-17",
+    "overdue_days": 2,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.076,
+    "wheel_flat": 0.045,
+    "wsp_fault": 0.078,
+    "hot_axle": 0.057,
+    "suspension": 0.063
+   },
+   "top_risk_driver": "WSP fault history"
+  },
+  {
+   "rake_id": "h_0800588904",
+   "type": "MEMU",
+   "coaches": 12,
+   "primary_depot": "GMO",
+   "link_id": "h_3731857e66",
+   "status": "at_pit",
+   "next_schedule": {
+    "type": "none",
+    "due": "2026-12-19",
+    "overdue_days": 0
+   },
+   "risk": {
+    "brake_binding": 0.02,
+    "wheel_flat": 0.035,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.013,
+    "suspension": 0.045
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_391ff426ef",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_39c7ba5eac",
+   "status": "at_pit",
+   "next_schedule": {
+    "type": "A",
+    "due": "2026-12-17",
+    "overdue_days": 2,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.037,
+    "wheel_flat": 0.036,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.042,
+    "suspension": 0.057
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_2b8b942952",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_9dd64bbfe6",
+   "status": "awaiting_placement",
+   "next_schedule": {
+    "type": "A",
+    "due": "2026-12-29",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.044,
+    "wheel_flat": 0.047,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.028,
+    "suspension": 0.045
+   },
+   "top_risk_driver": "low-adhesion exposure"
+  },
+  {
+   "rake_id": "h_49076b60af",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_93fd93b952",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "D2",
+    "due": "2026-12-26",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.176,
+    "wheel_flat": 0.067,
+    "wsp_fault": 0.171,
+    "hot_axle": 0.094,
+    "suspension": 0.063
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_5ef343a63e",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_cf15825359",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "B",
+    "due": "2026-12-14",
+    "overdue_days": 5,
+    "grace_days": 7
+   },
+   "risk": {
+    "brake_binding": 0.105,
+    "wheel_flat": 0.027,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.034,
+    "suspension": 0.093
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_f14febd176",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_9dd64bbfe6",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "A",
+    "due": "2026-12-28",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.1,
+    "wheel_flat": 0.051,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.159,
+    "suspension": 0.139
+   },
+   "top_risk_driver": "bearing age"
+  },
+  {
+   "rake_id": "h_b51ce8c995",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_cf15825359",
+   "status": "at_pit",
+   "next_schedule": {
+    "type": "IOH",
+    "due": "2026-12-05",
+    "overdue_days": 14,
+    "grace_days": 30
+   },
+   "risk": {
+    "brake_binding": 0.058,
+    "wheel_flat": 0.055,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.025,
+    "suspension": 0.034
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_bf80c3a22f",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "GMO",
+   "link_id": "h_595100eef1",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "POH",
+    "due": "2026-11-27",
+    "overdue_days": 22,
+    "grace_days": 30
+   },
+   "risk": {
+    "brake_binding": 0.031,
+    "wheel_flat": 0.024,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.013,
+    "suspension": 0.034
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_a2ce8c19b3",
+   "type": "MEMU",
+   "coaches": 12,
+   "primary_depot": "BRKA",
+   "link_id": "h_b0e5663e6e",
+   "status": "awaiting_placement",
+   "next_schedule": {
+    "type": "none",
+    "due": "2026-12-19",
+    "overdue_days": 0
+   },
+   "risk": {
+    "brake_binding": 0.07,
+    "wheel_flat": 0.028,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.024,
+    "suspension": 0.054
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_6d2263b334",
+   "type": "MEMU",
+   "coaches": 12,
+   "primary_depot": "BRKA",
+   "link_id": "h_053cf8ae35",
+   "status": "awaiting_placement",
+   "next_schedule": {
+    "type": "none",
+    "due": "2026-12-19",
+    "overdue_days": 0
+   },
+   "risk": {
+    "brake_binding": 0.036,
+    "wheel_flat": 0.033,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.031,
+    "suspension": 0.03
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_729316f8a5",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "BRKA",
+   "link_id": "h_0dec13bfe3",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "A",
+    "due": "2027-01-02",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.02,
+    "wheel_flat": 0.04,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.024,
+    "suspension": 0.057
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_65c7eaffd4",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "BRKA",
+   "link_id": "h_1df0b6ddca",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "A",
+    "due": "2026-12-25",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.071,
+    "wheel_flat": 0.029,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.034,
+    "suspension": 0.038
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_19ebe0c239",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "BRKA",
+   "link_id": "h_66bfd4b32b",
+   "status": "sick_line",
+   "next_schedule": {
+    "type": "POH",
+    "due": "2026-12-21",
+    "overdue_days": 0,
+    "grace_days": 30
+   },
+   "risk": {
+    "brake_binding": 0.031,
+    "wheel_flat": 0.032,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.038,
+    "suspension": 0.035
+   },
+   "top_risk_driver": "bearing age"
+  },
+  {
+   "rake_id": "h_d5d13f04b2",
+   "type": "MEMU",
+   "coaches": 12,
+   "primary_depot": "BRKA",
+   "link_id": "h_e20209335d",
+   "status": "sick_line",
+   "next_schedule": {
+    "type": "none",
+    "due": "2026-12-19",
+    "overdue_days": 0
+   },
+   "risk": {
+    "brake_binding": 0.048,
+    "wheel_flat": 0.037,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.045,
+    "suspension": 0.096
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_b95f9c3435",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "BRKA",
+   "link_id": "h_8f7b46d0b2",
+   "status": "sick_line",
+   "next_schedule": {
+    "type": "B",
+    "due": "2026-12-19",
+    "overdue_days": 0,
+    "grace_days": 7
+   },
+   "risk": {
+    "brake_binding": 0.056,
+    "wheel_flat": 0.053,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.076,
+    "suspension": 0.054
+   },
+   "top_risk_driver": "bearing age"
+  },
+  {
+   "rake_id": "h_9aadc64304",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "BRKA",
+   "link_id": "h_314de35f1a",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "A",
+    "due": "2026-12-17",
+    "overdue_days": 2,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.176,
+    "wheel_flat": 0.117,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.101,
+    "suspension": 0.155
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_5155b02166",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_30938c5257",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "D2",
+    "due": "2026-12-22",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.035,
+    "wheel_flat": 0.036,
+    "wsp_fault": 0.085,
+    "hot_axle": 0.034,
+    "suspension": 0.041
+   },
+   "top_risk_driver": "WSP fault history"
+  },
+  {
+   "rake_id": "h_a6c610ff55",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_fe976cfb14",
+   "status": "sick_line",
+   "next_schedule": {
+    "type": "D2",
+    "due": "2026-12-31",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.041,
+    "wheel_flat": 0.071,
+    "wsp_fault": 0.064,
+    "hot_axle": 0.046,
+    "suspension": 0.068
+   },
+   "top_risk_driver": "low-adhesion exposure"
+  },
+  {
+   "rake_id": "h_b6d33e1dc1",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_01547c0793",
+   "status": "at_pit",
+   "next_schedule": {
+    "type": "A",
+    "due": "2027-01-15",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.022,
+    "wheel_flat": 0.033,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.031,
+    "suspension": 0.036
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_3957f71d0b",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_768bb1a025",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "D2",
+    "due": "2027-01-13",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.111,
+    "wheel_flat": 0.041,
+    "wsp_fault": 0.014,
+    "hot_axle": 0.04,
+    "suspension": 0.071
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_f81291b2a8",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_ab0b8905c4",
+   "status": "awaiting_placement",
+   "next_schedule": {
+    "type": "A",
+    "due": "2026-12-19",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.06,
+    "wheel_flat": 0.084,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.055,
+    "suspension": 0.104
+   },
+   "top_risk_driver": "spring age"
+  },
+  {
+   "rake_id": "h_f47fc36f90",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_1aa22fb324",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "D2",
+    "due": "2027-01-07",
+    "overdue_days": 0,
+    "grace_days": 3
+   },
+   "risk": {
+    "brake_binding": 0.112,
+    "wheel_flat": 0.069,
+    "wsp_fault": 0.06,
+    "hot_axle": 0.109,
+    "suspension": 0.098
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  },
+  {
+   "rake_id": "h_62790713a7",
+   "type": "LHB",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_fe976cfb14",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "D3",
+    "due": "2026-12-06",
+    "overdue_days": 13,
+    "grace_days": 15
+   },
+   "risk": {
+    "brake_binding": 0.066,
+    "wheel_flat": 0.053,
+    "wsp_fault": 0.12,
+    "hot_axle": 0.083,
+    "suspension": 0.073
+   },
+   "top_risk_driver": "WSP fault history"
+  },
+  {
+   "rake_id": "h_d6825f7bf0",
+   "type": "ICF",
+   "coaches": 22,
+   "primary_depot": "RJPB",
+   "link_id": "h_fb0f5e5c21",
+   "status": "in_service",
+   "next_schedule": {
+    "type": "IOH",
+    "due": "2026-12-21",
+    "overdue_days": 0,
+    "grace_days": 30
+   },
+   "risk": {
+    "brake_binding": 0.156,
+    "wheel_flat": 0.071,
+    "wsp_fault": 0.0,
+    "hot_axle": 0.098,
+    "suspension": 0.091
+   },
+   "top_risk_driver": "DV age and previous binding cases"
+  }
+ ],
+ "wheels": {
+  "wheelsets": 2616,
+  "near_limit": null,
+  "open_flats": null,
+  "open_shelling": null,
+  "model_status": "unvalidated",
+  "limits_available": false,
+  "note": "Wheel limits in limits.yaml are null (VERIFY), so no remaining-life forecast is computed.",
+  "forecast": []
+ },
+ "failures_recent": [
+  {
+   "ts": "2026-12-19T11:53:09Z",
+   "cause_code": "BRAKE_BINDING",
+   "dept": "mechanical",
+   "section_id": "C:PTRU-GMO",
+   "stop_duration_min": 47.5,
+   "downstream_delay_min": 21.9,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T11:20:47Z",
+   "cause_code": "PRESSURE_TROUBLE",
+   "dept": "mechanical",
+   "section_id": "A:DDU-SEB",
+   "stop_duration_min": 16.6,
+   "downstream_delay_min": 14.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T10:46:41Z",
+   "cause_code": "HOT_AXLE",
+   "dept": "mechanical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 14.9,
+   "downstream_delay_min": 16.7,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T10:27:38Z",
+   "cause_code": "HOT_AXLE",
+   "dept": "mechanical",
+   "section_id": "C:PTRU-GMO",
+   "stop_duration_min": 47.7,
+   "downstream_delay_min": 19.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T09:43:49Z",
+   "cause_code": "HANGING_PART",
+   "dept": "mechanical",
+   "section_id": "B:ARA-DNR",
+   "stop_duration_min": 34.7,
+   "downstream_delay_min": 40.7,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T07:27:33Z",
+   "cause_code": "ANGLE_COCK",
+   "dept": "mechanical",
+   "section_id": "B:ARA-DNR",
+   "stop_duration_min": 14.6,
+   "downstream_delay_min": 13.8,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T06:53:00Z",
+   "cause_code": "WHEEL_SKIDDING",
+   "dept": "mechanical",
+   "section_id": "C:PTRU-GMO",
+   "stop_duration_min": 9.3,
+   "downstream_delay_min": 4.7,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T05:45:16Z",
+   "cause_code": "OHE_FAILURE",
+   "dept": "electrical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 48.8,
+   "downstream_delay_min": 47.1,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T04:12:47Z",
+   "cause_code": "HOT_AXLE",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 50.4,
+   "downstream_delay_min": 26.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T03:02:43Z",
+   "cause_code": "WHEEL_SKIDDING",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 13.7,
+   "downstream_delay_min": 11.2,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T02:04:09Z",
+   "cause_code": "ACP",
+   "dept": "commercial",
+   "section_id": "A:DDU-SEB",
+   "stop_duration_min": 25.0,
+   "downstream_delay_min": 11.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T00:34:35Z",
+   "cause_code": "FOG",
+   "dept": "external",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 26.7,
+   "downstream_delay_min": 16.7,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T00:15:46Z",
+   "cause_code": "ANGLE_COCK",
+   "dept": "mechanical",
+   "section_id": "C:GMO-DHN",
+   "stop_duration_min": 17.1,
+   "downstream_delay_min": 12.3,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T23:00:36Z",
+   "cause_code": "ANGLE_COCK",
+   "dept": "mechanical",
+   "section_id": "C:GMO-DHN",
+   "stop_duration_min": 8.2,
+   "downstream_delay_min": 6.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T22:13:21Z",
+   "cause_code": "BRAKE_BINDING",
+   "dept": "mechanical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 38.4,
+   "downstream_delay_min": 38.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T22:12:37Z",
+   "cause_code": "TRAIN_PARTING",
+   "dept": "mechanical",
+   "section_id": "C:PTRU-GMO",
+   "stop_duration_min": 60.6,
+   "downstream_delay_min": 46.9,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T19:10:06Z",
+   "cause_code": "WHEEL_SKIDDING",
+   "dept": "mechanical",
+   "section_id": "B:ARA-DNR",
+   "stop_duration_min": 15.1,
+   "downstream_delay_min": 18.1,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T18:52:23Z",
+   "cause_code": "PRESSURE_TROUBLE",
+   "dept": "mechanical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 28.2,
+   "downstream_delay_min": 24.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T17:23:44Z",
+   "cause_code": "WHEEL_SKIDDING",
+   "dept": "mechanical",
+   "section_id": "C:PTRU-GMO",
+   "stop_duration_min": 14.9,
+   "downstream_delay_min": 14.5,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T13:13:11Z",
+   "cause_code": "HANGING_PART",
+   "dept": "mechanical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 24.1,
+   "downstream_delay_min": 10.6,
+   "provenance": "simulated"
+  }
+ ],
+ "delay_by_department": [
+  {
+   "dept": "mechanical",
+   "minutes": 796.0,
+   "share": 0.819,
+   "top_causes": [
+    "HOT_AXLE",
+    "BRAKE_BINDING",
+    "HANGING_PART"
+   ]
+  },
+  {
+   "dept": "electrical",
+   "minutes": 95.9,
+   "share": 0.099,
+   "top_causes": [
+    "OHE_FAILURE"
+   ]
+  },
+  {
+   "dept": "external",
+   "minutes": 43.4,
+   "share": 0.045,
+   "top_causes": [
+    "FOG"
+   ]
+  },
+  {
+   "dept": "commercial",
+   "minutes": 36.4,
+   "share": 0.037,
+   "top_causes": [
+    "ACP"
+   ]
+  }
+ ],
+ "mech_recommendations": [
+  {
+   "id": "rec-bb-h_49076b60af",
+   "type": "extra_inspection",
+   "target": "h_49076b60af",
+   "action_text": "Extra brake-gear and DV check at next pit.",
+   "expected_benefit": {
+    "delay_min_avoided": null,
+    "detention_h_avoided": null
+   },
+   "confidence": 0.4,
+   "constraints_checked": [],
+   "rationale": "Synthetic brake-binding risk 0.18; driver: DV age and previous binding cases.",
+   "status": "proposed"
+  },
+  {
+   "id": "rec-bb-h_9aadc64304",
+   "type": "extra_inspection",
+   "target": "h_9aadc64304",
+   "action_text": "Extra brake-gear and DV check at next pit.",
+   "expected_benefit": {
+    "delay_min_avoided": null,
+    "detention_h_avoided": null
+   },
+   "confidence": 0.4,
+   "constraints_checked": [],
+   "rationale": "Synthetic brake-binding risk 0.18; driver: DV age and previous binding cases.",
+   "status": "proposed"
+  },
+  {
+   "id": "rec-bb-h_d6825f7bf0",
+   "type": "extra_inspection",
+   "target": "h_d6825f7bf0",
+   "action_text": "Extra brake-gear and DV check at next pit.",
+   "expected_benefit": {
+    "delay_min_avoided": null,
+    "detention_h_avoided": null
+   },
+   "confidence": 0.4,
+   "constraints_checked": [],
+   "rationale": "Synthetic brake-binding risk 0.16; driver: DV age and previous binding cases.",
+   "status": "proposed"
+  }
+ ],
+ "kpis": {
+  "rake_availability_pct": 68.8,
+  "overdue_schedules_pct": 25.0,
+  "en_route_failure_delay_min": 456.0,
+  "detector_coverage_pct": null
+ }
+}

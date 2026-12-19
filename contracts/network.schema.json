@@ -1,0 +1,188 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://vbhsrs.vercel.app/contracts/network.schema.json",
+ "title": "ECR-OPT network snapshot",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "snapshot_id",
+  "snapshot_type",
+  "generated_at",
+  "agent",
+  "mode",
+  "provenance_mix",
+  "public_safe",
+  "trains",
+  "sections",
+  "kpis"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "snapshot_id": {
+   "type": "string",
+   "minLength": 8,
+   "maxLength": 64
+  },
+  "snapshot_type": {
+   "const": "network"
+  },
+  "generated_at": {
+   "type": "string",
+   "minLength": 20,
+   "maxLength": 40
+  },
+  "agent": {
+   "type": "object",
+   "required": [
+    "id",
+    "version"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "version": {
+     "type": "string",
+     "maxLength": 32
+    }
+   }
+  },
+  "mode": {
+   "enum": [
+    "simulated",
+    "estimated",
+    "observed",
+    "user_import",
+    "replay"
+   ]
+  },
+  "provenance_mix": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "public_safe": {
+   "type": "boolean"
+  },
+  "trains": {
+   "type": "array",
+   "maxItems": 1500,
+   "items": {
+    "type": "object",
+    "required": [
+     "train_id",
+     "section_id",
+     "delay_min",
+     "position_method",
+     "confidence"
+    ],
+    "properties": {
+     "train_id": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "section_id": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "progress": {
+      "type": "number"
+     },
+     "delay_min": {
+      "type": "number"
+     },
+     "p10": {
+      "type": "number"
+     },
+     "p50": {
+      "type": "number"
+     },
+     "p90": {
+      "type": "number"
+     },
+     "position_method": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "confidence": {
+      "type": "number"
+     },
+     "category": {
+      "type": "string",
+      "maxLength": 200
+     }
+    }
+   }
+  },
+  "sections": {
+   "type": "array",
+   "maxItems": 400,
+   "items": {
+    "type": "object",
+    "required": [
+     "section_id",
+     "utilisation_pct",
+     "band",
+     "congestion_index"
+    ],
+    "properties": {
+     "section_id": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "from": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "to": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "corridor": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "utilisation_pct": {
+      "type": "number"
+     },
+     "band": {
+      "enum": [
+       "<80",
+       "80-100",
+       "100-120",
+       "120-150",
+       ">150"
+      ]
+     },
+     "congestion_index": {
+      "type": "number"
+     },
+     "headway_min": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  "bottlenecks": {
+   "type": "array",
+   "maxItems": 50,
+   "items": {
+    "type": "object"
+   }
+  },
+  "recommendations": {
+   "type": "array",
+   "maxItems": 50,
+   "items": {
+    "type": "object"
+   }
+  },
+  "kpis": {
+   "type": "object"
+  }
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://vbhsrs.vercel.app/contracts/depot.schema.json",
+ "title": "ECR-OPT depot snapshot",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "snapshot_id",
+  "snapshot_type",
+  "generated_at",
+  "agent",
+  "mode",
+  "provenance_mix",
+  "public_safe",
+  "depots"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "1.0.0"
+  },
+  "snapshot_id": {
+   "type": "string",
+   "minLength": 8,
+   "maxLength": 64
+  },
+  "snapshot_type": {
+   "const": "depot"
+  },
+  "generated_at": {
+   "type": "string",
+   "minLength": 20,
+   "maxLength": 40
+  },
+  "agent": {
+   "type": "object",
+   "required": [
+    "id",
+    "version"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "version": {
+     "type": "string",
+     "maxLength": 32
+    }
+   }
+  },
+  "mode": {
+   "enum": [
+    "simulated",
+    "estimated",
+    "observed",
+    "user_import",
+    "replay"
+   ]
+  },
+  "provenance_mix": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number"
+   }
+  },
+  "public_safe": {
+   "type": "boolean"
+  },
+  "depots": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "required": [
+     "depot_id",
+     "verified",
+     "pits",
+     "kpis"
+    ],
+    "properties": {
+     "depot_id": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "verified": {
+      "type": "boolean"
+     },
+     "pits": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+       "type": "object"
+      }
+     },
+     "sick_line": {
+      "type": "object"
+     },
+     "queue": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+       "type": "object"
+      }
+     },
+     "rake_readiness": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+       "type": "object"
+      }
+     },
+     "plan": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+       "type": "object"
+      }
+     },
+     "kpis": {
+      "type": "object"
+     },
+     "recommendations": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+       "type": "object"
+      }
+     }
+    }
+   }
+  }
+ }
+}

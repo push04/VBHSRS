@@ -1,0 +1,368 @@
+{
+ "schema_version": "1.0.0",
+ "snapshot_id": "99ca442147b94c1c93de9345bf338396",
+ "snapshot_type": "network",
+ "generated_at": "2026-12-19T12:05:41Z",
+ "agent": {
+  "id": "pc-01",
+  "version": "0.1.0"
+ },
+ "mode": "simulated",
+ "provenance_mix": {
+  "simulated": 1.0
+ },
+ "public_safe": true,
+ "trains": [
+  {
+   "train_id": "SIMA01",
+   "section_id": "A:SEB-GAYA",
+   "progress": 0.353,
+   "delay_min": 16.9,
+   "p10": 11.8,
+   "p50": 16.9,
+   "p90": 28.3,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "freight"
+  },
+  {
+   "train_id": "SIMA02",
+   "section_id": "A:SEB-GAYA",
+   "progress": 0.454,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMA03",
+   "section_id": "A:SEB-GAYA",
+   "progress": 0.679,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMA04",
+   "section_id": "A:SEB-GAYA",
+   "progress": 0.377,
+   "delay_min": 8.5,
+   "p10": 5.9,
+   "p50": 8.5,
+   "p90": 15.8,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "freight"
+  },
+  {
+   "train_id": "SIMA05",
+   "section_id": "A:DDU-SEB",
+   "progress": 0.828,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMA06",
+   "section_id": "A:DDU-SEB",
+   "progress": 0.048,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMB01",
+   "section_id": "B:PNBE-BKP",
+   "progress": 0.092,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "freight"
+  },
+  {
+   "train_id": "SIMB02",
+   "section_id": "B:ARA-DNR",
+   "progress": 0.973,
+   "delay_min": 0.5,
+   "p10": 0.3,
+   "p50": 0.5,
+   "p90": 3.8,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMB03",
+   "section_id": "B:PNBE-BKP",
+   "progress": 0.791,
+   "delay_min": 14.4,
+   "p10": 10.1,
+   "p50": 14.4,
+   "p90": 24.6,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMB04",
+   "section_id": "B:BKP-JAJ",
+   "progress": 0.489,
+   "delay_min": 15.7,
+   "p10": 11.0,
+   "p50": 15.7,
+   "p90": 26.5,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "freight"
+  },
+  {
+   "train_id": "SIMB05",
+   "section_id": "B:ARA-DNR",
+   "progress": 0.577,
+   "delay_min": 11.6,
+   "p10": 8.1,
+   "p50": 11.6,
+   "p90": 20.4,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMB06",
+   "section_id": "B:DNR-PNBE",
+   "progress": 1.0,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMC01",
+   "section_id": "C:PTRU-GMO",
+   "progress": 0.109,
+   "delay_min": 1.6,
+   "p10": 1.1,
+   "p50": 1.6,
+   "p90": 5.4,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "freight"
+  },
+  {
+   "train_id": "SIMC02",
+   "section_id": "C:GMO-DHN",
+   "progress": 0.41,
+   "delay_min": 41.6,
+   "p10": 29.1,
+   "p50": 41.6,
+   "p90": 65.4,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMC03",
+   "section_id": "C:SEB-PTRU",
+   "progress": 0.723,
+   "delay_min": 9.7,
+   "p10": 6.8,
+   "p50": 9.7,
+   "p90": 17.5,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMC04",
+   "section_id": "C:SEB-PTRU",
+   "progress": 0.857,
+   "delay_min": 9.3,
+   "p10": 6.5,
+   "p50": 9.3,
+   "p90": 17.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "freight"
+  },
+  {
+   "train_id": "SIMC05",
+   "section_id": "C:PTRU-GMO",
+   "progress": 0.985,
+   "delay_min": 22.5,
+   "p10": 15.7,
+   "p50": 22.5,
+   "p90": 36.8,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  },
+  {
+   "train_id": "SIMC06",
+   "section_id": "C:SEB-PTRU",
+   "progress": 0.159,
+   "delay_min": 0,
+   "p10": 0.0,
+   "p50": 0,
+   "p90": 3.0,
+   "position_method": "simulated",
+   "confidence": 0.5,
+   "category": "passenger"
+  }
+ ],
+ "sections": [
+  {
+   "section_id": "A:DDU-SEB",
+   "from": "DDU",
+   "to": "SEB",
+   "corridor": "A",
+   "utilisation_pct": 99.7,
+   "band": "80-100",
+   "congestion_index": 1.0,
+   "headway_min": 24,
+   "km": 60
+  },
+  {
+   "section_id": "A:SEB-GAYA",
+   "from": "SEB",
+   "to": "GAYA",
+   "corridor": "A",
+   "utilisation_pct": 155.7,
+   "band": ">150",
+   "congestion_index": 1.56,
+   "headway_min": 18,
+   "km": 90
+  },
+  {
+   "section_id": "B:DDU-ARA",
+   "from": "DDU",
+   "to": "ARA",
+   "corridor": "B",
+   "utilisation_pct": 43.7,
+   "band": "<80",
+   "congestion_index": 0.44,
+   "headway_min": 30,
+   "km": 60
+  },
+  {
+   "section_id": "B:ARA-DNR",
+   "from": "ARA",
+   "to": "DNR",
+   "corridor": "B",
+   "utilisation_pct": 99.7,
+   "band": "80-100",
+   "congestion_index": 1.0,
+   "headway_min": 24,
+   "km": 45
+  },
+  {
+   "section_id": "B:DNR-PNBE",
+   "from": "DNR",
+   "to": "PNBE",
+   "corridor": "B",
+   "utilisation_pct": 71.7,
+   "band": "<80",
+   "congestion_index": 0.72,
+   "headway_min": 27,
+   "km": 12
+  },
+  {
+   "section_id": "B:PNBE-BKP",
+   "from": "PNBE",
+   "to": "BKP",
+   "corridor": "B",
+   "utilisation_pct": 88.4,
+   "band": "80-100",
+   "congestion_index": 0.88,
+   "headway_min": 24,
+   "km": 55
+  },
+  {
+   "section_id": "B:BKP-JAJ",
+   "from": "BKP",
+   "to": "JAJ",
+   "corridor": "B",
+   "utilisation_pct": 71.7,
+   "band": "<80",
+   "congestion_index": 0.72,
+   "headway_min": 27,
+   "km": 90
+  },
+  {
+   "section_id": "C:SEB-PTRU",
+   "from": "SEB",
+   "to": "PTRU",
+   "corridor": "C",
+   "utilisation_pct": 127.7,
+   "band": "120-150",
+   "congestion_index": 1.28,
+   "headway_min": 21,
+   "km": 150
+  },
+  {
+   "section_id": "C:PTRU-GMO",
+   "from": "PTRU",
+   "to": "GMO",
+   "corridor": "C",
+   "utilisation_pct": 88.4,
+   "band": "80-100",
+   "congestion_index": 0.88,
+   "headway_min": 24,
+   "km": 95
+  },
+  {
+   "section_id": "C:GMO-DHN",
+   "from": "GMO",
+   "to": "DHN",
+   "corridor": "C",
+   "utilisation_pct": 71.7,
+   "band": "<80",
+   "congestion_index": 0.72,
+   "headway_min": 27,
+   "km": 35
+  }
+ ],
+ "bottlenecks": [
+  {
+   "section_id": "A:SEB-GAYA",
+   "utilisation_pct": 155.7,
+   "note": "highest simulated utilisation"
+  },
+  {
+   "section_id": "C:SEB-PTRU",
+   "utilisation_pct": 127.7,
+   "note": "highest simulated utilisation"
+  },
+  {
+   "section_id": "A:DDU-SEB",
+   "utilisation_pct": 99.7,
+   "note": "highest simulated utilisation"
+  }
+ ],
+ "recommendations": [],
+ "kpis": {
+  "trains_active": 18,
+  "avg_delay_min": 8.5,
+  "sections_over_100": 2
+ }
+}

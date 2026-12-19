@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECR-OPT: Rolling-stock health, depot and congestion (research prototype)</title>
+<link rel="stylesheet" href="../coach/coach.css">
+<link rel="stylesheet" href="assets/ecr.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brandwrap">
+      <img src="../images/indian-railways-logo.png" alt="Indian Railways" class="brandlogo">
+      <div class="brand"><b>ECR-OPT · Rolling stock &amp; congestion</b><span>East Central Railway · decision-support prototype · simulated data</span></div>
+    </div>
+    <nav class="topnav">
+      <a href="../index.html">Platform</a>
+      <a href="../documentation.html">Docs</a>
+      <a href="../learn/index.html">Learning Modules</a>
+      <a href="../coach.html">Coach 3D</a>
+      <a href="../depot/index.html">Depot Portal</a>
+      <a href="index.html" class="cur">ECR-OPT</a>
+    </nav>
+  </header>
+
+  <div id="banner" role="status">
+    <span id="modeBadge" class="pill sim">SIMULATED</span>
+    <span id="ageBadge" class="pill">no data</span>
+    <span id="demoBadge" class="pill warn" hidden>DEMO DATA</span>
+    <span class="disc">Unofficial student research prototype. Not an Indian Railways/ECR/CRIS system. Synthetic/estimated data. Not for operational or safety use.</span>
+  </div>
+
+  <main id="stage">
+    <svg id="map" role="img" aria-label="Schematic line diagram of pilot corridors"></svg>
+    <div id="dock">
+      <div class="dk-h">Layers</div>
+      <div class="chips one">
+        <label><input type="checkbox" id="lyUtil" checked> Section utilisation</label>
+        <label><input type="checkbox" id="lyTrains" checked> Trains (delay colour)</label>
+        <label><input type="checkbox" id="lyDepots" checked> Depots</label>
+        <label><input type="checkbox" id="lyLabels" checked> Station labels</label>
+      </div>
+      <div class="dk-h">Utilisation band <small>Railway Board bands</small></div>
+      <div id="legend"></div>
+      <div class="dk-h">Train delay</div>
+      <div id="legend2"></div>
+      <div class="dk-h">Appearance</div>
+      <label class="chips one"><span><input type="checkbox" id="tTheme"> Dark theme</span></label>
+      <div class="note sm"><b>Schematic only.</b> Spacing is not to scale and carries no surveyed distances or coordinates.</div>
+    </div>
+    <div id="insets"></div>
+    <div id="tip"><div class="tc"></div><div class="tn"></div></div>
+  </main>
+
+  <aside id="side">
+    <div class="tabs t7" id="tabs" role="tablist">
+      <button data-tab="over" class="on" role="tab">Overview</button>
+      <button data-tab="stock" role="tab">Stock</button>
+      <button data-tab="depots" role="tab">Depots</button>
+      <button data-tab="wheels" role="tab">Wheels</button>
+      <button data-tab="depts" role="tab">Depts</button>
+      <button data-tab="recs" role="tab">Advice</button>
+      <button data-tab="method" role="tab">Method</button>
+    </div>
+    <div class="tbody" id="body"></div>
+  </aside>
+</div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

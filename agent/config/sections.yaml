@@ -1,0 +1,19 @@
+# Schematic corridors for the simulated provider. Order and spacing are placeholders (verified: false), NOT surveyed distances.
+verified: false
+stations:
+  DDU:  {name: "Pt. Deen Dayal Upadhyaya Jn", code: DDU}
+  SEB:  {name: "Sonnagar", code: SEB}
+  GAYA: {name: "Gaya", code: GAYA}
+  ARA:  {name: "Arrah", code: ARA}
+  DNR:  {name: "Danapur", code: DNR}
+  PNBE: {name: "Patna Jn", code: PNBE}
+  BKP:  {name: "Bakhtiyarpur", code: BKP}
+  JAJ:  {name: "Jhajha", code: JAJ}
+  PTRU: {name: "Patratu", code: null}
+  GMO:  {name: "Gomoh", code: GMO}
+  DHN:  {name: "Dhanbad", code: DHN}
+corridors:
+  - {id: A, name: "DDU - Sonnagar - Gaya", stations: [DDU, SEB, GAYA], km: [60, 90]}
+  - {id: B, name: "DDU - Patna - Jhajha", stations: [DDU, ARA, DNR, PNBE, BKP, JAJ], km: [60, 45, 12, 55, 90]}
+  - {id: C, name: "Sonnagar - Patratu - Gomoh - Dhanbad", stations: [SEB, PTRU, GMO, DHN], km: [150, 95, 35]}
+depots_at: {DHN: DHN, GMO: GMO, DNR: RJPB}
