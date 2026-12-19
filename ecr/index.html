@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ECR-OPT: Rolling-stock health, depot and congestion (research prototype)</title>
+<title>ECR-OPT: live rail conditions and timetable (public data, research prototype)</title>
 <link rel="stylesheet" href="../coach/coach.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="assets/ecr.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -13,7 +14,7 @@
   <header id="top">
     <div class="brandwrap">
       <img src="../images/indian-railways-logo.png" alt="Indian Railways" class="brandlogo">
-      <div class="brand"><b>ECR-OPT · Rolling stock &amp; congestion</b><span>East Central Railway · decision-support prototype · simulated data</span></div>
+      <div class="brand"><b>ECR-OPT · Rolling stock &amp; congestion</b><span>East Central Railway · decision-support prototype · public data only</span></div>
     </div>
     <nav class="topnav">
       <a href="../index.html">Platform</a>
@@ -26,48 +27,44 @@
   </header>
 
   <div id="banner" role="status">
-    <span class="dot" id="dot"></span><b id="modeBadge">Simulated</b>
+    <span class="dot" id="dot"></span><b id="modeBadge">Real data only</b>
     <span id="ageBadge">no data</span>
-    <b id="demoBadge" hidden>Demo data (API not reachable)</b>
-    <span class="disc">Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system. Synthetic data. Not for operational or safety use.</span>
+    <span class="disc">Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system. Public data only; internal ECR records are not loaded. Not for operational or safety use.</span>
   </div>
 
   <main id="stage">
-    <svg id="map" role="img" aria-label="Schematic line diagram of pilot corridors"></svg>
+    <div id="map" role="application" aria-label="Interactive map of ECR stations and routes with live rail condition"></div>
     <div id="dock">
       <div class="dk-h">Show</div>
       <div class="chips one">
-        <label><input type="checkbox" id="lyUtil" checked> Section loading</label>
-        <label><input type="checkbox" id="lyTrains" checked> Trains</label>
-        <label><input type="checkbox" id="lyDepots" checked> Depots</label>
+        <label><input type="checkbox" id="lyRoutes" checked> ECR train routes</label>
+        <label><input type="checkbox" id="lyRail" checked> Railway lines (OpenRailwayMap)</label>
+        <label><input type="checkbox" id="lyRadar"> Rain radar (live)</label>
+        <label><input type="checkbox" id="lyWx" checked> Live rail condition</label>
         <label><input type="checkbox" id="lyLabels" checked> Station names</label>
       </div>
-      <div class="dk-h">Section loading</div>
+      <p class="foot" id="radarNote"></p>
+      <div class="dk-h">Station colour</div>
       <div id="legend"></div>
-      <div class="dk-h">Train delay</div>
-      <div id="legend2"></div>
       <div class="dk-h">Theme</div>
       <label class="chips one"><span><input type="checkbox" id="tTheme"> Dark</span></label>
-      <p class="foot">Line diagram, not to scale. Section lengths and order are placeholders.</p>
+      <p class="foot">Pan and zoom. Click a station for details, or click anywhere for live weather at that point. Size shows ECR-zone trains calling (2016).</p>
     </div>
     <div id="insets"></div>
     <div id="tip"><div class="tc"></div><div class="tn"></div></div>
   </main>
 
   <aside id="side">
-    <div class="tabs t8" id="tabs" role="tablist">
+    <div class="tabs t4" id="tabs" role="tablist">
       <button data-tab="over" class="on" role="tab">Overview</button>
-      <button data-tab="stock" role="tab">Stock</button>
-      <button data-tab="depots" role="tab">Depots</button>
-      <button data-tab="wheels" role="tab">Wheels</button>
-      <button data-tab="dyn" role="tab">Dynamics</button>
-      <button data-tab="depts" role="tab">Depts</button>
-      <button data-tab="recs" role="tab">Actions</button>
-      <button data-tab="method" role="tab">Method</button>
+      <button data-tab="wx" role="tab">Weather</button>
+      <button data-tab="time" role="tab">Timetable</button>
+      <button data-tab="data" role="tab">Data</button>
     </div>
     <div class="tbody" id="body"></div>
   </aside>
 </div>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script type="module" src="assets/app.js"></script>
 </body>
 </html>

@@ -43,3 +43,16 @@ ul.bl{margin:4px 0 4px 16px;font-size:12.5px;line-height:1.55;color:var(--tx)}
 .unv{font-size:10px;color:var(--amber);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 @media (max-width:1100px){#app{grid-template-columns:1fr 400px}#banner .disc{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.tabs.t4{grid-template-columns:repeat(4,1fr)}
+.route{fill:none;stroke:var(--line);stroke-width:1;opacity:.7}
+.stnc{stroke:var(--surf);stroke-width:1;cursor:pointer}.stnc.sel{stroke:var(--tx);stroke-width:2}
+.warnrow td{background:var(--amber-pale,#fff6e0)}.selrow td{background:var(--blue-pale,#e8f0fe)}tr[onclick],.dt tr{cursor:default}
+.bars{width:100%;height:auto}
+
+#map{z-index:0;background:#dfe6ef}#dock,#insets,#tip{z-index:1200}
+#map .leaflet-container{font:12px var(--sans)}
+body.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.leaflet-tooltip.stl{font:600 11px var(--sans);background:var(--surf);color:var(--tx);border:1px solid var(--line);box-shadow:none;padding:1px 5px}
+.leaflet-popup-content{font:12px/1.45 var(--sans);margin:10px 12px}.leaflet-popup-content b{font-weight:600}
+.leaflet-popup-content table{border-collapse:collapse;margin-top:4px}.leaflet-popup-content td{padding:1px 8px 1px 0}.leaflet-popup-content td:last-child{text-align:right;font-variant-numeric:tabular-nums}

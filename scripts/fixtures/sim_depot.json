@@ -1,8 +1,8 @@
 {
  "schema_version": "1.0.0",
- "snapshot_id": "3da933e2e68b4e44ac40324fa8853499",
+ "snapshot_id": "54f30b6d8fbd41f7a8ed54c225d915da",
  "snapshot_type": "depot",
- "generated_at": "2026-12-19T13:12:41Z",
+ "generated_at": "2026-12-19T13:20:15Z",
  "agent": {
   "id": "pc-01",
   "version": "0.1.0"
@@ -45,7 +45,7 @@
     "detention_norm_h": null
    },
    "queue": [],
-   "plan_origin": "2026-12-19T13:12:41Z",
+   "plan_origin": "2026-12-19T13:20:15Z",
    "plan": [
     {
      "rake_id": "h_8d7e79ca84",
@@ -313,7 +313,7 @@
     "detention_norm_h": null
    },
    "queue": [],
-   "plan_origin": "2026-12-19T13:12:41Z",
+   "plan_origin": "2026-12-19T13:20:15Z",
    "plan": [
     {
      "rake_id": "h_0800588904",
@@ -398,7 +398,7 @@
     "detention_norm_h": null
    },
    "queue": [],
-   "plan_origin": "2026-12-19T13:12:41Z",
+   "plan_origin": "2026-12-19T13:20:15Z",
    "plan": [
     {
      "rake_id": "h_a2ce8c19b3",
@@ -483,7 +483,7 @@
     "detention_norm_h": null
    },
    "queue": [],
-   "plan_origin": "2026-12-19T13:12:41Z",
+   "plan_origin": "2026-12-19T13:20:15Z",
    "plan": [],
    "rake_readiness": [],
    "recommendations": [],

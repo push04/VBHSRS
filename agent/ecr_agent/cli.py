@@ -72,15 +72,15 @@ def cmd_run(a) -> int:
 
 
 def cmd_export(a) -> int:
-    """Write demo JSON for the dashboard fallback (redacted like a real push)."""
+    """Write simulated TEST fixtures (never shown on the dashboard)."""
     st = config.settings()
     st = config.Settings(**{**st.__dict__, "salt": st.salt or "demo-salt"})
     snaps, _ = build(st)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for k, v in snaps.items():
-        (out / f"demo_{k}.json").write_text(json.dumps(v, indent=1), encoding="utf-8")
-    print(f"wrote demo_*.json to {out}")
+        (out / f"sim_{k}.json").write_text(json.dumps(v, indent=1), encoding="utf-8")
+    print(f"wrote simulated test fixtures sim_*.json to {out}")
     return 0
 
 
@@ -128,18 +128,30 @@ def cmd_real(a) -> int:
     return 0
 
 
+def cmd_realbase(a) -> int:
+    """Build ecr/data/real_base.json (public datameet timetable, stations and route chords)."""
+    from .real import base
+    out = Path(a.out)
+    data = base.build(Path(a.dir))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size // 1024} KB): {len(data['stations'])} stations, {len(data['routes'])} route chords, {data['totals']['ecr_trains']} ECR-zone trains")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ecr_agent", description=f"ECR-OPT agent {__version__} (unofficial research prototype)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init").set_defaults(fn=cmd_init)
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
     r = sub.add_parser("run"); r.add_argument("--once", action="store_true"); r.add_argument("--cycles", type=int, default=0); r.set_defaults(fn=cmd_run)
-    e = sub.add_parser("export"); e.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data")); e.set_defaults(fn=cmd_export)
+    e = sub.add_parser("export"); e.add_argument("--out", default=str(config.ROOT.parent / "scripts" / "fixtures")); e.set_defaults(fn=cmd_export)
     d = sub.add_parser("depot"); d.add_argument("--n", type=int, default=50); d.add_argument("--rakes", type=int, default=10)
     d.add_argument("--tight", type=float, default=0.6); d.add_argument("--csv"); d.set_defaults(fn=cmd_depot)
     g = sub.add_parser("data"); g.add_argument("--out", default=str(config.ROOT / "data" / "synthetic")); g.add_argument("--rakes", type=int, default=400)
     g.add_argument("--years", type=float, default=3.0); g.add_argument("--seed", type=int, default=42); g.add_argument("--fmt", default="parquet"); g.set_defaults(fn=cmd_data)
     b = sub.add_parser("backtest"); b.add_argument("--data", default=str(config.ROOT / "data" / "synthetic")); b.set_defaults(fn=cmd_backtest)
+    rb = sub.add_parser("realbase"); rb.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rb.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_base.json")); rb.set_defaults(fn=cmd_realbase)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
     return a.fn(a)

@@ -59,3 +59,12 @@ Everything consulted, with licence, status and use. "Verified" means I read the 
 
 ## F. Local storage
 `agent/data/real/` and `agent/data/synthetic/` are git-ignored (hundreds of MB). `agent/scripts` equivalents: `scripts/fetch_real.sh`, `scripts/fetch_weather.py`, `scripts/real_ingest.py`.
+
+## G. Added for the live map (browser-side, no key)
+| Source | Use | Terms |
+|---|---|---|
+| OpenStreetMap tiles, https://tile.openstreetmap.org | base map | ODbL data; attribution shown; light use only (tile usage policy) |
+| OpenRailwayMap tiles, https://www.openrailwaymap.org | track overlay | OSM data, CC BY-SA; light use |
+| RainViewer, https://www.rainviewer.com/api.html | optional live radar | Free public API; attribution shown |
+| Open-Meteo forecast API, https://open-meteo.com | live weather per station and per clicked point | Free for non-commercial use, CC BY 4.0 |
+| Leaflet 1.9.4 (vendored in `ecr/vendor/leaflet`) | map library | BSD-2-Clause |

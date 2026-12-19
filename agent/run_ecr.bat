@@ -10,24 +10,26 @@ if /i "%CMD%"=="setup" goto setup
 if /i "%CMD%"=="init" goto init
 if /i "%CMD%"=="doctor" goto doctor
 if /i "%CMD%"=="export" goto export
+if /i "%CMD%"=="realbase" goto realbase
+if /i "%CMD%"=="weather" goto weather
 if /i "%CMD%"=="serve" goto serve
 if /i "%CMD%"=="run" goto run
 if /i "%CMD%"=="test" goto test
 if /i "%CMD%"=="all" goto all
-echo Unknown command "%CMD%". Use: setup init doctor serve run export test all
+echo Unknown command "%CMD%". Use: setup realbase serve test all (dev only: init doctor run export weather)
 exit /b 1
 
 :menu
 echo.
-echo  ECR-OPT agent (unofficial research prototype, simulated data)
-echo    run_ecr.bat setup   - create .venv and install packages
-echo    run_ecr.bat init    - create .env with a generated secret and salt
-echo    run_ecr.bat doctor  - check everything
-echo    run_ecr.bat serve   - local dashboard server on http://localhost:3000/ecr/
-echo    run_ecr.bat run     - push simulated snapshots every cycle (Ctrl+C stops)
-echo    run_ecr.bat export  - rewrite demo data files for the dashboard
-echo    run_ecr.bat test    - ruff + pytest + API tests
-echo    run_ecr.bat all     - setup, init, doctor, server, dashboard and agent
+echo  ECR-OPT (unofficial research prototype, public real data only)
+echo    run_ecr.bat all       - setup, build real data file, start dashboard and open it
+echo    run_ecr.bat realbase  - rebuild ecr\data\real_base.json from the datameet files in agent\data\real
+echo    run_ecr.bat serve     - local dashboard server on http://localhost:3000/ecr/
+echo    run_ecr.bat test      - ruff + pytest + node tests
+echo    run_ecr.bat setup     - create .venv and install packages
+echo  Developer tools (simulated data, not shown on the dashboard):
+echo    init, doctor, run, export
+echo    weather               - download 2015-2025 ERA5 history for ECR stations (large, optional)
 exit /b 0
 
 :findpy
@@ -84,17 +86,31 @@ echo Agent exited; restarting in 10 s (%N% of 5)...
 timeout /t 10 >nul
 goto runloop
 
+:realbase
+call :setup || exit /b 1
+if not exist "%~dp0data\real\datameet\trains.json" (
+  echo Missing agent\data\real\datameet. Download stations.json, trains.json and schedules.json from https://github.com/datameet/railways into agent\data\real\datameet
+  exit /b 1
+)
+"%VENV%\Scripts\python.exe" -m ecr_agent realbase
+exit /b %errorlevel%
+
+:weather
+call :setup || exit /b 1
+"%VENV%\Scripts\python.exe" "%~dp0..\scripts\fetch_weather.py"
+exit /b %errorlevel%
+
 :test
 call :setup || exit /b 1
 "%VENV%\Scripts\python.exe" -m ruff check "%~dp0." || exit /b 1
 "%VENV%\Scripts\python.exe" -m pytest -q "%~dp0tests" || exit /b 1
-node --test "%~dp0..\scripts\ecr-api.test.js"
+node --test "%~dp0..\scripts\ecr-api.test.js" "%~dp0..\scripts\ecr-adhesion.test.mjs"
 exit /b %errorlevel%
 
 :all
-call :init || exit /b 1
-call :doctor || exit /b 1
+call :setup || exit /b 1
+if exist "%~dp0data\real\datameet\trains.json" ( call :realbase ) else ( echo Using the committed ecr\data\real_base.json )
 start "ECR-OPT dev server" cmd /c ""%~dp0run_ecr.bat" serve"
 timeout /t 3 >nul
 start "" "http://localhost:3000/ecr/"
-goto run
+exit /b 0

@@ -1,10 +1,8 @@
-/* ECR-OPT dashboard. All dynamic text goes through textContent (no innerHTML), so snapshot content cannot inject markup. */
-const API = '../api/ecr';
-const BANDS = [['<80', '--green', 'below 80%'], ['80-100', '--blue-mid', '80 to 100%'], ['100-120', '--amber', '100 to 120%'], ['120-150', '#E4572E', '120 to 150%'], ['>150', '--red', 'above 150%']];
+/* ECR-OPT dashboard (real data only). Public sources and live weather; no simulated or demo values anywhere.
+   All dynamic text goes through textContent via h(), so source content cannot inject markup. */
+import { classify, fogRisk, FACTOR, BRAKE, muAvailable, stoppingM } from './adhesion.mjs';
 const NS = 'http://www.w3.org/2000/svg';
-const css = n => (n.startsWith('--') ? getComputedStyle(document.body).getPropertyValue(n).trim() : n);
-const DEPT = { mechanical: 'Mechanical (C&W)', mechanical_loco: 'Mechanical/Electrical (loco)', electrical: 'Electrical', operating: 'Operating', engineering: 'Engineering', snt: 'S&T', commercial: 'Commercial', external: 'External/Weather' };
-
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
 function h(tag, attrs, ...kids) {
   const e = tag.startsWith('svg:') ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') e.setAttribute('class', v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
@@ -12,189 +10,156 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const $ = id => document.getElementById(id);
-const fmt = (v, d = 0) => (v == null ? 'n/a' : Number(v).toFixed(d));
-const state = { network: null, mech: null, depot: null, age: null, demo: false, tab: 'over', filter: { depot: 'all', type: 'all' }, votes: JSON.parse(localStorage.getItem('ecr.votes') || '{}') };
+const CONDCOL = { dry: '--green', damp: '--blue-mid', wet: '--blue', dew_or_fog: '--amber', leaf_or_oil: '--red' };
+const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog', leaf_or_oil: 'leaf or oil' };
+const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
+/* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
+function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
+const state = { base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
-/* ---------- data ---------- */
-async function getJson(url, ms = 4000) {
+async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
+  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
 }
-async function load() {
+async function loadBase() { state.base = await getJson('data/real_base.json'); state.sel = state.base.stations[0].code; render(); }
+async function loadLive() {
+  if (!state.base) return;
+  const st = liveSites();
+  const q = new URLSearchParams({ latitude: st.map(s => s.lat).join(','), longitude: st.map(s => s.lon).join(','), timezone: 'Asia/Kolkata',
+    current: 'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,cloud_cover,wind_speed_10m,visibility' });
   try {
-    const [n, m, d] = await Promise.all(['network', 'mech', 'depot'].map(t => getJson(`${API}/state?type=${t}`)));
-    Object.assign(state, { network: n.snapshot, mech: m.snapshot, depot: d.snapshot, age: Math.max(n.age_s, m.age_s, d.age_s), demo: false });
-  } catch (e) {
-    const [n, m, d] = await Promise.all(['network', 'mech', 'depot'].map(t => getJson(`data/demo_${t}.json`)));
-    Object.assign(state, { network: n, mech: m, depot: d, age: null, demo: true });
-  }
+    const r = await getJson('https://api.open-meteo.com/v1/forecast?' + q);
+    const arr = Array.isArray(r) ? r : [r];
+    state.live = {}; arr.forEach((o, i) => { const c = o.current; c.fog_risk = fogRisk(c.temperature_2m, c.dew_point_2m, c.relative_humidity_2m, c.wind_speed_10m); c.cond = classify(c); state.live[st[i].code] = c; });
+    state.liveAt = Date.now(); state.liveErr = null;
+  } catch (e) { state.liveErr = String(e.message || e); }
   render();
 }
 
-/* ---------- status line ---------- */
 function banner() {
-  const mode = (state.network && state.network.mode) || 'simulated';
-  $('modeBadge').textContent = mode;
-  $('demoBadge').hidden = !state.demo;
-  const a = $('ageBadge'), d = $('dot'), s = state.age;
-  if (state.demo) { a.textContent = 'showing bundled sample'; d.className = 'dot warn'; return; }
-  a.textContent = s == null ? 'no data' : s > 600 ? `agent offline, last update ${Math.round(s / 60)} min ago` : `updated ${s} s ago`;
-  d.className = 'dot ' + (s == null ? '' : s > 600 ? 'bad' : s > 120 ? 'warn' : 'ok');
+  const d = $('dot'), a = $('ageBadge');
+  if (state.liveErr && !state.live) { d.className = 'dot bad'; a.textContent = 'live weather unavailable (' + state.liveErr + '); showing the static timetable only'; return; }
+  if (!state.live) { d.className = 'dot warn'; a.textContent = 'loading live weather…'; return; }
+  const m = Math.round((Date.now() - state.liveAt) / 60000), t = Object.values(state.live)[0].time;
+  d.className = 'dot ' + (state.liveErr ? 'warn' : 'ok'); a.textContent = `live weather ${t.replace('T', ' ')} IST, fetched ${m} min ago${state.liveErr ? ' (refresh failed)' : ''}`;
 }
 
-/* ---------- line diagram ---------- */
-const tip = (ev, code, text) => { const t = $('tip'); t.querySelector('.tc').textContent = code; t.querySelector('.tn').textContent = text; const r = $('stage').getBoundingClientRect(); t.style.left = ev.clientX - r.left + 12 + 'px'; t.style.top = ev.clientY - r.top + 12 + 'px'; t.style.opacity = 1; };
-const untip = () => { $('tip').style.opacity = 0; };
-const delayColour = m => (m < 5 ? css('--green') : m < 15 ? css('--amber') : css('--red'));
-const STN = { DDU: 'DDU Jn', SEB: 'Sonnagar', GAYA: 'Gaya', ARA: 'Arrah', DNR: 'Danapur', PNBE: 'Patna Jn', BKP: 'Bakhtiyarpur', JAJ: 'Jhajha', PTRU: 'Patratu', GMO: 'Gomoh', DHN: 'Dhanbad' };
-const CORNAME = { A: 'DDU – Sonnagar – Gaya', B: 'DDU – Patna – Jhajha', C: 'Sonnagar – Patratu – Gomoh – Dhanbad' };
-function drawMap() {
-  const svg = $('map'), W = svg.clientWidth || 800, H = svg.clientHeight || 600;
-  svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const n = state.network; if (!n) return;
-  const cors = [...new Set(n.sections.map(s => s.corridor))], padL = 250, padR = 50, rowH = Math.min(170, (H - 120) / cors.length), top = Math.max(60, (H - rowH * cors.length) / 2 - 20);
-  const pos = {}, show = { util: $('lyUtil').checked, trains: $('lyTrains').checked, dep: $('lyDepots').checked, lab: $('lyLabels').checked };
-  const depIds = new Set(((state.depot && state.depot.depots) || []).map(d => d.depot_id));
-  cors.forEach((c, ci) => {
-    const secs = n.sections.filter(s => s.corridor === c), tot = secs.reduce((a, s) => a + (s.km || 1), 0), y = top + ci * rowH + rowH / 2;
-    svg.append(h('svg:text', { x: padL, y: y - 46, class: 'cor' }, 'Corridor ' + c), h('svg:text', { x: padL + 68, y: y - 46, class: 'corsub' }, CORNAME[c] || ''));
-    let acc = 0; const xs = [padL];
-    secs.forEach(s => { acc += s.km || 1; xs.push(padL + (acc / tot) * (W - padL - padR)); });
-    secs.forEach((s, i) => {
-      const x1 = xs[i], x2 = xs[i + 1], col = css(BANDS.find(b => b[0] === s.band)[1]);
-      pos[s.section_id] = { x1, x2, y };
-      svg.append(h('svg:rect', { x: x1, y: y + 9, width: x2 - x1, height: 6, class: 'load' + (show.util ? '' : ' off'), fill: show.util ? col : null, onmousemove: e => tip(e, s.section_id, `Loading ${s.utilisation_pct}% (${s.band}), headway ${s.headway_min} min. Simulated.`), onmouseleave: untip }));
-      if (show.util) svg.append(h('svg:text', { x: (x1 + x2) / 2, y: y + 30, 'text-anchor': 'middle', class: 'pct' }, Math.round(s.utilisation_pct) + '%'));
-      svg.append(h('svg:line', { x1, x2, y1: y - 2, y2: y - 2, class: 'rail' }), h('svg:line', { x1, x2, y1: y + 3, y2: y + 3, class: 'rail' }));
-    });
-    [secs[0].from, ...secs.map(s => s.to)].forEach((code, i) => {
-      svg.append(h('svg:line', { x1: xs[i], x2: xs[i], y1: y - 11, y2: y + 17, class: 'tick' }));
-      if (show.lab) svg.append(h('svg:text', { x: xs[i], y: y - 18 - (i > 0 && xs[i] - xs[i - 1] < 90 && i % 2 ? 14 : 0), 'text-anchor': i === 0 ? 'start' : i === xs.length - 1 ? 'end' : 'middle', class: 'stn' }, STN[code] || code));
-      if (show.dep && depIds.has(code)) svg.append(h('svg:rect', { x: xs[i] - 7, y: y + 38, width: 14, height: 12, class: 'dep', onmousemove: e => tip(e, code + ' coaching depot', 'Position from config seed, unverified'), onmouseleave: untip }), h('svg:text', { x: xs[i], y: y + 47.5, 'text-anchor': 'middle', class: 'depl' }, 'D'));
-    });
+/* ---------- map: Leaflet over OpenStreetMap, live and interactive ---------- */
+const COND_HEX = { dry: '#00724D', damp: '#1A5FBF', wet: '#003FA5', dew_or_fog: '#B45309', leaf_or_oil: '#B91C1C' };
+const M = { map: null, rail: null, radar: null, routes: null, stations: null, probe: null, started: false };
+const wxRows = v => [['Condition', CONDLAB[v.cond]], ['Temp', v.temperature_2m + ' °C'], ['Humidity', v.relative_humidity_2m + ' %'], ['Dew spread', (v.temperature_2m - v.dew_point_2m).toFixed(1) + ' °C'], ['Visibility', v.visibility == null ? 'n/a' : Math.round(v.visibility) + ' m'], ['Rain', v.precipitation + ' mm'], ['Wind', v.wind_speed_10m + ' km/h'], ['Adhesion ×', FACTOR[v.cond]]];
+function popupFor(s) {
+  const lv = state.live && state.live[s.code], d = h('div', null, h('b', null, `${s.name} (${s.code})`), h('div', null, `${s.ecr_trains} ECR-zone trains, ${s.trains} total scheduled (2016)`));
+  if (lv) d.append(h('table', null, wxRows(lv).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + lv.time.replace('T', ' ') + ' IST'));
+  else d.append(h('div', { style: 'color:#667;margin-top:3px' }, 'No live reading for this station; click the map beside it for weather at that point.'));
+  d.append(h('div', { style: 'margin-top:5px' }, h('a', { href: '#', onclick: e => { e.preventDefault(); state.sel = s.code; state.tab = 'time'; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'time')); renderTab(); } }, 'Show timetable profile')));
+  return d;
+}
+async function radarLayer() {
+  const j = await getJson('https://api.rainviewer.com/public/weather-maps.json');
+  const f = (j.radar && j.radar.past && j.radar.past.slice(-1)[0]); if (!f) throw new Error('no radar frames');
+  return L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: .6, maxNativeZoom: 7, maxZoom: 18, attribution: 'Radar © RainViewer' });
+}
+function initMap() {
+  if (M.map) return;
+  const b = state.base, S = b.stations, bounds = L.latLngBounds(S.map(s => [s.lat, s.lon]));
+  M.map = L.map('map', { zoomControl: true, preferCanvas: true, minZoom: 5 }).fitBounds(bounds.pad(0.08));
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(M.map);
+  M.rail = L.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, opacity: .85, attribution: '<a href="https://www.openrailwaymap.org/" target="_blank" rel="noopener">OpenRailwayMap</a>' });
+  M.routes = L.layerGroup(b.routes.map(r => L.polyline(r.map(p => [p[1], p[0]]), { color: '#003FA5', weight: 1.4, opacity: .45, interactive: false })));
+  M.stations = L.layerGroup(); M.probe = L.layerGroup().addTo(M.map);
+  M.map.on('click', async e => {
+    M.probe.clearLayers(); const pin = L.circleMarker(e.latlng, { radius: 6, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(M.probe).bindPopup('Loading live weather…').openPopup();
+    try {
+      const q = new URLSearchParams({ latitude: e.latlng.lat.toFixed(4), longitude: e.latlng.lng.toFixed(4), timezone: 'Asia/Kolkata', current: 'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,wind_speed_10m,visibility' });
+      const c = (await getJson('https://api.open-meteo.com/v1/forecast?' + q)).current; c.cond = classify({ ...c, fog_risk: fogRisk(c.temperature_2m, c.dew_point_2m, c.relative_humidity_2m, c.wind_speed_10m) });
+      pin.setPopupContent(h('div', null, h('b', null, `${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)}`), h('table', null, wxRows(c).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + c.time.replace('T', ' ') + ' IST. Model weather, not a gauge.')));
+    } catch (err) { pin.setPopupContent('Live weather unavailable: ' + err.message); }
   });
-  if (show.trains) n.trains.forEach(t => {
-    const p = pos[t.section_id]; if (!p) return; const x = p.x1 + (p.x2 - p.x1) * t.progress, y = p.y + 0.5;
-    svg.append(h('svg:circle', { cx: x, cy: y, r: 5, class: 'tr', fill: delayColour(t.delay_min), onmousemove: e => tip(e, t.train_id, `${t.category}, delay ${t.delay_min} min (p90 ${t.p90}). Position is ${t.position_method}.`), onmouseleave: untip }));
+  ['lyRoutes', 'lyRail', 'lyRadar', 'lyLabels'].forEach(id => $(id).addEventListener('change', syncLayers));
+  syncLayers();
+}
+async function syncLayers() {
+  const on = (id, layer) => { const c = $(id).checked; if (layer && c !== M.map.hasLayer(layer)) c ? layer.addTo(M.map) : M.map.removeLayer(layer); };
+  on('lyRoutes', M.routes); on('lyRail', M.rail); M.stations.addTo(M.map);
+  if ($('lyRadar').checked && !M.radar) { try { M.radar = await radarLayer(); } catch (e) { $('lyRadar').checked = false; $('radarNote').textContent = 'Radar unavailable: ' + e.message; } }
+  if (M.radar) on('lyRadar', M.radar);
+  drawStations();
+}
+function drawStations() {
+  if (!M.map) return; M.stations.clearLayers();
+  const wx = $('lyWx').checked, lab = $('lyLabels').checked;
+  state.base.stations.forEach((s, i) => {
+    const lv = state.live && state.live[s.code], sel = s.code === state.sel;
+    const m = L.circleMarker([s.lat, s.lon], { radius: 4 + Math.sqrt(s.ecr_trains) * 0.8 + (sel ? 2 : 0), weight: sel ? 3 : 1.5, color: sel ? '#111' : '#fff', fillColor: wx && lv ? COND_HEX[lv.cond] : '#6b7a90', fillOpacity: .92 });
+    m.bindPopup(() => popupFor(s)); m.on('click', () => { state.sel = s.code; if (state.tab === 'time') renderTab(); });
+    m.bindTooltip(s.name.replace(/ Jn$/, ''), { direction: 'right', offset: [6, 0], className: 'stl', permanent: lab && i < 14 });
+    m.addTo(M.stations);
   });
 }
-function legends() {
-  $('legend').replaceChildren(...BANDS.map(b => h('div', { class: 'lg' }, h('i', { style: `background:${css(b[1])}` }), b[2])));
-  $('legend2').replaceChildren(...[['--green', 'under 5 min'], ['--amber', '5 to 15 min'], ['--red', 'over 15 min']].map(b => h('div', { class: 'lg' }, h('i', { class: 'dot2', style: `background:${css(b[0])}` }), b[1])));
-}
+function drawMap() { if (!state.base) return; initMap(); drawStations(); setTimeout(() => M.map.invalidateSize(), 0); }
+function legends() { $('legend').replaceChildren(...Object.keys(CONDCOL).map(c => h('div', { class: 'lg' }, h('i', { class: 'dot2', style: `background:${css(CONDCOL[c])}` }), CONDLAB[c] + ' (adhesion ×' + FACTOR[c] + ')')), h('div', { class: 'lg' }, h('i', { class: 'dot2', style: 'background:#8a94a6' }), 'no live reading')); }
 function insets() {
-  const n = state.network, m = state.mech; if (!n || !m) return;
-  const f = (v, l) => h('span', null, h('b', null, v), l);
-  $('insets').replaceChildren(f(n.kpis.trains_active, 'trains'), f(fmt(n.kpis.avg_delay_min, 1) + ' min', 'mean delay'), f(n.kpis.sections_over_100, 'sections at or above 100%'), f(fmt(m.kpis.rake_availability_pct, 0) + '%', 'rake availability'));
+  if (!state.base) return; const f = (v, l) => h('span', null, h('b', null, v), l), t = state.base.totals;
+  const lv = state.live ? Object.values(state.live) : [];
+  $('insets').replaceChildren(f(t.ecr_trains, 'ECR-zone trains (2016 timetable)'), f(state.base.stations.length, 'stations mapped'), f(lv.length ? lv.filter(x => x.cond !== 'dry').length + ' of ' + lv.length : 'n/a', 'with reduced adhesion now'));
 }
 
 /* ---------- tabs ---------- */
-const hd = (title, sub) => h('div', { class: 'hd' }, h('div', { class: 'ttl' }, title), sub && h('div', { class: 'lyl' }, sub));
-const row = (l, v, extra) => h('tr', null, h('td', { class: 'k' }, l), h('td', { class: 'r' }, v), extra && h('td', { class: 'mut' }, extra));
-const cap = (t, warn) => h('p', { class: 'cap' + (warn ? ' warn' : '') }, t);
-function barTable(rows, max, unit) {
-  return h('table', { class: 'dt' }, rows.map(([l, v, strong, extra]) => h('tr', null, h('td', { class: 'k', style: 'width:42%' }, l), h('td', null, h('div', { class: 'bw' }, h('i', { class: strong ? 'm' : '', style: `width:${Math.max(2, 100 * v / max) * 0.6}%` }), h('span', null, fmt(v, 0) + (unit || '')))), extra != null && h('td', { class: 'r mut' }, extra))));
-}
-function tabOver() {
-  const n = state.network, m = state.mech, k = m.kpis, d = m.delay_by_department, tot = d.reduce((a, x) => a + x.minutes, 0) || 1, mx = Math.max(...d.map(x => x.minutes), 1);
-  return [hd('Overview', 'Latest snapshot, ' + n.generated_at.replace('T', ' ').replace('Z', ' UTC')),
-    h('h4', null, 'Network'), h('table', { class: 'dt' }, row('Trains active', n.kpis.trains_active), row('Mean delay, min', fmt(n.kpis.avg_delay_min, 1)), row('Sections at or above 100% loading', n.kpis.sections_over_100)),
-    h('h4', null, 'Rolling stock'), h('table', { class: 'dt' }, row('Rake availability', fmt(k.rake_availability_pct, 0) + '%'), row('Rakes with a schedule overdue', fmt(k.overdue_schedules_pct, 0) + '%'), row('En-route stop time, mechanical, 24 h (min)', fmt(k.en_route_failure_delay_min, 0))),
-    h('h4', null, 'Delay minutes by department, last 24 h'), barTable(d.map(x => [DEPT[x.dept] || x.dept, x.minutes, x.dept.startsWith('mech'), Math.round(100 * x.minutes / tot) + '%']), mx),
-    h('h4', null, 'Most heavily loaded sections'), h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Section'), h('th', { class: 'r' }, 'Loading')), n.bottlenecks.map(b => h('tr', null, h('td', { class: 'k' }, b.section_id), h('td', { class: 'r' }, fmt(b.utilisation_pct, 0) + '%')))),
-    cap('All figures come from the agent’s simulator. Delay attribution, forecasts and optimisation are not built yet.')];
-}
-const RK = [['brake_binding', 'Brake'], ['wheel_flat', 'Flat'], ['wsp_fault', 'WSP'], ['hot_axle', 'Axle'], ['suspension', 'Susp']];
-function heat(v) { if (!v) return h('td', { class: 'h mut' }, '–'); const a = Math.min(0.55, v * 1.6); return h('td', { class: 'h', style: `background:color-mix(in srgb,var(--amber) ${Math.round(a * 100)}%,transparent)`, title: v.toFixed(3) }, Math.round(v * 100)); }
-function tabStock() {
-  const m = state.mech, f = state.filter, depots = [...new Set(m.rakes.map(r => r.primary_depot))], types = [...new Set(m.rakes.map(r => r.type))];
-  const key = state.sort || 'risk', sc = r => (key === 'risk' ? Math.max(...Object.values(r.risk)) : r.risk[key]);
-  const rows = m.rakes.filter(r => (f.depot === 'all' || r.primary_depot === f.depot) && (f.type === 'all' || r.type === f.type)).sort((a, b) => sc(b) - sc(a));
-  const sel = (k, opts) => h('select', { class: 'sel', 'aria-label': k, onchange: e => { f[k] = e.target.value; renderTab(); } }, h('option', { value: 'all' }, 'All ' + k + 's'), opts.map(o => h('option', { value: o, selected: f[k] === o }, o)));
-  return [hd('Rolling stock', `${rows.length} of ${m.rakes.length} synthetic rakes`), h('div', { style: 'margin-top:8px' }, sel('depot', depots), sel('type', types)),
-    h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Rake'), h('th', null, 'Type'), h('th', null, 'Status'), h('th', null, 'Next'), RK.map(([k, l]) => h('th', { class: 's r', title: 'Sort by ' + l, onclick: () => { state.sort = k; renderTab(); } }, l))),
-      rows.map(r => { const ns = r.next_schedule, od = ns.overdue_days > 0; return h('tr', null, h('td', { class: 'k', title: r.top_risk_driver }, r.rake_id.slice(2, 8), h('span', { class: 'mut' }, ' ' + r.primary_depot)), h('td', null, r.type), h('td', { class: 'mut' }, r.status.replace('_', ' ')),
-        h('td', { style: od ? 'color:var(--red);font-weight:600' : '' }, ns.type + (od ? ` +${ns.overdue_days}d` : '')), RK.map(([k]) => heat(r.risk[k]))); })),
-    cap('Risk columns are synthetic scores ×100 (shading grows with the score). Hover a rake for its main driver. Schedule intervals are unverified config.')];
-}
-function gantt(d) {
-  const jobs = d.plan || []; if (!jobs.length) return null;
-  const rows = [...d.pits.map(p => p.pit_id), 'WASH'], T = Math.max(...jobs.map(j => j.end)), W = 470, L = 46, rh = 20, H = rows.length * rh + 22, sx = m => L + (m / T) * (W - L - 6);
-  const svg = h('svg:svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Depot plan Gantt chart', style: 'display:block;margin:6px 0' });
-  rows.forEach((r, i) => svg.append(h('svg:text', { x: 0, y: i * rh + 14, style: 'font:600 10px Inter,sans-serif;fill:var(--tx2)' }, r), h('svg:line', { x1: L, x2: W - 6, y1: (i + 1) * rh, y2: (i + 1) * rh, stroke: 'var(--line2)' })));
-  for (let t = 0; t <= T; t += 360) svg.append(h('svg:text', { x: sx(t), y: H - 4, 'text-anchor': 'middle', style: 'font:500 9px Inter,sans-serif;fill:var(--tx3)' }, '+' + t / 60 + 'h'));
-  jobs.forEach(j => { const i = rows.indexOf(j.resource); if (i < 0) return; svg.append(h('svg:rect', { x: sx(j.start), y: i * rh + 3, width: Math.max(2, sx(j.end) - sx(j.start)), height: rh - 7, fill: j.kind === 'wash' ? css('--amber') : css('--blue-mid'), opacity: 0.9, onmousemove: e => tip(e, j.rake_id.slice(2, 8) + ' ' + j.kind, `+${j.start} to +${j.end} min on ${j.resource}`), onmouseleave: untip }),
-    j.kind === 'exam' && sx(j.end) - sx(j.start) > 34 && h('svg:text', { x: sx(j.start) + 3, y: i * rh + 14, style: 'font:500 9px Inter,sans-serif;fill:#fff;pointer-events:none' }, j.rake_id.slice(2, 8))); });
-  return svg;
-}
-function tabDepots() {
-  return [hd('Coaching depots', 'Plans are simulated (placeholder durations); pit lengths are from the published ECR depot list'),
-    ...state.depot.depots.map(d => { const k = d.kpis || {}; return h('div', null, h('h4', null, d.name + (d.verified ? '' : '  (unverified)')),
-      d.pits.length ? h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Pit'), h('th', { class: 'r' }, 'ICF'), h('th', { class: 'r' }, 'LHB')), d.pits.map(p => h('tr', null, h('td', { class: 'k' }, p.pit_id), h('td', { class: 'r' }, p.capacity_icf ?? '–'), h('td', { class: 'r' }, p.capacity_lhb ?? '–')))) : cap('No pit data in config yet.'),
-      gantt(d), k.rakes_planned != null && h('table', { class: 'dt' }, row('Solver', k.planner), row('Weighted lateness, FIFO (min)', k.weighted_lateness_fifo_min), row('Weighted lateness, planner (min)', k.weighted_lateness_planner_min), row('Departures at risk (p90)', k.late_ready_departures_p90 + ' of ' + k.rakes_planned), row('Pit utilisation', k.pit_utilisation_pct + '%')),
-      (d.rake_readiness || []).length > 0 && h('table', { class: 'dt', style: 'margin-top:6px' }, h('tr', null, h('th', null, 'Rake'), h('th', { class: 'r' }, 'Departs'), h('th', { class: 'r' }, 'Ready p50'), h('th', { class: 'r' }, 'Ready p90')),
-        d.rake_readiness.map(r => h('tr', null, h('td', { class: 'k' }, r.rake_id.slice(2, 8)), h('td', { class: 'r' }, '+' + r.departure_min), h('td', { class: 'r' }, '+' + r.ready_p50_min), h('td', { class: 'r', style: r.at_risk ? 'color:var(--red);font-weight:600' : '' }, '+' + r.ready_p90_min)))),
-      (d.unplanned || []).map(u => cap(u.rake_id.slice(2, 8) + ' not planned: ' + u.reason, true)),
-      cap(`Sick line: ${d.sick_line.occupants} rake(s). Detention norm: ${d.sick_line.detention_norm_h ?? 'not set (no norm assumed)'}.`)); }),
-    cap('Times are minutes from plan start. Ready p50/p90 come from a Monte Carlo replay with duration noise.'), h('a', { href: '../depot/index.html', class: 'lnk' }, 'Open the Depot Portal')];
-}
-function tabWheels() {
-  const w = state.mech.wheels;
-  return [hd('Wheels and hunting', 'Remaining life to limit'), h('table', { class: 'dt', style: 'margin-top:8px' }, row('Wheelsets (synthetic)', w.wheelsets), row('Near limit', 'n/a'), row('Open flats', 'n/a'), row('Limits loaded', w.limits_available ? 'yes' : 'no')),
-    cap(w.note || '', true), h('p', { class: 'plain' }, 'Remaining life is computed only against sourced limits. Fill agent/config/limits.yaml from IR manuals or the RDSO profile drawing and mark it verified.'),
-    h('p', { class: 'unv' }, 'Model: ' + w.model_status), h('p', { class: 'plain' }, 'Theory: ', h('a', { href: '../learn/m05-wheelset-hunting.html' }, 'wheelset hunting'), ', ', h('a', { href: '../learn/m09-wheel-rail-impact.html' }, 'wheel-rail impact'), '.')];
-}
-function tabDyn() {
-  const d = state.mech.dynamics;
-  if (!d) return [hd('Dynamics', 'Adhesion, braking and ride'), h('p', { class: 'plain' }, 'This snapshot has no dynamics block.')];
-  const w = d.weather, conds = ['dry', 'damp', 'dew_or_fog', 'leaf_or_oil'], cl = c => c.replace(/_/g, ' ');
-  const em = d.braking.filter(b => b.mode === 'emergency');
-  return [hd('Adhesion, braking and ride', 'Model: ' + d.model_status + '. Parameters are placeholders.'),
-    h('h4', null, 'Rail condition now'), h('table', { class: 'dt' }, h('tr', null, ...['Station', 'Condition', 'Temp °C', 'RH %', 'Fog risk', 'Adhesion ×'].map(t => h('th', null, t))),
-      w.stations.map(s => h('tr', null, h('td', { class: 'k' }, s.station), h('td', null, cl(s.condition)), h('td', { class: 'r' }, s.temp_c), h('td', { class: 'r' }, s.rh_pct), h('td', { class: 'r' }, s.fog_risk), h('td', { class: 'r' }, s.mu_ratio)))),
-    cap(`Weather source: ${w.provenance}. ${w.description}`),
-    h('h4', null, 'Emergency stopping distance by rail condition (m)'), h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Class @ km/h'), ...conds.map(c => h('th', { class: 'r' }, cl(c)))),
-      em.map(b => h('tr', null, h('td', { class: 'k' }, `${b.vehicle} @ ${b.speed_kmh}`), ...conds.map(c => h('td', { class: 'r' }, b.by_condition[c]))))),
-    cap('Read the change between columns, not the absolute metres: braking rates and build-up times are placeholders until taken from brake-power certificates. Adhesion-limited stops lengthen sharply.'),
-    h('h4', null, 'Slide risk now (service / emergency)'), h('table', { class: 'dt' }, d.braking.filter(b => b.mode === 'service').map((b, i) => h('tr', null, h('td', { class: 'k' }, b.vehicle), h('td', { class: 'r' }, (100 * b.slide_prob).toFixed(1) + '%'), h('td', { class: 'r' }, (100 * em[i].slide_prob).toFixed(1) + '%')))),
-    h('h4', null, 'Lowest hunting margin'), h('table', { class: 'dt' }, h('tr', null, ...['Rake', 'Wear mm', 'Critical km/h', 'Max km/h', 'Margin'].map(t => h('th', null, t))),
-      d.ride.slice(0, 6).map(r => h('tr', null, h('td', { class: 'k' }, r.rake_id.slice(2, 8)), h('td', { class: 'r' }, r.wear_mm), h('td', { class: 'r' }, r.critical_kmh), h('td', { class: 'r' }, r.max_kmh), h('td', { class: 'r' }, (100 * r.margin).toFixed(0) + '%')))),
-    cap('Wear is simulated; hunting uses a simplified Klingel estimate. ' + d.notes.join(' ')),
-    h('p', { class: 'plain' }, 'Theory: ', h('a', { href: '../learn/m05-wheelset-hunting.html' }, 'hunting'), ', ', h('a', { href: '../learn/m09-wheel-rail-impact.html' }, 'wheel-rail impact'), '.')];
-}
-function tabDepts() {
-  const d = state.mech.delay_by_department, mx = Math.max(...d.map(x => x.minutes), 1), byc = {}, tot = d.reduce((a, x) => a + x.minutes, 0) || 1;
-  state.mech.failures_recent.forEach(f => { byc[f.cause_code] = (byc[f.cause_code] || 0) + f.stop_duration_min + f.downstream_delay_min; });
-  const rows = Object.entries(byc).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  return [hd('Delay by department and cause', 'Stop time plus downstream delay, last 24 h, simulated'), h('h4', null, 'Department'), barTable(d.map(x => [DEPT[x.dept] || x.dept, x.minutes, x.dept.startsWith('mech'), Math.round(100 * x.minutes / tot) + '%']), mx),
-    h('h4', null, 'Cause'), barTable(rows.map(([c, v]) => [c.replace(/_/g, ' ').toLowerCase(), v, false]), rows[0] ? rows[0][1] : 1), cap('Downstream delay uses a placeholder factor, not the bottleneck engine. Primary and secondary attribution is Phase 5.')];
-}
-function tabRecs() {
-  const recs = state.mech.mech_recommendations, vote = (id, v) => { state.votes[id] = v; localStorage.setItem('ecr.votes', JSON.stringify(state.votes)); renderTab(); };
-  return [hd('Suggested actions', `${recs.length} proposed. Advisory only; your choice is kept in this browser.`),
-    h('div', { style: 'margin-top:6px' }, recs.map(r => h('div', { class: 'item ' + (state.votes[r.id] === 'a' ? 'acc' : state.votes[r.id] === 'r' ? 'rej' : '') }, h('div', { class: 't1' }, r.type.replace(/_/g, ' ') + ' · ' + r.target.slice(2, 8)), h('div', { class: 't2' }, r.action_text), h('div', { class: 't3' }, r.rationale + ' Confidence ' + r.confidence + '. Benefit not quantified.'),
-      h('div', { style: 'margin-top:4px' }, h('button', { class: 'lnk', onclick: () => vote(r.id, 'a') }, 'Accept'), h('button', { class: 'lnk', onclick: () => vote(r.id, 'r') }, 'Reject')))), !recs.length && h('p', { class: 'plain' }, 'None right now.'))];
-}
-function tabMethod() {
-  const planned = [['Detectors', 5], ['Scenario lab', 6], ['Replay and health', 7]];
-  return [hd('Method and data', 'What this is and is not'), h('h4', null, 'Read this first'),
-    h('ul', { class: 'bl' }, ['Asset data is synthetic. Public sources give norms and schedules, not the condition of individual assets.', 'Physics models are simplified and not validated against measured wheel profiles.', 'Any gain shown is simulated, never a real-world result.', 'Line order and spacing are placeholders. Detector sites, wheel limits and schedule intervals are unverified until sourced.', 'IDs are salted hashes. Real internal data stays blocked until written permission is recorded.'].map(t => h('li', null, t))),
-    h('h4', null, 'Built'), h('p', { class: 'plain' }, 'Signed data feed, synthetic fleet, schedule engine, redaction gate, wheel wear and remaining-life code (gated on limits), physics port checked against the lab’s JavaScript, adhesion from weather, stopping distance and hunting margin (all unvalidated).'),
-    h('h4', null, 'Not built yet'), h('table', { class: 'dt' }, planned.map(([n, p]) => h('tr', null, h('td', { class: 'k' }, n), h('td', { class: 'r mut' }, 'Phase ' + p)))),
-    cap(`Agent ${state.network.agent.id} v${state.network.agent.version}, schema ${state.network.schema_version}.`)];
-}
-const TABS = { over: tabOver, stock: tabStock, depots: tabDepots, wheels: tabWheels, dyn: tabDyn, depts: tabDepts, recs: tabRecs, method: tabMethod };
-function renderTab() { const b = $('body'), top = b.scrollTop; if (!state.network) { b.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } b.replaceChildren(...TABS[state.tab]().filter(Boolean)); b.scrollTop = top; }
-function render() { banner(); drawMap(); insets(); renderTab(); }
+const hd = (t, s) => h('div', { class: 'hd' }, h('div', { class: 'ttl' }, t), s && h('div', { class: 'lyl' }, s));
+const cap = t => h('p', { class: 'cap' }, t);
+const th = (...c) => h('tr', null, c.map(x => h('th', null, x)));
 
-/* ---------- wiring ---------- */
-$('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; state.tab = t.dataset.tab; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b === t)); renderTab(); });
-['lyUtil', 'lyTrains', 'lyDepots', 'lyLabels'].forEach(i => $(i).addEventListener('change', drawMap));
-$('tTheme').checked = localStorage.getItem('ecr.dark') === '1'; document.body.classList.toggle('dark', $('tTheme').checked);
-$('tTheme').addEventListener('change', e => { document.body.classList.toggle('dark', e.target.checked); localStorage.setItem('ecr.dark', e.target.checked ? '1' : '0'); legends(); drawMap(); });
-addEventListener('resize', drawMap);
-/* deep links: #stock, #depots ... ; add &dark for dark theme */
-const hs = location.hash.slice(1).split('&');
-if (TABS[hs[0]]) { state.tab = hs[0]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === hs[0])); }
-if (hs.includes('dark')) { $('tTheme').checked = true; document.body.classList.add('dark'); }
-legends(); load(); setInterval(load, 10000);
+function tabOver() {
+  const b = state.base, lv = state.live ? Object.entries(state.live) : [];
+  const worst = lv.filter(([, v]) => v.cond !== 'dry').sort((x, y) => FACTOR[x[1].cond] - FACTOR[y[1].cond]).slice(0, 8);
+  const name = c => (b.stations.find(s => s.code === c) || {}).name || c;
+  return [hd('East Central Railway area', 'Public data and live weather only'),
+    h('table', { class: 'dt', style: 'margin-top:8px' }, [['ECR-zone trains in the 2016 timetable', b.totals.ecr_trains], ['Stations mapped (called at by ECR-zone trains)', b.stations.length], ['Stations with live weather', lv.length],
+      ['Rail condition worse than dry now', lv.length ? worst.length ? lv.filter(([, v]) => v.cond !== 'dry').length : 0 : 'n/a']].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))),
+    h('h4', null, 'Lowest adhesion now'), worst.length ? h('table', { class: 'dt' }, th('Station', 'Condition', 'Temp °C', 'RH %', 'Visibility m'), worst.map(([c, v]) => h('tr', null, h('td', { class: 'k' }, name(c)), h('td', null, CONDLAB[v.cond]), h('td', { class: 'r' }, v.temperature_2m), h('td', { class: 'r' }, v.relative_humidity_2m), h('td', { class: 'r' }, v.visibility == null ? 'n/a' : Math.round(v.visibility))))) : h('p', { class: 'plain' }, lv.length ? 'All live stations read dry or near-dry right now.' : 'Waiting for live weather.'),
+    cap('Rail condition is inferred from air temperature, humidity, dew point, rain and visibility. Weather is from a global model (Open-Meteo), not a railway gauge. This is not a measurement of rail adhesion.'),
+    h('p', { class: 'plain' }, 'Rolling-stock failures, depot, wheel, WSP and delay data are not loaded: they are internal records. See the Data tab for what is needed.')];
+}
+function tabWx() {
+  const b = state.base, lv = state.live;
+  if (!lv) return [hd('Live weather and adhesion'), h('p', { class: 'plain' }, state.liveErr ? 'Live weather could not be fetched: ' + state.liveErr : 'Loading…')];
+  const rows = b.stations.filter(s => lv[s.code]);
+  const worst = rows.map(s => lv[s.code].cond).sort((x, y) => FACTOR[x] - FACTOR[y])[0] || 'dry';
+  return [hd('Live weather and adhesion', rows.length + ' stations, spread across the zone'),
+    h('table', { class: 'dt', style: 'margin-top:8px' }, th('Station', 'Condition', 'Temp', 'RH %', 'Dew spread', 'Vis m', 'Rain mm', 'Adhesion ×'),
+      rows.map(s => { const v = lv[s.code]; return h('tr', { class: v.cond === 'dry' ? '' : 'warnrow' }, h('td', { class: 'k' }, s.name.replace(/ Jn$/, '')), h('td', null, CONDLAB[v.cond]), h('td', { class: 'r' }, v.temperature_2m), h('td', { class: 'r' }, v.relative_humidity_2m), h('td', { class: 'r' }, (v.temperature_2m - v.dew_point_2m).toFixed(1)), h('td', { class: 'r' }, v.visibility == null ? 'n/a' : Math.round(v.visibility)), h('td', { class: 'r' }, v.precipitation), h('td', { class: 'r' }, FACTOR[v.cond])); })),
+    cap('Source: Open-Meteo forecast API, current conditions (global model analysis, 15-minute interval). Condition thresholds and adhesion factors are assumptions.'),
+    h('h4', null, 'Emergency stopping distance by rail condition (m)'),
+    h('table', { class: 'dt' }, th('Class @ km/h', ...Object.keys(FACTOR).map(c => CONDLAB[c])), Object.entries(BRAKE).map(([k, p]) => h('tr', null, h('td', { class: 'k' }, `${k} @ ${p.v}`), ...Object.keys(FACTOR).map(c => h('td', { class: 'r' }, Math.round(stoppingM(p.v, p.emg, p.build, muAvailable(p.v, c)))))))),
+    cap('Braking rates and build-up times are placeholders until taken from brake-power certificates, so read the change between columns, not the absolute metres. Model: unvalidated. Worst live condition now: ' + CONDLAB[worst] + '.')];
+}
+function tabTime() {
+  const b = state.base, s = b.stations.find(x => x.code === state.sel) || b.stations[0], mx = Math.max(...s.hourly, 1);
+  const bars = h('svg:svg', { viewBox: '0 0 480 120', class: 'bars' }, s.hourly.map((v, i) => h('svg:g', null, h('svg:rect', { x: 10 + i * 19, y: 100 - (v / mx) * 90, width: 15, height: (v / mx) * 90, fill: css('--blue') }), h('svg:text', { x: 17.5 + i * 19, y: 114, 'text-anchor': 'middle', class: 'pct' }, i % 3 === 0 ? i : ''))));
+  return [hd('Scheduled stops by hour', `${s.name} (${s.code}), 2016 timetable`), h('div', { style: 'margin:8px 0' }, bars), cap('Arrivals plus departures per clock hour across all scheduled trains. Hour of day is the local scheduled time.'),
+    h('table', { class: 'dt' }, th('Station', 'ECR trains', 'All trains'), b.stations.slice(0, 25).map(x => h('tr', { class: x.code === s.code ? 'selrow' : '', onclick: () => { state.sel = x.code; render(); } }, h('td', { class: 'k' }, x.name), h('td', { class: 'r' }, x.ecr_trains), h('td', { class: 'r' }, x.trains)))),
+    cap('Click a row or a station on the map. Counts are distinct train numbers calling at the station on any day, from the timetable as published in about 2016; services have changed since.')];
+}
+function tabData() {
+  const b = state.base, miss = [['En-route failure and detention log', 'rolling-stock reliability, failure rates'], ['Station-level actual vs scheduled running', 'delay forecasting, congestion'], ['Depot arrivals, pit and exam times', 'depot planner'], ['Per-coach schedule and POH history', 'periodicity risk'], ['Wheel measurements and WSP logs', 'wear, adhesion events'], ['Detector sites and alarms', 'coverage analysis']];
+  return [hd('Data in use', 'Only public, real inputs are shown'),
+    h('table', { class: 'dt', style: 'margin-top:8px' }, th('Input', 'Source', 'As of'),
+      h('tr', null, h('td', { class: 'k' }, 'Live weather'), h('td', null, 'Open-Meteo forecast API (global model)'), h('td', null, state.liveAt ? new Date(state.liveAt).toLocaleTimeString() : 'n/a')),
+      b.sources.map(s => h('tr', null, h('td', { class: 'k' }, 'Stations, trains, timetable'), h('td', null, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), ' · ' + s.licence), h('td', null, b.as_of)))),
+    h('h4', null, 'Not loaded (internal records)'), h('table', { class: 'dt' }, th('Dataset', 'Would enable'), miss.map(([a, c]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, c)))),
+    cap('These need written permission from ECR. Nothing is simulated to fill the gap; the corresponding views stay empty until real records are imported.'), h('h4', null, 'Notes'), h('ul', { class: 'bl' }, b.notes.map(n => h('li', null, n))),
+    h('p', { class: 'unv' }, 'Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system.')];
+}
+const TABS = { over: tabOver, wx: tabWx, time: tabTime, data: tabData };
+function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
+function render() { banner(); drawMap(); insets(); renderTab(); }
+$('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; state.tab = t.dataset.tab; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === t)); renderTab(); });
+$('lyWx').addEventListener('change', drawStations);
+$('tTheme').addEventListener('change', e => { document.body.classList.toggle('dark', e.target.checked); legends(); });
+window.addEventListener('resize', () => M.map && M.map.invalidateSize());
+const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[0]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === hs[0])); }
+if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
+legends();
+loadBase().then(loadLive).catch(e => { $('body').replaceChildren(h('p', { class: 'cap' }, 'Could not load data/real_base.json: ' + e.message + '. Run run_ecr.bat realbase.')); });
+setInterval(loadLive, REFRESH_MS); setInterval(banner, 30000);

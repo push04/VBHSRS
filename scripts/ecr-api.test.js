@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert'), crypto = require('crypto'), fs = require('fs'), path = require('path');
 process.env.ECR_INGEST_SECRET = 's'.repeat(40);
 const { makeServer } = require('./ecr-dev-server.js');
-const demo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'ecr', 'data', 'demo_network.json'), 'utf8'));
+const demo = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'sim_network.json'), 'utf8'));
 let srv, base;
 const sign = (body, ts) => 'sha256=' + crypto.createHmac('sha256', process.env.ECR_INGEST_SECRET).update(ts + '.' + body).digest('hex');
 const post = (body, o = {}) => { const ts = o.ts || String(Math.floor(Date.now() / 1000)); return fetch(base + '/api/ecr/ingest?type=' + (o.type || 'network'), { method: 'POST', body, headers: { 'Content-Type': 'application/json', 'X-ECR-Timestamp': ts, 'X-ECR-Signature': o.sig || sign(body, ts) } }); };
