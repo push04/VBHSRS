@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from .. import __version__, config
 from ..depot import snapshot as depot_snapshot
+from ..dynamics.snapshot import build as dyn_build
 from ..mech.fleet import make_fleet
 from ..mech.recommend import recommend
 
@@ -109,13 +110,14 @@ def snapshots(now: datetime | None = None, seed: int = 11, public_safe: bool = T
     dbd = [{"dept": d["dept"], "minutes": round(d["minutes"], 1), "share": round(d["minutes"] / tot, 3),
             "top_causes": [k for k, _ in sorted(d["causes"].items(), key=lambda kv: -kv[1])[:3]]} for d in sorted(by_dept.values(), key=lambda d: -d["minutes"])]
     have_limits = any(v.get("condemning_diameter_mm") is not None for v in limits.values())
+    dyn, dyn_recs = dyn_build(rakes, now, seed)
     mech_s = _env("mech", now, agent_id, public_safe, {"simulated": 1.0})
     mech_s.update({
         "fleet": {"rakes": len(rakes), "coaches": sum(r["coaches"] for r in rakes), "wagons": 0, "locos": 0, "data_quality": ["synthetic"]},
         "rakes": rakes,
         "wheels": {"wheelsets": sum(r["coaches"] for r in rakes) * 4, "near_limit": None, "open_flats": None, "open_shelling": None, "model_status": "unvalidated",
                    "limits_available": have_limits, "note": "" if have_limits else "Wheel limits in limits.yaml are null (VERIFY), so no remaining-life forecast is computed.", "forecast": []},
-        "failures_recent": fails[:120], "delay_by_department": dbd, "mech_recommendations": recommend(rakes),
+        "failures_recent": fails[:120], "delay_by_department": dbd, "mech_recommendations": recommend(rakes) + dyn_recs, "dynamics": dyn,
         "kpis": {"rake_availability_pct": round(100 * sum(r["status"] in ("in_service", "awaiting_placement") for r in rakes) / len(rakes), 1),
                  "overdue_schedules_pct": round(100 * sum(r["next_schedule"]["overdue_days"] > 0 for r in rakes) / len(rakes), 1),
                  "en_route_failure_delay_min": round(sum(f["stop_duration_min"] for f in fails if f["dept"].startswith("mechanical")), 1),

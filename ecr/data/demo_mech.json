@@ -1,8 +1,8 @@
 {
  "schema_version": "1.0.0",
- "snapshot_id": "40d811b655d843ccb0810dbaec17760a",
+ "snapshot_id": "c3236887669840828aa72ddbaf450cfa",
  "snapshot_type": "mech",
- "generated_at": "2026-12-19T12:29:00Z",
+ "generated_at": "2026-12-19T13:12:41Z",
  "agent": {
   "id": "pc-01",
   "version": "0.1.0"
@@ -734,217 +734,324 @@
  },
  "failures_recent": [
   {
-   "ts": "2026-12-19T11:53:09Z",
-   "cause_code": "BRAKE_BINDING",
+   "ts": "2026-12-19T13:38:42Z",
+   "cause_code": "WHEEL_SKIDDING",
    "dept": "mechanical",
-   "section_id": "C:PTRU-GMO",
-   "stop_duration_min": 47.5,
-   "downstream_delay_min": 21.9,
+   "section_id": "A:SEB-GAYA",
+   "stop_duration_min": 12.2,
+   "downstream_delay_min": 6.8,
    "provenance": "simulated"
   },
   {
-   "ts": "2026-12-19T11:20:47Z",
-   "cause_code": "PRESSURE_TROUBLE",
-   "dept": "mechanical",
-   "section_id": "A:DDU-SEB",
-   "stop_duration_min": 16.6,
-   "downstream_delay_min": 14.4,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T10:46:41Z",
-   "cause_code": "HOT_AXLE",
-   "dept": "mechanical",
-   "section_id": "B:DDU-ARA",
-   "stop_duration_min": 14.9,
-   "downstream_delay_min": 16.7,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T10:27:38Z",
-   "cause_code": "HOT_AXLE",
-   "dept": "mechanical",
-   "section_id": "C:PTRU-GMO",
-   "stop_duration_min": 47.7,
-   "downstream_delay_min": 19.0,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T09:43:49Z",
+   "ts": "2026-12-19T13:36:54Z",
    "cause_code": "HANGING_PART",
    "dept": "mechanical",
    "section_id": "B:ARA-DNR",
-   "stop_duration_min": 34.7,
-   "downstream_delay_min": 40.7,
+   "stop_duration_min": 27.4,
+   "downstream_delay_min": 20.7,
    "provenance": "simulated"
   },
   {
-   "ts": "2026-12-19T07:27:33Z",
-   "cause_code": "ANGLE_COCK",
+   "ts": "2026-12-19T11:55:42Z",
+   "cause_code": "HOT_AXLE",
+   "dept": "mechanical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 85.8,
+   "downstream_delay_min": 47.9,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T10:00:14Z",
+   "cause_code": "PRESSURE_TROUBLE",
    "dept": "mechanical",
    "section_id": "B:ARA-DNR",
-   "stop_duration_min": 14.6,
+   "stop_duration_min": 17.8,
+   "downstream_delay_min": 7.8,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T09:48:57Z",
+   "cause_code": "TRAIN_PARTING",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 37.8,
+   "downstream_delay_min": 21.1,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T09:45:30Z",
+   "cause_code": "TSR_BLOCK",
+   "dept": "engineering",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 19.6,
+   "downstream_delay_min": 8.5,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T08:41:12Z",
+   "cause_code": "PRESSURE_TROUBLE",
+   "dept": "mechanical",
+   "section_id": "A:DDU-SEB",
+   "stop_duration_min": 15.5,
+   "downstream_delay_min": 6.6,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T08:12:58Z",
+   "cause_code": "WHEEL_SKIDDING",
+   "dept": "mechanical",
+   "section_id": "B:BKP-JAJ",
+   "stop_duration_min": 7.5,
+   "downstream_delay_min": 8.5,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T07:54:40Z",
+   "cause_code": "PRESSURE_TROUBLE",
+   "dept": "mechanical",
+   "section_id": "B:BKP-JAJ",
+   "stop_duration_min": 20.2,
+   "downstream_delay_min": 6.6,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T07:02:18Z",
+   "cause_code": "LOCO_FAILURE",
+   "dept": "mechanical_loco",
+   "section_id": "C:PTRU-GMO",
+   "stop_duration_min": 50.1,
+   "downstream_delay_min": 21.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T06:13:57Z",
+   "cause_code": "WHEEL_CHANGE",
+   "dept": "mechanical",
+   "section_id": "B:BKP-JAJ",
+   "stop_duration_min": 78.4,
+   "downstream_delay_min": 61.1,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T04:43:05Z",
+   "cause_code": "HOT_AXLE",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 37.8,
+   "downstream_delay_min": 27.9,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T03:51:52Z",
+   "cause_code": "PRESSURE_TROUBLE",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 20.4,
+   "downstream_delay_min": 22.9,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T03:34:41Z",
+   "cause_code": "HANGING_PART",
+   "dept": "mechanical",
+   "section_id": "A:DDU-SEB",
+   "stop_duration_min": 30.6,
+   "downstream_delay_min": 16.6,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T02:53:11Z",
+   "cause_code": "HOT_AXLE",
+   "dept": "mechanical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 69.7,
+   "downstream_delay_min": 67.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T02:08:03Z",
+   "cause_code": "WHEEL_FLAT",
+   "dept": "mechanical",
+   "section_id": "B:ARA-DNR",
+   "stop_duration_min": 8.3,
+   "downstream_delay_min": 3.8,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T01:41:15Z",
+   "cause_code": "TRAIN_PARTING",
+   "dept": "mechanical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 60.3,
+   "downstream_delay_min": 37.7,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T01:24:41Z",
+   "cause_code": "BROKEN_SPRING",
+   "dept": "mechanical",
+   "section_id": "A:DDU-SEB",
+   "stop_duration_min": 38.6,
+   "downstream_delay_min": 23.7,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-19T00:18:31Z",
+   "cause_code": "BROKEN_SPRING",
+   "dept": "mechanical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 14.2,
+   "downstream_delay_min": 14.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T23:50:59Z",
+   "cause_code": "OHE_FAILURE",
+   "dept": "electrical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 52.7,
+   "downstream_delay_min": 21.4,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T23:20:05Z",
+   "cause_code": "TRAIN_PARTING",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 75.5,
+   "downstream_delay_min": 82.1,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T22:59:24Z",
+   "cause_code": "TRAIN_PARTING",
+   "dept": "mechanical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 40.3,
+   "downstream_delay_min": 16.5,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T22:01:44Z",
+   "cause_code": "WHEEL_SKIDDING",
+   "dept": "mechanical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 7.3,
+   "downstream_delay_min": 2.2,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T20:14:21Z",
+   "cause_code": "ACP",
+   "dept": "commercial",
+   "section_id": "A:DDU-SEB",
+   "stop_duration_min": 14.5,
+   "downstream_delay_min": 5.3,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T19:03:00Z",
+   "cause_code": "HANGING_PART",
+   "dept": "mechanical",
+   "section_id": "B:PNBE-BKP",
+   "stop_duration_min": 23.5,
+   "downstream_delay_min": 25.3,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T18:18:40Z",
+   "cause_code": "PRESSURE_TROUBLE",
+   "dept": "mechanical",
+   "section_id": "B:ARA-DNR",
+   "stop_duration_min": 22.1,
+   "downstream_delay_min": 19.8,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T17:12:59Z",
+   "cause_code": "LOCO_FAILURE",
+   "dept": "mechanical_loco",
+   "section_id": "B:BKP-JAJ",
+   "stop_duration_min": 78.0,
+   "downstream_delay_min": 71.9,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T15:37:30Z",
+   "cause_code": "HANGING_PART",
+   "dept": "mechanical",
+   "section_id": "B:DDU-ARA",
+   "stop_duration_min": 17.3,
+   "downstream_delay_min": 8.1,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-12-18T15:04:22Z",
+   "cause_code": "HANGING_PART",
+   "dept": "mechanical",
+   "section_id": "B:DNR-PNBE",
+   "stop_duration_min": 27.6,
    "downstream_delay_min": 13.8,
    "provenance": "simulated"
   },
   {
-   "ts": "2026-12-19T06:53:00Z",
-   "cause_code": "WHEEL_SKIDDING",
+   "ts": "2026-12-18T14:48:38Z",
+   "cause_code": "BROKEN_SPRING",
    "dept": "mechanical",
-   "section_id": "C:PTRU-GMO",
-   "stop_duration_min": 9.3,
-   "downstream_delay_min": 4.7,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T05:45:16Z",
-   "cause_code": "OHE_FAILURE",
-   "dept": "electrical",
-   "section_id": "B:DNR-PNBE",
-   "stop_duration_min": 48.8,
-   "downstream_delay_min": 47.1,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T04:12:47Z",
-   "cause_code": "HOT_AXLE",
-   "dept": "mechanical",
-   "section_id": "B:PNBE-BKP",
-   "stop_duration_min": 50.4,
-   "downstream_delay_min": 26.0,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T03:02:43Z",
-   "cause_code": "WHEEL_SKIDDING",
-   "dept": "mechanical",
-   "section_id": "B:PNBE-BKP",
-   "stop_duration_min": 13.7,
-   "downstream_delay_min": 11.2,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T02:04:09Z",
-   "cause_code": "ACP",
-   "dept": "commercial",
    "section_id": "A:DDU-SEB",
-   "stop_duration_min": 25.0,
-   "downstream_delay_min": 11.4,
+   "stop_duration_min": 16.1,
+   "downstream_delay_min": 13.0,
    "provenance": "simulated"
   },
   {
-   "ts": "2026-12-19T00:34:35Z",
-   "cause_code": "FOG",
-   "dept": "external",
-   "section_id": "B:DNR-PNBE",
-   "stop_duration_min": 26.7,
+   "ts": "2026-12-18T14:24:09Z",
+   "cause_code": "BROKEN_SPRING",
+   "dept": "mechanical",
+   "section_id": "C:SEB-PTRU",
+   "stop_duration_min": 15.0,
    "downstream_delay_min": 16.7,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-19T00:15:46Z",
-   "cause_code": "ANGLE_COCK",
-   "dept": "mechanical",
-   "section_id": "C:GMO-DHN",
-   "stop_duration_min": 17.1,
-   "downstream_delay_min": 12.3,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T23:00:36Z",
-   "cause_code": "ANGLE_COCK",
-   "dept": "mechanical",
-   "section_id": "C:GMO-DHN",
-   "stop_duration_min": 8.2,
-   "downstream_delay_min": 6.4,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T22:13:21Z",
-   "cause_code": "BRAKE_BINDING",
-   "dept": "mechanical",
-   "section_id": "B:DNR-PNBE",
-   "stop_duration_min": 38.4,
-   "downstream_delay_min": 38.4,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T22:12:37Z",
-   "cause_code": "TRAIN_PARTING",
-   "dept": "mechanical",
-   "section_id": "C:PTRU-GMO",
-   "stop_duration_min": 60.6,
-   "downstream_delay_min": 46.9,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T19:10:06Z",
-   "cause_code": "WHEEL_SKIDDING",
-   "dept": "mechanical",
-   "section_id": "B:ARA-DNR",
-   "stop_duration_min": 15.1,
-   "downstream_delay_min": 18.1,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T18:52:23Z",
-   "cause_code": "PRESSURE_TROUBLE",
-   "dept": "mechanical",
-   "section_id": "B:DDU-ARA",
-   "stop_duration_min": 28.2,
-   "downstream_delay_min": 24.4,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T17:23:44Z",
-   "cause_code": "WHEEL_SKIDDING",
-   "dept": "mechanical",
-   "section_id": "C:PTRU-GMO",
-   "stop_duration_min": 14.9,
-   "downstream_delay_min": 14.5,
-   "provenance": "simulated"
-  },
-  {
-   "ts": "2026-12-18T13:13:11Z",
-   "cause_code": "HANGING_PART",
-   "dept": "mechanical",
-   "section_id": "B:DDU-ARA",
-   "stop_duration_min": 24.1,
-   "downstream_delay_min": 10.6,
    "provenance": "simulated"
   }
  ],
  "delay_by_department": [
   {
    "dept": "mechanical",
-   "minutes": 796.0,
-   "share": 0.819,
+   "minutes": 1425.8,
+   "share": 0.806,
    "top_causes": [
+    "TRAIN_PARTING",
     "HOT_AXLE",
-    "BRAKE_BINDING",
     "HANGING_PART"
    ]
   },
   {
+   "dept": "mechanical_loco",
+   "minutes": 221.0,
+   "share": 0.125,
+   "top_causes": [
+    "LOCO_FAILURE"
+   ]
+  },
+  {
    "dept": "electrical",
-   "minutes": 95.9,
-   "share": 0.099,
+   "minutes": 74.1,
+   "share": 0.042,
    "top_causes": [
     "OHE_FAILURE"
    ]
   },
   {
-   "dept": "external",
-   "minutes": 43.4,
-   "share": 0.045,
+   "dept": "engineering",
+   "minutes": 28.1,
+   "share": 0.016,
    "top_causes": [
-    "FOG"
+    "TSR_BLOCK"
    ]
   },
   {
    "dept": "commercial",
-   "minutes": 36.4,
-   "share": 0.037,
+   "minutes": 19.8,
+   "share": 0.011,
    "top_causes": [
     "ACP"
    ]
@@ -992,12 +1099,326 @@
    "constraints_checked": [],
    "rationale": "Synthetic brake-binding risk 0.16; driver: DV age and previous binding cases.",
    "status": "proposed"
+  },
+  {
+   "id": "rec-hunt-h_f47fc36f90",
+   "type": "wheel_profile_check",
+   "target": "h_f47fc36f90",
+   "action_text": "Check wheel profile and yaw-damper condition at next pit.",
+   "expected_benefit": {
+    "delay_min_avoided": null,
+    "detention_h_avoided": null
+   },
+   "confidence": 0.3,
+   "constraints_checked": [
+    "dynamics.yaml (unverified)"
+   ],
+   "rationale": "Simulated wear 6.5 mm gives hunting speed margin +14% under the simplified model.",
+   "status": "proposed"
   }
  ],
+ "dynamics": {
+  "model_status": "unvalidated",
+  "parameters_verified": false,
+  "weather": {
+   "provenance": "replay",
+   "description": "ERA5 via Open-Meteo, replayed from 2025-12-19 13:00 (same calendar hour, latest year on disk)",
+   "stations": [
+    {
+     "station": "DDU",
+     "name": "Pt. DD Upadhyaya (MGS coords)",
+     "condition": "dry",
+     "temp_c": 19.1,
+     "rh_pct": 61,
+     "precip_mm_h": 0.0,
+     "fog_risk": 0.0,
+     "mu_ratio": 1.0
+    },
+    {
+     "station": "DHN",
+     "name": "Dhanbad",
+     "condition": "dry",
+     "temp_c": 23.6,
+     "rh_pct": 42,
+     "precip_mm_h": 0.0,
+     "fog_risk": 0.0,
+     "mu_ratio": 1.0
+    },
+    {
+     "station": "GAYA",
+     "name": "Gaya",
+     "condition": "dry",
+     "temp_c": 20.3,
+     "rh_pct": 56,
+     "precip_mm_h": 0.0,
+     "fog_risk": 0.0,
+     "mu_ratio": 1.0
+    },
+    {
+     "station": "GMO",
+     "name": "Gomoh",
+     "condition": "dry",
+     "temp_c": 22.8,
+     "rh_pct": 48,
+     "precip_mm_h": 0.0,
+     "fog_risk": 0.0,
+     "mu_ratio": 1.0
+    },
+    {
+     "station": "PNBE",
+     "name": "Patna",
+     "condition": "dry",
+     "temp_c": 20.3,
+     "rh_pct": 60,
+     "precip_mm_h": 0.0,
+     "fog_risk": 0.0,
+     "mu_ratio": 1.0
+    }
+   ]
+  },
+  "corridors": [
+   {
+    "corridor": "A",
+    "worst_station": "DDU",
+    "condition": "dry",
+    "mu_ratio": 1.0
+   },
+   {
+    "corridor": "B",
+    "worst_station": "DDU",
+    "condition": "dry",
+    "mu_ratio": 1.0
+   },
+   {
+    "corridor": "C",
+    "worst_station": "GAYA",
+    "condition": "dry",
+    "mu_ratio": 1.0
+   }
+  ],
+  "braking": [
+   {
+    "vehicle": "LHB",
+    "mode": "service",
+    "speed_kmh": 130,
+    "dry_m": 1076,
+    "now_m": 1076,
+    "increase_pct": 0.0,
+    "adhesion_limited": false,
+    "by_condition": {
+     "dry": 1076,
+     "damp": 1076,
+     "wet": 1076,
+     "dew_or_fog": 1076,
+     "leaf_or_oil": 1773
+    },
+    "slide_prob": 0.002
+   },
+   {
+    "vehicle": "LHB",
+    "mode": "emergency",
+    "speed_kmh": 130,
+    "dry_m": 737,
+    "now_m": 737,
+    "increase_pct": 0.0,
+    "adhesion_limited": false,
+    "by_condition": {
+     "dry": 737,
+     "damp": 737,
+     "wet": 737,
+     "dew_or_fog": 959,
+     "leaf_or_oil": 1773
+    },
+    "slide_prob": 0.026
+   },
+   {
+    "vehicle": "ICF",
+    "mode": "service",
+    "speed_kmh": 110,
+    "dry_m": 961,
+    "now_m": 961,
+    "increase_pct": 0.0,
+    "adhesion_limited": false,
+    "by_condition": {
+     "dry": 961,
+     "damp": 961,
+     "wet": 961,
+     "dew_or_fog": 961,
+     "leaf_or_oil": 1318
+    },
+    "slide_prob": 0.001
+   },
+   {
+    "vehicle": "ICF",
+    "mode": "emergency",
+    "speed_kmh": 110,
+    "dry_m": 702,
+    "now_m": 702,
+    "increase_pct": 0.0,
+    "adhesion_limited": false,
+    "by_condition": {
+     "dry": 702,
+     "damp": 702,
+     "wet": 702,
+     "dew_or_fog": 751,
+     "leaf_or_oil": 1318
+    },
+    "slide_prob": 0.007
+   },
+   {
+    "vehicle": "MEMU",
+    "mode": "service",
+    "speed_kmh": 100,
+    "dry_m": 566,
+    "now_m": 566,
+    "increase_pct": 0.0,
+    "adhesion_limited": false,
+    "by_condition": {
+     "dry": 566,
+     "damp": 566,
+     "wet": 566,
+     "dew_or_fog": 566,
+     "leaf_or_oil": 1006
+    },
+    "slide_prob": 0.004
+   },
+   {
+    "vehicle": "MEMU",
+    "mode": "emergency",
+    "speed_kmh": 100,
+    "dry_m": 434,
+    "now_m": 434,
+    "increase_pct": 0.0,
+    "adhesion_limited": false,
+    "by_condition": {
+     "dry": 434,
+     "damp": 434,
+     "wet": 434,
+     "dew_or_fog": 545,
+     "leaf_or_oil": 1006
+    },
+    "slide_prob": 0.02
+   }
+  ],
+  "ride": [
+   {
+    "rake_id": "h_f47fc36f90",
+    "type": "LHB",
+    "wear_mm": 6.5,
+    "conicity": 0.64,
+    "critical_kmh": 147.6,
+    "max_kmh": 130,
+    "margin": 0.136
+   },
+   {
+    "rake_id": "h_1d4cfd49c0",
+    "type": "LHB",
+    "wear_mm": 4.8,
+    "conicity": 0.538,
+    "critical_kmh": 161.0,
+    "max_kmh": 130,
+    "margin": 0.239
+   },
+   {
+    "rake_id": "h_62790713a7",
+    "type": "LHB",
+    "wear_mm": 4.5,
+    "conicity": 0.52,
+    "critical_kmh": 163.8,
+    "max_kmh": 130,
+    "margin": 0.26
+   },
+   {
+    "rake_id": "h_391ff426ef",
+    "type": "ICF",
+    "wear_mm": 7.0,
+    "conicity": 0.67,
+    "critical_kmh": 144.3,
+    "max_kmh": 110,
+    "margin": 0.312
+   },
+   {
+    "rake_id": "h_7b42b44e34",
+    "type": "ICF",
+    "wear_mm": 6.9,
+    "conicity": 0.664,
+    "critical_kmh": 144.9,
+    "max_kmh": 110,
+    "margin": 0.318
+   },
+   {
+    "rake_id": "h_8d7e79ca84",
+    "type": "ICF",
+    "wear_mm": 6.8,
+    "conicity": 0.658,
+    "critical_kmh": 145.6,
+    "max_kmh": 110,
+    "margin": 0.324
+   },
+   {
+    "rake_id": "h_19ebe0c239",
+    "type": "ICF",
+    "wear_mm": 6.5,
+    "conicity": 0.64,
+    "critical_kmh": 147.6,
+    "max_kmh": 110,
+    "margin": 0.342
+   },
+   {
+    "rake_id": "h_2256340ad7",
+    "type": "ICF",
+    "wear_mm": 6.2,
+    "conicity": 0.622,
+    "critical_kmh": 149.7,
+    "max_kmh": 110,
+    "margin": 0.361
+   },
+   {
+    "rake_id": "h_5155b02166",
+    "type": "LHB",
+    "wear_mm": 2.9,
+    "conicity": 0.424,
+    "critical_kmh": 181.4,
+    "max_kmh": 130,
+    "margin": 0.395
+   },
+   {
+    "rake_id": "h_729316f8a5",
+    "type": "ICF",
+    "wear_mm": 5.6,
+    "conicity": 0.586,
+    "critical_kmh": 154.3,
+    "max_kmh": 110,
+    "margin": 0.403
+   },
+   {
+    "rake_id": "h_5c5c3b78cb",
+    "type": "ICF",
+    "wear_mm": 5.2,
+    "conicity": 0.562,
+    "critical_kmh": 157.5,
+    "max_kmh": 110,
+    "margin": 0.432
+   },
+   {
+    "rake_id": "h_3957f71d0b",
+    "type": "LHB",
+    "wear_mm": 2.5,
+    "conicity": 0.4,
+    "critical_kmh": 186.7,
+    "max_kmh": 130,
+    "margin": 0.436
+   }
+  ],
+  "notes": [
+   "Braking distances use placeholder decelerations; read the dry-versus-now change, not the absolute metres.",
+   "Wheel wear for the ride table is simulated. No safety claim."
+  ]
+ },
  "kpis": {
   "rake_availability_pct": 68.8,
   "overdue_schedules_pct": 25.0,
-  "en_route_failure_delay_min": 456.0,
+  "en_route_failure_delay_min": 955.3,
   "detector_coverage_pct": null
  }
 }

@@ -16,3 +16,6 @@ Phase 1 (walking skeleton) done. Phase 2: periodicity engine, physics port with 
 
 ## Libraries
 In use: ortools, numpy, scipy, pandas, pydantic, tenacity, pyyaml, jsonschema. Installed for Phases 4-6 (`requirements-next.txt`): simpy, networkx, scikit-learn, lightgbm.
+
+## Phase 4: adhesion, braking, ride
+`agent/ecr_agent/dynamics/` builds a `dynamics` block in the mech snapshot (Dynamics tab): rail condition from weather, emergency stopping distance across conditions, WSP slide probability and a simplified hunting margin vs wear. All models are unvalidated, parameters are placeholders (`config/dynamics.yaml`), and weather is a labelled replay of real ERA5 when `agent/data/real/weather/` exists, otherwise simulated. Tests: `tests/test_dynamics.py`.

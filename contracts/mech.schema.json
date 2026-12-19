@@ -260,6 +260,66 @@
   },
   "kpis": {
    "type": "object"
+  },
+  "dynamics": {
+   "type": "object",
+   "required": [
+    "model_status",
+    "weather",
+    "corridors",
+    "braking",
+    "ride"
+   ],
+   "properties": {
+    "model_status": {
+     "const": "unvalidated"
+    },
+    "parameters_verified": {
+     "type": "boolean"
+    },
+    "weather": {
+     "type": "object",
+     "required": [
+      "provenance",
+      "stations"
+     ],
+     "properties": {
+      "provenance": {
+       "enum": [
+        "simulated",
+        "estimated",
+        "observed",
+        "user_import",
+        "replay"
+       ]
+      },
+      "description": {
+       "type": "string",
+       "maxLength": 300
+      },
+      "stations": {
+       "type": "array",
+       "maxItems": 20
+      }
+     }
+    },
+    "corridors": {
+     "type": "array",
+     "maxItems": 20
+    },
+    "braking": {
+     "type": "array",
+     "maxItems": 40
+    },
+    "ride": {
+     "type": "array",
+     "maxItems": 40
+    },
+    "notes": {
+     "type": "array",
+     "maxItems": 10
+    }
+   }
   }
  }
 }

@@ -1,0 +1,31 @@
+# Phase 4 parameters. Every value is a PLACEHOLDER assumption (verified: false) unless a source is named.
+# Do not read absolute distances or margins as real; relative changes (dry vs degraded) are the useful output.
+verified: false
+adhesion:
+  # multiplier on the dry Curtius-Kniffler coefficient. Ranges are literature-typical orders of magnitude, not ECR measurements.
+  condition_factor: {dry: 1.0, damp: 0.7, wet: 0.55, dew_or_fog: 0.4, leaf_or_oil: 0.2}
+  dew_spread_c: 1.0        # temp - dew point below this with high humidity => dew/fog film
+  dew_rh_pct: 95
+  damp_rh_pct: 85
+  wet_precip_mm_h: 0.2
+  fog_risk_threshold: 0.5  # fog_risk column derived in scripts/fetch_weather.py
+wsp:
+  logistic_midpoint: 0.85  # adhesion utilisation at which slide probability = 0.5 (assumed)
+  logistic_slope: 12.0
+braking:
+  # Nominal brake deceleration and brake build-up delay. VERIFY against RDSO/IR brake-power certificates.
+  LHB:  {service_decel_ms2: 0.7, emergency_decel_ms2: 1.1, buildup_s: 4.0}
+  ICF:  {service_decel_ms2: 0.6, emergency_decel_ms2: 0.9, buildup_s: 6.0}
+  MEMU: {service_decel_ms2: 0.8, emergency_decel_ms2: 1.1, buildup_s: 3.0}
+  speed_kmh: {LHB: 130, ICF: 110, MEMU: 100}   # reference test speeds, not line limits
+  gradient_permille: 0.0
+  # Share of brake force lost per binding/ineffective brake share is not modelled: binding raises wheel-flat risk instead.
+ride:
+  # Simplified hunting model (Klingel wavelength x yaw-stiffness frequency), same as the RS-HSRA lab page.
+  conicity_new: 0.25
+  conicity_per_mm_wear: 0.06    # assumed growth of equivalent conicity per mm flange/tread wear
+  yaw_stiffness_mnm: 6.0
+  wheel_mm: 900
+  max_speed_kmh: {LHB: 130, ICF: 110, MEMU: 100}
+  margin_alert: 0.15             # alert when critical speed is less than 15% above max speed
+corridor_weather: {A: [DDU, GAYA], B: [DDU, PNBE], C: [GAYA, GMO, DHN]}

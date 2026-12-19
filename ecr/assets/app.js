@@ -144,6 +144,24 @@ function tabWheels() {
     cap(w.note || '', true), h('p', { class: 'plain' }, 'Remaining life is computed only against sourced limits. Fill agent/config/limits.yaml from IR manuals or the RDSO profile drawing and mark it verified.'),
     h('p', { class: 'unv' }, 'Model: ' + w.model_status), h('p', { class: 'plain' }, 'Theory: ', h('a', { href: '../learn/m05-wheelset-hunting.html' }, 'wheelset hunting'), ', ', h('a', { href: '../learn/m09-wheel-rail-impact.html' }, 'wheel-rail impact'), '.')];
 }
+function tabDyn() {
+  const d = state.mech.dynamics;
+  if (!d) return [hd('Dynamics', 'Adhesion, braking and ride'), h('p', { class: 'plain' }, 'This snapshot has no dynamics block.')];
+  const w = d.weather, conds = ['dry', 'damp', 'dew_or_fog', 'leaf_or_oil'], cl = c => c.replace(/_/g, ' ');
+  const em = d.braking.filter(b => b.mode === 'emergency');
+  return [hd('Adhesion, braking and ride', 'Model: ' + d.model_status + '. Parameters are placeholders.'),
+    h('h4', null, 'Rail condition now'), h('table', { class: 'dt' }, h('tr', null, ...['Station', 'Condition', 'Temp °C', 'RH %', 'Fog risk', 'Adhesion ×'].map(t => h('th', null, t))),
+      w.stations.map(s => h('tr', null, h('td', { class: 'k' }, s.station), h('td', null, cl(s.condition)), h('td', { class: 'r' }, s.temp_c), h('td', { class: 'r' }, s.rh_pct), h('td', { class: 'r' }, s.fog_risk), h('td', { class: 'r' }, s.mu_ratio)))),
+    cap(`Weather source: ${w.provenance}. ${w.description}`),
+    h('h4', null, 'Emergency stopping distance by rail condition (m)'), h('table', { class: 'dt' }, h('tr', null, h('th', null, 'Class @ km/h'), ...conds.map(c => h('th', { class: 'r' }, cl(c)))),
+      em.map(b => h('tr', null, h('td', { class: 'k' }, `${b.vehicle} @ ${b.speed_kmh}`), ...conds.map(c => h('td', { class: 'r' }, b.by_condition[c]))))),
+    cap('Read the change between columns, not the absolute metres: braking rates and build-up times are placeholders until taken from brake-power certificates. Adhesion-limited stops lengthen sharply.'),
+    h('h4', null, 'Slide risk now (service / emergency)'), h('table', { class: 'dt' }, d.braking.filter(b => b.mode === 'service').map((b, i) => h('tr', null, h('td', { class: 'k' }, b.vehicle), h('td', { class: 'r' }, (100 * b.slide_prob).toFixed(1) + '%'), h('td', { class: 'r' }, (100 * em[i].slide_prob).toFixed(1) + '%')))),
+    h('h4', null, 'Lowest hunting margin'), h('table', { class: 'dt' }, h('tr', null, ...['Rake', 'Wear mm', 'Critical km/h', 'Max km/h', 'Margin'].map(t => h('th', null, t))),
+      d.ride.slice(0, 6).map(r => h('tr', null, h('td', { class: 'k' }, r.rake_id.slice(2, 8)), h('td', { class: 'r' }, r.wear_mm), h('td', { class: 'r' }, r.critical_kmh), h('td', { class: 'r' }, r.max_kmh), h('td', { class: 'r' }, (100 * r.margin).toFixed(0) + '%')))),
+    cap('Wear is simulated; hunting uses a simplified Klingel estimate. ' + d.notes.join(' ')),
+    h('p', { class: 'plain' }, 'Theory: ', h('a', { href: '../learn/m05-wheelset-hunting.html' }, 'hunting'), ', ', h('a', { href: '../learn/m09-wheel-rail-impact.html' }, 'wheel-rail impact'), '.')];
+}
 function tabDepts() {
   const d = state.mech.delay_by_department, mx = Math.max(...d.map(x => x.minutes), 1), byc = {}, tot = d.reduce((a, x) => a + x.minutes, 0) || 1;
   state.mech.failures_recent.forEach(f => { byc[f.cause_code] = (byc[f.cause_code] || 0) + f.stop_duration_min + f.downstream_delay_min; });
@@ -158,14 +176,14 @@ function tabRecs() {
       h('div', { style: 'margin-top:4px' }, h('button', { class: 'lnk', onclick: () => vote(r.id, 'a') }, 'Accept'), h('button', { class: 'lnk', onclick: () => vote(r.id, 'r') }, 'Reject')))), !recs.length && h('p', { class: 'plain' }, 'None right now.'))];
 }
 function tabMethod() {
-  const planned = [['WSP and adhesion', 4], ['Braking', 4], ['Suspension and ride', 4], ['Detectors', 5], ['Scenario lab', 6], ['Replay and health', 7]];
+  const planned = [['Detectors', 5], ['Scenario lab', 6], ['Replay and health', 7]];
   return [hd('Method and data', 'What this is and is not'), h('h4', null, 'Read this first'),
     h('ul', { class: 'bl' }, ['Asset data is synthetic. Public sources give norms and schedules, not the condition of individual assets.', 'Physics models are simplified and not validated against measured wheel profiles.', 'Any gain shown is simulated, never a real-world result.', 'Line order and spacing are placeholders. Detector sites, wheel limits and schedule intervals are unverified until sourced.', 'IDs are salted hashes. Real internal data stays blocked until written permission is recorded.'].map(t => h('li', null, t))),
-    h('h4', null, 'Built'), h('p', { class: 'plain' }, 'Signed data feed, synthetic fleet, schedule engine, redaction gate, wheel wear and remaining-life code (gated on limits), physics port checked against the lab’s JavaScript.'),
+    h('h4', null, 'Built'), h('p', { class: 'plain' }, 'Signed data feed, synthetic fleet, schedule engine, redaction gate, wheel wear and remaining-life code (gated on limits), physics port checked against the lab’s JavaScript, adhesion from weather, stopping distance and hunting margin (all unvalidated).'),
     h('h4', null, 'Not built yet'), h('table', { class: 'dt' }, planned.map(([n, p]) => h('tr', null, h('td', { class: 'k' }, n), h('td', { class: 'r mut' }, 'Phase ' + p)))),
     cap(`Agent ${state.network.agent.id} v${state.network.agent.version}, schema ${state.network.schema_version}.`)];
 }
-const TABS = { over: tabOver, stock: tabStock, depots: tabDepots, wheels: tabWheels, depts: tabDepts, recs: tabRecs, method: tabMethod };
+const TABS = { over: tabOver, stock: tabStock, depots: tabDepots, wheels: tabWheels, dyn: tabDyn, depts: tabDepts, recs: tabRecs, method: tabMethod };
 function renderTab() { const b = $('body'), top = b.scrollTop; if (!state.network) { b.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } b.replaceChildren(...TABS[state.tab]().filter(Boolean)); b.scrollTop = top; }
 function render() { banner(); drawMap(); insets(); renderTab(); }
 
