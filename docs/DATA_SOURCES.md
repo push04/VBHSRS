@@ -104,3 +104,13 @@ Known limits of the RSTGCN data (also shown in the dashboard): one month in the 
 | RailCore (https://railcore.tech/docs) | similar keyed API, free tier 500 calls/month, 100/day, evaluation and personal projects only | read, not integrated |
 | TrainTrack, Railway Engine, RailKit, IRCTC.dev | other third-party APIs | not read in detail, not used |
 | NTES / IRCTC / enquiry.indianrail.gov.in | the official sites | no public API; automated access not used |
+
+## K. Accidents, elevation and sources considered but not used (December 2026)
+| Source | Use | Licence / reason |
+|---|---|---|
+| Wikipedia, List of railway accidents and incidents in India (https://en.wikipedia.org/wiki/List_of_railway_accidents_and_incidents_in_India), fetched through the MediaWiki API | 13 Bihar and Jharkhand rows (date, deaths when stated, cause text as written), positions from the Wikipedia coordinates of the linked page (approximate). Map layer and Data tab | CC BY-SA 4.0. A list of notable accidents only: no rate, no trend, not an official finding |
+| Open-Meteo elevation API (Copernicus DEM GLO-90) | elevation of 260 stations; test of elevation against delay (no link found, rho -0.10, p 0.40) | CC BY 4.0. 90 m grid: a proxy for flood exposure, not a flood record |
+| Dataful accident tables, Lok Sabha / Rajya Sabha answers (https://dataful.in/datasets/18183, eparlib.sansad.in, rsdebate.nic.in) | national totals by year and broad cause only | not used: national level cannot inform an ECR section model; Dataful licence not confirmed; PDFs need manual download |
+| Stanford / Earthworks India railroad stations | station points | not used: academic and non-commercial only, redistribution needs permission; datameet already gives coordinates |
+| Kaggle / Hugging Face scraped railway sets | delays, maintenance text | not used: scraped from NTES-type sites, no licence, or login-gated |
+| Belgian RIDE benchmark (arXiv 2606.05070) | method comparison | not downloaded |

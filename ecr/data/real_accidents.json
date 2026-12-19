@@ -1,0 +1,161 @@
+{
+ "schema": "ecr-accidents/1",
+ "provenance": "observed",
+ "source": "Wikipedia, List of railway accidents and incidents in India (https://en.wikipedia.org/wiki/List_of_railway_accidents_and_incidents_in_India)",
+ "licence": "CC BY-SA 4.0",
+ "scope": "Bihar and Jharkhand rows of a list of NOTABLE accidents. Incomplete: many accidents are missing, so this gives no rate and no trend. Cause text is as written on Wikipedia, not an official finding.",
+ "n": 13,
+ "accidents": [
+  {
+   "date": "1981-06-06",
+   "year": 1981,
+   "trains": "Mansi-Saharsa Passenger",
+   "place": "Over Bagmati River near Mansi, Bihar",
+   "state": "Bihar",
+   "deaths": 235,
+   "cause": "Derailment over a bridge, possibly due to a tropical cyclone",
+   "lat": 25.7323,
+   "lon": 86.3647,
+   "located_by": "Bagmati River"
+  },
+  {
+   "date": "2002-09-10",
+   "year": 2002,
+   "trains": "Howrah Rajdhani Express",
+   "place": "Over Dhave river near Rafiganj, Bihar",
+   "state": "Bihar",
+   "deaths": 130,
+   "cause": "Sabotage by Naxalites",
+   "lat": 25.4,
+   "lon": 85.1,
+   "located_by": "Bihar"
+  },
+  {
+   "date": "2010-05-25",
+   "year": 2010,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": null,
+   "cause": "Eleven passengers were injured after the Guwahati Rajdhani Express train derailed in Naugachia, Bihar as the driver applied emergency brakes post hearing a loud explosion.",
+   "lat": null,
+   "lon": null
+  },
+  {
+   "date": "2011-11-22",
+   "year": 2011,
+   "trains": "",
+   "place": "",
+   "state": "Jharkhand",
+   "deaths": null,
+   "cause": "Seven people were killed after the Doon Express caught fire in Jharkhand.",
+   "lat": null,
+   "lon": null
+  },
+  {
+   "date": "2012-01-11",
+   "year": 2012,
+   "trains": "",
+   "place": "",
+   "state": "Jharkhand",
+   "deaths": null,
+   "cause": "Five people were killed and nine were injured after the Brahmaputra Mail collided with a stationary freight train in Jharkhand.",
+   "lat": null,
+   "lon": null
+  },
+  {
+   "date": "2013-08-19",
+   "year": 2013,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": 35,
+   "cause": "Dhamara Ghat train accident: At least 35 people were killed after the Rajya Rani Express ran over passengers disembarking from another train at Dhamara railway station in Bihar.",
+   "lat": 25.5905,
+   "lon": 86.5994,
+   "located_by": "Dhamara Ghat train accident"
+  },
+  {
+   "date": "2014-06-25",
+   "year": 2014,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": null,
+   "cause": "Four people were killed and eight were injured after the Dibrugarh Rajdhani Express derailed near Chapra in Bihar.",
+   "lat": 25.7848,
+   "lon": 84.7274,
+   "located_by": "Chhapra"
+  },
+  {
+   "date": "2019-02-03",
+   "year": 2019,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": null,
+   "cause": "Seemanchal Express derailment: Seven people were killed and 29 were injured after 11 coaches of the Seemanchal Express derailed near Sahadai Buzurg railway station in Bihar.",
+   "lat": 25.6611,
+   "lon": 85.455,
+   "located_by": "Seemanchal Express derailment"
+  },
+  {
+   "date": "2019-03-31",
+   "year": 2019,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": null,
+   "cause": "Six people were injured after 13 coaches of the Tapti Ganga Express derailed near Gautamsthan railway station in Bihar.",
+   "lat": null,
+   "lon": null
+  },
+  {
+   "date": "2023-10-11",
+   "year": 2023,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": null,
+   "cause": "Four people were killed and more than 70 were injured after six coaches of the North East Express derailed near Raghunathpur Railway Station in Buxar district of Bihar at around 21:50 IST.",
+   "lat": 25.33,
+   "lon": 84.19,
+   "located_by": "Raghunathpur, Buxar"
+  },
+  {
+   "date": "2024-02-28",
+   "year": 2024,
+   "trains": "",
+   "place": "",
+   "state": "Jharkhand",
+   "deaths": null,
+   "cause": "At least two people were crushed to death and many more were injured after being hit by a train near Kalajhariya, Jamtara district, Jharkhand.",
+   "lat": 23.96,
+   "lon": 86.8,
+   "located_by": "Jamtara district"
+  },
+  {
+   "date": "2024-07-30",
+   "year": 2024,
+   "trains": "",
+   "place": "",
+   "state": "Jharkhand",
+   "deaths": null,
+   "cause": "Two people were killed and at least 20 were injured after 18 coaches of the Howrah–Mumbai CSMT Mail derailed near Jamshedpur in Jharkhand.",
+   "lat": 22.7925,
+   "lon": 86.1842,
+   "located_by": "Jamshedpur"
+  },
+  {
+   "date": "2025-06-21",
+   "year": 2025,
+   "trains": "",
+   "place": "",
+   "state": "Bihar",
+   "deaths": null,
+   "cause": "One railway worker was killed and four passengers were injured when 15910 Dibrugarh-bound Avadh Assam Express collided with a maintenance trolley near Semapur Train Station in Bihar.",
+   "lat": null,
+   "lon": null
+  }
+ ]
+}

@@ -15,7 +15,7 @@ const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog'
 const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
 /* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
 function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
-const state = { india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
+const state = { acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
 async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -46,10 +46,10 @@ function banner() {
 
 /* ---------- map: Leaflet over OpenStreetMap, live and interactive ---------- */
 const COND_HEX = { dry: '#00724D', damp: '#1A5FBF', wet: '#003FA5', dew_or_fog: '#B45309', leaf_or_oil: '#B91C1C' };
-const M = { delay: null, dsec: null, sec: null, secLines: {}, map: null, rail: null, radar: null, routes: null, stations: null, probe: null, started: false };
+const M = { acc: null, delay: null, dsec: null, sec: null, secLines: {}, map: null, rail: null, radar: null, routes: null, stations: null, probe: null, started: false };
 const wxRows = v => [['Condition', CONDLAB[v.cond]], ['Temp', v.temperature_2m + ' °C'], ['Humidity', v.relative_humidity_2m + ' %'], ['Dew spread', (v.temperature_2m - v.dew_point_2m).toFixed(1) + ' °C'], ['Visibility', v.visibility == null ? 'n/a' : Math.round(v.visibility) + ' m'], ['Fog chance', v.fog_p == null ? 'n/a' : Math.round(100 * v.fog_p) + ' %'], ['Rain', v.precipitation + ' mm'], ['Wind', v.wind_speed_10m + ' km/h'], ['Adhesion ×', FACTOR[v.cond]]];
 function popupFor(s) {
-  const lv = state.live && state.live[s.code], d = h('div', null, h('b', null, `${s.name} (${s.code})`), h('div', null, `${s.ecr_trains} ECR-zone trains, ${s.trains} total scheduled (2016)`));
+  const lv = state.live && state.live[s.code], d = h('div', null, h('b', null, `${s.name} (${s.code})`), h('div', null, `${s.ecr_trains} ECR-zone trains, ${s.trains} total scheduled (2016)`), s.elev_m != null && h('div', null, `Ground level about ${s.elev_m} m (90 m elevation grid)`));
   if (lv) d.append(h('table', null, wxRows(lv).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + lv.time.replace('T', ' ') + ' IST'));
   else d.append(h('div', { style: 'color:#667;margin-top:3px' }, 'No live reading for this station; click the map beside it for weather at that point.'));
   d.append(liveBox(s.code));
@@ -89,7 +89,7 @@ function initMap() {
     ln.bindPopup(() => h('div', null, h('b', null, `${nm(x.a)} – ${nm(x.b)}`), h('div', null, `${x.trains} scheduled trains (2016), peak ${String(x.peak_hour).padStart(2, '0')}:00 with ${x.peak_trains}`), h('div', null, x.osm && x.osm.tracks ? `OSM estimate: ${trk(x)} track(s), ${Math.round(100 * (x.osm.electrified || 0))}% electrified, ${x.osm.chord_km} km chord` : ''), h('div', { style: 'color:#667;margin-top:3px' }, 'Timetable count, not measured loading. Line capacity is unknown.')));
     M.secLines[x.a + '-' + x.b] = ln; return ln;
   }));
-  M.delay = L.layerGroup(); M.dsec = L.layerGroup(); M.stations = L.layerGroup(); M.probe = L.layerGroup().addTo(M.map);
+  M.acc = L.layerGroup(); M.delay = L.layerGroup(); M.dsec = L.layerGroup(); M.stations = L.layerGroup(); M.probe = L.layerGroup().addTo(M.map);
   M.map.on('click', async e => {
     M.probe.clearLayers(); const pin = L.circleMarker(e.latlng, { radius: 6, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(M.probe).bindPopup('Loading live weather…').openPopup();
     try {
@@ -98,19 +98,24 @@ function initMap() {
       pin.setPopupContent(h('div', null, h('b', null, `${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)}`), h('table', null, wxRows(c).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + c.time.replace('T', ' ') + ' IST. Model weather, not a gauge.')));
     } catch (err) { pin.setPopupContent('Live weather unavailable: ' + err.message); }
   });
-  ['lyDelay', 'lySec', 'lyRoutes', 'lyRail', 'lyRadar', 'lyLabels'].forEach(id => $(id).addEventListener('change', syncLayers));
+  ['lyAcc', 'lyDelay', 'lySec', 'lyRoutes', 'lyRail', 'lyRadar', 'lyLabels'].forEach(id => $(id).addEventListener('change', syncLayers));
   syncLayers();
 }
 async function syncLayers() {
   const on = (id, layer) => { const c = $(id).checked; if (layer && c !== M.map.hasLayer(layer)) c ? layer.addTo(M.map) : M.map.removeLayer(layer); };
-  on('lyDelay', M.dsec); on('lyDelay', M.delay); on('lySec', M.sec); on('lyRoutes', M.routes); on('lyRail', M.rail); M.stations.addTo(M.map);
+  on('lyAcc', M.acc); on('lyDelay', M.dsec); on('lyDelay', M.delay); on('lySec', M.sec); on('lyRoutes', M.routes); on('lyRail', M.rail); M.stations.addTo(M.map);
   if ($('lyRadar').checked && !M.radar) { try { M.radar = await radarLayer(); } catch (e) { $('lyRadar').checked = false; $('radarNote').textContent = 'Radar unavailable: ' + e.message; } }
   if (M.radar) on('lyRadar', M.radar);
   drawStations();
 }
 const DCOL = m => (m >= 60 ? '#B91C1C' : m >= 35 ? '#E4572E' : m >= 15 ? '#B45309' : '#00724D');
+function drawAcc() {
+  if (!M.map || !state.acc) return; M.acc.clearLayers();
+  state.acc.accidents.filter(a => a.lat != null).forEach(a => L.circleMarker([a.lat, a.lon], { radius: 7, weight: 2, color: '#111', fillColor: '#B91C1C', fillOpacity: .9 })
+    .bindPopup(h('div', null, h('b', null, `${a.date}${a.deaths ? ', ' + a.deaths + ' killed' : ''}`), h('div', null, (a.place || a.cause).slice(0, 220)), h('div', { style: 'color:#667;margin-top:3px' }, `Position is approximate (${a.located_by}). From Wikipedia's list of notable accidents, CC BY-SA. Not a complete record.`))).addTo(M.acc));
+}
 function drawDelay() {
-  if (!M.map || !state.india) return; M.delay.clearLayers(); M.dsec.clearLayers();
+  drawAcc(); if (!M.map || !state.india) return; M.delay.clearLayers(); M.dsec.clearLayers();
   state.india.sections_ecr.slice(0, 25).forEach(x => L.polyline(x.ll, { color: x.mean_added >= 10 ? '#B91C1C' : x.mean_added >= 6 ? '#E4572E' : '#B45309', weight: 3 + Math.min(6, x.mean_added / 2), opacity: .9 })
     .bindPopup(h('div', null, h('b', null, `${x.from} – ${x.to}`), h('div', null, `Trains add ${x.mean_added} min on average here (90th percentile ${x.p90_added}); ${x.pct_lose_5}% lose over 5 min, ${x.pct_gain_5}% gain over 5 min.`), h('div', { style: 'color:#667;margin-top:3px' }, `September 2024, ${x.n} train passages, scheduled run ${x.mean_run_min} min. Delay is clipped at 0.`))).addTo(M.dsec));
   state.india.stations_ecr.forEach(s => L.circleMarker([s.lat, s.lon], { radius: 4 + Math.sqrt(s.n) / 6, weight: 1.5, color: '#fff', fillColor: DCOL(s.mean), fillOpacity: .95 })
@@ -180,6 +185,8 @@ function tabDel() {
     h('h4', null, 'Mean delay by day, September 2024'), h('div', null, bars(days.map(x => x[1]), 15, i => (i % 5 === 0 ? i + 1 : ''))),
     ...(d.weather_effect && d.weather_effect.available ? [h('h4', null, 'Does rain add delay? (excess over each station’s own mean)'), h('table', { class: 'dt' }, th('Rain in the 3 h to scheduled time', 'Passages', 'Excess delay, min', '± 95%'), d.weather_effect.bins.map(b => h('tr', null, h('td', { class: 'k' }, b.rain), h('td', { class: 'r' }, b.n.toLocaleString()), h('td', { class: 'r' }, (b.mean_excess_delay > 0 ? '+' : '') + b.mean_excess_delay), h('td', { class: 'r' }, b.ci95)))),
       cap(`Passages within ${d.weather_effect.within_km} km of one of six weather points (ERA5 via Open-Meteo). Heavy rain adds a few minutes at most; across ${d.weather_effect.days} days the daily rain–delay correlation is ${d.weather_effect.daily_rho_rain_vs_mean_delay} (p=${d.weather_effect.daily_p}), not statistically clear. Calendar dates assume the run date is the origin date.`)] : []),
+    ...(d.terrain_effect && d.terrain_effect.available ? [h('h4', null, 'Do low-lying stations lose more time? (flood-exposure proxy)'), h('table', { class: 'dt' }, th('Station elevation', 'Stations', 'Mean delay, min'), d.terrain_effect.bands.map(b => h('tr', null, h('td', { class: 'k' }, b.band), h('td', { class: 'r' }, b.stations), h('td', { class: 'r' }, b.mean_delay)))),
+      cap(`Rank correlation between elevation and mean delay across ${d.terrain_effect.stations} ECR stations: ${d.terrain_effect.spearman} (p=${d.terrain_effect.p}). No clear link in one month. Elevation comes from a 90 m grid (Copernicus DEM via Open-Meteo, CC BY 4.0); no flood records are used.`)] : []),
     h('h4', null, 'Can next-stop delay be forecast? (held-out days 22 to 30 Sep)'), h('table', { class: 'dt' }, th('Test set', 'Rows', 'Model MAE', 'Carry-forward', 'Gain'), [['All zones', f.all_zones], ['ECR next stop', f.ECR_next_stop]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v.rows.toLocaleString()), h('td', { class: 'r' }, v.mae_lightgbm), h('td', { class: 'r' }, v.mae_carry_forward), h('td', { class: 'r' }, v.improvement_vs_carry_forward_pct + '%')))),
     cap(`Gradient-boosted model trained on 1-21 September, tested on later days, minutes of error. Carry-forward means predicting the same delay as the current stop. Only one month of data, so seasonal behaviour is unknown.`),
     h('h4', null, 'Read with care'), h('ul', { class: 'bl' }, d.caveats.map(t => h('li', null, t))),
@@ -216,8 +223,11 @@ function tabData() {
   return [hd('Data in use', 'Only public, real inputs are shown'),
     h('table', { class: 'dt', style: 'margin-top:8px' }, th('Input', 'Source', 'As of'),
       h('tr', null, h('td', { class: 'k' }, 'Live weather'), h('td', null, 'Open-Meteo forecast API (global model)'), h('td', null, state.liveAt ? new Date(state.liveAt).toLocaleTimeString() : 'n/a')),
-      [['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live station boards (optional)', 'RailRadar API, independent third party, key kept on the server', 'railradar.in', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
+      [['Station elevation', 'Copernicus DEM 90 m via Open-Meteo elevation API (CC BY 4.0)', 'open-meteo.com/en/docs/elevation-api', '2026'], ['Notable accidents', 'Wikipedia list of railway accidents in India (CC BY-SA 4.0)', 'en.wikipedia.org', '2026'], ['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live station boards (optional)', 'RailRadar API, independent third party, key kept on the server', 'railradar.in', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
       b.sources.map(s => h('tr', null, h('td', { class: 'k' }, 'Stations, trains, timetable'), h('td', null, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), ' · ' + s.licence), h('td', null, b.as_of)))),
+    state.acc && h('h4', null, `Notable accidents in Bihar and Jharkhand (${state.acc.n}, Wikipedia, ${state.acc.licence})`),
+    state.acc && h('table', { class: 'dt' }, th('Date', 'Killed', 'What the source says'), state.acc.accidents.map(a => h('tr', null, h('td', { class: 'k' }, a.date), h('td', { class: 'r' }, a.deaths == null ? '?' : a.deaths), h('td', null, (a.cause || a.place).slice(0, 110))))),
+    state.acc && cap(state.acc.scope),
     h('h4', null, 'Not loaded (internal records)'), h('table', { class: 'dt' }, th('Dataset', 'Would enable'), miss.map(([a, c]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, c)))),
     cap('These need written permission from ECR. Nothing is simulated to fill the gap; the corresponding views stay empty until real records are imported.'), h('h4', null, 'Notes'), h('ul', { class: 'bl' }, b.notes.map(n => h('li', null, n))),
     h('p', { class: 'unv' }, 'Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system.')];
@@ -257,7 +267,29 @@ function impFailures(d) {
     ...(d.repeat_rakes_hashed.length ? [h('h4', null, 'Rakes with repeat failures (hashed IDs)'), h('table', { class: 'dt' }, d.repeat_rakes_hashed.map(x => h('tr', null, h('td', { class: 'k' }, x.rake), h('td', { class: 'r' }, x.events))))] : []),
   ];
 }
-const TABS = { over: tabOver, wx: tabWx, del: tabDel, traf: tabTraf, time: tabTime, imp: tabImp, data: tabData };
+function tabScn() {
+  const d = state.india; if (!d) return [hd('Scenario lab'), h('p', { class: 'plain' }, 'Loading…')];
+  const secs = d.sections_ecr.filter(x => x.per_day && x.mean_added != null), sc = state.scn, out = h('div');
+  const fmt = v => (Math.abs(v) < 10 ? v.toFixed(1) : Math.round(v)).toLocaleString();
+  const calc = () => {
+    const x = secs[sc.sec], base = x.per_day * x.mean_added, newAdd = Math.max(0, x.mean_added * (1 + sc.pct / 100) + sc.extra), now = x.per_day * newAdd, dlt = now - base;
+    out.replaceChildren(h('table', { class: 'dt' }, th('Per day on this section', 'Today', 'Scenario'),
+      h('tr', null, h('td', { class: 'k' }, 'Time added per train (min)'), h('td', { class: 'r' }, x.mean_added), h('td', { class: 'r' }, newAdd.toFixed(1))),
+      h('tr', null, h('td', { class: 'k' }, 'Long-distance trains'), h('td', { class: 'r' }, x.per_day), h('td', { class: 'r' }, x.per_day)),
+      h('tr', null, h('td', { class: 'k' }, 'Train-minutes lost'), h('td', { class: 'r' }, fmt(base)), h('td', { class: 'r' }, fmt(now))),
+      h('tr', { class: 'selrow' }, h('td', { class: 'k' }, 'Change (train-minutes/day)'), h('td', { class: 'r' }, ''), h('td', { class: 'r' }, (dlt > 0 ? '+' : '') + fmt(dlt)))),
+    cap(`Over a 30-day month that is ${dlt > 0 ? '+' : ''}${fmt(dlt * 30)} train-minutes (${fmt(Math.abs(dlt * 30) / 60)} train-hours). Basis: ${x.n} passages in September 2024.`));
+  };
+  const sel = h('select', { class: 'sel', onchange: e => { sc.sec = +e.target.value; calc(); } }, secs.map((x, i) => h('option', { value: i, selected: i === sc.sec }, `${x.from} – ${x.to}  (${x.mean_added} min)`)));
+  const sl = (lab, key, min, max, step, unit) => { const v = h('b', null, sc[key] + unit), r = h('input', { type: 'range', min, max, step, value: sc[key], oninput: e => { sc[key] = +e.target.value; v.textContent = sc[key] + unit; calc(); } }); return h('label', { class: 'cap', style: 'display:block;margin:8px 0' }, lab + ' ', v, h('br'), r); };
+  calc();
+  const rank = secs.map(x => ({ ...x, tm: x.per_day * x.mean_added })).sort((a, b) => b.tm - a.tm).slice(0, 10);
+  return [hd('Scenario lab', 'What-if arithmetic on measured delays'), cap('Pick an ECR section and change the time trains lose there. This multiplies the observed September 2024 average by the observed trains per day. It is not a simulation: it ignores knock-on delays, freight, local trains and recovery time, because none of that is in the data.'),
+    h('div', { style: 'margin-top:8px' }, sel), sl('Change time added per train', 'pct', -100, 100, 5, ' %'), sl('Add or remove fixed minutes per train', 'extra', -10, 30, 1, ' min'), out,
+    h('h4', null, 'Where the most train-minutes are lost (measured, per day)'), h('table', { class: 'dt' }, th('Between', 'Trains/day', 'Added', 'Train-min/day'), rank.map(x => h('tr', { onclick: () => { sc.sec = secs.findIndex(y => y.from === x.from && y.to === x.to); renderTab(); } }, h('td', { class: 'k' }, `${x.from} – ${x.to}`), h('td', { class: 'r' }, x.per_day), h('td', { class: 'r' }, x.mean_added), h('td', { class: 'r' }, fmt(x.tm))))),
+    cap('Click a row to load it above. Long-distance trains only; real total loading is higher. Model: unvalidated.')];
+}
+const TABS = { over: tabOver, scn: tabScn, wx: tabWx, del: tabDel, traf: tabTraf, time: tabTime, imp: tabImp, data: tabData };
 function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
 function render() { banner(); drawMap(); insets(); renderTab(); }
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; state.tab = t.dataset.tab; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === t)); renderTab(); });
@@ -267,6 +299,7 @@ window.addEventListener('resize', () => M.map && M.map.invalidateSize());
 const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[0]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === hs[0])); }
 if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
 getJson('data/real_india.json', 6000).then(d => { state.india = d; drawDelay(); if (M.map) syncLayers(); renderTab(); }, () => {});
+getJson('data/real_accidents.json', 4000).then(a => { state.acc = a; drawAcc(); if (M.map) syncLayers(); renderTab(); }, () => {});
 getJson('data/real_fog.json', 4000).then(f => { state.fog = f; renderTab(); }, () => {});
 Promise.all(['summary', 'depot', 'wheels'].map(k => getJson(`data/imported_${k}.json`, 3000).catch(() => null))).then(([failures, depot, wheels]) => { state.imp = { failures, depot, wheels }; renderTab(); });
 legends();

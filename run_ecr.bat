@@ -102,6 +102,8 @@ pushd "%AGENT%"
 "%PY%" -m ecr_agent fogmodel
 "%PY%" -m ecr_agent realbase
 if exist data\real\rstgcn\x "%PY%" -m ecr_agent india
+"%PY%" -m ecr_agent terrain
+"%PY%" -m ecr_agent accidents
 popd
 exit /b 0
 

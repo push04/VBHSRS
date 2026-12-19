@@ -59,3 +59,7 @@ body.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 .tabs.t5{grid-template-columns:repeat(5,1fr)}
 .tabs.t6{grid-template-columns:repeat(6,1fr)}.tabs.t6 button{font-size:9px;padding:11px 0}
 .tabs.t7{grid-template-columns:repeat(7,1fr)}.tabs.t7 button{font-size:8.5px;padding:11px 0;letter-spacing:.01em}
+
+.tabs.t8{grid-template-columns:repeat(8,1fr)}.tabs.t8 button{font-size:8px;padding:11px 0;letter-spacing:0}
+.sel{width:100%;padding:7px;border:1px solid var(--line,#ccd);font:inherit;font-size:12px;background:var(--panel,#fff);color:inherit}
+input[type=range]{width:100%}

@@ -136,6 +136,7 @@ def cmd_realbase(a) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size // 1024} KB): {len(data['stations'])} stations, {len(data['routes'])} route chords, {data['totals']['ecr_trains']} ECR-zone trains")
+    _reterrain()
     return 0
 
 
@@ -202,6 +203,32 @@ def cmd_india(a) -> int:
     """Analyse the real Indian delay dataset (RSTGCN, Sep 2024) -> ecr/data/real_india.json (aggregates only)."""
     from .real import india
     india.main(Path(a.dir), Path(a.out))
+    _reterrain()
+    return 0
+
+
+def _reterrain(a=None) -> None:
+    """Re-apply cached elevation after realbase/india rewrite their files (no network if cache is complete)."""
+    from .real import terrain
+    root = config.ROOT.parent / "ecr" / "data"
+    cache = config.ROOT / "data" / "real" / "elevation.json"
+    if cache.exists() and (root / "real_base.json").exists() and (root / "real_india.json").exists():
+        terrain.run(root / "real_base.json", root / "real_india.json", cache)
+
+
+def cmd_accidents(a) -> int:
+    """Notable Bihar/Jharkhand accidents from Wikipedia (CC BY-SA) -> ecr/data/real_accidents.json."""
+    from .real import accidents
+    d = accidents.run(Path(a.out))
+    print(f"{d['n']} accidents written to {a.out}")
+    return 0
+
+
+def cmd_terrain(a) -> int:
+    """Station elevation (Open-Meteo, CC BY 4.0) added to real_base.json; elevation-vs-delay test added to real_india.json."""
+    from .real import terrain
+    r = terrain.run(Path(a.base), Path(a.india), Path(a.cache))
+    print(r)
     return 0
 
 
@@ -225,6 +252,8 @@ def main(argv=None) -> int:
     fc = sub.add_parser("fogcheck"); fc.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fc.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_fog.json")); fc.set_defaults(fn=cmd_fogcheck)
     fm = sub.add_parser("fogmodel"); fm.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fm.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "fog_model.json")); fm.set_defaults(fn=cmd_fogmodel)
     ind = sub.add_parser("india"); ind.add_argument("--dir", default=str(config.ROOT / "data" / "real")); ind.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); ind.set_defaults(fn=cmd_india)
+    ac = sub.add_parser("accidents"); ac.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_accidents.json")); ac.set_defaults(fn=cmd_accidents)
+    tr = sub.add_parser("terrain"); tr.add_argument("--base", default=str(config.ROOT.parent / "ecr" / "data" / "real_base.json")); tr.add_argument("--india", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); tr.add_argument("--cache", default=str(config.ROOT / "data" / "real" / "elevation.json")); tr.set_defaults(fn=cmd_terrain)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
     return a.fn(a)
