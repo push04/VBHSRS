@@ -1,0 +1,100 @@
+{
+ "schema": "ecr-fog-model/1",
+ "provenance": "observed",
+ "features": [
+  "rh",
+  "spread",
+  "wind",
+  "cloud",
+  "temp",
+  "rain",
+  "hs",
+  "hc",
+  "ms",
+  "mc"
+ ],
+ "coef": [
+  0.08332301212718689,
+  -0.08331667910959685,
+  -0.12658289417322394,
+  -0.002472867811692399,
+  -0.08506270671912952,
+  0.09496340532874793,
+  0.4038020708195681,
+  -1.736726320899128,
+  0.9131247955930154,
+  2.8404448751419213
+ ],
+ "intercept": -8.188560441345833,
+ "threshold": 0.2863356094950963,
+ "data": {
+  "airports": [
+   "VEPT",
+   "VEGY"
+  ],
+  "hours": 169143,
+  "fit_until": "2023-01-01",
+  "fit_hours": 119971,
+  "test_hours": 49172,
+  "test_fog_rate": 0.0609
+ },
+ "test": {
+  "auc": 0.957,
+  "average_precision": 0.628,
+  "precision": 0.575,
+  "recall": 0.628,
+  "heuristic_auc": 0.72
+ },
+ "check": [
+  {
+   "x": [
+    95,
+    0.8,
+    3,
+    90,
+    9,
+    0,
+    0.9659258262890683,
+    -0.25881904510252063,
+    0.49999999999999994,
+    0.8660254037844387
+   ],
+   "p": 0.8858062556607349
+  },
+  {
+   "x": [
+    60,
+    8,
+    12,
+    10,
+    25,
+    0,
+    -0.4999999999999997,
+    -0.8660254037844388,
+    1.2246467991473532e-16,
+    -1.0
+   ],
+   "p": 0.0001157107821561498
+  },
+  {
+   "x": [
+    88,
+    2.5,
+    5,
+    60,
+    12,
+    0,
+    1.0,
+    6.123233995736766e-17,
+    -2.4492935982947064e-16,
+    1.0
+   ],
+   "p": 0.5933377605613782
+  }
+ ],
+ "notes": [
+  "Target: airport visibility below 1000 m (METAR). Inputs: model weather at the nearest ERA5 point.",
+  "Fitted on Patna and Gaya only; applying it elsewhere in ECR is an extrapolation.",
+  "Threshold maximises F1 on the fit years."
+ ]
+}

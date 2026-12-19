@@ -17,6 +17,7 @@ if /i "%CMD%"=="realbase" goto realbase
 if /i "%CMD%"=="test" goto test
 if /i "%CMD%"=="init" goto init
 if /i "%CMD%"=="weather" goto weather
+if /i "%CMD%"=="fetchdata" goto fetchdata
 if /i "%CMD%"=="import-template" goto imptpl
 if /i "%CMD%"=="import-failures" goto impfail
 if /i "%CMD%"=="import-depot" goto impdep
@@ -36,7 +37,8 @@ echo    run_ecr.bat import-template write blank CSV templates to docs\templates
 echo    run_ecr.bat import-failures FILE.csv    summarise your failure records (local only)
 echo    run_ecr.bat import-depot FILE.csv       depot visit durations and planner replay
 echo    run_ecr.bat import-wheels FILE.csv      wheel wear rates
-echo    run_ecr.bat weather         download 2015-2025 ERA5 weather history (large, optional)
+echo    run_ecr.bat fetchdata       download OSM track, airport visibility and weather history, refit the fog model (long, optional)
+echo    run_ecr.bat weather         download 2015-2025 ERA5 weather history only
 echo    run_ecr.bat setup           create the Python environment only
 exit /b 0
 
@@ -88,6 +90,19 @@ pushd "%AGENT%"
 set "RC=%errorlevel%"
 popd
 exit /b %RC%
+
+:fetchdata
+call :setup || exit /b 1
+echo This downloads about 200 MB and takes 20-40 minutes. Sources: Overpass/OpenStreetMap, Iowa Mesonet METAR, Open-Meteo.
+"%PY%" "%ROOT%scripts\fetch_osm_rail.py" || exit /b 1
+if not exist "%AGENT%\data\real\weather\era5_ecr_hourly.parquet" "%PY%" "%ROOT%scripts\fetch_weather.py"
+"%PY%" "%ROOT%scripts\fetch_visibility.py" || exit /b 1
+pushd "%AGENT%"
+"%PY%" -m ecr_agent fogcheck
+"%PY%" -m ecr_agent fogmodel
+"%PY%" -m ecr_agent realbase
+popd
+exit /b 0
 
 :weather
 call :setup || exit /b 1

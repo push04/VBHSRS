@@ -68,3 +68,23 @@ Everything consulted, with licence, status and use. "Verified" means I read the 
 | RainViewer, https://www.rainviewer.com/api.html | optional live radar | Free public API; attribution shown |
 | Open-Meteo forecast API, https://open-meteo.com | live weather per station and per clicked point | Free for non-commercial use, CC BY 4.0 |
 | Leaflet 1.9.4 (vendored in `ecr/vendor/leaflet`) | map library | BSD-2-Clause |
+
+## H. Added in the traffic and fog work (December 2026)
+**Downloaded and used**
+| Source | What | Terms | Where used |
+|---|---|---|---|
+| OpenStreetMap via Overpass API (https://overpass-api.de), `railway=rail` ways without `service` tag in lon 82.0-88.6, lat 22.3-27.9; 11,648 ways, about 22,700 km of track geometry | track geometry, `electrified`, `gauge`, `usage`, `bridge`/`tunnel` tags | ODbL, attribution required | parallel-track count and electrification estimate per section (`ecr_agent/real/osm.py`). `maxspeed` and `tracks` tags are almost never present (299 of 11,648 ways have maxspeed), so they are not used |
+| Iowa Environmental Mesonet METAR archive (https://mesonet.agron.iastate.edu/request/download.phtml), airports VEPT Patna, VEGY Gaya, VERC Ranchi, VEBN Varanasi, 2015-2025 | observed visibility, temperature, dew point, weather codes | free public archive; light use | fog climatology and a check of the fog heuristic (`ecr_agent/real/fogcheck.py`) |
+
+**Identified, not used (reasons)**
+| Source | What it is | Why not used |
+|---|---|---|
+| Kaggle "Indian Railways Train Delays Dataset 2025" (https://www.kaggle.com/datasets/naijilaji/indian-railways-passenger-train-delays-dataset) | aggregated per train-station average delay and on-time %, listed CC0 | Kaggle needs a login to download, and the data comes from a scrape of a third-party site, so its licence claim is unverified |
+| Kaggle "Indian Railways Delay Dataset" (RXYDENXD) and related GitHub projects | daily stop-level delays, 8 Feb 2025 to 7 Feb 2026, tens of millions of rows | scraped from etrain.info; terms unverified |
+| Hugging Face `jananisrik/indian-railways-runs` (https://huggingface.co/datasets/jananisrik/indian-railways-runs) | per-train stop-level delays | provenance and licence not established |
+| RSTGCN dataset (arXiv 2510.01262) | 4,735 stations, 1.28 M records from runningstatus.in | scraped; release location not found; same open question as before |
+| RIDE (arXiv 2606.05070) | Belgian rail: 94.5 M train events plus weather, 2023-2025 | foreign; useful as a second source of delay shape and for the foreign-pretraining test, not for ECR levels. Not downloaded yet |
+| Dataful (https://dataful.in/datasets/?organisation=137) | Indian Railways Year Book series: punctuality index 2011-12 to 2024-25, accidents, train safety index | national annual aggregates; some downloads need an account |
+| Indiastat zone-wise accident and equipment failure tables | zone-wise tables | paid or login-gated aggregator |
+| IMD Fog Warning portal (https://dss.imd.gov.in/dwr_img/GIS/fogwarningportal/main.html) | fog warnings with a railway station layer | no download found |
+| Parliament written answers on fog-safe devices (29,489 as of 31 Dec 2025) | aggregate counts | fetched by hand only; government sites blocked scripts earlier |

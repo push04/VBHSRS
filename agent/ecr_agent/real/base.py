@@ -8,6 +8,8 @@ from collections import defaultdict
 from itertools import pairwise
 from pathlib import Path
 
+from . import osm as osm_mod
+
 BBOX = (82.0, 22.3, 88.6, 27.9)  # lon_min, lat_min, lon_max, lat_max: generous box around ECR; used only to clip the map
 
 
@@ -96,12 +98,18 @@ def build(real_dir: Path, top_n: int = 260) -> dict:
     rows = [r for r in rows if r["ecr_trains"] > 0]
     rows.sort(key=lambda r: (-r["ecr_trains"], -r["trains"]))
     keep = {r["code"] for r in rows[:top_n]}
+    osm_path = real_dir / "osm" / "rail_ways.json"
+    osm = osm_mod.load(osm_path) if osm_path.exists() else None
+    pos = {r["code"]: (r["lon"], r["lat"]) for r in rows}
     secs = []
     for (ca, cb), tr in pair_trains.items():
         if ca in keep and cb in keep:
             hr = pair_hours[(ca, cb)]
             pk = max(range(24), key=lambda i: hr[i])
-            secs.append({"a": ca, "b": cb, "trains": len(tr), "peak_hour": pk, "peak_trains": hr[pk], "hourly": hr})
+            sec = {"a": ca, "b": cb, "trains": len(tr), "peak_hour": pk, "peak_trains": hr[pk], "hourly": hr}
+            if osm:
+                sec["osm"] = osm_mod.section_attrs(*osm, pos[ca], pos[cb])
+            secs.append(sec)
     secs.sort(key=lambda x: -x["trains"])
     secs = secs[:600]
     return {"schema": "ecr-real-base/1", "provenance": "observed", "as_of": "about 2016",

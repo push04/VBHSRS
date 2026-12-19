@@ -184,6 +184,20 @@ def cmd_import_wheels(a) -> int:
     return _import_other(a, "wheels")
 
 
+def cmd_fogcheck(a) -> int:
+    """Observed fog climatology (METAR) and check of the fog heuristic against it -> ecr/data/real_fog.json."""
+    from .real import fogcheck
+    fogcheck.main(Path(a.dir), Path(a.out))
+    return 0
+
+
+def cmd_fogmodel(a) -> int:
+    """Fit the fog probability model on real METAR + ERA5 data -> ecr/data/fog_model.json."""
+    from .real import fogmodel
+    fogmodel.main(Path(a.dir), Path(a.out))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ecr_agent", description=f"ECR-OPT agent {__version__} (unofficial research prototype)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -201,6 +215,8 @@ def main(argv=None) -> int:
     for nm, fn in (("import-depot", cmd_import_depot), ("import-wheels", cmd_import_wheels)):
         x = sub.add_parser(nm); x.add_argument("--file", required=True); x.add_argument("--out-dir", default=str(config.ROOT.parent / "ecr" / "data")); x.set_defaults(fn=fn)
     fi = sub.add_parser("import-failures"); fi.add_argument("--file", required=True); fi.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "imported_summary.json")); fi.set_defaults(fn=cmd_import_failures)
+    fc = sub.add_parser("fogcheck"); fc.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fc.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_fog.json")); fc.set_defaults(fn=cmd_fogcheck)
+    fm = sub.add_parser("fogmodel"); fm.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fm.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "fog_model.json")); fm.set_defaults(fn=cmd_fogmodel)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
     return a.fn(a)

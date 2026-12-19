@@ -1,6 +1,6 @@
 /* ECR-OPT dashboard (real data only). Public sources and live weather; no simulated or demo values anywhere.
    All dynamic text goes through textContent via h(), so source content cannot inject markup. */
-import { classify, fogRisk, FACTOR, BRAKE, muAvailable, stoppingM } from './adhesion.mjs';
+import { classify, fogProb, fogRisk, FACTOR, BRAKE, muAvailable, stoppingM } from './adhesion.mjs';
 const NS = 'http://www.w3.org/2000/svg';
 const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
 function h(tag, attrs, ...kids) {
@@ -15,13 +15,13 @@ const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog'
 const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
 /* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
 function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
-const state = { imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
+const state = { fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
 async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
 }
-async function loadBase() { state.base = await getJson('data/real_base.json'); state.sel = state.base.stations[0].code; render(); }
+async function loadBase() { state.fogModel = await getJson('data/fog_model.json', 4000).catch(() => null); state.base = await getJson('data/real_base.json'); state.sel = state.base.stations[0].code; render(); }
 async function loadLive() {
   if (!state.base) return;
   const st = liveSites();
@@ -30,7 +30,7 @@ async function loadLive() {
   try {
     const r = await getJson('https://api.open-meteo.com/v1/forecast?' + q);
     const arr = Array.isArray(r) ? r : [r];
-    state.live = {}; arr.forEach((o, i) => { const c = o.current; c.fog_risk = fogRisk(c.temperature_2m, c.dew_point_2m, c.relative_humidity_2m, c.wind_speed_10m); c.cond = classify(c); state.live[st[i].code] = c; });
+    state.live = {}; arr.forEach((o, i) => { const c = o.current; c.fog_risk = fogRisk(c.temperature_2m, c.dew_point_2m, c.relative_humidity_2m, c.wind_speed_10m); c.fog_p = state.fogModel ? fogProb(c, state.fogModel) : null; c.cond = classify(c, state.fogModel); state.live[st[i].code] = c; });
     state.liveAt = Date.now(); state.liveErr = null;
   } catch (e) { state.liveErr = String(e.message || e); }
   render();
@@ -47,7 +47,7 @@ function banner() {
 /* ---------- map: Leaflet over OpenStreetMap, live and interactive ---------- */
 const COND_HEX = { dry: '#00724D', damp: '#1A5FBF', wet: '#003FA5', dew_or_fog: '#B45309', leaf_or_oil: '#B91C1C' };
 const M = { sec: null, secLines: {}, map: null, rail: null, radar: null, routes: null, stations: null, probe: null, started: false };
-const wxRows = v => [['Condition', CONDLAB[v.cond]], ['Temp', v.temperature_2m + ' °C'], ['Humidity', v.relative_humidity_2m + ' %'], ['Dew spread', (v.temperature_2m - v.dew_point_2m).toFixed(1) + ' °C'], ['Visibility', v.visibility == null ? 'n/a' : Math.round(v.visibility) + ' m'], ['Rain', v.precipitation + ' mm'], ['Wind', v.wind_speed_10m + ' km/h'], ['Adhesion ×', FACTOR[v.cond]]];
+const wxRows = v => [['Condition', CONDLAB[v.cond]], ['Temp', v.temperature_2m + ' °C'], ['Humidity', v.relative_humidity_2m + ' %'], ['Dew spread', (v.temperature_2m - v.dew_point_2m).toFixed(1) + ' °C'], ['Visibility', v.visibility == null ? 'n/a' : Math.round(v.visibility) + ' m'], ['Fog chance', v.fog_p == null ? 'n/a' : Math.round(100 * v.fog_p) + ' %'], ['Rain', v.precipitation + ' mm'], ['Wind', v.wind_speed_10m + ' km/h'], ['Adhesion ×', FACTOR[v.cond]]];
 function popupFor(s) {
   const lv = state.live && state.live[s.code], d = h('div', null, h('b', null, `${s.name} (${s.code})`), h('div', null, `${s.ecr_trains} ECR-zone trains, ${s.trains} total scheduled (2016)`));
   if (lv) d.append(h('table', null, wxRows(lv).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + lv.time.replace('T', ' ') + ' IST'));
@@ -70,7 +70,7 @@ function initMap() {
   const nm = c => (S.find(x => x.code === c) || {}).name || c, by = Object.fromEntries(S.map(x => [x.code, x])), mxT = Math.max(...b.sections.map(x => x.trains), 1);
   M.sec = L.layerGroup(b.sections.map(x => {
     const f = x.trains / mxT, ln = L.polyline([[by[x.a].lat, by[x.a].lon], [by[x.b].lat, by[x.b].lon]], { color: f > .75 ? '#B91C1C' : f > .5 ? '#E4572E' : f > .25 ? '#B45309' : '#1A5FBF', weight: 3 + 6 * f, opacity: .85 });
-    ln.bindPopup(() => h('div', null, h('b', null, `${nm(x.a)} – ${nm(x.b)}`), h('div', null, `${x.trains} scheduled trains (2016), peak ${String(x.peak_hour).padStart(2, '0')}:00 with ${x.peak_trains}`), h('div', { style: 'color:#667;margin-top:3px' }, 'Timetable count, not measured loading. Line capacity is unknown.')));
+    ln.bindPopup(() => h('div', null, h('b', null, `${nm(x.a)} – ${nm(x.b)}`), h('div', null, `${x.trains} scheduled trains (2016), peak ${String(x.peak_hour).padStart(2, '0')}:00 with ${x.peak_trains}`), h('div', null, x.osm && x.osm.tracks ? `OSM estimate: ${trk(x)} track(s), ${Math.round(100 * (x.osm.electrified || 0))}% electrified, ${x.osm.chord_km} km chord` : ''), h('div', { style: 'color:#667;margin-top:3px' }, 'Timetable count, not measured loading. Line capacity is unknown.')));
     M.secLines[x.a + '-' + x.b] = ln; return ln;
   }));
   M.stations = L.layerGroup(); M.probe = L.layerGroup().addTo(M.map);
@@ -78,7 +78,7 @@ function initMap() {
     M.probe.clearLayers(); const pin = L.circleMarker(e.latlng, { radius: 6, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(M.probe).bindPopup('Loading live weather…').openPopup();
     try {
       const q = new URLSearchParams({ latitude: e.latlng.lat.toFixed(4), longitude: e.latlng.lng.toFixed(4), timezone: 'Asia/Kolkata', current: 'temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,wind_speed_10m,visibility' });
-      const c = (await getJson('https://api.open-meteo.com/v1/forecast?' + q)).current; c.cond = classify({ ...c, fog_risk: fogRisk(c.temperature_2m, c.dew_point_2m, c.relative_humidity_2m, c.wind_speed_10m) });
+      const c = (await getJson('https://api.open-meteo.com/v1/forecast?' + q)).current; c.fog_p = state.fogModel ? fogProb(c, state.fogModel) : null; c.cond = classify({ ...c, fog_risk: fogRisk(c.temperature_2m, c.dew_point_2m, c.relative_humidity_2m, c.wind_speed_10m) }, state.fogModel);
       pin.setPopupContent(h('div', null, h('b', null, `${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)}`), h('table', null, wxRows(c).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + c.time.replace('T', ' ') + ' IST. Model weather, not a gauge.')));
     } catch (err) { pin.setPopupContent('Live weather unavailable: ' + err.message); }
   });
@@ -133,21 +133,33 @@ function tabWx() {
   const rows = b.stations.filter(s => lv[s.code]);
   const worst = rows.map(s => lv[s.code].cond).sort((x, y) => FACTOR[x] - FACTOR[y])[0] || 'dry';
   return [hd('Live weather and adhesion', rows.length + ' stations, spread across the zone'),
-    h('table', { class: 'dt', style: 'margin-top:8px' }, th('Station', 'Condition', 'Temp', 'RH %', 'Dew spread', 'Vis m', 'Rain mm', 'Adhesion ×'),
-      rows.map(s => { const v = lv[s.code]; return h('tr', { class: v.cond === 'dry' ? '' : 'warnrow' }, h('td', { class: 'k' }, s.name.replace(/ Jn$/, '')), h('td', null, CONDLAB[v.cond]), h('td', { class: 'r' }, v.temperature_2m), h('td', { class: 'r' }, v.relative_humidity_2m), h('td', { class: 'r' }, (v.temperature_2m - v.dew_point_2m).toFixed(1)), h('td', { class: 'r' }, v.visibility == null ? 'n/a' : Math.round(v.visibility)), h('td', { class: 'r' }, v.precipitation), h('td', { class: 'r' }, FACTOR[v.cond])); })),
-    cap('Source: Open-Meteo forecast API, current conditions (global model analysis, 15-minute interval). Condition thresholds and adhesion factors are assumptions.'),
+    h('table', { class: 'dt', style: 'margin-top:8px' }, th('Station', 'Condition', 'Temp', 'RH %', 'Fog %', 'Vis m', 'Rain mm', 'Adhesion ×'),
+      rows.map(s => { const v = lv[s.code]; return h('tr', { class: v.cond === 'dry' ? '' : 'warnrow' }, h('td', { class: 'k' }, s.name.replace(/ Jn$/, '')), h('td', null, CONDLAB[v.cond]), h('td', { class: 'r' }, v.temperature_2m), h('td', { class: 'r' }, v.relative_humidity_2m), h('td', { class: 'r' }, v.fog_p == null ? 'n/a' : Math.round(100 * v.fog_p)), h('td', { class: 'r' }, v.visibility == null ? 'n/a' : Math.round(v.visibility)), h('td', { class: 'r' }, v.precipitation), h('td', { class: 'r' }, FACTOR[v.cond])); })),
+    cap('Source: Open-Meteo forecast API, current conditions (global model, 15-minute interval). Fog chance is a logistic model fitted on 2015-2022 airport visibility and weather at Patna and Gaya and tested on 2023-2025' + (state.fogModel ? ` (AUC ${state.fogModel.test.auc}, precision ${state.fogModel.test.precision}, recall ${state.fogModel.test.recall}; the old rule scored AUC ${state.fogModel.test.heuristic_auc})` : '') + '. Applying it elsewhere is an extrapolation. Adhesion factors per condition are assumptions.'),
     h('h4', null, 'Emergency stopping distance by rail condition (m)'),
     h('table', { class: 'dt' }, th('Class @ km/h', ...Object.keys(FACTOR).map(c => CONDLAB[c])), Object.entries(BRAKE).map(([k, p]) => h('tr', null, h('td', { class: 'k' }, `${k} @ ${p.v}`), ...Object.keys(FACTOR).map(c => h('td', { class: 'r' }, Math.round(stoppingM(p.v, p.emg, p.build, muAvailable(p.v, c)))))))),
+    ...fogPanel(),
     cap('Braking rates and build-up times are placeholders until taken from brake-power certificates, so read the change between columns, not the absolute metres. Model: unvalidated. Worst live condition now: ' + CONDLAB[worst] + '.')];
 }
+const trk = x => (x.osm && x.osm.tracks ? (x.osm.tracks >= 4 ? '4+' : x.osm.tracks) : 'n/a');
 function tabTraf() {
   const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, tot = Array(24).fill(0);
   b.sections.forEach(x => x.hourly.forEach((v, i) => { tot[i] += v; }));
   const mx = Math.max(...tot, 1), bars = h('svg:svg', { viewBox: '0 0 480 100', class: 'bars' }, tot.map((v, i) => h('svg:g', null, h('svg:rect', { x: 10 + i * 19, y: 80 - (v / mx) * 70, width: 15, height: (v / mx) * 70, fill: css('--blue') }), h('svg:text', { x: 17.5 + i * 19, y: 94, 'text-anchor': 'middle', class: 'pct' }, i % 3 === 0 ? i : ''))));
   return [hd('Scheduled traffic between stops', `${b.sections.length} busiest station pairs, 2016 timetable`),
     h('h4', null, 'Departures by hour (all listed pairs)'), h('div', null, bars),
-    h('h4', null, 'Busiest pairs'), h('table', { class: 'dt' }, th('Between', 'Trains', 'Peak hour', 'At peak'), b.sections.slice(0, 25).map(x => h('tr', { onclick: () => { initMap(); const l = M.secLines[x.a + '-' + x.b]; if (l) { M.map.fitBounds(l.getBounds().pad(2)); l.openPopup(); } } }, h('td', { class: 'k' }, nm(x.a) + ' – ' + nm(x.b)), h('td', { class: 'r' }, x.trains), h('td', { class: 'r' }, String(x.peak_hour).padStart(2, '0') + ':00'), h('td', { class: 'r' }, x.peak_trains)))),
-    cap('Counts are distinct trains moving between consecutive timetable stops, any day, from the 2016 timetable. They are a proxy for how much the timetable asks of a section. They are not utilisation: line capacity, block sections and today\'s services are not in public data. Click a row to zoom to it.')];
+    h('h4', null, 'Busiest pairs'), h('table', { class: 'dt' }, th('Between', 'Trains', 'Tracks*', 'Elec.', 'Trains/track', 'Peak'), b.sections.slice(0, 25).map(x => h('tr', { onclick: () => { initMap(); const l = M.secLines[x.a + '-' + x.b]; if (l) { M.map.fitBounds(l.getBounds().pad(2)); l.openPopup(); } } }, h('td', { class: 'k' }, nm(x.a) + ' – ' + nm(x.b)), h('td', { class: 'r' }, x.trains), h('td', { class: 'r' }, trk(x)), h('td', { class: 'r' }, x.osm && x.osm.electrified != null ? Math.round(100 * x.osm.electrified) + '%' : 'n/a'), h('td', { class: 'r' }, x.osm && x.osm.tracks ? Math.round(x.trains / Math.min(x.osm.tracks, 4)) : 'n/a'), h('td', { class: 'r' }, String(x.peak_hour).padStart(2, '0') + 'h ×' + x.peak_trains)))),
+    cap('*Tracks and electrification are estimated from OpenStreetMap geometry along the straight chord (volunteer-mapped; yards and unmapped tracks distort it; 4+ is capped). Trains/track divides by tracks, capped at 4. Counts are distinct trains moving between consecutive timetable stops, any day, from the 2016 timetable. They are a proxy for how much the timetable asks of a section. They are not utilisation: line capacity, block sections and today\'s services are not in public data. Click a row to zoom to it.')];
+}
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fogPanel() {
+  const f = state.fog; if (!f) return [];
+  const rows = Object.values(f.climatology), chk = f.heuristic_check;
+  return [h('h4', null, 'Observed fog: % of hours with visibility under 1 km (airport METAR)'),
+    h('table', { class: 'dt' }, th('Airport', ...MON.map(m => m[0])), rows.map(r => h('tr', null, h('td', { class: 'k' }, `${r.name} ${r.years}`), ...r.fog_pct_by_month.map(v => h('td', { class: 'r', style: v >= 5 ? 'font-weight:700;color:var(--red)' : v >= 1 ? 'color:var(--amber)' : '' }, v == null ? '' : v.toFixed(v < 10 ? 1 : 0)))))),
+    cap('Real observations, Iowa Environmental Mesonet. Airports are tens of km from the lines; read this as the fog season, not station-level fog.'),
+    chk.length ? [h('h4', null, 'Does the dashboard’s fog rule match what was observed?'), h('table', { class: 'dt' }, th('Airport', 'Fog hours', 'AUC', 'Rule flags', 'Precision', 'Recall'), chk.map(c => h('tr', null, h('td', { class: 'k' }, `${c.airport} vs ${c.era5_point}`), h('td', { class: 'r' }, c.fog_hours), h('td', { class: 'r' }, c.auc_fog_risk), h('td', { class: 'r' }, c.rule_flagged_pct + '%'), h('td', { class: 'r' }, c.rule_precision), h('td', { class: 'r' }, c.rule_recall)))), cap('AUC 0.5 is chance, 1.0 is perfect. Precision and recall are for the dew-or-fog rule on model weather, tested against observed fog hours (visibility under 1 km).')] : [],
+  ].flat();
 }
 function tabTime() {
   const b = state.base, s = b.stations.find(x => x.code === state.sel) || b.stations[0], mx = Math.max(...s.hourly, 1);
@@ -210,6 +222,7 @@ $('tTheme').addEventListener('change', e => { document.body.classList.toggle('da
 window.addEventListener('resize', () => M.map && M.map.invalidateSize());
 const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[0]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === hs[0])); }
 if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
+getJson('data/real_fog.json', 4000).then(f => { state.fog = f; renderTab(); }, () => {});
 Promise.all(['summary', 'depot', 'wheels'].map(k => getJson(`data/imported_${k}.json`, 3000).catch(() => null))).then(([failures, depot, wheels]) => { state.imp = { failures, depot, wheels }; renderTab(); });
 legends();
 loadBase().then(loadLive).catch(e => { $('body').replaceChildren(h('p', { class: 'cap' }, 'Could not load data/real_base.json: ' + e.message + '. Run run_ecr.bat realbase.')); });
