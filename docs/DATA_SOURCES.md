@@ -114,3 +114,14 @@ Known limits of the RSTGCN data (also shown in the dashboard): one month in the 
 | Stanford / Earthworks India railroad stations | station points | not used: academic and non-commercial only, redistribution needs permission; datameet already gives coordinates |
 | Kaggle / Hugging Face scraped railway sets | delays, maintenance text | not used: scraped from NTES-type sites, no licence, or login-gated |
 | Belgian RIDE benchmark (arXiv 2606.05070) | method comparison | not downloaded |
+
+## L. Community datasets used locally at the owner's instruction (December 2026)
+The project owner chose to use community datasets whose rights are unclear and to settle licensing later. Raw files stay in the git-ignored `agent/data/real/` and are never published; the dashboard shows aggregates only and labels the data "community, origin unverified".
+| Dataset | Licence declared | Notes |
+|---|---|---|
+| Hugging Face `pjay-in/indian-railways-delays` (https://huggingface.co/datasets/pjay-in/indian-railways-delays) | CC BY 4.0 (uploader). Config 2025-02-08_2026-02-07 is converted from Kaggle `rxydenxd/indian-railways-delay-dataset` (MIT, origin unstated); config 2026-10-10_ was collected from NTES by the uploader | 23.3M arrival rows used, 1.79M at ECR stations. Upstream NTES rights are not established: this is the open licensing item |
+| Hugging Face `therajasekhar/india-public-railway-stations` | "other" (GatiShakti + Indian Railways) | zone and division for 25,914 stations; ECR division codes DNR, SPJ, DHN, SEE, DDU, MGS |
+| Hugging Face `yadavsaurabh/indian-railways-runs` (GPL-3.0, 100M+ rows, ~2.4 GB) | GPL-3.0 | not downloaded: the pjay-in set already covers a full year; can be added if more history is wanted |
+| Hugging Face `*/Indian_Railway_maintance` | CC BY 4.0 | **synthetic** by its own description, so not used: the dashboard shows real data only |
+| Kaggle `rxydenxd/indian-railways-delay-dataset` | MIT | reached through the converted Hugging Face copy; direct download needs a Kaggle login |
+Result worth noting: over Feb 2025 to Feb 2026 ECR has the highest mean arrival delay of the 16 zones in this data (52.1 min), peaking October to December. This depends on a dataset of unverified origin and one year, so treat it as a lead, not a finding.

@@ -97,12 +97,14 @@ echo This downloads about 200 MB and takes 20-40 minutes. Sources: Overpass/Open
 "%PY%" "%ROOT%scripts\fetch_osm_rail.py" || exit /b 1
 if not exist "%AGENT%\data\real\weather\era5_ecr_hourly.parquet" "%PY%" "%ROOT%scripts\fetch_weather.py"
 "%PY%" "%ROOT%scripts\fetch_visibility.py" || exit /b 1
+if not exist "%AGENT%\data\real\hf_delays" "%PY%" -m pip install -q huggingface_hub && "%PY%" "%ROOT%scripts\fetch_hf_delays.py"
 pushd "%AGENT%"
 "%PY%" -m ecr_agent fogcheck
 "%PY%" -m ecr_agent fogmodel
 "%PY%" -m ecr_agent realbase
 if exist data\real\rstgcn\x "%PY%" -m ecr_agent india
 "%PY%" -m ecr_agent terrain
+if exist data\real\hf_delays "%PY%" -m ecr_agent hfdelays
 "%PY%" -m ecr_agent accidents
 popd
 exit /b 0

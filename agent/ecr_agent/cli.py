@@ -216,6 +216,14 @@ def _reterrain(a=None) -> None:
         terrain.run(root / "real_base.json", root / "real_india.json", cache)
 
 
+def cmd_hfdelays(a) -> int:
+    """Summarise the Hugging Face year of delays (local raw files) -> ecr/data/real_hf.json (aggregates only)."""
+    from .real import hfdelays
+    r = hfdelays.run(Path(a.dir), Path(a.out))
+    print(f"{r['rows_all']} rows, {r['rows_ecr']} at ECR stations -> {a.out}")
+    return 0
+
+
 def cmd_accidents(a) -> int:
     """Notable Bihar/Jharkhand accidents from Wikipedia (CC BY-SA) -> ecr/data/real_accidents.json."""
     from .real import accidents
@@ -252,6 +260,7 @@ def main(argv=None) -> int:
     fc = sub.add_parser("fogcheck"); fc.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fc.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_fog.json")); fc.set_defaults(fn=cmd_fogcheck)
     fm = sub.add_parser("fogmodel"); fm.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fm.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "fog_model.json")); fm.set_defaults(fn=cmd_fogmodel)
     ind = sub.add_parser("india"); ind.add_argument("--dir", default=str(config.ROOT / "data" / "real")); ind.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); ind.set_defaults(fn=cmd_india)
+    hf = sub.add_parser("hfdelays"); hf.add_argument("--dir", default=str(config.ROOT / "data" / "real")); hf.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_hf.json")); hf.set_defaults(fn=cmd_hfdelays)
     ac = sub.add_parser("accidents"); ac.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_accidents.json")); ac.set_defaults(fn=cmd_accidents)
     tr = sub.add_parser("terrain"); tr.add_argument("--base", default=str(config.ROOT.parent / "ecr" / "data" / "real_base.json")); tr.add_argument("--india", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); tr.add_argument("--cache", default=str(config.ROOT / "data" / "real" / "elevation.json")); tr.set_defaults(fn=cmd_terrain)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)

@@ -15,7 +15,7 @@ const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog'
 const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
 /* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
 function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
-const state = { acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
+const state = { hf: null, acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
 async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -171,6 +171,22 @@ function tabWx() {
     cap('Braking rates and build-up times are placeholders until taken from brake-power certificates, so read the change between columns, not the absolute metres. Model: unvalidated. Worst live condition now: ' + CONDLAB[worst] + '.')];
 }
 const trk = x => (x.osm && x.osm.tracks ? (x.osm.tracks >= 4 ? '4+' : x.osm.tracks) : 'n/a');
+function hfBlock() {
+  const d = state.hf; if (!d) return [];
+  const mo = d.monthly_ecr, mx = Math.max(...mo.map(x => x.mean), 1), w = 480 / mo.length;
+  const bars = h('svg:svg', { viewBox: '0 0 480 110', class: 'bars' }, mo.map((x, i) => h('svg:g', null, h('svg:rect', { x: 4 + i * w, y: 85 - (x.mean / mx) * 75, width: w - 4, height: (x.mean / mx) * 75, fill: x.src === 'ntes_2026' ? css('--amber') : css('--blue') }), h('svg:text', { x: 4 + i * w + (w - 4) / 2, y: 98, 'text-anchor': 'middle', class: 'pct' }, i % 2 === 0 ? x.month.slice(5) + "'" + x.month.slice(2, 4) : ''), h('svg:text', { x: 4 + i * w + (w - 4) / 2, y: 80 - (x.mean / mx) * 75, 'text-anchor': 'middle', class: 'pct' }, Math.round(x.mean)))));
+  const f = d.forecast;
+  return [hd('A longer record', `${d.configs.kaggle_2025.from} to ${d.configs.ntes_2026.to} (community data, origin unverified)`),
+    cap(`${d.rows_all.toLocaleString()} arrivals across India, ${d.rows_ecr.toLocaleString()} at ${d.stations_ecr} ECR stations. Community data of unverified origin: the blue months are a converted Kaggle set, the amber months were collected from NTES by a third party. Unofficial; see the caveats.`),
+    h('h4', null, 'ECR mean arrival delay by month (min)'), h('div', null, bars),
+    h('h4', null, 'Zones compared over Feb 2025 to Feb 2026'), h('table', { class: 'dt' }, th('Zone', 'Mean', 'Median', 'P90', '>15 min'), d.zones_year.map(z => h('tr', { class: z.zone === 'ECR' ? 'selrow' : '' }, h('td', { class: 'k' }, z.zone), h('td', { class: 'r' }, z.mean), h('td', { class: 'r' }, z.median), h('td', { class: 'r' }, z.p90), h('td', { class: 'r' }, z.pct_over_15 + '%')))),
+    h('h4', null, 'ECR divisions'), h('table', { class: 'dt' }, th('Division', 'Mean', 'P90', '>15 min', 'Arrivals'), d.divisions_ecr.map(z => h('tr', null, h('td', { class: 'k' }, z.division), h('td', { class: 'r' }, z.mean), h('td', { class: 'r' }, z.p90), h('td', { class: 'r' }, z.pct_over_15 + '%'), h('td', { class: 'r' }, z.n.toLocaleString())))),
+    cap('DNR Danapur, SPJ Samastipur, DHN Dhanbad, SEE Sonnagar, DDU Pt Deen Dayal Upadhyaya, MGS Mughalsarai (division codes from the station list).'),
+    h('h4', null, 'Does the season change delay? Mean delay by arrival hour (min)'), h('table', { class: 'dt' }, th('Hour', ...Object.keys(d.hour_by_season)), [0, 3, 6, 9, 12, 15, 18, 21].map(hr => h('tr', null, h('td', { class: 'k' }, String(hr).padStart(2, '0') + ':00'), Object.values(d.hour_by_season).map(a => h('td', { class: 'r' }, a[hr] == null ? 'n/a' : a[hr]))))),
+    h('h4', null, 'Next-stop forecast on a held-out season'), h('table', { class: 'dt' }, th('Test months', 'Rows', 'Model MAE', 'Carry-forward', 'Gain'), h('tr', null, h('td', { class: 'k' }, f.test_months), h('td', { class: 'r' }, f.rows.toLocaleString()), h('td', { class: 'r' }, f.mae_lightgbm), h('td', { class: 'r' }, f.mae_carry_forward), h('td', { class: 'r' }, f.improvement_vs_carry_forward_pct + '%'))),
+    cap(`Trained on ${f.train_months}, tested later, so the model never saw the winter it is scored on. ${d.caveat_rights}`),
+    h('ul', { class: 'bl' }, d.caveats.map(t => h('li', null, t)))];
+}
 function tabDel() {
   const d = state.india; if (!d) return [hd('Real delays'), h('p', { class: 'plain' }, 'Loading… (data/real_india.json)')];
   const e = d.ecr, f = d.forecast, mx = Math.max(...d.profiles.mean_delay_by_hour, 1), days = Object.entries(d.profiles.mean_delay_by_day), dmx = Math.max(...days.map(x => x[1]), 1);
@@ -189,6 +205,7 @@ function tabDel() {
       cap(`Rank correlation between elevation and mean delay across ${d.terrain_effect.stations} ECR stations: ${d.terrain_effect.spearman} (p=${d.terrain_effect.p}). No clear link in one month. Elevation comes from a 90 m grid (Copernicus DEM via Open-Meteo, CC BY 4.0); no flood records are used.`)] : []),
     h('h4', null, 'Can next-stop delay be forecast? (held-out days 22 to 30 Sep)'), h('table', { class: 'dt' }, th('Test set', 'Rows', 'Model MAE', 'Carry-forward', 'Gain'), [['All zones', f.all_zones], ['ECR next stop', f.ECR_next_stop]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v.rows.toLocaleString()), h('td', { class: 'r' }, v.mae_lightgbm), h('td', { class: 'r' }, v.mae_carry_forward), h('td', { class: 'r' }, v.improvement_vs_carry_forward_pct + '%')))),
     cap(`Gradient-boosted model trained on 1-21 September, tested on later days, minutes of error. Carry-forward means predicting the same delay as the current stop. Only one month of data, so seasonal behaviour is unknown.`),
+    ...hfBlock(),
     h('h4', null, 'Read with care'), h('ul', { class: 'bl' }, d.caveats.map(t => h('li', null, t))),
     cap(`Source: ${d.source.name}. Licence: ${d.source.licence} Cite: Chowdhury, Koley, Chakraborty, Ghosh, IEEE T-ITS. Released at `), h('p', { class: 'plain' }, h('a', { href: d.source.url, target: '_blank', rel: 'noopener' }, 'github.com/KoyenaChowdhury/RSTGCN'), ' · ', h('a', { href: d.source.paper, target: '_blank', rel: 'noopener' }, 'paper'))];
 }
@@ -223,7 +240,7 @@ function tabData() {
   return [hd('Data in use', 'Only public, real inputs are shown'),
     h('table', { class: 'dt', style: 'margin-top:8px' }, th('Input', 'Source', 'As of'),
       h('tr', null, h('td', { class: 'k' }, 'Live weather'), h('td', null, 'Open-Meteo forecast API (global model)'), h('td', null, state.liveAt ? new Date(state.liveAt).toLocaleTimeString() : 'n/a')),
-      [['Station elevation', 'Copernicus DEM 90 m via Open-Meteo elevation API (CC BY 4.0)', 'open-meteo.com/en/docs/elevation-api', '2026'], ['Notable accidents', 'Wikipedia list of railway accidents in India (CC BY-SA 4.0)', 'en.wikipedia.org', '2026'], ['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live station boards (optional)', 'RailRadar API, independent third party, key kept on the server', 'railradar.in', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
+      [['Year of delays (2025-26)', 'Hugging Face pjay-in/indian-railways-delays, CC BY 4.0 as declared; converted Kaggle set plus NTES-derived data, origin unverified', 'huggingface.co/datasets/pjay-in/indian-railways-delays', '2025-02 to 2026-12'], ['Station zone and division', 'GatiShakti / Indian Railways station list on Hugging Face (licence: other)', 'huggingface.co/datasets/therajasekhar/india-public-railway-stations', '2026'], ['Station elevation', 'Copernicus DEM 90 m via Open-Meteo elevation API (CC BY 4.0)', 'open-meteo.com/en/docs/elevation-api', '2026'], ['Notable accidents', 'Wikipedia list of railway accidents in India (CC BY-SA 4.0)', 'en.wikipedia.org', '2026'], ['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live station boards (optional)', 'RailRadar API, independent third party, key kept on the server', 'railradar.in', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
       b.sources.map(s => h('tr', null, h('td', { class: 'k' }, 'Stations, trains, timetable'), h('td', null, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), ' · ' + s.licence), h('td', null, b.as_of)))),
     state.acc && h('h4', null, `Notable accidents in Bihar and Jharkhand (${state.acc.n}, Wikipedia, ${state.acc.licence})`),
     state.acc && h('table', { class: 'dt' }, th('Date', 'Killed', 'What the source says'), state.acc.accidents.map(a => h('tr', null, h('td', { class: 'k' }, a.date), h('td', { class: 'r' }, a.deaths == null ? '?' : a.deaths), h('td', null, (a.cause || a.place).slice(0, 110))))),
@@ -300,6 +317,7 @@ const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[
 if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
 getJson('data/real_india.json', 6000).then(d => { state.india = d; drawDelay(); if (M.map) syncLayers(); renderTab(); }, () => {});
 getJson('data/real_accidents.json', 4000).then(a => { state.acc = a; drawAcc(); if (M.map) syncLayers(); renderTab(); }, () => {});
+getJson('data/real_hf.json', 8000).then(a => { state.hf = a; renderTab(); }, () => {});
 getJson('data/real_fog.json', 4000).then(f => { state.fog = f; renderTab(); }, () => {});
 Promise.all(['summary', 'depot', 'wheels'].map(k => getJson(`data/imported_${k}.json`, 3000).catch(() => null))).then(([failures, depot, wheels]) => { state.imp = { failures, depot, wheels }; renderTab(); });
 legends();

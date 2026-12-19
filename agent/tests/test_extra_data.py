@@ -40,3 +40,18 @@ def test_terrain_joins_elevation_and_tests_delay(tmp_path):
     assert r["available"] and r["stations"] == 30 and r["spearman"] > 0.9
     assert json.loads(bp.read_text())["stations"][3]["elev_m"] == 55
     assert "terrain_effect" in json.loads(ip.read_text())
+
+
+def test_hfdelays_aggregate_and_station_codes(tmp_path):
+    import pandas as pd
+
+    from ecr_agent.real import hfdelays
+
+    g = pd.DataFrame({"delay": [0.0, 10.0, 20.0, 40.0]})
+    a = hfdelays.agg(g)
+    assert a["n"] == 4 and a["mean"] == 17.5 and a["pct_over_15"] == 50.0
+    d = tmp_path / "hf_stations" / "data"
+    d.mkdir(parents=True)
+    pd.DataFrame({"entity_uid": ["railway:PNBE:1", "railway:HWH:2"], "station_name": ["a", "b"], "division": ["DNR", "HWH"], "railway": ["ECR", "er "]}).to_parquet(d / "railway_stations.parquet")
+    st = hfdelays.stations(tmp_path)
+    assert st.loc["PNBE", "zone"] == "ECR" and st.loc["HWH", "zone"] == "ER"
