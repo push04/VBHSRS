@@ -150,7 +150,7 @@ pushd "%AGENT%"
 "%PY%" -m ruff check . || ( popd & exit /b 1 )
 "%PY%" -m pytest -q tests || ( popd & exit /b 1 )
 popd
-node --test "%ROOT%scripts\ecr-api.test.js" "%ROOT%scripts\ecr-adhesion.test.mjs"
+node --test "%ROOT%scripts\ecr-api.test.js" "%ROOT%scripts\ecr-adhesion.test.mjs" "%ROOT%scripts\ecr-live.test.js"
 exit /b %errorlevel%
 
 :all

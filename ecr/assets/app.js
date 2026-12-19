@@ -52,8 +52,24 @@ function popupFor(s) {
   const lv = state.live && state.live[s.code], d = h('div', null, h('b', null, `${s.name} (${s.code})`), h('div', null, `${s.ecr_trains} ECR-zone trains, ${s.trains} total scheduled (2016)`));
   if (lv) d.append(h('table', null, wxRows(lv).map(([k, v]) => h('tr', null, h('td', null, k), h('td', null, v)))), h('div', { style: 'color:#667;margin-top:3px' }, 'Live ' + lv.time.replace('T', ' ') + ' IST'));
   else d.append(h('div', { style: 'color:#667;margin-top:3px' }, 'No live reading for this station; click the map beside it for weather at that point.'));
+  d.append(liveBox(s.code));
   d.append(h('div', { style: 'margin-top:5px' }, h('a', { href: '#', onclick: e => { e.preventDefault(); state.sel = s.code; state.tab = 'time'; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'time')); renderTab(); } }, 'Show timetable profile')));
   return d;
+}
+/* live arrivals/departures with delay for one station: server-side call to a third-party keyed API (cached 5 min, budget-limited) */
+function liveBox(code) {
+  const out = h('div', { style: 'margin-top:6px' });
+  const btn = h('button', { class: 'lnk', onclick: async () => {
+    btn.disabled = true; out.replaceChildren(h('span', { class: 'cap' }, 'Fetching live board…'));
+    try {
+      const r = await fetch('../api/ecr/live?station=' + encodeURIComponent(code)), j = await r.json();
+      if (!r.ok) { out.replaceChildren(h('span', { class: 'cap' }, j.message || ({ not_configured: 'Live delay feed is not set up on this server.', station_not_found: 'Station not in the live feed.', budget: 'Monthly call budget used.' }[j.error]) || 'Live feed unavailable (' + (j.error || r.status) + ').')); btn.disabled = false; return; }
+      const rows = j.trains.filter(t => t.delay_min != null).sort((a, b) => (b.delay_min || 0) - (a.delay_min || 0)).slice(0, 12);
+      out.replaceChildren(h('table', null, h('tr', null, ...['Train', 'Status', 'Late'].map(x => h('td', { style: 'font-weight:600' }, x))), rows.map(t => h('tr', null, h('td', null, `${t.number} ${(t.name || '').slice(0, 18)}`), h('td', null, (t.state || '').replace('-', ' ')), h('td', { style: t.delay_min > 15 ? 'color:#B91C1C;font-weight:600' : '' }, t.delay_min + ' min')))),
+        h('div', { style: 'color:#667;margin-top:3px' }, `${j.trains.length} trains in the next 4 h${j.cached ? ` (cached ${j.age_s} s)` : ''}. Source: ${j.source.name}, independent of Indian Railways; delay accuracy unverified.${j.quota_remaining != null ? ' Calls left: ' + j.quota_remaining + '.' : ''}`));
+    } catch (e) { out.replaceChildren(h('span', { class: 'cap' }, 'Live feed unavailable: ' + e.message)); btn.disabled = false; }
+  } }, 'Live board now');
+  return h('div', null, btn, out);
 }
 async function radarLayer() {
   const j = await getJson('https://api.rainviewer.com/public/weather-maps.json');
@@ -98,7 +114,7 @@ function drawDelay() {
   state.india.sections_ecr.slice(0, 25).forEach(x => L.polyline(x.ll, { color: x.mean_added >= 10 ? '#B91C1C' : x.mean_added >= 6 ? '#E4572E' : '#B45309', weight: 3 + Math.min(6, x.mean_added / 2), opacity: .9 })
     .bindPopup(h('div', null, h('b', null, `${x.from} – ${x.to}`), h('div', null, `Trains add ${x.mean_added} min on average here (90th percentile ${x.p90_added}); ${x.pct_lose_5}% lose over 5 min, ${x.pct_gain_5}% gain over 5 min.`), h('div', { style: 'color:#667;margin-top:3px' }, `September 2024, ${x.n} train passages, scheduled run ${x.mean_run_min} min. Delay is clipped at 0.`))).addTo(M.dsec));
   state.india.stations_ecr.forEach(s => L.circleMarker([s.lat, s.lon], { radius: 4 + Math.sqrt(s.n) / 6, weight: 1.5, color: '#fff', fillColor: DCOL(s.mean), fillOpacity: .95 })
-    .bindPopup(h('div', null, h('b', null, s.name), h('div', null, `Mean delay ${s.mean} min, median ${s.median}, 90th percentile ${s.p90}; ${s.pct_over_15}% of passages over 15 min.`), h('div', { style: 'color:#667;margin-top:3px' }, `September 2024, ${s.n} train passages (long-distance trains). Real data.`))).addTo(M.delay));
+    .bindPopup(h('div', null, h('b', null, s.name), h('div', null, `Mean delay ${s.mean} min, median ${s.median}, 90th percentile ${s.p90}; ${s.pct_over_15}% of passages over 15 min.`), h('div', { style: 'color:#667;margin-top:3px' }, `September 2024, ${s.n} train passages (long-distance trains). Real data.`), liveBox(s.code))).addTo(M.delay));
 }
 function drawStations() {
   if (!M.map) return; drawDelay(); M.stations.clearLayers();
@@ -162,10 +178,12 @@ function tabDel() {
     h('h4', null, 'Worst ECR stations by mean delay'), h('table', { class: 'dt' }, th('Station', 'Mean', 'P90', '>15 min', 'N'), d.stations_ecr.slice(0, 12).map(x => h('tr', null, h('td', { class: 'k' }, x.name), h('td', { class: 'r' }, x.mean), h('td', { class: 'r' }, x.p90), h('td', { class: 'r' }, x.pct_over_15 + '%'), h('td', { class: 'r' }, x.n)))),
     h('h4', null, 'Mean delay by scheduled departure hour (ECR stations)'), h('div', null, bars(d.profiles.mean_delay_by_hour, 19, i => (i % 3 === 0 ? i : ''))),
     h('h4', null, 'Mean delay by day, September 2024'), h('div', null, bars(days.map(x => x[1]), 15, i => (i % 5 === 0 ? i + 1 : ''))),
+    ...(d.weather_effect && d.weather_effect.available ? [h('h4', null, 'Does rain add delay? (excess over each station’s own mean)'), h('table', { class: 'dt' }, th('Rain in the 3 h to scheduled time', 'Passages', 'Excess delay, min', '± 95%'), d.weather_effect.bins.map(b => h('tr', null, h('td', { class: 'k' }, b.rain), h('td', { class: 'r' }, b.n.toLocaleString()), h('td', { class: 'r' }, (b.mean_excess_delay > 0 ? '+' : '') + b.mean_excess_delay), h('td', { class: 'r' }, b.ci95)))),
+      cap(`Passages within ${d.weather_effect.within_km} km of one of six weather points (ERA5 via Open-Meteo). Heavy rain adds a few minutes at most; across ${d.weather_effect.days} days the daily rain–delay correlation is ${d.weather_effect.daily_rho_rain_vs_mean_delay} (p=${d.weather_effect.daily_p}), not statistically clear. Calendar dates assume the run date is the origin date.`)] : []),
     h('h4', null, 'Can next-stop delay be forecast? (held-out days 22 to 30 Sep)'), h('table', { class: 'dt' }, th('Test set', 'Rows', 'Model MAE', 'Carry-forward', 'Gain'), [['All zones', f.all_zones], ['ECR next stop', f.ECR_next_stop]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v.rows.toLocaleString()), h('td', { class: 'r' }, v.mae_lightgbm), h('td', { class: 'r' }, v.mae_carry_forward), h('td', { class: 'r' }, v.improvement_vs_carry_forward_pct + '%')))),
     cap(`Gradient-boosted model trained on 1-21 September, tested on later days, minutes of error. Carry-forward means predicting the same delay as the current stop. Only one month of data, so seasonal behaviour is unknown.`),
     h('h4', null, 'Read with care'), h('ul', { class: 'bl' }, d.caveats.map(t => h('li', null, t))),
-    cap(`Source: ${d.source.name}. ${d.source.licence}. Released at `), h('p', { class: 'plain' }, h('a', { href: d.source.url, target: '_blank', rel: 'noopener' }, 'github.com/KoyenaChowdhury/RSTGCN'), ' · ', h('a', { href: d.source.paper, target: '_blank', rel: 'noopener' }, 'paper'))];
+    cap(`Source: ${d.source.name}. Licence: ${d.source.licence} Cite: Chowdhury, Koley, Chakraborty, Ghosh, IEEE T-ITS. Released at `), h('p', { class: 'plain' }, h('a', { href: d.source.url, target: '_blank', rel: 'noopener' }, 'github.com/KoyenaChowdhury/RSTGCN'), ' · ', h('a', { href: d.source.paper, target: '_blank', rel: 'noopener' }, 'paper'))];
 }
 function tabTraf() {
   const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, tot = Array(24).fill(0);
@@ -198,7 +216,7 @@ function tabData() {
   return [hd('Data in use', 'Only public, real inputs are shown'),
     h('table', { class: 'dt', style: 'margin-top:8px' }, th('Input', 'Source', 'As of'),
       h('tr', null, h('td', { class: 'k' }, 'Live weather'), h('td', null, 'Open-Meteo forecast API (global model)'), h('td', null, state.liveAt ? new Date(state.liveAt).toLocaleTimeString() : 'n/a')),
-      [['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
+      [['Train delays (Sep 2024)', 'RSTGCN dataset, Chowdhury et al. (IIT Kharagpur), research release', 'github.com/KoyenaChowdhury/RSTGCN', '2024-09'], ['Track geometry and electrification', 'OpenStreetMap contributors (ODbL) via Overpass', 'openstreetmap.org', '2026-12'], ['Observed fog (visibility)', 'METAR archive, Iowa Environmental Mesonet', 'mesonet.agron.iastate.edu', '2015-2025'], ['Fog model', 'Fitted here on METAR and ERA5 (Open-Meteo)', 'open-meteo.com', '2015-2025'], ['Live station boards (optional)', 'RailRadar API, independent third party, key kept on the server', 'railradar.in', 'on demand']].map(([a, b2, c, d2]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, b2 + ' · ' + c), h('td', null, d2))),
       b.sources.map(s => h('tr', null, h('td', { class: 'k' }, 'Stations, trains, timetable'), h('td', null, h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name), ' · ' + s.licence), h('td', null, b.as_of)))),
     h('h4', null, 'Not loaded (internal records)'), h('table', { class: 'dt' }, th('Dataset', 'Would enable'), miss.map(([a, c]) => h('tr', null, h('td', { class: 'k' }, a), h('td', null, c)))),
     cap('These need written permission from ECR. Nothing is simulated to fill the gap; the corresponding views stay empty until real records are imported.'), h('h4', null, 'Notes'), h('ul', { class: 'bl' }, b.notes.map(n => h('li', null, n))),

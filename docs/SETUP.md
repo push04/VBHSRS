@@ -40,6 +40,13 @@ run_ecr.bat import-wheels "C:\path\wheels.csv"
 ```
 Depot file: `rake_id, depot, arrival_time, exam_start, exam_end` required; add `schedule_type, coaches, departure_time, scheduled_departure` for post-exam times and the planner replay (it re-plans each day with your real arrivals and exam durations and compares lateness with what happened; hindsight durations, pit lengths from `config\depots.yaml`, not a measured gain). Wheel file: `wheelset_id, km` plus `diameter_mm` and/or `flange_thickness_mm`; wear rates need 3+ measurements per wheelset, and remaining life appears only after you fill verified limits in `config\limits.yaml`. Run `run_ecr.bat import-template` for blank templates.
 
+## Live delay data (optional, needs your own free key)
+There is **no official public live-delay API** from Indian Railways (NTES and IRCTC are not open to automated use, and the project does not scrape them). The dashboard can instead call **RailRadar**, an independent third-party service with a documented keyed API (https://railradar.in/docs/station-live-board). It is not affiliated with Indian Railways, and its delay accuracy is unverified.
+1. Create a free key at https://railradar.in (free plan: 500 calls per billing period, 30 per minute).
+2. On Vercel: add `RAILRADAR_API_KEY` (the `agent\vercel.env` file has a commented line for it), then redeploy. Locally: add `RAILRADAR_API_KEY=...` to `agent\.env` and run `run_ecr.bat`.
+3. Click any station on the map, then **Live board now**. The server calls the API once, caches the answer 5 minutes per station, and stops calling when 25 calls remain (change with `RAILRADAR_RESERVE`). The key never reaches the browser.
+At 500 calls a month this is for spot checks, not continuous monitoring (about 16 calls a day). Paid plans raise the quota. Their terms allow showing the data in your own app, not reselling or bulk redistribution.
+
 ## Only when you start importing internal ECR data (later)
 Add these in Vercel, Project, Settings, Environment Variables (Production and Preview), then redeploy:
 

@@ -9,7 +9,7 @@
   "name": "RSTGCN Indian Railway Network and Delays (Chowdhury, Koley, Chakraborty, Ghosh)",
   "url": "https://github.com/KoyenaChowdhury/RSTGCN",
   "paper": "https://arxiv.org/abs/2510.01262",
-  "licence": "none stated; released by the authors for research purposes; raw data not redistributed here"
+  "licence": "CC BY-SA 4.0 per the IIT Kharagpur DataHub listing (https://datahubkgp.org/datasets/79deb8a0a7d361bb4f27); the GitHub repository states no licence. Aggregates here are derived under the same terms: attribute and share alike."
  },
  "ecr": {
   "records": 99181,
@@ -2942,6 +2942,44 @@
    "2024-09-29": 38.3,
    "2024-09-30": 37.6
   }
+ },
+ "weather_effect": {
+  "available": true,
+  "passages": 75260,
+  "within_km": 90,
+  "bins": [
+   {
+    "rain": "none",
+    "n": 40188,
+    "mean_excess_delay": -1.0,
+    "ci95": 0.9,
+    "mean_delay": 36.1
+   },
+   {
+    "rain": "light (<1 mm / 3 h)",
+    "n": 18216,
+    "mean_excess_delay": 0.7,
+    "ci95": 1.2,
+    "mean_delay": 38.6
+   },
+   {
+    "rain": "moderate (1-5 mm)",
+    "n": 11914,
+    "mean_excess_delay": 0.5,
+    "ci95": 1.6,
+    "mean_delay": 37.8
+   },
+   {
+    "rain": "heavy (>5 mm)",
+    "n": 4942,
+    "mean_excess_delay": 4.4,
+    "ci95": 2.4,
+    "mean_delay": 39.8
+   }
+  ],
+  "daily_rho_rain_vs_mean_delay": 0.27,
+  "daily_p": 0.142,
+  "days": 31
  },
  "forecast": {
   "train_rows": 855531,

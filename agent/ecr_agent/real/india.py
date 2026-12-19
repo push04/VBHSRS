@@ -38,6 +38,10 @@ def load(real_dir: Path) -> tuple[pd.DataFrame, dict]:
     df["next_arr_min"] = g["arr_min"].shift(-1)
     df["prev_delay"] = g["delay"].shift(1)
     df["run_min"] = (df.next_arr_min - df.dep_min) % 1440
+    # calendar date of each passage: the run date plus one day each time the scheduled clock wraps past midnight
+    wrap = (df.arr_min < g["arr_min"].shift(1)).astype(int)
+    df["day_off"] = wrap.groupby([df["train"], df["date"]], sort=False).cumsum()
+    df["when"] = df["day"] + pd.to_timedelta(df["day_off"], unit="D") + pd.to_timedelta((df["dep_min"].fillna(df["arr_min"]) // 60), unit="h")
     return df, zones
 
 
@@ -108,6 +112,40 @@ def ecr_profiles(df: pd.DataFrame) -> dict:
     return {"mean_delay_by_hour": by_hour, "mean_delay_by_day": {k: float(v) for k, v in by_day.items()}}
 
 
+def weather_effect(df: pd.DataFrame, coords: dict, real_dir: Path) -> dict:
+    """Does rain near the station raise delay? Delay minus the station's own mean, by rainfall in the 3 hours to the scheduled time at the nearest of six weather points (ERA5 via Open-Meteo)."""
+    wp = real_dir / "weather" / "era5_ecr_hourly.parquet"
+    if not wp.exists():
+        return {"available": False}
+    w = pd.read_parquet(wp)
+    w = w[(w.time >= "2024-08-31") & (w.time < "2024-10-02")].copy()
+    if w.empty:
+        return {"available": False}
+    pts = {"PNBE": "PNBE", "GAYA": "GAYA", "DHN": "DHN", "GMO": "GMO", "BJU": "BJU", "DDU": "MGS"}
+    pc = {k: coords[v] for k, v in pts.items() if v in coords}
+    w["rain3"] = w.groupby("station").precipitation.transform(lambda x: x.rolling(3, min_periods=1).sum())
+    e = df[(df.zone == "ECR") & df.station.isin(coords)].copy()
+    la = e.station.map(lambda c: coords[c][1]).to_numpy()
+    lo = e.station.map(lambda c: coords[c][2]).to_numpy()
+    names = list(pc)
+    d = np.stack([np.hypot((lo - pc[n][2]) * np.cos(np.radians(25.5)), la - pc[n][1]) * 111.2 for n in names])
+    e["wp"] = np.array(names)[d.argmin(axis=0)]
+    e["wp_km"] = d.min(axis=0)
+    e = e[e.wp_km <= 90].copy()
+    e["hour"] = e["when"].dt.floor("h")
+    j = e.merge(w[["station", "time", "rain3"]].rename(columns={"station": "wp", "time": "hour"}), on=["wp", "hour"], how="inner")
+    j["excess"] = j.delay - j.groupby("station").delay.transform("mean")
+    bins = [(-1, 0.05, "none"), (0.05, 1, "light (<1 mm / 3 h)"), (1, 5, "moderate (1-5 mm)"), (5, 1e9, "heavy (>5 mm)")]
+    rows = []
+    for lo_, hi_, lab in bins:
+        g = j[(j.rain3 > lo_) & (j.rain3 <= hi_)]
+        if len(g) >= 200:
+            rows.append({"rain": lab, "n": int(len(g)), "mean_excess_delay": round(float(g.excess.mean()), 1), "ci95": round(float(1.96 * g.excess.std() / np.sqrt(len(g))), 1), "mean_delay": round(float(g.delay.mean()), 1)})
+    dd = j.groupby(j["when"].dt.date).agg(rain=("rain3", "mean"), delay=("delay", "mean"))
+    rho = spearmanr(dd.rain, dd.delay) if len(dd) > 10 else None
+    return {"available": True, "passages": int(len(j)), "within_km": 90, "bins": rows, "daily_rho_rain_vs_mean_delay": round(float(rho.statistic), 2) if rho else None, "daily_p": round(float(rho.pvalue), 3) if rho else None, "days": int(len(dd))}
+
+
 def forecast(df: pd.DataFrame, split: str = "2024-09-22") -> dict:
     """Predict the delay at the next stop from the current one. Time split by day; baselines: carry-forward and the next station's training-period mean."""
     d = df.dropna(subset=["next_delay", "run_min", "dep_min"]).copy()
@@ -143,10 +181,10 @@ def run(real_dir: Path) -> dict:
     bott = add_osm_and_bottlenecks(secs, coords, real_dir)
     return {"schema": "ecr-real-india/1", "provenance": "observed", "period": "2024-09-01 to 2024-09-30", "records": len(df), "trains": int(df.train.nunique()), "stations": int(df.station.nunique()),
             "source": {"name": "RSTGCN Indian Railway Network and Delays (Chowdhury, Koley, Chakraborty, Ghosh)", "url": "https://github.com/KoyenaChowdhury/RSTGCN", "paper": "https://arxiv.org/abs/2510.01262",
-                       "licence": "none stated; released by the authors for research purposes; raw data not redistributed here"},
+                       "licence": "CC BY-SA 4.0 per the IIT Kharagpur DataHub listing (https://datahubkgp.org/datasets/79deb8a0a7d361bb4f27); the GitHub repository states no licence. Aggregates here are derived under the same terms: attribute and share alike."},
             "ecr": {"records": len(e), "stations": int(e.station.nunique()), "mean": round(float(e.delay.mean()), 1), "median": _q(e.delay, .5), "p90": _q(e.delay, .9),
                     "pct_over_15": round(100 * float((e.delay > 15).mean()), 1)}, "zones": zt, "stations_ecr": ecr_stations(df, coords)[:80], "sections_ecr": secs[:60], "bottleneck_stats": bott,
-            "profiles": ecr_profiles(df), "forecast": forecast(df),
+            "profiles": ecr_profiles(df), "weather_effect": weather_effect(df, coords, real_dir), "forecast": forecast(df),
             "caveats": ["One month (September 2024, monsoon); not representative of other seasons.", "Delay is clipped at 0, so early running and recovery below schedule are invisible.", "Arrival and departure delay columns are identical in the file.",
                         "Records are long-distance trains at stations of a zone, not the punctuality of trains operated by that zone.", "Source is a third-party running-status website; data quality is unverified against railway records."]}
 
