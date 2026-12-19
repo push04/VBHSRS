@@ -73,3 +73,6 @@ Never commit `agent\.env`. Real internal data must not be pushed to the public s
 
 ## Data sources shown on the map
 OpenStreetMap contributors (ODbL), OpenRailwayMap (OSM data, CC BY-SA), RainViewer radar, Open-Meteo, datameet/railways (CC0). The OSM and OpenRailwayMap tile servers are for light use; if traffic grows, move to a tile provider with an account.
+
+### Optional: NTES live reader
+Add `ECR_NTES_ENABLED=true` (and optionally `ECR_NTES_DAILY_MAX`) in Vercel to enable `/api/ecr/ntes`. Leave it unset to keep it off. See DATA_SOURCES.md section O for the limits and the terms-of-use note.

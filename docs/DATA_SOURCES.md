@@ -136,3 +136,13 @@ Result worth noting: over Feb 2025 to Feb 2026 ECR has the highest mean arrival 
 The Live tab builds a link to the official NTES spot-train map (`https://enquiry.indianrail.gov.in/mntes/TrnMap?opt=map&subOpt=spot&trainNo=..&jStation=..&jDate=DD-Mon-YYYY&arrDepFlag=D&from=N`, pattern taken from a link supplied by the project owner) from a train number, journey start station and date. It opens in the reader's own browser; the site and its server never request NTES, so there is no scraping and no stored NTES data. The parameter meanings (journey start station, date) are inferred from that one link: verify against NTES if a result looks wrong.
 
 Tested once (manual, honest user-agent, no workaround): a plain GET of that URL for train 13237 from PNBE returned `405 HTTP method GET is not supported by this URL`. NTES's own script (`mntes.js`) submits forms by POST, so the panel now POSTs the same fields from the reader's browser. Whether NTES accepts a cross-site POST (it may require its own session or token) is unverified: if the new tab shows an error, use NTES directly (enquiry.indianrail.gov.in/mntes) and treat the link-out as not working.
+
+## O. NTES live reader (server side, opt-in)
+
+`api/ecr/ntes.js` reads one train run at a time from the public NTES spot-train page (`mntes/TrnMap`, POST) and parses the data arrays embedded in it (`train`, `cStn`, `myStns`, `runInfo`): current position and, per stop, the expected/actual arrival and departure with delay. Provenance: `observed` (NTES, read on request).
+
+- **Off by default.** Set `ECR_NTES_ENABLED=true` to turn it on. Sign-in with a depot account is always required.
+- **Polite:** one upstream call per train/date per 5 minutes (cached), at least 2 s between calls, a daily cap (`ECR_NTES_DAILY_MAX`, default 300), an honest user-agent, no scheduled crawling.
+- **Stops on any block:** an HTTP error, a CAPTCHA page, a timeout or a changed layout pauses reads for 30 minutes. It never solves, avoids or retries around a CAPTCHA or block.
+- **Other NTES pages not used.** Live station, exceptional trains, average delay and trains-between-stations returned an empty 200 to tokenless requests. The NTES site fetches a per-session CSRF token (`GetCSRFToken`) before each of them. Reproducing that is working around an access control, so this project does not. Use the official page, or ask CRIS for sanctioned access.
+- **Terms:** the NTES terms of use for automated reads are unconfirmed. Anyone who deploys or forks this is responsible for checking them. CRIS permission is recommended.

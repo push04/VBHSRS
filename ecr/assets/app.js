@@ -369,9 +369,31 @@ function ntesPanel() {
   } }, 'Open on NTES');
   return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'Official NTES: where is this train now?'), h('div', { class: 'cap', style: 'margin:2px 0 6px' }, 'Opens the Indian Railways NTES spot-train map in a new tab. This site does not read NTES; you see it in your own browser, so live position and delay are exactly what Indian Railways shows.'), tn, ' ', st, ' ', dt, ' ', go, h('div', null, msg));
 }
+/* Reads one train run from NTES through this site's server (opt-in on the server, sign-in required, cached 5 min). */
+function ntesReader() {
+  const tn = h('input', { type: 'text', inputmode: 'numeric', maxlength: 5, placeholder: 'train no.', class: 'sel', style: 'width:110px;display:inline-block', 'aria-label': 'Train number' });
+  const st = h('input', { type: 'text', maxlength: 5, placeholder: 'start stn', class: 'sel', style: 'width:100px;display:inline-block', 'aria-label': 'Start station code' });
+  const dt = h('input', { type: 'date', class: 'sel', style: 'width:150px;display:inline-block', 'aria-label': 'Journey date', value: new Date(Date.now() + 19800000).toISOString().slice(0, 10) });
+  const out = h('div'), msg = h('span', { class: 'cap' }, '');
+  const go = async () => {
+    msg.textContent = 'Reading NTES…'; out.replaceChildren();
+    try {
+      const r = await fetch(`../api/ecr/ntes?train=${encodeURIComponent(tn.value.trim())}&start=${encodeURIComponent(st.value.trim())}&date=${dt.value}`, { headers: authHeaders() }), j = await r.json();
+      if (!r.ok) { msg.textContent = j.message || j.error; return; }
+      msg.textContent = j.cached ? `From cache (${j.age_s} s old).` : 'Fresh from NTES.';
+      const late = j.stops.filter(x => x.passed && x.arr && x.arr.delay_min != null), last = late[late.length - 1], held = j.stops.filter(x => x.arr && x.dep && x.arr.delay_min != null && x.dep.delay_min != null && x.dep.delay_min - x.arr.delay_min >= 5);
+      out.replaceChildren(h('p', { class: 'plain' }, `${j.train.number} ${j.train.name}: ${j.current ? j.current.text : 'position not reported'}${last ? ` Last reported delay ${last.arr.delay_min} min at ${last.name}.` : ''}`),
+        late.length > 1 ? figure(null, null, lines({ label: 'Delay along the route so far', unit: ' min', yLabel: 'min late', every: 3, x: late.map(x => x.name.slice(0, 10)), series: [{ name: 'delay', c: 'var(--c1)', values: late.map(x => x.arr.delay_min) }] })) : null,
+        held.length ? h('p', { class: 'warnrow', style: 'padding:6px 8px;font-size:12px' }, 'Held 5+ min longer than the stop time: ' + held.map(x => `${x.name} (+${x.dep.delay_min - x.arr.delay_min})`).join(', ')) : null,
+        h('table', { class: 'dt' }, th('Station', 'Arrives', 'Late', 'Departs', 'Late'), j.stops.map(x => h('tr', { class: x.passed ? '' : 'dim' }, h('td', { class: 'k' }, x.name), h('td', null, x.arr ? x.arr.time : ''), h('td', { class: 'r' }, x.arr ? (x.arr.delay_min == null ? '' : x.arr.delay_min) : ''), h('td', null, x.dep ? x.dep.time : ''), h('td', { class: 'r' }, x.dep ? (x.dep.delay_min == null ? '' : x.dep.delay_min) : '')))),
+        cap('Source: NTES, Indian Railways (public spot-train page), read on request and cached for 5 minutes. Times shown are NTES expected/actual times. Not an official system; not for operational use.'));
+    } catch (e) { msg.textContent = 'Could not reach the NTES reader on this server.'; }
+  };
+  return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'NTES live run, read by this site'), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, tn, st, dt, h('button', { class: 'lnk', style: 'font-weight:700', onclick: go }, 'Read live run'), msg), out);
+}
 function tabLive() {
   const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, watch = WATCH.filter(c => b.stations.some(s => s.code === c));
-  const head = [ntesPanel(), hd('Live traffic and delay watch', 'Third-party feed · sign-in required · small call budget'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The feed is RailRadar, independent of Indian Railways; its delay accuracy is unverified. Each refresh uses one of a small monthly allowance of calls, so boards are only fetched when you ask.')];
+  const head = [ntesPanel(), ...(canUseLive() && state.liveCfg && state.liveCfg.ntes_enabled ? [ntesReader()] : []), hd('Live traffic and delay watch', 'Third-party feed · sign-in required · small call budget'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The feed is RailRadar, independent of Indian Railways; its delay accuracy is unverified. Each refresh uses one of a small monthly allowance of calls, so boards are only fetched when you ask.')];
   if (!auth.available) return [...head, h('p', { class: 'plain' }, 'Sign-in is not configured on this site, so the live feed is off.')];
   if (!canUseLive()) return [...head, h('p', { class: 'plain' }, auth.session ? 'Your account is waiting for admin approval in the depot portal.' : 'Sign in with your depot portal account to use live data. New accounts are requested and approved in the depot portal.'), h('div', null, h('button', { class: 'lnk', onclick: openAuth }, 'Sign in'), ' ', h('a', { href: '../depot/index.html' }, 'Request an account (depot portal)'))];
   const rows = Object.entries(state.boards).flatMap(([c, bd]) => (bd.j.trains || []).filter(t => t.delay_min != null).map(t => ({ ...t, st: c, flags: flagsFor(t) })));
