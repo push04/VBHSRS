@@ -40,6 +40,20 @@ run_ecr.bat import-wheels "C:\path\wheels.csv"
 ```
 Depot file: `rake_id, depot, arrival_time, exam_start, exam_end` required; add `schedule_type, coaches, departure_time, scheduled_departure` for post-exam times and the planner replay (it re-plans each day with your real arrivals and exam durations and compares lateness with what happened; hindsight durations, pit lengths from `config\depots.yaml`, not a measured gain). Wheel file: `wheelset_id, km` plus `diameter_mm` and/or `flange_thickness_mm`; wear rates need 3+ measurements per wheelset, and remaining life appears only after you fill verified limits in `config\limits.yaml`. Run `run_ecr.bat import-template` for blank templates.
 
+## Sign-in and Vercel environment variables (what to add)
+**Sign-in uses the depot portal's accounts** (same Supabase project, same `profiles` table, same admin approval). The dashboard itself stays public; only the live tab asks you to sign in, because it spends a small third-party quota. The server checks the token and `approved = true` itself, so the browser cannot bypass it. Roles are not restricted yet: any approved depot user can use live data.
+
+| Variable | Needed for | Where it comes from | Secret? |
+|---|---|---|---|
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | sign-in; the live API checks the user with them | Supabase, Project Settings, API. The depot portal already needs them for its build step, so they are probably set | public values, never use `service_role` |
+| `RAILRADAR_API_KEY` | live delay feed | free key at railradar.in | **secret**, server only |
+| `ECR_LIVE_REQUIRE_LOGIN` | optional, default `true` | | no |
+| `RAILRADAR_RESERVE` | optional, default `25` calls kept in reserve | | no |
+| `ECR_INGEST_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | only if a PC agent pushes internal data later | `agent\vercel.env` | **secret** |
+
+**`run_ecr.bat` needs no Vercel variables.** It runs on your PC. Locally it reads the Supabase URL and anon key from `depot\config.js` automatically (so the same logins work at http://localhost:3000/ecr/) and `RAILRADAR_API_KEY` from `agent\.env`. Vercel only matters for the deployed site: add the variables above, then redeploy.
+To import everything in one go: Vercel, Settings, Environment Variables, Import .env, choose `agent\vercel.env` after uncommenting the lines you need.
+
 ## Live delay data (optional, needs your own free key)
 There is **no official public live-delay API** from Indian Railways (NTES and IRCTC are not open to automated use, and the project does not scrape them). The dashboard can instead call **RailRadar**, an independent third-party service with a documented keyed API (https://railradar.in/docs/station-live-board). It is not affiliated with Indian Railways, and its delay accuracy is unverified.
 1. Create a free key at https://railradar.in (free plan: 500 calls per billing period, 30 per minute).

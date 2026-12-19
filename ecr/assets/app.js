@@ -1,5 +1,6 @@
 /* ECR-OPT dashboard (real data only). Public sources and live weather; no simulated or demo values anywhere.
    All dynamic text goes through textContent via h(), so source content cannot inject markup. */
+import { auth, onAuth, initAuth, signIn, signOut, authHeaders, canUseLive } from './auth.js';
 import { classify, fogProb, fogRisk, FACTOR, BRAKE, muAvailable, stoppingM } from './adhesion.mjs';
 const NS = 'http://www.w3.org/2000/svg';
 const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
@@ -15,7 +16,7 @@ const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog'
 const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
 /* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
 function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
-const state = { cong: null, hf: null, acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
+const state = { boards: {}, cong: null, hf: null, acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
 async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -62,7 +63,8 @@ function liveBox(code) {
   const btn = h('button', { class: 'lnk', onclick: async () => {
     btn.disabled = true; out.replaceChildren(h('span', { class: 'cap' }, 'Fetching live board…'));
     try {
-      const r = await fetch('../api/ecr/live?station=' + encodeURIComponent(code)), j = await r.json();
+      if (!canUseLive()) { out.replaceChildren(h('span', { class: 'cap' }, 'Sign in with your depot account to use live data. '), h('a', { href: '#', onclick: e => { e.preventDefault(); openAuth(); } }, 'Sign in')); btn.disabled = false; return; }
+      const r = await fetch('../api/ecr/live?station=' + encodeURIComponent(code), { headers: authHeaders() }), j = await r.json();
       if (!r.ok) { out.replaceChildren(h('span', { class: 'cap' }, j.message || ({ not_configured: 'Live delay feed is not set up on this server.', station_not_found: 'Station not in the live feed.', budget: 'Monthly call budget used.' }[j.error]) || 'Live feed unavailable (' + (j.error || r.status) + ').')); btn.disabled = false; return; }
       const rows = j.trains.filter(t => t.delay_min != null).sort((a, b) => (b.delay_min || 0) - (a.delay_min || 0)).slice(0, 12);
       out.replaceChildren(h('table', null, h('tr', null, ...['Train', 'Status', 'Late'].map(x => h('td', { style: 'font-weight:600' }, x))), rows.map(t => h('tr', null, h('td', null, `${t.number} ${(t.name || '').slice(0, 18)}`), h('td', null, (t.state || '').replace('-', ' ')), h('td', { style: t.delay_min > 15 ? 'color:#B91C1C;font-weight:600' : '' }, t.delay_min + ' min')))),
@@ -149,7 +151,7 @@ function tabOver() {
   const b = state.base, lv = state.live ? Object.entries(state.live) : [];
   const worst = lv.filter(([, v]) => v.cond !== 'dry').sort((x, y) => FACTOR[x[1].cond] - FACTOR[y[1].cond]).slice(0, 8);
   const name = c => (b.stations.find(s => s.code === c) || {}).name || c;
-  return [hd('East Central Railway area', 'Public data and live weather only'),
+  return [...findings(), hd('East Central Railway area', 'Public data and live weather only'),
     h('table', { class: 'dt', style: 'margin-top:8px' }, [['ECR-zone trains in the 2016 timetable', b.totals.ecr_trains], ['Stations mapped (called at by ECR-zone trains)', b.stations.length], ['Stations with live weather', lv.length],
       ['Rail condition worse than dry now', lv.length ? worst.length ? lv.filter(([, v]) => v.cond !== 'dry').length : 0 : 'n/a']].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))),
     h('h4', null, 'Lowest adhesion now'), worst.length ? h('table', { class: 'dt' }, th('Station', 'Condition', 'Temp °C', 'RH %', 'Visibility m'), worst.map(([c, v]) => h('tr', null, h('td', { class: 'k' }, name(c)), h('td', null, CONDLAB[v.cond]), h('td', { class: 'r' }, v.temperature_2m), h('td', { class: 'r' }, v.relative_humidity_2m), h('td', { class: 'r' }, v.visibility == null ? 'n/a' : Math.round(v.visibility))))) : h('p', { class: 'plain' }, lv.length ? 'All live stations read dry or near-dry right now.' : 'Waiting for live weather.'),
@@ -306,6 +308,72 @@ function congBlock() {
     cap('Tested on Nov 2025 – Feb 2026, never seen in training. The band is slightly too narrow (77% inside rather than 80%) and misses more often on the late side, so use it as a guide, not a guarantee.'),
     h('ul', { class: 'bl' }, c.caveats.map(t => h('li', null, t)))];
 }
+/* ---------- sign-in (same accounts as the depot portal) ---------- */
+function openAuth() { const d = $('authDlg'); if (d && !d.open) { $('authErr').textContent = ''; d.showModal(); } }
+function authChip() {
+  const b = $('authBtn'); if (!b) return;
+  if (!auth.available) { b.textContent = 'Sign-in off'; b.disabled = true; b.title = 'Supabase is not configured on this site'; return; }
+  if (!auth.session) { b.textContent = 'Sign in'; b.title = 'Use your depot portal account'; return; }
+  const p = auth.profile; b.textContent = `${(p && p.full_name) || auth.session.user.email} · ${p && p.approved ? p.role : 'pending approval'} · Sign out`; b.title = 'Sign out';
+}
+$('authBtn').addEventListener('click', () => { if (auth.session) signOut(); else openAuth(); });
+$('authForm').addEventListener('submit', async e => { e.preventDefault(); $('authErr').textContent = ''; try { await signIn($('authEmail').value.trim(), $('authPw').value); $('authPw').value = ''; $('authDlg').close(); } catch (err) { $('authErr').textContent = err.message || 'Sign-in failed'; } });
+$('authCancel').addEventListener('click', () => $('authDlg').close());
+onAuth(() => { authChip(); renderTab(); });
+/* ---------- live traffic board: third-party feed, login required, small call budget ---------- */
+const mm = t => { if (t == null) return null; const m = /(\d{1,2}):(\d{2})/.exec(String(t)); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+const dd = (a, b) => { if (a == null || b == null) return null; let d = b - a; if (d < -720) d += 1440; if (d > 720) d -= 1440; return d; };
+function riskFor(delay) {
+  const r = state.cong && state.cong.risk_table; if (!r || delay == null) return null;
+  const k = delay < 0 ? 'early or on time' : delay < 15 ? '0-15' : delay < 30 ? '15-30' : delay < 60 ? '30-60' : delay < 120 ? '60-120' : 'over 120';
+  return r.by_current_delay.find(x => x.delay_now === k) || null;
+}
+function flagsFor(t) {
+  const f = [], rk = riskFor(t.delay_min);
+  if (t.delay_min != null && t.delay_min >= 60) f.push('over 60 min late'); else if (t.delay_min != null && t.delay_min >= 15) f.push('late');
+  const sched = dd(mm(t.arrival), mm(t.departure)), exp = dd(mm(t.expected_arrival), mm(t.expected_departure));
+  if (sched != null && exp != null && exp - sched >= 5) f.push(`held ${exp - sched} min longer than scheduled`);
+  if (rk && rk.pct_lose_5 >= 20) f.push(`about 1 in ${Math.round(100 / rk.pct_lose_5)} trains this late lose 5+ more min by the next stop`);
+  return f;
+}
+async function fetchBoard(code) {
+  const r = await fetch('../api/ecr/live?station=' + encodeURIComponent(code), { headers: authHeaders() }), j = await r.json();
+  if (!r.ok) throw new Error(j.message || j.error || r.status);
+  state.boards[code] = { at: Date.now(), j };
+}
+const WATCH = ['PNBE', 'DNR', 'RJPB', 'MFP', 'GAYA', 'DHN', 'DDU', 'SPJ', 'ARA', 'BGP'];
+function tabLive() {
+  const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, watch = WATCH.filter(c => b.stations.some(s => s.code === c));
+  const head = [hd('Live traffic and delay watch', 'Third-party feed · sign-in required · small call budget'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The feed is RailRadar, independent of Indian Railways; its delay accuracy is unverified. Each refresh uses one of a small monthly allowance of calls, so boards are only fetched when you ask.')];
+  if (!auth.available) return [...head, h('p', { class: 'plain' }, 'Sign-in is not configured on this site, so the live feed is off.')];
+  if (!canUseLive()) return [...head, h('p', { class: 'plain' }, auth.session ? 'Your account is waiting for admin approval in the depot portal.' : 'Sign in with your depot portal account to use live data. New accounts are requested and approved in the depot portal.'), h('div', null, h('button', { class: 'lnk', onclick: openAuth }, 'Sign in'), ' ', h('a', { href: '../depot/index.html' }, 'Request an account (depot portal)'))];
+  const rows = Object.entries(state.boards).flatMap(([c, bd]) => (bd.j.trains || []).filter(t => t.delay_min != null).map(t => ({ ...t, st: c, flags: flagsFor(t) })));
+  const late15 = rows.filter(t => t.delay_min >= 15).length, late60 = rows.filter(t => t.delay_min >= 60).length, held = rows.filter(t => t.flags.some(x => x.startsWith('held'))).length;
+  const msg = h('p', { class: 'cap', id: 'liveMsg' }, '');
+  const run = async codes => { msg.textContent = `Fetching ${codes.length} board(s)…`; let err = ''; for (const c of codes) { try { await fetchBoard(c); } catch (e) { err = `${nm(c)}: ${e.message}`; if (/budget|login|approved/.test(err)) break; } } renderTab(); const m = $('liveMsg'); if (m && err) m.textContent = err; };
+  const worst = rows.slice().sort((a, z) => z.delay_min - a.delay_min).slice(0, 25);
+  const qr = Object.values(state.boards).map(x => x.j.quota_remaining).filter(x => x != null).pop();
+  return [...head,
+    h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0' }, watch.map(c => h('button', { class: 'lnk', onclick: () => run([c]) }, nm(c).replace(/ Jn.*| Junction.*/, ''))), h('button', { class: 'lnk', style: 'font-weight:700', onclick: () => run(watch) }, `Refresh all (${watch.length} calls)`)), msg,
+    Object.keys(state.boards).length ? h('table', { class: 'dt' }, [['Stations fetched', Object.keys(state.boards).length], ['Trains with a live delay', rows.length], ['Late 15+ min', late15], ['Late 60+ min', late60], ['Held longer than scheduled', held], ['Calls left this period (provider)', qr == null ? 'n/a' : qr]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))) : h('p', { class: 'plain' }, 'Pick a station above to fetch its board.'),
+    worst.length ? h('h4', null, 'Most delayed trains now') : null,
+    worst.length ? h('table', { class: 'dt' }, th('Station', 'Train', 'Late', 'Likely at next stop', 'Flags'), worst.map(t => { const rk = riskFor(t.delay_min); return h('tr', null, h('td', { class: 'k' }, nm(t.st)), h('td', null, `${t.number} ${(t.name || '').slice(0, 16)}`), h('td', { class: 'r' }, t.delay_min), h('td', { class: 'r' }, rk ? `${t.delay_min + rk.median} (${t.delay_min + rk.next_stop_change_p10} to ${t.delay_min + rk.p90})` : 'n/a'), h('td', null, t.flags.join('; ') || '')); })) : null,
+    cap('"Likely at next stop" applies the usual change in delay between consecutive ECR stops for a train this late (median, with the 10th to 90th percentile), from Feb 2025 to Feb 2026. It is a statistical outlook, not a forecast for that train, and says nothing about the cause. "Held longer" compares expected with scheduled dwell in the feed. Not for operational use.'),
+    ...(state.cong && state.cong.risk_table ? [h('h4', null, 'What usually happens to a late train by its next ECR stop'), h('table', { class: 'dt' }, th('Delay now (min)', 'Trains', 'Median change', '10th–90th', 'Lose 15+ more'), state.cong.risk_table.by_current_delay.map(r => h('tr', null, h('td', { class: 'k' }, r.delay_now), h('td', { class: 'r' }, r.n.toLocaleString()), h('td', { class: 'r' }, (r.median > 0 ? '+' : '') + r.median), h('td', { class: 'r' }, `${r.next_stop_change_p10} to +${r.p90}`), h('td', { class: 'r' }, r.pct_lose_15 + '%'))))] : [])];
+}
+function findings() {
+  return [hd('What the data says about reducing delay in ECR', 'From a year of delays (Feb 2025 – Feb 2026), community data of unverified origin'),
+    h('h4', null, 'Where the delay comes from'),
+    h('ul', { class: 'bl' }, ['Trains reach ECR about 35 min late and add about 12 min more inside it, so roughly three quarters of the delay at the end of ECR is brought in.', 'The worst feeders are NER (80 min late on arrival), WCR and NCR.', 'Inside ECR, 39% of runs lose more than 10 min and 23% gain more than 10 min.'].map(t => h('li', null, t))),
+    h('h4', null, 'Congestion'),
+    h('ul', { class: 'bl' }, ['A denser timetable at a station does add delay, but only about 0.4 min per extra train in the same 10 minutes. That is a floor, because freight and local trains are not in the data.', 'The one clear station is Patna Jn.'].map(t => h('li', null, t))),
+    h('h4', null, 'Timetable padding'), h('p', { class: 'plain' }, 'It does not work. 100 extra minutes over 89 sections saves under 1 min of a 63 min average on months the model never saw.'),
+    h('h4', null, 'Forecast'), h('p', { class: 'plain' }, 'It beats "same delay as now" by 28% on unseen months (5.2 vs 7.2 min error). Its 10–90% band is a bit too narrow: 77% of actuals fall inside, against a target of 80%.'),
+    h('h4', null, 'What other countries do'), h('ul', { class: 'bl' }, ['Netherlands: places buffers by analysis and tests timetable stability.', 'Switzerland: fixes the few capacity-limited nodes first.', 'Japan: central real-time control of every train.', 'Germany: digital signalling to gain capacity without new track.'].map(t => h('li', null, t))),
+    cap('Sources and wording are in docs/INTERNATIONAL_PRACTICE.md.'),
+    h('h4', null, 'Recommended order for ECR'), h('ol', { class: 'bl' }, ['Coordinate punctuality hand-over with neighbouring zones, since that is where most delay arrives.', 'Fix capacity at the busiest junctions, starting with Patna Jn.', 'Build dispatcher decision support on the forecast.'].map(t => h('li', null, t))),
+    h('h4', null, 'Caveats'), h('ul', { class: 'bl' }, ['The year of delays is community data whose origin and upstream rights are unverified.', 'Everything here is an association, not proof of cause.', 'Freight, local trains, failures and blocks are not in the data, so congestion is under-counted and causes cannot be separated.', 'Not validated for operational or safety use.'].map(t => h('li', null, t)))];
+}
 function tabScn() {
   const d = state.india; if (!d) return [hd('Scenario lab'), h('p', { class: 'plain' }, 'Loading…')];
   const secs = d.sections_ecr.filter(x => x.per_day && x.mean_added != null), sc = state.scn, out = h('div');
@@ -328,7 +396,7 @@ function tabScn() {
     h('h4', null, 'Where the most train-minutes are lost (measured, per day)'), h('table', { class: 'dt' }, th('Between', 'Trains/day', 'Added', 'Train-min/day'), rank.map(x => h('tr', { onclick: () => { sc.sec = secs.findIndex(y => y.from === x.from && y.to === x.to); renderTab(); } }, h('td', { class: 'k' }, `${x.from} – ${x.to}`), h('td', { class: 'r' }, x.per_day), h('td', { class: 'r' }, x.mean_added), h('td', { class: 'r' }, fmt(x.tm))))),
     cap('Click a row to load it above. Long-distance trains only; real total loading is higher. Model: unvalidated.'), ...congBlock()];
 }
-const TABS = { over: tabOver, scn: tabScn, wx: tabWx, del: tabDel, traf: tabTraf, time: tabTime, imp: tabImp, data: tabData };
+const TABS = { over: tabOver, live: tabLive, scn: tabScn, wx: tabWx, del: tabDel, traf: tabTraf, time: tabTime, imp: tabImp, data: tabData };
 function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
 function render() { banner(); drawMap(); insets(); renderTab(); }
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; state.tab = t.dataset.tab; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === t)); renderTab(); });
@@ -344,5 +412,6 @@ getJson('data/real_hf.json', 8000).then(a => { state.hf = a; renderTab(); }, () 
 getJson('data/real_fog.json', 4000).then(f => { state.fog = f; renderTab(); }, () => {});
 Promise.all(['summary', 'depot', 'wheels'].map(k => getJson(`data/imported_${k}.json`, 3000).catch(() => null))).then(([failures, depot, wheels]) => { state.imp = { failures, depot, wheels }; renderTab(); });
 legends();
+initAuth().catch(() => {}); authChip();
 loadBase().then(loadLive).catch(e => { $('body').replaceChildren(h('p', { class: 'cap' }, 'Could not load data/real_base.json: ' + e.message + '. Run run_ecr.bat realbase.')); });
 setInterval(loadLive, REFRESH_MS); setInterval(banner, 30000);

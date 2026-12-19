@@ -262,6 +262,20 @@ def decompose(root: Path, st: pd.DataFrame) -> dict:
     return res
 
 
+def risk_table(p: pd.DataFrame) -> dict:
+    """What happens to a train's delay by the next stop, given the delay it has now (empirical, 2025 config). Used by the live tab."""
+    q = p[(p.src == "y2025") & (p.gain.abs() < 240)].copy()
+    edges = [-1e9, 0, 15, 30, 60, 120, 1e9]
+    labels = ["early or on time", "0-15", "15-30", "30-60", "60-120", "over 120"]
+    q["b"] = pd.cut(q.p_delay, edges, labels=labels, right=False)
+    q["band"] = pd.cut(q.hour, [-1, 5, 17, 23], labels=["night", "day", "evening"])
+    rows = []
+    for b, g in q.groupby("b", observed=True):
+        qs = g.gain.quantile([0.1, 0.5, 0.9]).round(1).tolist()
+        rows.append({"delay_now": str(b), "n": len(g), "next_stop_change_p10": qs[0], "median": qs[1], "p90": qs[2], "pct_lose_5": round(float((g.gain > 5).mean() * 100), 1), "pct_lose_15": round(float((g.gain > 15).mean() * 100), 1)})
+    return {"basis": "arrival-to-arrival change in delay between consecutive ECR stops, Feb 2025 - Feb 2026", "by_current_delay": rows}
+
+
 def run(root: Path, out: Path) -> dict:
     from .hfdelays import stations
 
@@ -287,6 +301,7 @@ def run(root: Path, out: Path) -> dict:
         "recovery": recovery_plan(y25, cut, tests, names),
         "forecast": forecast(p, cut),
         "imported_vs_generated": decompose(root, st),
+        "risk_table": risk_table(y25),
         "caveats": [
             "Density counts other recorded trains within 10 minutes at the same station. The data keeps only clean passenger runs, so the true count (freight, locals, clean-run filter) is higher and the slope is an association with a partial count.",
             "Recovery allowance trades scheduled minutes for punctuality: trains arrive 'on time' because the timetable got longer. It adds no capacity and is no substitute for fixing the bottleneck.",

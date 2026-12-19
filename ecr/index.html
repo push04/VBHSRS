@@ -7,9 +7,21 @@
 <link rel="stylesheet" href="../coach/coach.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="assets/ecr.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../depot/config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
+<dialog id="authDlg" aria-labelledby="authTtl">
+  <form id="authForm" autocomplete="on">
+    <h3 id="authTtl">Sign in</h3>
+    <p class="cap">Use your depot portal account. New accounts are requested and approved in the <a href="../depot/index.html">depot portal</a>.</p>
+    <label>Email <input id="authEmail" type="email" autocomplete="username" required></label>
+    <label>Password <input id="authPw" type="password" autocomplete="current-password" required minlength="8"></label>
+    <div class="err" id="authErr" role="alert"></div>
+    <div class="row"><button class="lnk" type="submit">Sign in</button> <button class="lnk" type="button" id="authCancel">Cancel</button></div>
+  </form>
+</dialog>
 <div id="app">
   <header id="top">
     <div class="brandwrap">
@@ -29,6 +41,7 @@
   <div id="banner" role="status">
     <span class="dot" id="dot"></span><b id="modeBadge">Real data only</b>
     <span id="ageBadge">no data</span>
+    <button id="authBtn" class="lnk" type="button">Sign in</button>
     <span class="disc">Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system. Public data only; internal ECR records are not loaded. Not for operational or safety use.</span>
   </div>
 
@@ -58,8 +71,9 @@
   </main>
 
   <aside id="side">
-    <div class="tabs t8" id="tabs" role="tablist">
+    <div class="tabs t9" id="tabs" role="tablist">
       <button data-tab="over" class="on" role="tab">Overview</button>
+      <button data-tab="live" role="tab">Live</button>
       <button data-tab="scn" role="tab">Scenarios</button>
       <button data-tab="wx" role="tab">Weather</button>
       <button data-tab="del" role="tab">Delays</button>

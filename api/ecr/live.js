@@ -3,7 +3,7 @@
    (https://railradar.in/docs/station-live-board). RailRadar is an independent third-party service, not Indian Railways/CRIS/IRCTC.
    The key stays on the server (env RAILRADAR_API_KEY). Free plan = 500 calls per billing period, so results are cached 5 min per station
    and the function refuses to call once the remaining quota reported by the provider drops under the reserve. */
-const store = require('./_lib/store');
+const store = require('./_lib/store'), supa = require('./_lib/supa');
 const BASE = 'https://api.railradar.in/v1/stations/', TTL_MS = 5 * 60 * 1000, RESERVE = Number(process.env.RAILRADAR_RESERVE || 25);
 const send = (res, code, obj, cache) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', cache || 'no-store'); res.end(JSON.stringify(obj)); };
 
@@ -22,12 +22,13 @@ function trim(j) {
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'method' });
+  if (supa.required()) { const who = await supa.verify(req); if (!who.ok) return send(res, who.code, { error: who.error, message: who.error === 'login_required' ? 'Sign in with your depot account to use live data.' : who.error === 'not_approved' ? 'Your account is not approved yet. Ask an admin in the depot portal.' : 'Sign-in check is not available on this server.' }); }
   const key = process.env.RAILRADAR_API_KEY;
   if (!key) return send(res, 503, { error: 'not_configured', message: 'Live delay feed is off. Set RAILRADAR_API_KEY on the server (free key at railradar.in, 500 calls per period).' });
   const code = String(new URL(req.url, 'http://x').searchParams.get('station') || '').toUpperCase();
   if (!/^[A-Z]{2,5}$/.test(code)) return send(res, 400, { error: 'station' });
   const ck = 'ecr:live:' + code, hit = await store.get(ck);
-  if (hit && Date.now() - hit.at < TTL_MS) return send(res, 200, { ...hit.body, cached: true, age_s: Math.round((Date.now() - hit.at) / 1000) }, 'public, s-maxage=60');
+  if (hit && Date.now() - hit.at < TTL_MS) return send(res, 200, { ...hit.body, cached: true, age_s: Math.round((Date.now() - hit.at) / 1000) }, 'private, max-age=60');
   const q = await store.get('ecr:live:quota');
   if (q && q.remaining != null && q.remaining <= RESERVE) return send(res, 429, { error: 'budget', message: 'Monthly call budget reserved; try again next billing period.', remaining: q.remaining });
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
@@ -41,5 +42,5 @@ module.exports = async function handler(req, res) {
   if (!j || j.success !== true) return send(res, 502, { error: 'upstream_failed' });
   const body = { ...trim(j), source: { name: 'RailRadar (independent third-party; not Indian Railways)', url: 'https://railradar.in' }, fetched_at: new Date().toISOString(), quota_remaining: Number.isFinite(rem) ? rem : null };
   await store.set(ck, { at: Date.now(), body });
-  return send(res, 200, { ...body, cached: false }, 'public, s-maxage=60');
+  return send(res, 200, { ...body, cached: false }, 'private, max-age=60');
 };
