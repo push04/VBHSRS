@@ -58,7 +58,7 @@ To import everything in one go: Vercel, Settings, Environment Variables, Import 
 The Live tab and the station popups read the public NTES pages (Indian Railways) through this site's own server. No third-party feed and no API key are involved.
 1. On Vercel (or in `agent\.env` locally) set `ECR_NTES_ENABLED=true`, then redeploy. Sign-in with a depot account is always required.
 2. Open the Live tab. Look up a train (live position, full route, usual delays) or fetch a station board.
-3. Limits: each read is cached 5 minutes. There is no request quota. Any block, CAPTCHA or error pauses reads for 30 minutes. See `docs/DATA_SOURCES.md` section O, including the terms-of-use note.
+3. Limits: each read is cached 5 minutes. There is no request quota. A block, CAPTCHA or error is shown with its reason; nothing pauses or retries by itself. See `docs/DATA_SOURCES.md` section O, including the terms-of-use note.
 
 ## Where to turn things on
 - **NTES live data:** Vercel, your project, Settings, Environment Variables, add `ECR_NTES_ENABLED` = `true` (Production), then Deployments, Redeploy. Locally add `ECR_NTES_ENABLED=true` to `agent\.env` and run `run_ecr.bat`. Then open the Live tab and sign in.

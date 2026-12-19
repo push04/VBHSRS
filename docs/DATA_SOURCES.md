@@ -138,7 +138,7 @@ Tested once (manual, honest user-agent, no workaround): a plain GET of that URL 
 
 - **Off by default.** Set `ECR_NTES_ENABLED=true` to turn it on. Sign-in with a depot account is always required.
 - **Polite:** one upstream call per train/date per 5 minutes (cached), an honest user-agent, no scheduled crawling. There is no request quota.
-- **Stops on any block:** an HTTP error, a CAPTCHA page, a timeout or a changed layout pauses reads for 30 minutes. It never solves, avoids or retries around a CAPTCHA or block.
+- **On any block:** an HTTP error, a CAPTCHA page, a timeout or a changed layout is shown with its reason. There is no automatic pause or retry, and it never solves or avoids a CAPTCHA.
 - **Other NTES pages (tested once each, not wired in).** Without a session they return an empty 200. NTES's own front-end first calls `GetCSRFToken` (same session cookie) and adds that one-time token to the form; with it, one manual test each returned real data: Live Station (board of trains with scheduled/expected time and delay, platform), Train Running full route (`fullR`: every station including non-stopping ones, km, platform, arrival/departure with delay), Average Delay (per-station average arrival/departure delay for a train). Exceptional Trains answered "ERR000 User Input Invalid" for the type I guessed, so its allowed values are unknown. No CAPTCHA appeared. All four are built into `api/ecr/ntes.js` (`kind=spot|route|station|avg`) except Exceptional Trains, whose allowed input values are not known.
 - **Terms:** the NTES terms of use for automated reads are unconfirmed. Anyone who deploys or forks this is responsible for checking them. CRIS permission is recommended.
 

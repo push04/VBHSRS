@@ -5,14 +5,14 @@
    kind=station &station=PNBE[&hours=2|4|8]               trains due at a station with delay and platform (Live Station)
    kind=avg     &train=13237                              historical average delay per stop (Average Delay)
    Off unless ECR_NTES_ENABLED=true. Always needs a depot login. Each read is cached for 5 minutes and the user-agent is honest; there is no request quota. The pages other than "spot" want the same session cookie and one-time token NTES's own web page uses;
-   this takes them the way a browser does. On any block, HTTP error, CAPTCHA, timeout or changed layout it pauses for 30 minutes. It never solves or
+   this takes them the way a browser does. On any block, HTTP error, CAPTCHA, timeout or changed layout it reports the reason and does not retry by itself (each read is a click). It never solves or
    avoids a CAPTCHA. Whoever deploys it must check NTES's terms of use (docs/DATA_SOURCES.md section O). */
 const store = require('./_lib/store'), supa = require('./_lib/supa'), P = require('./_lib/ntesparse');
-const BASE = 'https://enquiry.indianrail.gov.in/mntes/', TTL = 5 * 60 * 1000, BREAK = 30 * 60 * 1000;
+const BASE = 'https://enquiry.indianrail.gov.in/mntes/', TTL = 5 * 60 * 1000;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const UA = 'ECR-OPT student research prototype (open source; on-demand, cached, rate-limited)';
 const send = (res, code, obj, extra) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); if (extra) for (const [k, v] of Object.entries(extra)) res.setHeader(k, v); res.end(JSON.stringify(obj)); };
-class Stop extends Error { constructor(code, error, message, reason) { super(error); this.code = code; this.error = error; this.msg = message; this.reason = reason; } }
+class Stop extends Error { constructor(code, error, message, reason, hard) { super(error); this.code = code; this.error = error; this.msg = message; this.reason = reason; this.hard = !!hard; } }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function http(url, opt, cookie) {
@@ -26,7 +26,7 @@ async function http(url, opt, cookie) {
   } finally { clearTimeout(to); }
 }
 const form = f => ({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(f).toString() });
-const check = r => { if (!r.ok) throw new Stop(502, 'upstream_' + r.status, 'NTES refused or failed; reads paused for 30 minutes.', 'HTTP ' + r.status); if (/captcha/i.test(r.text)) throw new Stop(503, 'captcha', 'NTES asked for a CAPTCHA. Reads are paused; this site does not try to get around it.', 'captcha shown'); return r; };
+const check = r => { if (!r.ok) throw new Stop(502, 'upstream_' + r.status, r.status === 403 || r.status === 429 ? `NTES refused the request (HTTP ${r.status}). Servers in data centres are sometimes refused by NTES; running the site locally with run_ecr.bat uses your own connection.` : `NTES returned HTTP ${r.status}; try again.`, 'HTTP ' + r.status, r.status === 403 || r.status === 429); if (/captcha/i.test(r.text)) throw new Stop(503, 'captcha', 'NTES asked for a CAPTCHA. This site does not try to get around it.', 'captcha shown', true); return r; };
 
 /* the spot-train page needs nothing but the form */
 async function getSpot(q) {
@@ -66,14 +66,11 @@ module.exports = async function handler(req, res) {
   if (!K.need.every(n => ok[n]) || !['2', '4', '8'].includes(hours)) return send(res, 400, { error: 'bad_input', message: 'Missing or invalid: ' + K.need.filter(n => !ok[n]).join(', ') + (['2', '4', '8'].includes(hours) ? '' : ' hours (2, 4 or 8)') });
   const ck = `ecr:ntes:${kind}:${K.key(q)}`, hit = await store.get(ck);
   if (hit && Date.now() - hit.at < TTL) return send(res, 200, { ...hit.body, cached: true, age_s: Math.round((Date.now() - hit.at) / 1000) });
-  const brk = await store.get('ecr:ntes:breaker');
-  if (brk && Date.now() - brk.at < BREAK) return send(res, 503, { error: 'paused', message: 'NTES reads are paused after an error or block. Not retrying until ' + new Date(brk.at + BREAK).toISOString() + '.', reason: brk.reason });
   let html;
   try { html = await K.get(q); }
   catch (e) {
-    const reason = e instanceof Stop ? e.reason : 'network or timeout';
-    await store.set('ecr:ntes:breaker', { at: Date.now(), reason });
-    return e instanceof Stop ? send(res, e.code, { error: e.error, message: e.msg }) : send(res, 504, { error: 'upstream_timeout' });
+    const reason = e instanceof Stop ? e.reason : 'network or timeout: ' + String(e && e.message || e).slice(0, 80);
+    return e instanceof Stop ? send(res, e.code, { error: e.error, message: e.msg }) : send(res, 504, { error: 'upstream_timeout', message: 'NTES did not answer in time (' + reason + '). Trying again in a minute.' });
   }
   const parsed = K.parse(html);
   if (!parsed) return send(res, 404, { error: 'no_live_data', message: 'NTES has nothing for that request (check the numbers, start station and date), or its page layout changed.' });

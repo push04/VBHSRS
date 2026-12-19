@@ -26,13 +26,12 @@ test('validates input, POSTs once, caches, honest UA', async () => {
   assert.equal(log[0].o.method, 'POST'); assert.match(log[0].u, /jDate=19-Dec-2026/); assert.match(log[0].o.headers['User-Agent'], /student research/);
   const b = await call(h, '/api/ecr/ntes?train=13237&start=PNBE&date=2026-12-19'); assert.equal(b.body.cached, true); assert.equal(log.length, 1);
 });
-test('a block trips the breaker and stops further calls', async () => {
+test('a block is reported with its reason and does not pause later reads', async () => {
   process.env.ECR_NTES_ENABLED = 'true'; store._reset(); const log = []; mockFetch(403, 'blocked', log); const h = load();
-  assert.equal((await call(h, '/api/ecr/ntes?train=13237&start=PNBE&date=2026-12-19')).code, 502);
-  await store.set('ecr:ntes:last', { at: 0 });
-  const r = await call(h, '/api/ecr/ntes?train=12301&start=HWH&date=2026-12-19'); assert.equal(r.code, 503); assert.equal(r.body.error, 'paused'); assert.equal(log.length, 1);
+  const a = await call(h, '/api/ecr/ntes?train=13237&start=PNBE&date=2026-12-19'); assert.equal(a.code, 502); assert.match(a.body.message, /HTTP 403/);
+  mockFetch(200, HTML, log); const b = await call(h, '/api/ecr/ntes?train=12301&start=HWH&date=2026-12-19'); assert.equal(b.code, 200); assert.equal(log.length, 2);
 });
-test('a CAPTCHA page pauses and is never bypassed', async () => {
+test('a CAPTCHA page is reported and never bypassed', async () => {
   process.env.ECR_NTES_ENABLED = 'true'; store._reset(); const log = []; mockFetch(200, '<html>Please solve the CAPTCHA</html>', log); const h = load();
   const r = await call(h, '/api/ecr/ntes?train=13237&start=PNBE&date=2026-12-19'); assert.equal(r.body.error, 'captcha'); assert.equal(log.length, 1);
 });
@@ -80,3 +79,8 @@ test('a missing token pauses instead of guessing', async () => {
   const r = await call(load(), '/api/ecr/ntes?kind=avg&train=13237'); assert.equal(r.body.error, 'token_unavailable'); assert.equal(n, 2);
 });
 test('rejects bad kind and bad hours', async () => { process.env.ECR_NTES_ENABLED = 'true'; store._reset(); const h = load(); assert.equal((await call(h, '/api/ecr/ntes?kind=x')).code, 400); assert.equal((await call(h, '/api/ecr/ntes?kind=station&station=PNBE&hours=9')).code, 400); });
+
+test('a timeout says why', async () => {
+  process.env.ECR_NTES_ENABLED = 'true'; store._reset(); global.fetch = async () => { throw new Error('socket hang up'); };
+  const a = await call(load(), '/api/ecr/ntes?train=13237&start=PNBE&date=2026-12-19'); assert.equal(a.code, 504); assert.match(a.body.message, /socket hang up/);
+});
