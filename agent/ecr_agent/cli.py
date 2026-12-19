@@ -198,6 +198,13 @@ def cmd_fogmodel(a) -> int:
     return 0
 
 
+def cmd_india(a) -> int:
+    """Analyse the real Indian delay dataset (RSTGCN, Sep 2024) -> ecr/data/real_india.json (aggregates only)."""
+    from .real import india
+    india.main(Path(a.dir), Path(a.out))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ecr_agent", description=f"ECR-OPT agent {__version__} (unofficial research prototype)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -217,6 +224,7 @@ def main(argv=None) -> int:
     fi = sub.add_parser("import-failures"); fi.add_argument("--file", required=True); fi.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "imported_summary.json")); fi.set_defaults(fn=cmd_import_failures)
     fc = sub.add_parser("fogcheck"); fc.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fc.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_fog.json")); fc.set_defaults(fn=cmd_fogcheck)
     fm = sub.add_parser("fogmodel"); fm.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fm.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "fog_model.json")); fm.set_defaults(fn=cmd_fogmodel)
+    ind = sub.add_parser("india"); ind.add_argument("--dir", default=str(config.ROOT / "data" / "real")); ind.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); ind.set_defaults(fn=cmd_india)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
     return a.fn(a)

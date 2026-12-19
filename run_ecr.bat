@@ -101,6 +101,7 @@ pushd "%AGENT%"
 "%PY%" -m ecr_agent fogcheck
 "%PY%" -m ecr_agent fogmodel
 "%PY%" -m ecr_agent realbase
+if exist data\real\rstgcn\x "%PY%" -m ecr_agent india
 popd
 exit /b 0
 

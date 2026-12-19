@@ -39,3 +39,12 @@ Real arrival/departure patterns at ECR depots, real exam and sick-line durations
 
 ## 7. Plan when ECR data arrives
 1. Import under governance (hash IDs, drop staff names). 2. Re-fit durations, rates and loading. 3. Backtest the baselines first (fixed interval, carry forward, FIFO). 4. Compare ECR-only, foreign-pretrained-then-fine-tuned, and priors-only on a held-out later period. 5. Keep the foreign component only where it wins.
+
+
+## 8. Update: real Indian delay data now in the project (December 2026)
+The RSTGCN dataset (September 2024, 1.28 million station passages, 354 ECR stations) lets the foreign-versus-Indian questions be tested instead of argued.
+- **Level.** ECR stations: mean delay 38.5 min, median 10, 90th percentile 94; 41% of passages more than 15 min late. Dutch stations were nowhere near this, so Dutch delay levels must not be used for ECR.
+- **Shape.** Both are heavy-tailed, and the next-stop delay is predictable from the current one. A gradient-boosted model beat "carry the delay forward" by 9.7% on Dutch station-hours and by 16.6% on ECR next-stop delays (held-out last 9 days; MAE 9.0 vs 10.8 min). The Indian gain is larger because delay in India builds along a run instead of being reset by a dense timetable. This supports using the foreign work for method and the Indian data for level.
+- **Zones.** ECR ranks 7th of 17 zones by mean delay at its stations (KRCL, SECR and NCR are worse; WR, NWR and SWR are best). This is delay at stations in the zone, not punctuality of trains the zone runs.
+- **Traffic is not the explanation.** Across 126 ECR section pairs, time lost between stops does not rise with long-distance trains per day (rank correlation -0.02) or per estimated track (0.02). Freight, local trains, failures and blocks are not in the data, so they remain candidate causes. This is exactly why the failure log and the full train-movement data in `INDIA_DATA_REQUEST.md` are the priority.
+- **Still unknown.** One month cannot show seasonality (fog winters, summer heat), and clipped delays hide recovery. A transfer test (Dutch-pretrained against Indian-only) is still not run because the feature sets differ; the useful next experiment is more Indian months.

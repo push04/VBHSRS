@@ -2,6 +2,9 @@
 
 Purpose: replace placeholders with ECR facts so the models and optimisers stop being demonstrations. Nothing here is requested from public websites by scraping. It needs a formal route (below). Everything would be hashed (asset IDs) and aggregated (no staff names) before it leaves a machine, and stays off the public dashboard unless written permission says otherwise.
 
+## What public data already covers (so you can skip it)
+- Station passages with delay for long-distance trains, Sep 2024 (RSTGCN). Still needed: more months (a full year, especially Dec-Feb fog and Jun-Sep monsoon), **early running (negative delay)**, local/MEMU and freight trains, and the **delay cause** for each event. Those are in COA/TMS/Control charts, not on any public site.
+
 ## Minimum starter pack (one depot, 12 months), enough to start calibrating
 1. Examination log for one primary depot (for example Dhanbad): rake, coaches, type, schedule (trip/A/B/IOH or D1/D2/D3), arrival time, pit and start/end time, sick-line in/out, wash.
 2. En-route failure log for the same rakes: date-time, train, section, cause code, minutes stopped.

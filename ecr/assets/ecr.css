@@ -58,3 +58,4 @@ body.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 .leaflet-popup-content table{border-collapse:collapse;margin-top:4px}.leaflet-popup-content td{padding:1px 8px 1px 0}.leaflet-popup-content td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .tabs.t5{grid-template-columns:repeat(5,1fr)}
 .tabs.t6{grid-template-columns:repeat(6,1fr)}.tabs.t6 button{font-size:9px;padding:11px 0}
+.tabs.t7{grid-template-columns:repeat(7,1fr)}.tabs.t7 button{font-size:8.5px;padding:11px 0;letter-spacing:.01em}

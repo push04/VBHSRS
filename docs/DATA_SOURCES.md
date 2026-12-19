@@ -88,3 +88,11 @@ Everything consulted, with licence, status and use. "Verified" means I read the 
 | Indiastat zone-wise accident and equipment failure tables | zone-wise tables | paid or login-gated aggregator |
 | IMD Fog Warning portal (https://dss.imd.gov.in/dwr_img/GIS/fogwarningportal/main.html) | fog warnings with a railway station layer | no download found |
 | Parliament written answers on fog-safe devices (29,489 as of 31 Dec 2025) | aggregate counts | fetched by hand only; government sites blocked scripts earlier |
+
+## I. Real Indian delay data (used from December 2026)
+| Source | What | Terms checked |
+|---|---|---|
+| RSTGCN "Indian Railway Network and Delays", https://github.com/KoyenaChowdhury/RSTGCN (also https://datahubkgp.org/datasets/79deb8a0a7d361bb4f27); paper: K. Chowdhury, P. Koley, A. Chakraborty, S. Ghosh, "RSTGCN: Railway-centric Spatio-Temporal Graph Convolutional Network for Train Delay Prediction", IEEE T-ITS, https://arxiv.org/abs/2510.01262 | 1,282,325 station passages of 3,892 trains at 4,735 stations in 17 zones, 1-30 September 2024; station-zone map; route and edge lists | The paper says the dataset "is available for research purposes"; the repository README says it is "intended for research and development". The repository has **no licence file**. The authors say the data comes from runningstatus.in (a third-party site), so the upstream terms are unknown. Used here for a non-commercial student research prototype with citation. Raw files stay on the local PC (git-ignored); only aggregates (`ecr/data/real_india.json`) are published. If the authors or the site object, delete `agent/data/real/rstgcn` and `ecr/data/real_india.json`. |
+| Kaggle Indian Railways delay datasets | see section H | Not checked in detail: Kaggle needs a login to download, so I could not read or fetch them. Not used. |
+
+Known limits of the RSTGCN data (also shown in the dashboard): one month in the monsoon, delays clipped at zero, identical arrival and departure delay columns, long-distance trains only, third-party origin.
