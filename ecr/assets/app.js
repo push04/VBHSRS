@@ -15,7 +15,7 @@ const CONDLAB = { dry: 'dry', damp: 'damp', wet: 'wet', dew_or_fog: 'dew or fog'
 const LIVE_N = 40, REFRESH_MS = 10 * 60 * 1000;
 /* live-weather sites: best station (most ECR-zone trains) per 0.6 degree cell, so the sample spreads across the zone */
 function liveSites() { const seen = new Set(), out = []; for (const s of state.base.stations) { const k = Math.floor(s.lat / 0.6) + ':' + Math.floor(s.lon / 0.6); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out.slice(0, LIVE_N); }
-const state = { hf: null, acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
+const state = { cong: null, hf: null, acc: null, scn: { sec: 0, pct: -20, extra: 0 }, india: null, fogModel: null, fog: null, imp: undefined, base: null, live: null, liveAt: null, liveErr: null, tab: 'over', sel: null };
 
 async function getJson(url, ms = 8000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -284,6 +284,28 @@ function impFailures(d) {
     ...(d.repeat_rakes_hashed.length ? [h('h4', null, 'Rakes with repeat failures (hashed IDs)'), h('table', { class: 'dt' }, d.repeat_rakes_hashed.map(x => h('tr', null, h('td', { class: 'k' }, x.rake), h('td', { class: 'r' }, x.events))))] : []),
   ];
 }
+function congBlock() {
+  const c = state.cong; if (!c) return [];
+  const iv = c.imported_vs_generated, de = c.density_effect.density_and_incoming_delay, d6 = c.density_effect_2026.density_and_incoming_delay, f = c.forecast, ra = c.recovery;
+  const ho = (o, k) => o.held_out[k];
+  return [hd('What the year of data says', 'Observed, community data of unverified origin'),
+    h('h4', null, 'Is ECR delay brought in, or made inside ECR?'),
+    h('table', { class: 'dt' }, [['Runs that touch ECR (Feb 2025 – Feb 2026)', iv.runs_touching_ecr.toLocaleString()], ['Mean delay at the first ECR station (min)', iv.mean_delay_at_first_ecr_station], ['Mean delay at the last ECR station (min)', iv.mean_delay_at_last_ecr_station], ['Net change inside ECR per run (min)', '+' + iv.mean_net_change_inside_ecr_per_run], ['Runs losing over 10 min inside ECR', iv.pct_runs_losing_over_10_inside_ecr + '%'], ['Runs gaining over 10 min inside ECR', iv.pct_runs_gaining_over_10_inside_ecr + '%']].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))),
+    cap(`Trains typically arrive already late (${iv.mean_delay_at_first_ecr_station} min) and add about ${iv.mean_net_change_inside_ecr_per_run} more inside ECR, so roughly three quarters of the delay at the end of ECR is brought in and one quarter is added here. Stops missing from the station list are not placed in a zone, so treat the split as approximate.`),
+    iv.inbound_from_zone.filter(z => z.zone !== '?').length ? h('table', { class: 'dt' }, th('Last zone before ECR', 'Entries', 'Delay before (min)', 'On entering'), iv.inbound_from_zone.filter(z => z.zone !== '?').map(z => h('tr', null, h('td', { class: 'k' }, z.zone), h('td', { class: 'r' }, z.n.toLocaleString()), h('td', { class: 'r' }, z.delay_before_entering), h('td', { class: 'r' }, z.delay_on_entering)))) : null,
+    h('h4', null, 'Does a denser timetable at a station add delay?'),
+    h('table', { class: 'dt' }, th('Period', 'Min added per extra train within 10 min', '95% interval'), [['Feb 2025 – Feb 2026', de], ['Oct – Dec 2026', d6]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, '+' + v.min_per_extra_train), h('td', { class: 'r' }, `${v.ci95[0]} to ${v.ci95[1]}`)))),
+    cap(`Controls: station, hour of day, month and the delay the train already had. Yes, but small: an extra train in the same ten minutes goes with about ${de.min_per_extra_train} more minutes lost. Typical stations see 0.1 other trains in that window in this data, so this is a floor, not the full congestion cost: freight, local trains and the clean-run filter are not counted.`),
+    c.stations.length ? h('table', { class: 'dt' }, th('Station', 'Arrivals', 'Slope (min/train)', '± se', 'Mean gain'), c.stations.map(x => h('tr', null, h('td', { class: 'k' }, x.name), h('td', { class: 'r' }, x.n.toLocaleString()), h('td', { class: 'r' }, x.slope), h('td', { class: 'r' }, x.se), h('td', { class: 'r' }, x.mean_gain)))) : null,
+    cap('Only stations with enough traffic (average of at least 0.5 other trains in the window) are shown; the rest have too little variation to estimate a slope. Patna Jn is the one clear case.'),
+    h('h4', null, 'Would extra running-time allowance help? (held-out replay)'),
+    h('table', { class: 'dt' }, th('Extra time', 'Sections', 'Mean delay', 'Saved', 'Sched. added'), ra.options.map(o => { const a = ho(o, 'same_source_Nov2025_Feb2026'); return h('tr', null, h('td', { class: 'k' }, o.total_allowance_minutes + ' min total'), h('td', { class: 'r' }, o.sections), h('td', { class: 'r' }, `${a.mean_delay_before} → ${a.mean_delay_after}`), h('td', { class: 'r' }, a.delay_minutes_saved_per_arrival), h('td', { class: 'r' }, a.scheduled_minutes_added_per_arrival)); })),
+    cap(`Allowances chosen on data before Nov 2025 and replayed on Nov 2025 – Feb 2026 (and again on Oct – Dec 2026, with the same direction of result). Even 100 extra minutes spread over ${ra.options[3].sections} sections trims under a minute from a ${ra.options[3].held_out.same_source_Nov2025_Feb2026.mean_delay_before}-minute average delay. Padding the timetable cannot fix delay of this size, and it only moves the goalposts: it adds no capacity.`),
+    h('h4', null, 'Forecast with an uncertainty band'),
+    h('table', { class: 'dt' }, [['Model error (min), median forecast', f.mae_median], ['Same-delay-as-now error (min)', f.mae_carry_forward], ['Improvement', f.improvement_vs_carry_forward_pct + '%'], ['Where trains were over 30 min late: model vs carry-forward', `${f.late_trains_over_30.mae_median} vs ${f.late_trains_over_30.mae_carry_forward}`], ['Actual delay inside the 10–90% band (target 80%)', f.band_10_90_coverage_pct + '%'], ['Below the band / above the band (target 10% each)', `${f.below_p10_pct}% / ${f.above_p90_pct}%`]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))),
+    cap('Tested on Nov 2025 – Feb 2026, never seen in training. The band is slightly too narrow (77% inside rather than 80%) and misses more often on the late side, so use it as a guide, not a guarantee.'),
+    h('ul', { class: 'bl' }, c.caveats.map(t => h('li', null, t)))];
+}
 function tabScn() {
   const d = state.india; if (!d) return [hd('Scenario lab'), h('p', { class: 'plain' }, 'Loading…')];
   const secs = d.sections_ecr.filter(x => x.per_day && x.mean_added != null), sc = state.scn, out = h('div');
@@ -304,7 +326,7 @@ function tabScn() {
   return [hd('Scenario lab', 'What-if arithmetic on measured delays'), cap('Pick an ECR section and change the time trains lose there. This multiplies the observed September 2024 average by the observed trains per day. It is not a simulation: it ignores knock-on delays, freight, local trains and recovery time, because none of that is in the data.'),
     h('div', { style: 'margin-top:8px' }, sel), sl('Change time added per train', 'pct', -100, 100, 5, ' %'), sl('Add or remove fixed minutes per train', 'extra', -10, 30, 1, ' min'), out,
     h('h4', null, 'Where the most train-minutes are lost (measured, per day)'), h('table', { class: 'dt' }, th('Between', 'Trains/day', 'Added', 'Train-min/day'), rank.map(x => h('tr', { onclick: () => { sc.sec = secs.findIndex(y => y.from === x.from && y.to === x.to); renderTab(); } }, h('td', { class: 'k' }, `${x.from} – ${x.to}`), h('td', { class: 'r' }, x.per_day), h('td', { class: 'r' }, x.mean_added), h('td', { class: 'r' }, fmt(x.tm))))),
-    cap('Click a row to load it above. Long-distance trains only; real total loading is higher. Model: unvalidated.')];
+    cap('Click a row to load it above. Long-distance trains only; real total loading is higher. Model: unvalidated.'), ...congBlock()];
 }
 const TABS = { over: tabOver, scn: tabScn, wx: tabWx, del: tabDel, traf: tabTraf, time: tabTime, imp: tabImp, data: tabData };
 function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
@@ -317,6 +339,7 @@ const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[
 if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
 getJson('data/real_india.json', 6000).then(d => { state.india = d; drawDelay(); if (M.map) syncLayers(); renderTab(); }, () => {});
 getJson('data/real_accidents.json', 4000).then(a => { state.acc = a; drawAcc(); if (M.map) syncLayers(); renderTab(); }, () => {});
+getJson('data/real_congestion.json', 8000).then(a => { state.cong = a; renderTab(); }, () => {});
 getJson('data/real_hf.json', 8000).then(a => { state.hf = a; renderTab(); }, () => {});
 getJson('data/real_fog.json', 4000).then(f => { state.fog = f; renderTab(); }, () => {});
 Promise.all(['summary', 'depot', 'wheels'].map(k => getJson(`data/imported_${k}.json`, 3000).catch(() => null))).then(([failures, depot, wheels]) => { state.imp = { failures, depot, wheels }; renderTab(); });

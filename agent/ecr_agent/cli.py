@@ -224,6 +224,14 @@ def cmd_hfdelays(a) -> int:
     return 0
 
 
+def cmd_congestion(a) -> int:
+    """Congestion, bottleneck, recovery and forecast analysis on the local year of delays -> ecr/data/real_congestion.json."""
+    from .real import congestion
+    r = congestion.run(Path(a.dir), Path(a.out))
+    print(r["density_effect"]["density_and_incoming_delay"], r["forecast"])
+    return 0
+
+
 def cmd_accidents(a) -> int:
     """Notable Bihar/Jharkhand accidents from Wikipedia (CC BY-SA) -> ecr/data/real_accidents.json."""
     from .real import accidents
@@ -261,6 +269,7 @@ def main(argv=None) -> int:
     fm = sub.add_parser("fogmodel"); fm.add_argument("--dir", default=str(config.ROOT / "data" / "real")); fm.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "fog_model.json")); fm.set_defaults(fn=cmd_fogmodel)
     ind = sub.add_parser("india"); ind.add_argument("--dir", default=str(config.ROOT / "data" / "real")); ind.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); ind.set_defaults(fn=cmd_india)
     hf = sub.add_parser("hfdelays"); hf.add_argument("--dir", default=str(config.ROOT / "data" / "real")); hf.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_hf.json")); hf.set_defaults(fn=cmd_hfdelays)
+    cg = sub.add_parser("congestion"); cg.add_argument("--dir", default=str(config.ROOT / "data" / "real")); cg.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_congestion.json")); cg.set_defaults(fn=cmd_congestion)
     ac = sub.add_parser("accidents"); ac.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_accidents.json")); ac.set_defaults(fn=cmd_accidents)
     tr = sub.add_parser("terrain"); tr.add_argument("--base", default=str(config.ROOT.parent / "ecr" / "data" / "real_base.json")); tr.add_argument("--india", default=str(config.ROOT.parent / "ecr" / "data" / "real_india.json")); tr.add_argument("--cache", default=str(config.ROOT / "data" / "real" / "elevation.json")); tr.set_defaults(fn=cmd_terrain)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)

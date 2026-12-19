@@ -105,6 +105,7 @@ pushd "%AGENT%"
 if exist data\real\rstgcn\x "%PY%" -m ecr_agent india
 "%PY%" -m ecr_agent terrain
 if exist data\real\hf_delays "%PY%" -m ecr_agent hfdelays
+if exist data\real\hf_delays "%PY%" -m ecr_agent congestion
 "%PY%" -m ecr_agent accidents
 popd
 exit /b 0
