@@ -361,7 +361,11 @@ function ntesPanel() {
   const go = h('button', { class: 'lnk', style: 'font-weight:700', onclick: () => {
     const n = tn.value.trim(), c = st.value.trim().toUpperCase(), d = dt.value ? new Date(dt.value + 'T00:00:00') : null;
     if (!/^\d{5}$/.test(n) || !/^[A-Z]{2,5}$/.test(c) || !d) { msg.textContent = 'Enter a 5-digit train number, the station code where that run started, and a date.'; return; }
-    msg.textContent = ''; window.open(ntesUrl(n, c, ntesDate(d)), '_blank', 'noopener');
+    msg.textContent = '';
+    /* NTES answers a plain GET with "HTTP method GET is not supported", so submit the same form NTES's own page uses (POST) from the reader's browser. */
+    const f = document.createElement('form'); f.method = 'POST'; f.action = ntesUrl(n, c, ntesDate(d)); f.target = '_blank';
+    for (const [k, v] of Object.entries({ opt: 'map', subOpt: 'spot', trainNo: n, jStation: c, jDate: ntesDate(d), arrDepFlag: 'D', from: 'N' })) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
+    document.body.append(f); f.submit(); f.remove();
   } }, 'Open on NTES');
   return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'Official NTES: where is this train now?'), h('div', { class: 'cap', style: 'margin:2px 0 6px' }, 'Opens the Indian Railways NTES spot-train map in a new tab. This site does not read NTES; you see it in your own browser, so live position and delay are exactly what Indian Railways shows.'), tn, ' ', st, ' ', dt, ' ', go, h('div', null, msg));
 }
