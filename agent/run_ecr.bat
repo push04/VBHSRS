@@ -14,11 +14,13 @@ if /i "%CMD%"=="realbase" goto realbase
 if /i "%CMD%"=="weather" goto weather
 if /i "%CMD%"=="import-failures" goto impfail
 if /i "%CMD%"=="import-template" goto imptpl
+if /i "%CMD%"=="import-depot" goto impdep
+if /i "%CMD%"=="import-wheels" goto impwh
 if /i "%CMD%"=="serve" goto serve
 if /i "%CMD%"=="run" goto run
 if /i "%CMD%"=="test" goto test
 if /i "%CMD%"=="all" goto all
-echo Unknown command "%CMD%". Use: setup realbase serve test all import-template import-failures (dev only: init doctor run export weather)
+echo Unknown command "%CMD%". Use: setup realbase serve test all import-template import-failures import-depot import-wheels (dev only: init doctor run export weather)
 exit /b 1
 
 :menu
@@ -28,7 +30,9 @@ echo    run_ecr.bat all       - setup, build real data file, start dashboard and
 echo    run_ecr.bat realbase  - rebuild ecr\data\real_base.json from the datameet files in agent\data\real
 echo    run_ecr.bat serve     - local dashboard server on http://localhost:3000/ecr/
 echo    run_ecr.bat test      - ruff + pytest + node tests
-echo    run_ecr.bat import-template          - write docs\templates\failures_template.csv
+echo    run_ecr.bat import-template          - write the three CSV templates to docs\templates
+echo    run_ecr.bat import-depot FILE.csv    - depot visits: durations and planner replay
+echo    run_ecr.bat import-wheels FILE.csv   - wheel measurements: wear rates
 echo    run_ecr.bat import-failures FILE.csv - summarise your real failures export (local only)
 echo    run_ecr.bat setup     - create .venv and install packages
 echo  Developer tools (simulated data, not shown on the dashboard):
@@ -103,6 +107,18 @@ exit /b %errorlevel%
 call :setup || exit /b 1
 if "%~2"=="" ( echo Usage: run_ecr.bat import-failures "C:\path\to\failures.csv" & exit /b 1 )
 "%VENV%\Scripts\python.exe" -m ecr_agent import-failures --file "%~2"
+exit /b %errorlevel%
+
+:impdep
+call :setup || exit /b 1
+if "%~2"=="" ( echo Usage: run_ecr.bat import-depot "C:\path\to\depot_visits.csv" & exit /b 1 )
+"%VENV%\Scripts\python.exe" -m ecr_agent import-depot --file "%~2"
+exit /b %errorlevel%
+
+:impwh
+call :setup || exit /b 1
+if "%~2"=="" ( echo Usage: run_ecr.bat import-wheels "C:\path\to\wheel_measurements.csv" & exit /b 1 )
+"%VENV%\Scripts\python.exe" -m ecr_agent import-wheels --file "%~2"
 exit /b %errorlevel%
 
 :imptpl

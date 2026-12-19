@@ -34,6 +34,13 @@ run_ecr.bat serve                                (open http://localhost:3000/ecr
 ```
 Required columns: `event_time`, `stop_minutes`, and `cause_code` or `cause_text`. Dates like 31/12/2024 are read day-first, 2024-12-31 as ISO. Bad rows, duplicates and unmapped causes are counted and shown, never guessed (edit `agent\config\cause_aliases.yaml` to map your wording). The summary goes to `ecr\data\imported_summary.json`, which is git-ignored and in `.vercelignore`, so it is not deployed. Rake IDs are shown as salted hashes.
 
+### Depot visits and wheel measurements
+```
+run_ecr.bat import-depot "C:\path\depot_visits.csv"
+run_ecr.bat import-wheels "C:\path\wheels.csv"
+```
+Depot file: `rake_id, depot, arrival_time, exam_start, exam_end` required; add `schedule_type, coaches, departure_time, scheduled_departure` for post-exam times and the planner replay (it re-plans each day with your real arrivals and exam durations and compares lateness with what happened; hindsight durations, pit lengths from `config\depots.yaml`, not a measured gain). Wheel file: `wheelset_id, km` plus `diameter_mm` and/or `flange_thickness_mm`; wear rates need 3+ measurements per wheelset, and remaining life appears only after you fill verified limits in `config\limits.yaml`. Run `run_ecr.bat import-template` for blank templates.
+
 ## Only when you start importing internal ECR data (later)
 Add these in Vercel, Project, Settings, Environment Variables (Production and Preview), then redeploy:
 

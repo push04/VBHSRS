@@ -152,9 +152,28 @@ function tabData() {
     h('p', { class: 'unv' }, 'Unofficial student research prototype. Not an Indian Railways, ECR or CRIS system.')];
 }
 function tabImp() {
-  const d = state.imp;
-  if (d === undefined) return [hd('Imported records'), h('p', { class: 'plain' }, 'Checking…')];
-  if (d === null) return [hd('Imported records', 'None loaded'), h('p', { class: 'plain' }, 'No internal records have been imported on this site. Internal data is only shown on your own PC after you run:'), h('pre', { class: 'plain' }, 'run_ecr.bat import-failures <your file.csv>'), cap('The summary stays in a git-ignored local file and is never deployed. Template: docs/templates/failures_template.csv. Required columns: event_time, stop_minutes, and cause_code or cause_text.')];
+  const im = state.imp;
+  if (im === undefined) return [hd('Imported records'), h('p', { class: 'plain' }, 'Checking…')];
+  if (!im.failures && !im.depot && !im.wheels) return [hd('Imported records', 'None loaded'), h('p', { class: 'plain' }, 'No internal records have been imported on this site. Internal data is only shown on your own PC after you run one of:'), h('pre', { class: 'plain' }, 'run_ecr.bat import-failures FILE.csv\nrun_ecr.bat import-depot FILE.csv\nrun_ecr.bat import-wheels FILE.csv'), cap('Summaries stay in git-ignored local files and are never deployed. Templates: run_ecr.bat import-template (writes docs/templates/).')];
+  return [im.failures && impFailures(im.failures), im.depot && impDepot(im.depot), im.wheels && impWheels(im.wheels), h('p', { class: 'unv' }, 'Internal data. Do not deploy these files or share a screenshot without permission.')].flat().filter(Boolean);
+}
+function impDepot(d) {
+  const r = d.replay;
+  return [hd('Imported depot visits', `${d.period.from} to ${d.period.to} · ${d.cleaning.accepted} of ${d.cleaning.rows_read} rows accepted`),
+    h('h4', null, 'Durations by depot and schedule (minutes)'), h('table', { class: 'dt' }, th('Depot', 'Sched', 'N', 'Exam P50', 'Exam P90', 'Wait P50', 'Wait P90', 'Post P50'), d.by_schedule.map(x => h('tr', null, h('td', { class: 'k' }, x.depot), h('td', null, x.schedule), h('td', { class: 'r' }, x.n), h('td', { class: 'r' }, x.exam_p50), h('td', { class: 'r' }, x.exam_p90), h('td', { class: 'r' }, x.wait_p50), h('td', { class: 'r' }, x.wait_p90), h('td', { class: 'r' }, x.post_p50 ?? 'n/a')))),
+    cap('Wait is arrival to exam start; post is exam end to departure.'),
+    h('h4', null, 'Throughput'), h('table', { class: 'dt' }, th('Depot', 'Visits', 'Per day', 'Exam hours/day'), d.by_depot.map(x => h('tr', null, h('td', { class: 'k' }, x.depot), h('td', { class: 'r' }, x.visits), h('td', { class: 'r' }, x.per_day), h('td', { class: 'r' }, x.busy_hours_per_day)))),
+    h('h4', null, 'Planner replay on your days'), ...(r && r.status === 'ok' ? [h('table', { class: 'dt' }, [['Days replayed', r.days], ['Lateness, what happened (min/day)', r.mean_actual_min], ['Lateness, FIFO', r.mean_fifo_min], ['Lateness, planner', r.mean_planner_min], ['Planner better / tied / worse', `${r.days_planner_better_than_actual} / ${r.days_tied} / ${r.days_worse}`]].map(([k, v]) => h('tr', null, h('td', { class: 'k' }, k), h('td', { class: 'r' }, v)))), cap(r.caveats.join(' '))] : [h('p', { class: 'plain' }, 'Replay skipped: ' + (r ? r.reason : 'not run'))]),
+  ];
+}
+function impWheels(d) {
+  return [hd('Imported wheel measurements', `${d.wheelsets} wheelsets · ${d.cleaning.accepted} of ${d.cleaning.rows_read} rows accepted`),
+    h('table', { class: 'dt', style: 'margin-top:8px' }, th('Parameter', 'Fitted', 'Rate P10', 'P50', 'P90 (mm/1000 km)'), d.fits.map(f => h('tr', null, h('td', { class: 'k' }, f.parameter.replace(/_/g, ' ')), h('td', { class: 'r' }, f.wheelsets_fitted), h('td', { class: 'r' }, f.rate_mm_per_1000km_p10 ?? 'n/a'), h('td', { class: 'r' }, f.rate_mm_per_1000km_p50 ?? 'n/a'), h('td', { class: 'r' }, f.rate_mm_per_1000km_p90 ?? 'n/a')))),
+    ...d.fits.filter(f => f.limit_note).map(f => cap(f.limit_note)),
+    ...d.fits.filter(f => f.lowest_rul).map(f => [h('h4', null, 'Lowest remaining life: ' + f.parameter.replace(/_/g, ' ')), h('table', { class: 'dt' }, th('Wheelset', 'Class', 'Now', 'RUL P10 km', 'P50', 'P90'), f.lowest_rul.map(x => h('tr', null, h('td', { class: 'k' }, x.wheelset), h('td', null, x.class), h('td', { class: 'r' }, x.current), h('td', { class: 'r' }, x.rul_km_p10 ?? '∞'), h('td', { class: 'r' }, x.rul_km_p50 ?? '∞'), h('td', { class: 'r' }, x.rul_km_p90 ?? '∞'))))]).flat(),
+    cap(d.notes.join(' '))];
+}
+function impFailures(d) {
   const mx = Math.max(...d.by_dept.map(x => x.stop_min), 1), hm = Math.max(...d.by_hour, 1);
   const bars = h('svg:svg', { viewBox: '0 0 480 100', class: 'bars' }, d.by_hour.map((v, i) => h('svg:g', null, h('svg:rect', { x: 10 + i * 19, y: 80 - (v / hm) * 70, width: 15, height: (v / hm) * 70, fill: css('--blue') }), h('svg:text', { x: 17.5 + i * 19, y: 94, 'text-anchor': 'middle', class: 'pct' }, i % 3 === 0 ? i : ''))));
   return [hd('Imported failure records', `${d.period.from} to ${d.period.to} · provenance: ${d.provenance} · local only`),
@@ -165,7 +184,7 @@ function tabImp() {
     h('h4', null, 'By hour of day'), h('div', null, bars),
     h('h4', null, 'Worst sections (stop minutes)'), h('table', { class: 'dt' }, th('Section', 'Events', 'Stop min'), d.top_sections.map(x => h('tr', null, h('td', { class: 'k' }, x.section), h('td', { class: 'r' }, x.events), h('td', { class: 'r' }, x.stop_min)))),
     ...(d.repeat_rakes_hashed.length ? [h('h4', null, 'Rakes with repeat failures (hashed IDs)'), h('table', { class: 'dt' }, d.repeat_rakes_hashed.map(x => h('tr', null, h('td', { class: 'k' }, x.rake), h('td', { class: 'r' }, x.events))))] : []),
-    h('p', { class: 'unv' }, 'Internal data. Do not deploy this file or share a screenshot without permission.')];
+  ];
 }
 const TABS = { over: tabOver, wx: tabWx, time: tabTime, imp: tabImp, data: tabData };
 function renderTab() { const body = $('body'), top = body.scrollTop; if (!state.base) { body.replaceChildren(h('p', { class: 'cap' }, 'Loading…')); return; } body.replaceChildren(...TABS[state.tab]().filter(Boolean)); body.scrollTop = top; }
@@ -176,7 +195,7 @@ $('tTheme').addEventListener('change', e => { document.body.classList.toggle('da
 window.addEventListener('resize', () => M.map && M.map.invalidateSize());
 const hs = location.hash.slice(1).split('&'); if (TABS[hs[0]]) { state.tab = hs[0]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === hs[0])); }
 if (hs.includes('dark')) { document.body.classList.add('dark'); $('tTheme').checked = true; }
-getJson('data/imported_summary.json', 3000).then(d => { state.imp = d; renderTab(); }, () => { state.imp = null; renderTab(); });
+Promise.all(['summary', 'depot', 'wheels'].map(k => getJson(`data/imported_${k}.json`, 3000).catch(() => null))).then(([failures, depot, wheels]) => { state.imp = { failures, depot, wheels }; renderTab(); });
 legends();
 loadBase().then(loadLive).catch(e => { $('body').replaceChildren(h('p', { class: 'cap' }, 'Could not load data/real_base.json: ' + e.message + '. Run run_ecr.bat realbase.')); });
 setInterval(loadLive, REFRESH_MS); setInterval(banner, 30000);

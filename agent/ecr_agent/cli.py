@@ -154,12 +154,34 @@ def cmd_import_failures(a) -> int:
 
 
 def cmd_import_template(a) -> int:
-    from .imports import failures
-    p = Path(a.out)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(failures.template(), encoding="utf-8")
-    print(f"wrote {p}")
+    from .imports import depots, failures, wheels
+    mod = {"failures": failures, "depot": depots, "wheels": wheels}
+    for k in (["failures", "depot", "wheels"] if a.kind == "all" else [a.kind]):
+        p = Path(a.out_dir) / f"{k}_template.csv"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(mod[k].template(), encoding="utf-8")
+        print(f"wrote {p}")
     return 0
+
+
+def _import_other(a, kind: str) -> int:
+    from .imports import depots, wheels
+    st = config.settings()
+    summary = (depots.run(Path(a.file), st.salt) if kind == "depot" else wheels.run(Path(a.file), st.salt))
+    out = Path(a.out_dir) / f"imported_{kind}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
+    c = summary["cleaning"]
+    print(f"read {c['rows_read']}, accepted {c['accepted']}. wrote {out} (git-ignored, local only). Open http://localhost:3000/ecr/#imp")
+    return 0
+
+
+def cmd_import_depot(a) -> int:
+    return _import_other(a, "depot")
+
+
+def cmd_import_wheels(a) -> int:
+    return _import_other(a, "wheels")
 
 
 def main(argv=None) -> int:
@@ -175,7 +197,9 @@ def main(argv=None) -> int:
     g.add_argument("--years", type=float, default=3.0); g.add_argument("--seed", type=int, default=42); g.add_argument("--fmt", default="parquet"); g.set_defaults(fn=cmd_data)
     b = sub.add_parser("backtest"); b.add_argument("--data", default=str(config.ROOT / "data" / "synthetic")); b.set_defaults(fn=cmd_backtest)
     rb = sub.add_parser("realbase"); rb.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rb.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "real_base.json")); rb.set_defaults(fn=cmd_realbase)
-    ti = sub.add_parser("import-template"); ti.add_argument("--out", default=str(config.ROOT.parent / "docs" / "templates" / "failures_template.csv")); ti.set_defaults(fn=cmd_import_template)
+    ti = sub.add_parser("import-template"); ti.add_argument("--kind", choices=["all", "failures", "depot", "wheels"], default="all"); ti.add_argument("--out-dir", default=str(config.ROOT.parent / "docs" / "templates")); ti.set_defaults(fn=cmd_import_template)
+    for nm, fn in (("import-depot", cmd_import_depot), ("import-wheels", cmd_import_wheels)):
+        x = sub.add_parser(nm); x.add_argument("--file", required=True); x.add_argument("--out-dir", default=str(config.ROOT.parent / "ecr" / "data")); x.set_defaults(fn=fn)
     fi = sub.add_parser("import-failures"); fi.add_argument("--file", required=True); fi.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data" / "imported_summary.json")); fi.set_defaults(fn=cmd_import_failures)
     rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
