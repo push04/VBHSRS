@@ -47,7 +47,7 @@ def add_density(d: pd.DataFrame) -> pd.DataFrame:
     """Number of other rows at the same station within +-WIN minutes of scheduled arrival (all dates, so same-day by construction)."""
     d = d.sort_values(["src", "station_code", "t"]).reset_index(drop=True)
     dens = np.zeros(len(d), dtype="int16")
-    for _, idx in d.groupby(["src", "station_code"]).indices.items():
+    for idx in d.groupby(["src", "station_code"]).indices.values():
         t = d.t.values[idx]
         dens[idx] = np.searchsorted(t, t + WIN, side="right") - np.searchsorted(t, t - WIN, side="left") - 1
     d["dens"] = dens
