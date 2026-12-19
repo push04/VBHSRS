@@ -347,9 +347,27 @@ async function fetchBoard(code) {
   state.boards[code] = { at: Date.now(), j };
 }
 const WATCH = ['PNBE', 'DNR', 'RJPB', 'MFP', 'GAYA', 'DHN', 'DDU', 'SPJ', 'ARA', 'BGP'];
+const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ntesDate = d => `${String(d.getDate()).padStart(2, '0')}-${MONS[d.getMonth()]}-${d.getFullYear()}`;
+/* Link-out to the OFFICIAL NTES spot-train map. Nothing is fetched by this site: the link opens in the reader's own browser. */
+export function ntesUrl(train, station, date) {
+  return 'https://enquiry.indianrail.gov.in/mntes/TrnMap?' + new URLSearchParams({ opt: 'map', subOpt: 'spot', trainNo: train, jStation: station, jDate: date, arrDepFlag: 'D', from: 'N' }).toString();
+}
+function ntesPanel() {
+  const tn = h('input', { type: 'text', inputmode: 'numeric', maxlength: 5, placeholder: 'train no. e.g. 13242', class: 'sel', style: 'width:150px;display:inline-block', 'aria-label': 'Train number' });
+  const st = h('input', { type: 'text', maxlength: 5, placeholder: 'start stn e.g. RJPB', class: 'sel', style: 'width:130px;display:inline-block', 'aria-label': 'Journey start station code' });
+  const dt = h('input', { type: 'date', class: 'sel', style: 'width:150px;display:inline-block', 'aria-label': 'Journey date', value: new Date(Date.now() + 19800000).toISOString().slice(0, 10) });
+  const msg = h('span', { class: 'cap' }, '');
+  const go = h('button', { class: 'lnk', style: 'font-weight:700', onclick: () => {
+    const n = tn.value.trim(), c = st.value.trim().toUpperCase(), d = dt.value ? new Date(dt.value + 'T00:00:00') : null;
+    if (!/^\d{5}$/.test(n) || !/^[A-Z]{2,5}$/.test(c) || !d) { msg.textContent = 'Enter a 5-digit train number, the station code where that run started, and a date.'; return; }
+    msg.textContent = ''; window.open(ntesUrl(n, c, ntesDate(d)), '_blank', 'noopener');
+  } }, 'Open on NTES');
+  return h('div', { style: 'margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:4px' }, h('div', { class: 'fig-t' }, 'Official NTES: where is this train now?'), h('div', { class: 'cap', style: 'margin:2px 0 6px' }, 'Opens the Indian Railways NTES spot-train map in a new tab. This site does not read NTES; you see it in your own browser, so live position and delay are exactly what Indian Railways shows.'), tn, ' ', st, ' ', dt, ' ', go, h('div', null, msg));
+}
 function tabLive() {
   const b = state.base, nm = c => (b.stations.find(s => s.code === c) || {}).name || c, watch = WATCH.filter(c => b.stations.some(s => s.code === c));
-  const head = [hd('Live traffic and delay watch', 'Third-party feed · sign-in required · small call budget'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The feed is RailRadar, independent of Indian Railways; its delay accuracy is unverified. Each refresh uses one of a small monthly allowance of calls, so boards are only fetched when you ask.')];
+  const head = [ntesPanel(), hd('Live traffic and delay watch', 'Third-party feed · sign-in required · small call budget'), cap('Shows trains due at key ECR stations in the next four hours with their reported delay, flags trains that are late or held longer than scheduled, and says what usually happens next to a train this late. The feed is RailRadar, independent of Indian Railways; its delay accuracy is unverified. Each refresh uses one of a small monthly allowance of calls, so boards are only fetched when you ask.')];
   if (!auth.available) return [...head, h('p', { class: 'plain' }, 'Sign-in is not configured on this site, so the live feed is off.')];
   if (!canUseLive()) return [...head, h('p', { class: 'plain' }, auth.session ? 'Your account is waiting for admin approval in the depot portal.' : 'Sign in with your depot portal account to use live data. New accounts are requested and approved in the depot portal.'), h('div', null, h('button', { class: 'lnk', onclick: openAuth }, 'Sign in'), ' ', h('a', { href: '../depot/index.html' }, 'Request an account (depot portal)'))];
   const rows = Object.entries(state.boards).flatMap(([c, bd]) => (bd.j.trains || []).filter(t => t.delay_min != null).map(t => ({ ...t, st: c, flags: flagsFor(t) })));

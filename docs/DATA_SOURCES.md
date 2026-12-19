@@ -131,3 +131,6 @@ Result worth noting: over Feb 2025 to Feb 2026 ECR has the highest mean arrival 
 - `StationCodeToName` works (note: its `longitude` and `latitude` fields are swapped).
 - `LiveStation` (PNBE, NDLS) and `LiveTrainStatus` (12301, 12302): every one of 30 + 30 + 8 + 8 rows is "On Time" with expected equal to scheduled, platform "1" for every train, and the response says "served via schedule repository". That is the timetable labelled as live, not running data.
 - Decision: not used as a delay source, because the dashboard shows real data only. The key is not stored in the repository. Re-test if a paid tier is ever bought.
+
+## N. Official NTES link-out
+The Live tab builds a link to the official NTES spot-train map (`https://enquiry.indianrail.gov.in/mntes/TrnMap?opt=map&subOpt=spot&trainNo=..&jStation=..&jDate=DD-Mon-YYYY&arrDepFlag=D&from=N`, pattern taken from a link supplied by the project owner) from a train number, journey start station and date. It opens in the reader's own browser; the site and its server never request NTES, so there is no scraping and no stored NTES data. The parameter meanings (journey start station, date) are inferred from that one link: verify against NTES if a result looks wrong.
