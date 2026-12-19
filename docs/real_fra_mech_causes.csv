@@ -1,0 +1,128 @@
+primaryaccidentcausecode,primaryaccidentcause,n,wheel_brake_bearing,mean_speed_mph,mean_damage_usd
+E53C,Journal (roller bearing) failure from overheating,259,True,27.2,428217.0
+E78L,Pantograph defect (LOCOMOTIVE),185,False,41.5,31879.6
+E30C,Knuckle broken or defective,184,False,5.0,144202.0
+E61C,Broken rim,182,True,29.5,870378.6
+E64C,Worn flange,171,True,6.4,162642.8
+E73L,Oil or fuel fire (LOCOMOTIVE),168,False,23.2,107085.2
+E39C,"Other coupler and draft system defects, (CAR) (Provide detailed description in narrative)",162,False,9.2,138687.9
+E46C,"Truck bolster stiff, improper swiveling",148,False,7.6,109159.5
+E74L,Electrically caused fire (LOCOMOTIVE),143,False,20.9,83056.9
+E40C,Side bearing clearance insufficient,119,True,8.6,142111.3
+E29C,"Other body defects, (CAR) (Provide detailed description in  narrative)",116,False,9.0,90674.9
+E33C,Coupler retainer pin/cross key missing,113,False,31.7,89412.5
+E34C,Draft gear/mechanism broken or defective (including yoke),110,False,13.3,159360.7
+E04C,"Other brake components damaged, worn, broken, or disconnected",106,True,7.2,123081.8
+E67C,Damaged flange or tread (build up),100,True,13.2,133157.5
+E79L,Other locomotive defects (Provide detail description in narrative),100,False,17.4,120076.0
+E07C,Rigging down or dragging,96,False,11.2,142626.2
+E4BC,Truck bolster stiff (failure to slew),84,False,6.8,113472.5
+E21C,Center sill broken or bent,83,False,15.0,85075.1
+E71L,Traction motor failure (LOCOMOTIVE),81,False,20.1,309506.4
+E62C,Broken plate,67,False,32.0,568217.7
+E09C,"Other brake defects, cars (Provide detailed description in  narrative)",66,True,8.2,106400.2
+E06C,"Brake valve malfunction (stuck brake, etc.)",65,True,12.1,98008.6
+E51C,Broken or bent axle between wheel seats,63,True,26.1,621657.0
+E08C,Hand brake (including gear) broken or defective,59,True,5.2,46737.5
+E49C,"Other truck component defects, including mismatched side frames  (CAR) (Provide detailed description",59,False,9.2,85430.2
+E99C,"Other mechanical and electrical failures, (CAR) (Provide detailed description in narrative)",58,False,8.7,92401.4
+E24C,Center plate disengaged from truck (car off center),57,False,10.9,145845.4
+E35C,Coupler carrier broken or defective,56,False,9.1,146530.0
+E69C,Other wheel defects (CAR) (Provide detailed description in  narrative),52,True,15.3,354069.7
+E27C,Side sill broken,49,False,14.2,99838.3
+E85C,Bottom outlet car door open,47,False,8.3,261155.1
+E99L,"Other mechanical and electrical failures, (LOCOMOTIVE) (Provide detailed description in narrative)",47,False,14.6,216036.7
+E31C,"Coupler mismatch, high/low",44,False,3.2,73516.8
+E32C,Couple drawhead broken or defective,44,False,15.8,71562.5
+E64L,Worn flange (LOCOMOTIVE),43,True,4.5,55253.9
+E22C,Draft sill broken or bent,41,False,14.5,67153.9
+E54C,"Journal fractured, new cold break",40,True,29.8,1094924.4
+E86C,Bottom outlet car door attachment defective,38,False,14.2,104481.4
+E65C,Worn tread,35,True,13.0,533548.6
+E00C,Air hose uncoupled or burst,33,False,15.6,283748.5
+E44C,Truck bolster broken,33,False,20.2,299073.2
+E41C,Side bearing clearance excessive,32,True,9.8,120031.7
+E59C,Other axle and journal bearing defects (CAR) (Provide detailed description in narrative),31,True,22.7,259713.3
+E60C,Broken flange,31,True,20.1,672300.5
+E47C,Defective snubbing  (including friction and hydraulic),29,False,16.4,260075.6
+E89C,Other car door defects (Provide detail description in  narrative),27,False,22.9,48901.3
+E68C,Loose wheel,27,True,26.1,603770.9
+E4TC,Truck hunting,26,False,26.4,199567.0
+E23C,Center plate broken or defective,26,False,7.2,146232.5
+E46L,"Truck bolster stiff, improper lateral or improper swiveling(LOCOMOTIVE)",25,False,5.7,76765.6
+E45C,Side frame broken,24,False,13.3,234839.7
+E72L,Crank case or air box explosion (LOCOMOTIVE),23,False,24.5,127702.6
+E52C,Journal (plain) failure from overheating,23,True,23.4,151418.0
+E0HC,Hand brake linkage and/or connections broken or defective,22,True,4.8,41691.6
+E36C,Coupler shank broken or defective (includes defective alignment control),20,False,7.6,120298.6
+E20C,Body bolster broken or defective,18,False,10.6,120284.5
+E76L,Remote control equipment inoperative (LOCOMOTIVE),16,False,4.9,146267.8
+E66C,Damaged flange or tread (flat),16,True,10.1,134239.8
+E02C,Broken brake pipe or connections,15,True,7.5,120360.1
+E69L,Other wheel defects (LOCOMOTIVE) (Provide detailed description in narrative),14,True,14.8,231012.1
+E37C,Failure of articulated connectors,14,False,12.1,47236.5
+E25C,Center pin broken or missing,12,False,4.2,72100.1
+E4AC,Gib Clearance (lateral motion excessive),11,False,11.5,184433.0
+E7AL,On-board computer - failure to respond (LOCOMOTIVE),11,False,13.0,317986.4
+E51L,Broken or bent axle between wheel seats (LOCOMOTIVE),11,True,21.7,181064.5
+E09L,"Other brake defects, (Provide detailed description in narrative) (LOCOMOTIVE)",11,True,9.4,100466.1
+E05C,Brake valve malfunction (undesired emergency),11,True,8.8,175206.6
+E75L,Current collector system (LOCOMOTIVE),10,False,42.2,33333.8
+E59L,Other axle and journal bearing defects (LOCOMOTIVE) (Provide detailed description in narrative),9,True,17.1,278283.9
+E48C,"Broken, missing, or otherwise defective springs  (including incorrect repair and/or installation)",9,False,7.6,86924.6
+E42C,Side bearing(s) broken,9,True,10.0,244172.7
+E49L,"Other truck component defects, (LOCOMOTIVE) (Provide  detailed description in narrative)",8,False,24.2,141769.2
+E63C,Broken hub,8,False,20.1,600869.2
+E66L,Damaged flange or tread (flat) (LOCOMOTIVE),8,True,7.9,48461.4
+E10L,Computer controlled brake communication failure (LOCOMOTIVE),8,True,10.2,138328.9
+E29L,"Other body defects, (LOCOMOTIVE) (Provide detailed description in narrative)",7,False,10.3,85626.1
+E03C,"Obstructed brake pipe (closed angle cock, ice, etc.)",7,True,12.7,1189260.9
+E84C,"Box car door, other than plug, attachment defective",6,False,45.3,73937.7
+E04L,"Other brake components damaged, worn, broken, or disconnected (LOCOMOTIVE)",6,True,7.2,189141.5
+E06L,"Brake valve malfunction (stuck brake, etc.) (LOCOMOTIVE)",6,True,10.1,240221.2
+E4TL,Truck hunting (LOCOMOTIVE),5,False,6.0,111569.0
+E83C,"Box car door, other than plug, open",5,False,37.0,42422.0
+E43C,Side bearing(s) missing,5,True,8.0,53205.8
+E39L,"Other coupler and draft system defects, (LOCOMOTIVE)  (Provide detailed description in narrative)",5,False,13.8,569328.4
+E26C,Center plate attachment defective,4,False,8.0,116816.2
+E12C,Broken or defective container,4,False,1.0,27944.5
+E80C,Box car plug door open,4,False,16.2,20559.5
+E60L,Broken flange (LOCOMOTIVE),4,True,4.5,25975.2
+E70L,Running gear failure (LOCOMOTIVE),4,False,5.5,67728.2
+E67L,Damaged flange or tread (build up) (LOCOMOTIVE),4,True,4.5,42655.8
+E00L,Air hose uncoupled or burst (LOCOMOTIVE),3,False,50.7,34814.3
+E05L,Brake valve malfunction (undesired emergency) (LOCOMOTIVE),3,True,8.7,44337.0
+E11C,Broken or defective tiedown equipment,3,False,6.3,14859.0
+E22L,Draft sill broken or bent (LOCOMOTIVE),3,False,9.3,139774.3
+E6AC,"Thermal crack, flange or tread",3,True,44.0,1506653.3
+E6AL,"Thermal crack, flange or tread (LOCOMOTIVE)",3,True,35.7,1085215.0
+E40L,Side bearing clearance insufficient (LOCOMOTIVE),3,True,5.7,18323.0
+E36L,Coupler shank broken or defective (includes defective alignment control)(LOCOMOTIVE),3,False,15.0,25857.3
+E30L,Knuckle broken or defective (LOCOMOTIVE),3,False,3.3,21534.0
+E34L,Draft gear/mechanism broken/defective (including yoke) (LOCOMOTIVE),3,False,17.7,15630.3
+E47L,Defective snubbing (LOCOMOTIVE),2,False,3.0,19921.0
+E68L,Loose wheel (LOCOMOTIVE),2,True,15.5,2095256.5
+E77L,Broken or defective swing hanger or spring plank  (LOCOMOTIVE),2,False,97.5,19735.0
+E01C,Hydraulic hose uncoupled or burst,2,False,10.0,39316.0
+E07L,Rigging down or dragging (LOCOMOTIVE),2,False,40.0,398974.0
+E35L,Coupler carrier broken or defective (LOCOMOTIVE),2,False,1.5,33689.0
+E65L,Worn tread (LOCOMOTIVE),2,True,5.0,243305.0
+E48L,"Broken, missing, or otherwise defective springs (LOCOMOTIVE)",2,False,1.5,11393.0
+E61L,Broken rim (LOCOMOTIVE),2,True,27.5,31908.0
+E62L,Broken plate (LOCOMOTIVE),2,False,42.5,705248.5
+E44L,Truck bolster broken (LOCOMOTIVE),1,False,5.0,13050.0
+E37L,Failure of articulated connectors (LOCOMOTIVE),1,False,11.0,31159.0
+E31L,"Coupler mismatch, high/low (LOCOMOTIVE)",1,False,7.0,89817.0
+E03L,"Obstructed brake pipe (closed angle cock, ice, etc.)  (LOCOMOTIVE)",1,True,0.0,66777.0
+E0HL,Hand brake linkage/Connections broken/defective (LOCOMOTIVE),1,True,0.0,43223.0
+E08L,Hand brake (including gear) broken or defective (LOCOMOTIVE),1,True,1.0,37533.0
+E19C,Other trailer or container on flat car defects (Provide detailed description in narrative),1,False,19.0,310000.0
+E13C,Broken or defective trailer,1,False,0.0,73240.0
+E01L,Hydraulic hose uncoupled or burst (LOCOMOTIVE),1,False,0.0,18764.0
+E63L,Broken hub (LOCOMOTIVE),1,False,12.0,16498.0
+E55C,"Journal fractured, cold break, previously overheated",1,True,34.0,88931.0
+E53L,Journal (roller bearing) failure from overheating- LOCOMOTIVE,1,True,36.0,13500.0
+E52L,Journal (plain) failure from overheating (LOCOMOTIVE),1,True,35.0,51000.0
+E54L,"Journal fractured, new cold break (LOCOMOTIVE)",1,True,31.0,2272270.0
+E7BL,Third rail shoe or shoe beam (LOCOMOTIVE),1,False,8.0,22283.0
+E81C,"Box car plug door, attachment defective",1,False,4.0,35515.0

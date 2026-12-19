@@ -22,3 +22,6 @@ __pycache__/
 agent/templates/real_*
 scripts/.dev.log
 scripts/.out.txt
+agent/data/
+
+scripts/.*.log

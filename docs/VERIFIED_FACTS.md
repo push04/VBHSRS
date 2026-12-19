@@ -10,3 +10,8 @@ Only items marked VERIFIED were checked against an official source. Everything e
 | MapLibre GL version / OpenFreeMap terms | VERIFY (Phase 6) | Phase 1 map is a schematic SVG line diagram, so no tile provider is used yet |
 | Open-Meteo, Overpass etiquette, Digitraffic headers | VERIFY (Phase 4/6) | Not used in Phase 1 |
 | Existing site stack | VERIFIED (local read) | Static HTML, one CommonJS function `api/assist.js`, Three.js r128 from CDN, Supabase for the depot portal |
+| Open-Meteo archive API returns hourly temperature, humidity, dew point, precipitation, cloud, wind for Indian points; `visibility` comes back null | VERIFIED 2026-12-19 (live call) | https://archive-api.open-meteo.com ; fog risk is therefore derived |
+| FRA Form 54 bulk CSV export link is deprecated; the paged API `resource/85tf-25kj.csv` works | VERIFIED 2026-12-19 (live call) | https://data.transportation.gov |
+| Rijden de Treinen services and disruptions are CC BY 4.0 | VERIFIED 2026-12-19 | https://www.rijdendetreinen.nl/en/open-data/train-archive |
+| datameet/railways README states CC0; data about 2016 | VERIFIED 2026-12-19 | https://github.com/datameet/railways |
+| Indian parliament PDFs (eparlib.sansad.in, nic.in) are not retrievable by script from here | OBSERVED 2026-12-19 | Timeouts, DNS failure, HTML block page. Not circumvented |

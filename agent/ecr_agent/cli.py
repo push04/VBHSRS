@@ -96,6 +96,38 @@ def cmd_depot(a) -> int:
     return 0
 
 
+def cmd_data(a) -> int:
+    """Generate the large synthetic dataset (parquet) under agent/data/synthetic."""
+    from datetime import date
+
+    from .data import synth
+    card = synth.generate(Path(a.out), a.rakes, a.years, a.seed, date(2023, 1, 1), a.fmt)
+    print(json.dumps(card["tables"], indent=1))
+    return 0
+
+
+def cmd_backtest(a) -> int:
+    import json as _j
+
+    from .data import backtest
+    print(_j.dumps(backtest.run_all(Path(a.data)), indent=1))
+    return 0
+
+
+def cmd_real(a) -> int:
+    """Analyse the downloaded real open data (Dutch delays/disruptions, FRA causes). Not Indian data."""
+    from .data import real
+    r = Path(a.dir)
+    print(real.ATTRIBUTION)
+    pq = r / "processed" / "rdt_station_hour.parquet"
+    if pq.exists():
+        print(json.dumps(real.delay_forecast_real(pq), indent=1))
+    real.disruption_shapes(r).to_csv(config.ROOT.parent / "docs" / "real_disruption_shapes.csv", index=False)
+    real.fra_mechanical_causes(r / "fra" / "form54.csv").to_csv(config.ROOT.parent / "docs" / "real_fra_mech_causes.csv", index=False)
+    print("wrote docs/real_disruption_shapes.csv and docs/real_fra_mech_causes.csv")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ecr_agent", description=f"ECR-OPT agent {__version__} (unofficial research prototype)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -105,6 +137,10 @@ def main(argv=None) -> int:
     e = sub.add_parser("export"); e.add_argument("--out", default=str(config.ROOT.parent / "ecr" / "data")); e.set_defaults(fn=cmd_export)
     d = sub.add_parser("depot"); d.add_argument("--n", type=int, default=50); d.add_argument("--rakes", type=int, default=10)
     d.add_argument("--tight", type=float, default=0.6); d.add_argument("--csv"); d.set_defaults(fn=cmd_depot)
+    g = sub.add_parser("data"); g.add_argument("--out", default=str(config.ROOT / "data" / "synthetic")); g.add_argument("--rakes", type=int, default=400)
+    g.add_argument("--years", type=float, default=3.0); g.add_argument("--seed", type=int, default=42); g.add_argument("--fmt", default="parquet"); g.set_defaults(fn=cmd_data)
+    b = sub.add_parser("backtest"); b.add_argument("--data", default=str(config.ROOT / "data" / "synthetic")); b.set_defaults(fn=cmd_backtest)
+    rl = sub.add_parser("real"); rl.add_argument("--dir", default=str(config.ROOT / "data" / "real")); rl.set_defaults(fn=cmd_real)
     a = p.parse_args(argv)
     return a.fn(a)
 

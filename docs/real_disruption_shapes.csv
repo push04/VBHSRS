@@ -1,0 +1,59 @@
+cause_group,cause,n,median_min,mean_min,p90_min,ln_mu,ln_sigma
+rolling stock,broken down train,13307,22.3,42.8,98.0,3.107,1.203
+accidents,collision,3039,73.6,128.0,244.0,4.299,1.308
+infrastructure,signal failure,2530,89.3,156.7,320.2,4.492,1.208
+rolling stock,stranded train,2217,24.6,46.8,106.0,3.201,1.187
+infrastructure,points failure,2009,82.3,147.9,284.0,4.411,1.196
+external,an emergency call,1410,23.9,44.2,97.1,3.172,1.132
+external,person on the railway track,1012,25.9,35.0,62.0,3.256,0.863
+infrastructure,damaged overhead wires,820,144.1,380.0,816.0,4.971,1.586
+engineering work,repair works,726,136.2,452.1,735.0,4.914,1.303
+unknown,technical investigation,663,54.7,66.0,109.0,4.002,0.64
+infrastructure,signalling and points failure,604,87.6,158.1,355.7,4.473,1.223
+logistical,disruption elsewhere,588,102.0,223.2,275.6,4.625,1.183
+infrastructure,defective railway track,582,159.5,546.4,1044.6,5.072,1.616
+staff,staffing problems,566,382.4,555.8,1019.0,5.947,0.992
+rolling stock,problems with the rolling stock,561,437.4,1155.1,2372.0,6.081,1.324
+infrastructure,power failure,456,69.3,130.8,291.0,4.238,1.313
+infrastructure,damaged railway bridge,453,62.7,104.8,211.8,4.138,1.252
+logistical,logistical limitations,448,211.3,557.7,1098.2,5.353,1.524
+infrastructure,level crossing failure,402,66.2,115.5,240.6,4.192,1.208
+external,police action,383,25.9,42.3,78.8,3.255,1.007
+engineering work,over-running engineering works,379,87.9,317.7,558.0,4.476,1.422
+accidents,damaged railway bridge,321,64.9,223.9,132.0,4.173,0.896
+accidents,person hit by a train,303,148.1,225.2,246.8,4.998,0.759
+logistical,railway problems abroad,292,119.2,408.5,782.9,4.781,1.568
+infrastructure,signal and level crossing failure,259,92.3,153.4,331.4,4.525,1.066
+external,garbage on the railway track,238,36.7,61.8,133.6,3.604,1.082
+external,an animal on the railway track,237,36.2,48.4,94.0,3.59,0.847
+external,people on the railway track,229,23.2,36.0,71.2,3.146,1.025
+external,tree on the track,193,95.3,151.9,335.4,4.557,1.039
+infrastructure,problem in a tunnel,180,52.9,120.5,181.8,3.969,1.116
+infrastructure,system failure,177,78.5,132.1,270.8,4.363,1.173
+external,fire alarm,173,40.0,70.9,154.8,3.688,1.197
+logistical,an earlier disruption,139,50.3,73.0,158.0,3.917,0.993
+staff,strike,131,526.5,1091.8,1440.0,6.266,1.855
+external,an object in the overhead wires,104,85.1,124.4,202.9,4.444,1.033
+external,deployment of the fire department,93,64.5,97.5,199.6,4.166,0.983
+external,hindrance on the railway,91,46.8,90.2,225.0,3.845,1.25
+staff,strike of Arriva staff,85,1002.9,3109.4,5491.2,6.911,1.908
+external,person along the track,82,25.6,36.0,76.8,3.241,0.934
+external,lineside fire,73,33.5,51.4,98.0,3.51,1.042
+staff,staking bij NS,71,1246.1,1365.9,1443.0,7.128,0.765
+weather,weather circumstances,68,174.7,351.1,681.0,5.163,1.669
+engineering work,engineering works,65,181.5,616.0,1163.8,5.201,1.995
+staff,strike at ProRail,63,295.8,320.7,368.4,5.69,0.729
+weather,strong winds on the high speed line,62,124.3,193.7,400.2,4.823,1.113
+staff,staff strikes abroad,60,827.6,2203.4,3763.1,6.719,1.436
+infrastructure,defective point,59,198.5,410.8,1062.8,5.291,1.514
+weather,overhead wires covered with frost,57,110.9,179.5,294.0,4.708,0.893
+external,vehicle on the railway track,53,43.3,62.7,122.8,3.769,0.944
+external,copper theft,50,237.4,431.4,1082.4,5.47,1.142
+infrastructure,large signalling and points failure,50,96.1,172.0,412.7,4.565,1.353
+weather,an amended timetable,42,638.5,1537.2,3410.0,6.459,1.86
+weather,slippery railway tracks,42,98.1,144.3,262.5,4.586,1.112
+accidents,collision with a vehicle,41,108.0,171.0,256.0,4.682,1.069
+unknown,cause yet unknown,41,6.0,15.8,22.0,1.797,1.387
+weather,lightning strike,41,85.7,171.1,413.0,4.451,1.515
+staff,strike of Keolis staff,36,1532.7,2538.8,6363.5,7.335,1.093
+accidents,damaged level crossing,30,54.5,89.4,215.0,3.999,1.129

@@ -1,0 +1,13 @@
+# Disruption-duration SHAPE priors fitted on REAL Dutch data (Rijden de Treinen disruptions 2019-2025, CC BY 4.0; see docs/real_disruption_shapes.csv).
+# Only the tail shape (lognormal sigma) is borrowed. The LEVEL (mean stop minutes) stays the Indian placeholder in taxonomy.yaml until calibrated on ECR data.
+verified: false
+source: "docs/real_disruption_shapes.csv"
+sigma_by_dept:
+  mechanical: 1.20        # Dutch 'broken down train' ln_sigma 1.203 (n=13307), 'stranded train' 1.187
+  mechanical_loco: 1.20
+  electrical: 1.59        # Dutch 'damaged overhead wires' 1.586
+  snt: 1.21               # Dutch 'signal failure' 1.208, 'points failure' 1.196
+  engineering: 1.62       # Dutch 'defective railway track' 1.616, 'repair works' 1.303
+  operating: 1.18         # Dutch 'disruption elsewhere' 1.183 (logistical)
+  commercial: 1.13        # Dutch 'an emergency call' 1.132 (closest analogue of ACP)
+  external: 1.13

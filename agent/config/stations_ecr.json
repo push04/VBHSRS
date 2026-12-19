@@ -1,0 +1,1337 @@
+{
+"source": "datameet/railways stations.json (CC0), data gathered about 2016",
+"verified": false,
+"note": "Station renames since 2016 (e.g. Mughal Sarai is now DDU) are not reflected. Coordinates are approximate.",
+"stations": [
+{
+"code": "AMLO",
+"name": "AMLO",
+"state": "",
+"lon": 85.98023,
+"lat": 23.76889
+},
+{
+"code": "AMO",
+"name": "Amolwa",
+"state": "Bihar",
+"lon": 84.47849,
+"lat": 27.21116
+},
+{
+"code": "ANPR",
+"name": "Anpara",
+"state": "Uttar Pradesh",
+"lon": 82.76617,
+"lat": 24.21739
+},
+{
+"code": "ARGD",
+"name": "ARIGADA",
+"state": "",
+"lon": 85.46648,
+"lat": 23.64346
+},
+{
+"code": "AUI",
+"name": "Aurahi",
+"state": "Bihar",
+"lon": 87.13505,
+"lat": 25.82302
+},
+{
+"code": "AWS",
+"name": "ASWANI HALT",
+"state": "Bihar",
+"lon": 84.05184,
+"lat": 27.15958
+},
+{
+"code": "AYRN",
+"name": "AKSHAYWAT RAI NAGAR",
+"state": "Bihar",
+"lon": 85.31541,
+"lat": 25.68877
+},
+{
+"code": "BAKT",
+"name": "Barhara Kothi",
+"state": "Bihar",
+"lon": 87.09632,
+"lat": 25.77694
+},
+{
+"code": "BBE",
+"name": "BAGHI BARDIHA",
+"state": "Bihar",
+"lon": 85.62333,
+"lat": 24.95308
+},
+{
+"code": "BDMA",
+"name": "Budhma",
+"state": "Bihar",
+"lon": 86.85701,
+"lat": 25.90277
+},
+{
+"code": "BEHS",
+"name": "Bihar Sharif",
+"state": "Bihar",
+"lon": 85.53907,
+"lat": 25.20612
+},
+{
+"code": "BELA",
+"name": "Bela",
+"state": "Bihar",
+"lon": 84.98135,
+"lat": 24.97843
+},
+{
+"code": "BFX",
+"name": "BAGHI GHAUSPUR",
+"state": "Bihar",
+"lon": 85.68403,
+"lat": 25.05195
+},
+{
+"code": "BGS",
+"name": "BEGU SARAI",
+"state": "Bihar",
+"lon": 86.13448,
+"lat": 25.4253
+},
+{
+"code": "BGU",
+"name": "BAIRGANIA",
+"state": "Bihar",
+"lon": 85.27333,
+"lat": 26.73828
+},
+{
+"code": "BHB",
+"name": "BADLA GHAT",
+"state": "Bihar",
+"lon": 86.58714,
+"lat": 25.55376
+},
+{
+"code": "BHGJ",
+"name": "Bihariganj",
+"state": "Bihar",
+"lon": 86.99265,
+"lat": 25.7326
+},
+{
+"code": "BHME",
+"name": "BHANDARIDAH",
+"state": "",
+"lon": 86.0551,
+"lat": 23.75667
+},
+{
+"code": "BIRL",
+"name": "Biraul",
+"state": "Bihar",
+"lon": 86.23373,
+"lat": 25.93706
+},
+{
+"code": "BKF",
+"name": "Bhikhna Thori",
+"state": "Bihar",
+"lon": 84.61057,
+"lat": 27.3336
+},
+{
+"code": "BKRO",
+"name": "BOKARO THERMAL",
+"state": "",
+"lon": 85.87558,
+"lat": 23.78515
+},
+{
+"code": "BMKI",
+"name": "BAPUDHAM MOTIHARI",
+"state": "Bihar",
+"lon": 84.90529,
+"lat": 26.65573
+},
+{
+"code": "BNKI",
+"name": "Banmankhi Junction",
+"state": "Bihar",
+"lon": 87.19366,
+"lat": 25.88509
+},
+{
+"code": "BRMO",
+"name": "BERMO",
+"state": "",
+"lon": 85.95589,
+"lat": 23.7725
+},
+{
+"code": "BRU",
+"name": "BHAIROGANJ",
+"state": "Bihar",
+"lon": 84.2424,
+"lat": 27.15142
+},
+{
+"code": "BTH",
+"name": "BETTIAH",
+"state": "Bihar",
+"lon": 84.52296,
+"lat": 26.80588
+},
+{
+"code": "BUG",
+"name": "BAGAHA",
+"state": "Bihar",
+"lon": 84.06699,
+"lat": 27.13005
+},
+{
+"code": "BXLL",
+"name": "BILLI",
+"state": "Uttar Pradesh",
+"lon": 83.01194,
+"lat": 24.45338
+},
+{
+"code": "BYP",
+"name": "Baijnathpur",
+"state": "Bihar",
+"lon": 86.65377,
+"lat": 25.90101
+},
+{
+"code": "CAA",
+"name": "CHAKIA",
+"state": "Bihar",
+"lon": 85.04636,
+"lat": 26.41718
+},
+{
+"code": "CAI",
+"name": "CHANPATIA",
+"state": "Bihar",
+"lon": 84.53064,
+"lat": 26.94163
+},
+{
+"code": "CAMU",
+"name": "CHAMUA",
+"state": "Bihar",
+"lon": 84.40083,
+"lat": 27.1377
+},
+{
+"code": "CKH",
+"name": "Chakand",
+"state": "Bihar",
+"lon": 84.99549,
+"lat": 24.89014
+},
+{
+"code": "CNPR",
+"name": "CHAINPUR",
+"state": "",
+"lon": 85.58293,
+"lat": 23.72982
+},
+{
+"code": "CPU",
+"name": "CHOPAN",
+"state": "Uttar Pradesh",
+"lon": 83.02584,
+"lat": 24.51403
+},
+{
+"code": "CRQ",
+"name": "Charpokhari Halt",
+"state": "Bihar",
+"lon": 84.4876,
+"lat": 25.36152
+},
+{
+"code": "CSR",
+"name": "CHAK SIKANDAR",
+"state": "Bihar",
+"lon": 85.36525,
+"lat": 25.67672
+},
+{
+"code": "CTHT",
+"name": "CHATAR HALT",
+"state": "Bihar",
+"lon": 85.49537,
+"lat": 24.84214
+},
+{
+"code": "DAG",
+"name": "DHANG",
+"state": "Bihar",
+"lon": 85.3533,
+"lat": 26.7174
+},
+{
+"code": "DES",
+"name": "DESARI",
+"state": "Bihar",
+"lon": 85.40877,
+"lat": 25.66836
+},
+{
+"code": "DHT",
+"name": "DHAMARA GHAT",
+"state": "Bihar",
+"lon": 86.59952,
+"lat": 25.59082
+},
+{
+"code": "DMBR",
+"name": "DUMRI BIHAR",
+"state": "",
+"lon": 85.7662,
+"lat": 23.80739
+},
+{
+"code": "DMH",
+"name": "Dauram Madhepura",
+"state": "Bihar",
+"lon": 86.78264,
+"lat": 25.90851
+},
+{
+"code": "DNEA",
+"name": "DANEA",
+"state": "",
+"lon": 85.65833,
+"lat": 23.79913
+},
+{
+"code": "DPL",
+"name": "DANAULI PHLWRIA",
+"state": "Bihar",
+"lon": 86.24941,
+"lat": 25.42047
+},
+{
+"code": "DUMR",
+"name": "Dumra",
+"state": "Bihar",
+"lon": 85.53364,
+"lat": 26.57699
+},
+{
+"code": "DXN",
+"name": "DUDDHINAGAR",
+"state": "Uttar Pradesh",
+"lon": 83.21679,
+"lat": 24.20903
+},
+{
+"code": "EKH",
+"name": "EKSARI HALT",
+"state": "Bihar",
+"lon": 85.88932,
+"lat": 25.13497
+},
+{
+"code": "EKR",
+"name": "Ekangarsarai",
+"state": "Bihar",
+"lon": 85.23226,
+"lat": 25.22248
+},
+{
+"code": "FNO",
+"name": "FUNGO HALT",
+"state": "Bihar",
+"lon": 86.60448,
+"lat": 25.61873
+},
+{
+"code": "GAH",
+"name": "Gawnaha",
+"state": "Bihar",
+"lon": 84.52018,
+"lat": 27.26984
+},
+{
+"code": "GARA",
+"name": "Garha",
+"state": "Bihar",
+"lon": 85.52097,
+"lat": 26.42629
+},
+{
+"code": "GEB",
+"name": "Garh Baruari",
+"state": "Bihar",
+"lon": 86.6056,
+"lat": 26.01935
+},
+{
+"code": "GGH",
+"name": "Ghogardiha",
+"state": "Bihar",
+"lon": 86.4685,
+"lat": 26.28277
+},
+{
+"code": "GHQ",
+"name": "GARHWA",
+"state": "Jharkhand",
+"lon": 83.81322,
+"lat": 24.1752
+},
+{
+"code": "GKA",
+"name": "Gokhula",
+"state": "Bihar",
+"lon": 84.53976,
+"lat": 27.06981
+},
+{
+"code": "GMIA",
+"name": "GUMIA",
+"state": "",
+"lon": 85.82892,
+"lat": 23.80265
+},
+{
+"code": "GNK",
+"name": "Garhnokha",
+"state": "Bihar",
+"lon": 84.12284,
+"lat": 25.09724
+},
+{
+"code": "GQN",
+"name": "Garhani",
+"state": "Bihar",
+"lon": 84.56962,
+"lat": 25.41189
+},
+{
+"code": "GRPA",
+"name": "Garhpura",
+"state": "Bihar",
+"lon": 86.20904,
+"lat": 25.65472
+},
+{
+"code": "GSDH",
+"name": "GARSANDA HALT",
+"state": "Jharkhand",
+"lon": 86.01131,
+"lat": 25.14262
+},
+{
+"code": "HBP",
+"name": "HARPAR BOCHAHA",
+"state": "Bihar",
+"lon": 85.75716,
+"lat": 25.60344
+},
+{
+"code": "HIL",
+"name": "Hilsa",
+"state": "Bihar",
+"lon": 85.27708,
+"lat": 25.31735
+},
+{
+"code": "HIR",
+"name": "HARINAGAR",
+"state": "Bihar",
+"lon": 84.32451,
+"lat": 27.15665
+},
+{
+"code": "HRNG",
+"name": "HARPUR NAG HALT",
+"state": "Bihar",
+"lon": 85.07714,
+"lat": 26.38642
+},
+{
+"code": "HRT",
+"name": "Harnaut",
+"state": "Bihar",
+"lon": 85.54072,
+"lat": 25.37176
+},
+{
+"code": "HSB",
+"name": "Hasanbazar Halt",
+"state": "Bihar",
+"lon": 84.3493,
+"lat": 25.26658
+},
+{
+"code": "IPR",
+"name": "Islampur",
+"state": "Bihar",
+"lon": 85.2173,
+"lat": 25.13858
+},
+{
+"code": "JAN",
+"name": "JARANGDIH",
+"state": "",
+"lon": 85.92881,
+"lat": 23.76955
+},
+{
+"code": "JDR",
+"name": "JIWDHARA",
+"state": "Bihar",
+"lon": 84.90687,
+"lat": 26.58172
+},
+{
+"code": "JHD",
+"name": "Jehanabad",
+"state": "Bihar",
+"lon": 84.98996,
+"lat": 25.22471
+},
+{
+"code": "JHDC",
+"name": "Jehanabad Court",
+"state": "Bihar",
+"lon": 84.98416,
+"lat": 25.20114
+},
+{
+"code": "JNKR",
+"name": "Janakinagar",
+"state": "Bihar",
+"lon": 87.11695,
+"lat": 25.8816
+},
+{
+"code": "JNN",
+"name": "Jamuniatand",
+"state": "Jharkhand",
+"lon": 86.19195,
+"lat": 23.75454
+},
+{
+"code": "JRQ",
+"name": "JHAROKHAS",
+"state": "Uttar Pradesh",
+"lon": 83.16415,
+"lat": 24.17962
+},
+{
+"code": "KADH",
+"name": "Khairadih Halt",
+"state": "Bihar",
+"lon": 84.05472,
+"lat": 25.03505
+},
+{
+"code": "KDRD",
+"name": "KHULDIL ROAD",
+"state": "Uttar Pradesh",
+"lon": 82.86161,
+"lat": 24.36837
+},
+{
+"code": "KFA",
+"name": "KOPARIA",
+"state": "Bihar",
+"lon": 86.59816,
+"lat": 25.66104
+},
+{
+"code": "KHTN",
+"name": "Khutauna",
+"state": "Bihar",
+"lon": 86.39741,
+"lat": 26.49437
+},
+{
+"code": "KKNH",
+"name": "Karukhirharnagar Halt",
+"state": "",
+"lon": 86.61649,
+"lat": 25.89117
+},
+{
+"code": "KPB",
+"name": "KHARPOKHRA",
+"state": "",
+"lon": 84.15269,
+"lat": 27.14257
+},
+{
+"code": "KRJR",
+"name": "KARJARA",
+"state": "Bihar",
+"lon": 85.15184,
+"lat": 24.8083
+},
+{
+"code": "KRLR",
+"name": "KARAILA ROAD JN",
+"state": "Madhya Pradesh",
+"lon": 82.71931,
+"lat": 24.26108
+},
+{
+"code": "KRSL",
+"name": "Krishnashilla",
+"state": "Uttar Pradesh",
+"lon": 82.7685,
+"lat": 24.15503
+},
+{
+"code": "KSC",
+"name": "KASHI CHAK",
+"state": "Bihar",
+"lon": 85.71875,
+"lat": 25.0708
+},
+{
+"code": "KSMB",
+"name": "KASTLA KASMABAD",
+"state": "Bihar",
+"lon": 85.79836,
+"lat": 25.11494
+},
+{
+"code": "KTI",
+"name": "KANTI",
+"state": "Bihar",
+"lon": 85.28509,
+"lat": 26.19894
+},
+{
+"code": "KUMB",
+"name": "KUMARBAGH",
+"state": "Bihar",
+"lon": 84.51158,
+"lat": 26.87452
+},
+{
+"code": "KVC",
+"name": "KAPARPURA",
+"state": "Bihar",
+"lon": 85.30923,
+"lat": 26.17989
+},
+{
+"code": "LAK",
+"name": "LAKHO",
+"state": "Bihar",
+"lon": 86.205,
+"lat": 25.41636
+},
+{
+"code": "LKN",
+"name": "LAKHMINIA",
+"state": "Bihar",
+"lon": 86.30927,
+"lat": 25.42607
+},
+{
+"code": "LKQ",
+"name": "Laukaha Bazar",
+"state": "Bihar",
+"lon": 86.46301,
+"lat": 26.5432
+},
+{
+"code": "LLP",
+"name": "Lalitgram",
+"state": "Bihar",
+"lon": 87.01227,
+"lat": 26.35666
+},
+{
+"code": "LNO",
+"name": "Lohna Road",
+"state": "Bihar",
+"lon": 86.22906,
+"lat": 26.22088
+},
+{
+"code": "MAI",
+"name": "MEHSI",
+"state": "Bihar",
+"lon": 85.09632,
+"lat": 26.3549
+},
+{
+"code": "MANI",
+"name": "Mani Halt",
+"state": "Bihar",
+"lon": 84.23127,
+"lat": 25.17399
+},
+{
+"code": "MCQ",
+"name": "MIRCHADHORI",
+"state": "Madhya Pradesh",
+"lon": 82.79341,
+"lat": 24.29185
+},
+{
+"code": "MDE",
+"name": "Makhdumpur Gaya",
+"state": "Bihar",
+"lon": 84.97911,
+"lat": 25.07713
+},
+{
+"code": "MEE",
+"name": "Methai",
+"state": "",
+"lon": 86.72459,
+"lat": 25.90701
+},
+{
+"code": "MGI",
+"name": "Manigachi",
+"state": "Bihar",
+"lon": 86.1466,
+"lat": 26.21372
+},
+{
+"code": "MHDA",
+"name": "MAHDEIYA",
+"state": "Madhya Pradesh",
+"lon": 82.58831,
+"lat": 24.21004
+},
+{
+"code": "MHL",
+"name": "MAHWAL",
+"state": "Bihar",
+"lon": 85.12631,
+"lat": 26.30186
+},
+{
+"code": "MHRL",
+"name": "Mahrail",
+"state": "Bihar",
+"lon": 86.28478,
+"lat": 26.29408
+},
+{
+"code": "MJL",
+"name": "MAJHOWLIA",
+"state": "Bihar",
+"lon": 84.61914,
+"lat": 26.80277
+},
+{
+"code": "MKI",
+"name": "BAPUDHAM MOTIHARI",
+"state": "Bihar",
+"lon": 84.90525,
+"lat": 26.65552
+},
+{
+"code": "MNO",
+"name": "MEHNAR ROAD",
+"state": "Bihar",
+"lon": 85.50448,
+"lat": 25.65431
+},
+{
+"code": "MOG",
+"name": "MOHIUDDINNAGAR",
+"state": "Bihar",
+"lon": 85.70332,
+"lat": 25.6063
+},
+{
+"code": "MQX",
+"name": "MERALGRAM",
+"state": "Jharkhand",
+"lon": 83.70963,
+"lat": 24.19691
+},
+{
+"code": "MRIJ",
+"name": "Murliganj",
+"state": "Bihar",
+"lon": 87.00045,
+"lat": 25.88851
+},
+{
+"code": "MRJD",
+"name": "Marajdwa",
+"state": "Bihar",
+"lon": 84.60192,
+"lat": 27.04305
+},
+{
+"code": "MSDH",
+"name": "MASNADIH",
+"state": "",
+"lon": 84.83261,
+"lat": 26.95811
+},
+{
+"code": "MTR",
+"name": "MOTIPUR",
+"state": "Bihar",
+"lon": 85.1682,
+"lat": 26.25704
+},
+{
+"code": "MWF",
+"name": "MAGARDAHA",
+"state": "Uttar Pradesh",
+"lon": 82.90584,
+"lat": 24.38875
+},
+{
+"code": "MXY",
+"name": "MAHUARIYA",
+"state": "Uttar Pradesh",
+"lon": 83.31052,
+"lat": 24.22774
+},
+{
+"code": "MZW",
+"name": "MANJHWE",
+"state": "Bihar",
+"lon": 85.30663,
+"lat": 24.81429
+},
+{
+"code": "NDU",
+"name": "Nadauj",
+"state": "Bihar",
+"lon": 85.01734,
+"lat": 25.29654
+},
+{
+"code": "NDW",
+"name": "Nadwan",
+"state": "Bihar",
+"lon": 85.06567,
+"lat": 25.39669
+},
+{
+"code": "NKE",
+"name": "NARKATIAGANJ JN",
+"state": "Bihar",
+"lon": 84.46404,
+"lat": 27.10504
+},
+{
+"code": "NLD",
+"name": "Nalanda",
+"state": "Bihar",
+"lon": 85.46277,
+"lat": 25.12236
+},
+{
+"code": "NMA",
+"name": "Nirmali",
+"state": "Bihar",
+"lon": 86.57462,
+"lat": 26.30532
+},
+{
+"code": "NNNL",
+"name": "NANDANI LAGUNIA",
+"state": "Bihar",
+"lon": 85.63138,
+"lat": 25.62541
+},
+{
+"code": "NRV",
+"name": "NARIYAR",
+"state": "Bihar",
+"lon": 85.21764,
+"lat": 26.24038
+},
+{
+"code": "NUQ",
+"name": "NAGAR UNTARI",
+"state": "Jharkhand",
+"lon": 83.51416,
+"lat": 24.28573
+},
+{
+"code": "NWD",
+"name": "NAWADIH",
+"state": "Bihar",
+"lon": 85.54865,
+"lat": 24.88676
+},
+{
+"code": "NYM",
+"name": "Neyamatpur",
+"state": "",
+"lon": 84.98834,
+"lat": 24.93721
+},
+{
+"code": "OBR",
+"name": "OBRA DAM",
+"state": "Uttar Pradesh",
+"lon": 82.97595,
+"lat": 24.43866
+},
+{
+"code": "PEH",
+"name": "Pathardih Junction",
+"state": "Jharkhand",
+"lon": 86.43456,
+"lat": 23.67552
+},
+{
+"code": "PFT",
+"name": "Pothahi",
+"state": "Bihar",
+"lon": 85.09864,
+"lat": 25.48661
+},
+{
+"code": "PGC",
+"name": "Panchgachia",
+"state": "Bihar",
+"lon": 86.59822,
+"lat": 25.96929
+},
+{
+"code": "PIRO",
+"name": "Piro",
+"state": "Bihar",
+"lon": 84.42054,
+"lat": 25.32136
+},
+{
+"code": "PMI",
+"name": "PAIMAR",
+"state": "Bihar",
+"lon": 85.11241,
+"lat": 24.80693
+},
+{
+"code": "PMYA",
+"name": "PARMINIYA HALT",
+"state": "Bihar",
+"lon": 86.59504,
+"lat": 25.82656
+},
+{
+"code": "PPA",
+"name": "PIPRA",
+"state": "Bihar",
+"lon": 84.98573,
+"lat": 26.48978
+},
+{
+"code": "PPKD",
+"name": "PAPRAKUND",
+"state": "Uttar Pradesh",
+"lon": 82.93171,
+"lat": 24.42109
+},
+{
+"code": "PPN",
+"name": "Punpun",
+"state": "Bihar",
+"lon": 85.09877,
+"lat": 25.48823
+},
+{
+"code": "PQE",
+"name": "Pawapuri Road",
+"state": "Bihar",
+"lon": 85.51171,
+"lat": 25.15921
+},
+{
+"code": "PRBZ",
+"name": "Parsa Bazar",
+"state": "Bihar",
+"lon": 85.11888,
+"lat": 25.55002
+},
+{
+"code": "PUS",
+"name": "PHUSRO",
+"state": "",
+"lon": 86.01025,
+"lat": 23.76749
+},
+{
+"code": "RBN",
+"name": "Raghubans Nagar",
+"state": "Bihar",
+"lon": 87.06006,
+"lat": 25.75671
+},
+{
+"code": "RGD",
+"name": "Rajgir",
+"state": "Bihar",
+"lon": 85.4147,
+"lat": 25.03307
+},
+{
+"code": "RGH",
+"name": "RAMGARHWA",
+"state": "Bihar",
+"lon": 84.79715,
+"lat": 26.87384
+},
+{
+"code": "RIGA",
+"name": "RIGA",
+"state": "Bihar",
+"lon": 85.42571,
+"lat": 26.64454
+},
+{
+"code": "RKJE",
+"name": "Rakhitpur",
+"state": "Jharkhand",
+"lon": 86.49087,
+"lat": 23.72574
+},
+{
+"code": "RMF",
+"name": "RAMNA",
+"state": "Jharkhand",
+"lon": 83.60571,
+"lat": 24.23975
+},
+{
+"code": "RNQ",
+"name": "RENUKUT",
+"state": "Uttar Pradesh",
+"lon": 83.0399,
+"lat": 24.20356
+},
+{
+"code": "RPLY",
+"name": "Rupauli",
+"state": "Bihar",
+"lon": 87.05794,
+"lat": 25.87933
+},
+{
+"code": "RRE",
+"name": "Rahul Road",
+"state": "Bihar",
+"lon": 85.53093,
+"lat": 25.27419
+},
+{
+"code": "RRME",
+"name": "RANCHI ROAD",
+"state": "",
+"lon": 85.5116,
+"lat": 23.66599
+},
+{
+"code": "RUSD",
+"name": "Runnisaidpur",
+"state": "Bihar",
+"lon": 85.51969,
+"lat": 26.41058
+},
+{
+"code": "RXL",
+"name": "RAXAUL JN",
+"state": "Bihar",
+"lon": 84.84456,
+"lat": 26.98702
+},
+{
+"code": "SAHI",
+"name": "SATHI",
+"state": "Bihar",
+"lon": 84.50386,
+"lat": 27.01588
+},
+{
+"code": "SBM",
+"name": "SONBARSA KACHERI",
+"state": "Bihar",
+"lon": 86.59566,
+"lat": 25.79381
+},
+{
+"code": "SBV",
+"name": "SIMRI BHAKHTIYARPUR",
+"state": "Bihar",
+"lon": 86.59738,
+"lat": 25.72086
+},
+{
+"code": "SDBH",
+"name": "Sindri Block Hut",
+"state": "Jharkhand",
+"lon": 86.44709,
+"lat": 23.69294
+},
+{
+"code": "SDG",
+"name": "SAHADAI BUZURG",
+"state": "Bihar",
+"lon": 85.45509,
+"lat": 25.66149
+},
+{
+"code": "SGL",
+"name": "SAGAULI JN",
+"state": "Bihar",
+"lon": 84.73934,
+"lat": 26.75819
+},
+{
+"code": "SGRL",
+"name": "SINGRAULI",
+"state": "Madhya Pradesh",
+"lon": 82.64274,
+"lat": 24.20426
+},
+{
+"code": "SHC",
+"name": "SAHARSA JN",
+"state": "Bihar",
+"lon": 86.59495,
+"lat": 25.87521
+},
+{
+"code": "SHK",
+"name": "SHEIKPURA",
+"state": "Bihar",
+"lon": 85.85402,
+"lat": 25.13209
+},
+{
+"code": "SILO",
+"name": "Silao",
+"state": "Bihar",
+"lon": 85.43464,
+"lat": 25.0786
+},
+{
+"code": "SJV",
+"name": "Sanjhauli Halt",
+"state": "Bihar",
+"lon": 84.19103,
+"lat": 25.14389
+},
+{
+"code": "SKHK",
+"name": "Sukhasan Kothi",
+"state": "Bihar",
+"lon": 87.1521,
+"lat": 25.84139
+},
+{
+"code": "SKJ",
+"name": "SAHIBPUR KAMAL JN",
+"state": "Bihar",
+"lon": 86.40013,
+"lat": 25.42704
+},
+{
+"code": "SKTN",
+"name": "Shakti Nagar",
+"state": "Uttar Pradesh",
+"lon": 82.70473,
+"lat": 24.1229
+},
+{
+"code": "SNMY",
+"name": "Sindri Marshalling Yard",
+"state": "Jharkhand",
+"lon": 86.46618,
+"lat": 23.66704
+},
+{
+"code": "SOU",
+"name": "Supaul",
+"state": "Bihar",
+"lon": 86.60302,
+"lat": 26.11756
+},
+{
+"code": "SOW",
+"name": "Suhsarai",
+"state": "Bihar",
+"lon": 85.53003,
+"lat": 25.27395
+},
+{
+"code": "SPP",
+"name": "SHAHPUR PATOREE",
+"state": "Bihar",
+"lon": 85.5813,
+"lat": 25.63943
+},
+{
+"code": "SRA",
+"name": "SEMRA",
+"state": "Bihar",
+"lon": 84.8137,
+"lat": 26.71195
+},
+{
+"code": "SRMN",
+"name": "Semraon",
+"state": "Bihar",
+"lon": 84.52704,
+"lat": 25.39516
+},
+{
+"code": "SRSI",
+"name": "Sarsi",
+"state": "Bihar",
+"lon": 87.28522,
+"lat": 25.86332
+},
+{
+"code": "SRY",
+"name": "SIRARI",
+"state": "Bihar",
+"lon": 85.95259,
+"lat": 25.13285
+},
+{
+"code": "STF",
+"name": "Sikta",
+"state": "Bihar",
+"lon": 84.68054,
+"lat": 27.02436
+},
+{
+"code": "TB",
+"name": "Tharbitia",
+"state": "Bihar",
+"lon": 86.65738,
+"lat": 26.21853
+},
+{
+"code": "TEA",
+"name": "Taregna",
+"state": "Bihar",
+"lon": 85.03811,
+"lat": 25.35523
+},
+{
+"code": "THA",
+"name": "Tehta",
+"state": "Bihar",
+"lon": 84.98502,
+"lat": 25.11307
+},
+{
+"code": "TIA",
+"name": "TILAYA",
+"state": "Bihar",
+"lon": 85.4011,
+"lat": 24.822
+},
+{
+"code": "TIL",
+"name": "TILRATH",
+"state": "Bihar",
+"lon": 86.06853,
+"lat": 25.44118
+},
+{
+"code": "TMA",
+"name": "Tamuria",
+"state": "Bihar",
+"lon": 86.35276,
+"lat": 26.24572
+},
+{
+"code": "TRG",
+"name": "Tarighat",
+"state": "Uttar Pradesh",
+"lon": 83.6021,
+"lat": 25.57172
+},
+{
+"code": "UMNR",
+"name": "UMESHNAGAR",
+"state": "Bihar",
+"lon": 86.4312,
+"lat": 25.46109
+},
+{
+"code": "UWNR",
+"name": "Udwant Nagar Halt",
+"state": "Bihar",
+"lon": 84.61131,
+"lat": 25.49653
+},
+{
+"code": "VKNR",
+"name": "VALMIKINAGAR RD",
+"state": "Bihar",
+"lon": 84.03455,
+"lat": 27.19506
+},
+{
+"code": "VPH",
+"name": "Vachaspati Nagar",
+"state": "Bihar",
+"lon": 86.32516,
+"lat": 26.4002
+},
+{
+"code": "VPN",
+"name": "VIDYAPATINAGAR",
+"state": "Bihar",
+"lon": 85.80234,
+"lat": 25.60197
+},
+{
+"code": "WDM",
+"name": "WYNDHAMGANJ",
+"state": "Uttar Pradesh",
+"lon": 83.40161,
+"lat": 24.26411
+},
+{
+"code": "WENA",
+"name": "Wena",
+"state": "Bihar",
+"lon": 85.53196,
+"lat": 25.32662
+},
+{
+"code": "WRS",
+"name": "WARIS ALEGANJ",
+"state": "Bihar",
+"lon": 85.64218,
+"lat": 25.01543
+},
+{
+"code": "WZJ",
+"name": "WAZERGANJ",
+"state": "Bihar",
+"lon": 85.22564,
+"lat": 24.81312
+},
+{
+"code": "XBKJ",
+"name": "Bikramganj",
+"state": "Bihar",
+"lon": 84.27373,
+"lat": 25.21891
+}
+]
+}

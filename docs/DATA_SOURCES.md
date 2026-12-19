@@ -1,0 +1,61 @@
+# Data sources register (ECR-OPT)
+
+Everything consulted, with licence, status and use. "Verified" means I read the licence or terms page myself. Dates are 2026-12-19 unless stated. Nothing here is ECR asset-level data. Attribution lines for the dashboard are at the end.
+
+## A. Downloaded and used (real, open, NOT Indian except C4)
+
+| # | Source | URL | Licence / terms | What was taken | Used for |
+|---|---|---|---|---|---|
+| A1 | Rijden de Treinen, train services archive (NL) | https://www.rijdendetreinen.nl/en/open-data/train-archive ; files `https://opendata.rijdendetreinen.nl/public/services/services-YYYY-MM.csv.gz` | CC BY 4.0 (verified on page). Credit "Rijden de Treinen". | 2023-09 to 2024-02: 10,735,548 stop records, aggregated to 1,752,909 station-hours (551 stations) | Network delay forecasting backtest; pipeline validation; autumn/winter delay dynamics |
+| A2 | Rijden de Treinen, disruptions (NL) | https://www.rijdendetreinen.nl/en/open-data/disruptions ; `https://opendata.rijdendetreinen.nl/public/disruptions/disruptions-YYYY.csv` | CC BY 4.0 (verified) | 2019 to 2025, cause, cause group, duration | Disruption-duration shape priors (`agent/config/duration_priors.yaml`, `docs/real_disruption_shapes.csv`); cause mix by month |
+| A3 | FRA Form 54, Rail Equipment Accident/Incident Data (USA) | API `https://data.transportation.gov/resource/85tf-25kj.csv` (dataset id 85tf-25kj); metadata `https://data.transportation.gov/api/views/85tf-25kj`; cause codes: https://railroads.dot.gov/forms-guides-publications/guides/train-accident-cause-codes | Public domain U.S. Government work (`licenseId USGOV_WORKS`, https://www.usa.gov/government-works) (verified in dataset metadata) | 225,826 rows (1975 to 2026), 155 columns. The bulk CSV export link is deprecated, so it was paged through the API | Mechanical cause taxonomy and relative frequencies (`docs/real_fra_mech_causes.csv`). US, mostly freight |
+| A4 | datameet/railways (INDIA) | https://github.com/datameet/railways (files `stations.json`, `trains.json`, `schedules.json`) | README states CC0 (verified). GitHub metadata shows no licence file. Data gathered about 2016 | 8,990 stations with coordinates and zone, 5,208 trains, schedules. 190 ECR stations saved in `agent/config/stations_ecr.json` | Real station coordinates for the map and graph. Old: renames since 2016 are missing (Mughal Sarai is now DDU) and main junctions often lack a zone tag |
+| A5 | Open-Meteo Historical Weather API (ERA5 reanalysis) | https://open-meteo.com/en/docs/historical-weather-api ; terms https://open-meteo.com/en/terms ; licence https://open-meteo.com/en/licence | CC BY 4.0 data. Free API for non-commercial use, under 10,000 calls/day (verified on search result; read terms again before any commercial use) | Hourly 2015 to 2025 for PNBE, GAYA, DHN, GMO, BJU, DDU(MGS): temperature, humidity, dew point, precipitation, cloud, wind. `visibility` is returned empty, so a fog-risk index is derived | Fog and dew (low-adhesion) driver for the WSP/adhesion module; real replacement for the synthetic weather table |
+
+## B. Identified, licence looks open, not yet downloaded
+
+| Source | URL | Notes |
+|---|---|---|
+| Fintraffic Digitraffic rail (Finland) | https://www.digitraffic.fi/en/railway-traffic/ ; terms https://www.digitraffic.fi/en/terms-of-service ; dataset https://avoindata.fi/data/en/dataset/digitraffic-rautatieliikenne | CC BY 4.0. Train history endpoint `rata.digitraffic.fi/api/v1/trains/history/` (2019 release note). Send a `Digitraffic-User` header. Some infrastructure data is being withdrawn by end of 2026 |
+| SBB Ist-Daten (Switzerland) | https://data.sbb.ch/explore/dataset/ist-daten-sbb ; terms https://data.sbb.ch/conditions ; daily files at data.opentransportdata.swiss | "Open use, must provide the source". Not confirmed as a CC licence |
+| Network Rail historic delay attribution (UK) | https://www.networkrail.co.uk/ (open data feeds page); dataset on https://raildata.org.uk ; explainer https://www.networkrail.co.uk/wp-content/uploads/2021/05/Explanation-of-historic-attributed-delays.pdf | Data feeds licence, free reuse with conditions (full text not read). Best foreign analogue of cause-coded delay minutes (Delay Attribution Guide codes) |
+| Darwin / HSP (UK) | https://www.nationalrail.co.uk/developers/darwin-data-feeds | Needs Rail Data Marketplace sign-up and click-through terms |
+| OpenStreetMap railway geometry (India) | https://download.geofabrik.de/asia/india.html ; Overpass | ODbL (from general knowledge; not confirmed in search results, check https://www.openstreetmap.org/copyright). For track geometry in Phase 6 |
+| TU Berlin freight-wagon wheel-flat vibration | https://depositonce.tu-berlin.de (record via search; also https://zenodo.org/records/8241764 and https://zenodo.org/record/3898942 appeared, not checked which is which) | Licence not checked |
+| IEEE DataPort axle-box acceleration (high-speed track) | https://ieee-dataport.org/documents/rail | Licence and labels not checked |
+| Mendeley Data: scaled railway rig wheel-wear dataset | https://data.mendeley.com/datasets/pz9s2ph94d | Laboratory 1:20 scale, images plus dynamics; low relevance |
+| arXiv 2101.03497, wheelset RUL multi-task (WILD-based dataset, 2,459 obs x 110 features) | https://arxiv.org/pdf/2101.03497 | Check the paper for a data-availability statement |
+| Dataful.in, Ministry of Railways series (consequential train accidents by year and type) | https://dataful.in/datasets/?organisation=137 | Aggregate only. Terms not checked |
+
+## C. Indian public documents (aggregate facts, read manually; not machine data)
+
+| Source | URL | What it gives | Status |
+|---|---|---|---|
+| data.gov.in, Indian Railways Train Time Table | https://www.data.gov.in/catalog/indian-railways-train-time-table | Schedule only, no delays. Licence unconfirmed (catalog page did not render). Likely older than current timetables | Check manually |
+| ECR "Coaching Operation" performance sheets | e.g. https://ecr.indianrailways.gov.in//uploads/files/1704781980770-ECR%20Coaching%20Operation%202022-2023%20(December-2023).pdf ; https://ecr.indianrailways.gov.in//uploads/files/1751961229453-web%20May.pdf | Monthly punctuality for Mail/Express and Passenger (the July 2025 sheet reported about 80.5% and 47.4% per search extraction, to be confirmed in the PDF) | Public PDFs; to be parsed manually |
+| ECR MOU 2024-25 highlights | https://ecr.indianrailways.gov.in/cris//uploads/files/1745480963903-ECR%20MOU%202024-2025%20upto%20March%202025.pdf | Division-level targets | Not parsed |
+| ECR depot activity PDF (Dhanbad, Gomoh, Barkakana pits) | referenced in the master prompt; not re-fetched | Source of `agent/config/depots.yaml` | VERIFY values against the PDF |
+| Railway Board mechanical letters | brake binding cases Apr 2024 to Feb 2025 `https://indianrailways.gov.in/railwayboard/uploads/directorate/mec_engg/2025/24_02_2025%20Brake%20binding%20cases%20reported%20since%20April%2024%20to%20Feb%2025.pdf` (returned 404 to a script); hot-box control `.../mech_engg_pu/downloads/2023/reg%20Control%20of%20online%20cases%20of%20Hot%20Boxes.pdf`; coaching and freight unusuals MoM `.../mec_engg/2024/MOM%20for%20VC%20held%20on%2023_10_2024%20reg%20Coaching%20and%20Freight%20Unusuals%20dated%2024_10_2024.pdf` | Context for brake-binding and hot-axle priorities | Download by hand |
+| Parliament answers (Lok Sabha / Rajya Sabha) | Lok Sabha AU4451 (20.08.2025, derailments by zone and cause) https://eparlib.sansad.in/bitstream/123456789/2996197/1/AU4451_dPiRgO.pdf ; AU2300 (zone-wise derailments, 5 years) https://eparlib.nic.in/bitstream/123456789/2501393/1/AU2300.pdf ; Rajya Sabha https://rsdebate.nic.in/bitstream/123456789/750278/1/PQ_265_02082024_U1403_p424_p426.pdf | Consequential train accidents 135 (2014-15) to 31 or 40 (2023-24/2024-25), broad cause classes. Zone-wise fog delay counts for 2009-11 (ECR 27,894 Mail/Express late terminating in 2009-10, per search extraction) | Automated fetch was blocked (timeouts, an HTML block page). Open in a browser |
+| CAG audit reports | ICMS IT audit (Report 32 of 2016); Traction and Rolling Stock (Report 35 of 2022) https://cag.gov.in/uploads/download_audit_report/2022/7-Chapter-3--Traction-and-Rolling-Stock-06437ec4e53ba53.03521093.pdf ; Report 15 of 2025 https://cag.gov.in/uploads/download_audit_report/2025/Final_Report-No.-15-of-2025-(Railways)-ENG,digitize--signed-068a8522d0cd480.14636815.pdf ; punctuality study https://saiindia.gov.in/uploads/research_paper/RES-220900-Peer-Reviewed-Case-Study-on-Punctuality-20230807-052050-1-068f0789872b9a1-57988873.pdf | ICMS data-quality issues, sick-line detention without norms (wagons), punctuality methodology | Read, not mined |
+| MoSPI Statistical Year Book (railways chapter) | https://www.mospi.gov.in/sites/default/files/Statistical_year_book_india_chapters/railways_0.pdf | National aggregates | Not mined |
+
+## D. Looked at and NOT used (and why)
+
+| Item | URL | Reason |
+|---|---|---|
+| RSTGCN dataset of Indian station-level delays | https://arxiv.org/abs/2510.01262 | Authors scraped runningstatus.in (a third-party site). Release licence not verified. Conflicts with the project rule against third-party scraping. Decision for the project owner, see `INDIA_DATA_REQUEST.md` |
+| Hugging Face "Indian Railway Failure Detection & Maintenance (100K)" | https://huggingface.co/datasets/shambhuraje/Indian_Railway_maintance | CC BY 4.0 but its own card says "synthetic yet realistic". Not real data |
+| Apify / Kaggle IRCTC scrapers | https://apify.com/jungle_synthesizer/indian-railways-timetable-scraper ; https://baselight.app/u/kaggle/dataset/bhavyarajdev_indian_railways_schedule_prices_availability_data | Scraped from IRCTC/NTES. Not used |
+| NTES, IRCTC, runningstatus.in, railyatri etc. | n/a | No scraping of third parties (master prompt rule) |
+| Scribd copy of Railway Year Book 2020-21 | https://www.scribd.com/document/619507865/Year-Book-2020-21-English | Not an official copy. Use the Ministry's own PDF if needed |
+| News reports on fog delays | various | Anecdotal; not data |
+
+## E. Attribution lines (shown in the Method tab when the data is used)
+- "Delay and disruption data: Rijden de Treinen (rijdendetreinen.nl), CC BY 4.0."
+- "Accident data: U.S. Federal Railroad Administration Form 54, public domain."
+- "Station data: datameet/railways, CC0."
+- "Weather: Open-Meteo.com, ERA5 reanalysis (Copernicus), CC BY 4.0."
+
+## F. Local storage
+`agent/data/real/` and `agent/data/synthetic/` are git-ignored (hundreds of MB). `agent/scripts` equivalents: `scripts/fetch_real.sh`, `scripts/fetch_weather.py`, `scripts/real_ingest.py`.
