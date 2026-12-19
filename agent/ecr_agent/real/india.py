@@ -140,10 +140,10 @@ def weather_effect(df: pd.DataFrame, coords: dict, real_dir: Path) -> dict:
     for lo_, hi_, lab in bins:
         g = j[(j.rain3 > lo_) & (j.rain3 <= hi_)]
         if len(g) >= 200:
-            rows.append({"rain": lab, "n": int(len(g)), "mean_excess_delay": round(float(g.excess.mean()), 1), "ci95": round(float(1.96 * g.excess.std() / np.sqrt(len(g))), 1), "mean_delay": round(float(g.delay.mean()), 1)})
+            rows.append({"rain": lab, "n": len(g), "mean_excess_delay": round(float(g.excess.mean()), 1), "ci95": round(float(1.96 * g.excess.std() / np.sqrt(len(g))), 1), "mean_delay": round(float(g.delay.mean()), 1)})
     dd = j.groupby(j["when"].dt.date).agg(rain=("rain3", "mean"), delay=("delay", "mean"))
     rho = spearmanr(dd.rain, dd.delay) if len(dd) > 10 else None
-    return {"available": True, "passages": int(len(j)), "within_km": 90, "bins": rows, "daily_rho_rain_vs_mean_delay": round(float(rho.statistic), 2) if rho else None, "daily_p": round(float(rho.pvalue), 3) if rho else None, "days": int(len(dd))}
+    return {"available": True, "passages": len(j), "within_km": 90, "bins": rows, "daily_rho_rain_vs_mean_delay": round(float(rho.statistic), 2) if rho else None, "daily_p": round(float(rho.pvalue), 3) if rho else None, "days": len(dd)}
 
 
 def forecast(df: pd.DataFrame, split: str = "2024-09-22") -> dict:
