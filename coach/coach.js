@@ -1700,12 +1700,27 @@ $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeMo
 
 /* ───────────────────────── frame loop ───────────────────────── */
 let last = performance.now();
+/* power saving: the 3D view is only redrawn while something moves (input, camera easing, motion, run mode, an open lab);
+   touch screens are held to ~30 fps, and the render resolution steps down by itself if the device cannot keep up */
+const COARSE = matchMedia('(pointer:coarse)').matches;
+let wakeUntil = 0, lastR = 0, emaR = 33, nR = 0, dprNow = COARSE ? 1.5 : 2;
+const wake = (ms) => { wakeUntil = performance.now() + (ms || 1600); };
+['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'click', 'input', 'change', 'touchstart', 'resize'].forEach(ev => addEventListener(ev, () => wake(), { passive: true, capture: true }));
+function renderGate(ts) {
+  if (COARSE && ts - lastR < 30) return false;
+  const moving = state.sim || state.run || lab.type || ts < wakeUntil || state.ga || Math.abs(state.explode - state.target) > .001 ||
+    (pan && Math.abs(pan.k - (state.panto ? 1 : 0)) > .002) || Math.abs(cam.tYaw - cam.yaw) + Math.abs(cam.tPitch - cam.pitch) + Math.abs(cam.tDist - cam.dist) > 1e-3 || cam.tgt.distanceToSquared(cam.tTgt) > 1e-6;
+  if (!moving) return false;
+  const d = ts - lastR; lastR = ts;
+  if (COARSE && d < 250) { emaR = emaR * .92 + d * .08; if (++nR > 90) { nR = 0; if (emaR > 48 && dprNow > 1) { dprNow = Math.max(1, dprNow - .25); renderer.setPixelRatio(dprNow); } } }
+  return true;
+}
 function frame(ts) {
   const dt = Math.min(.05, (ts - last) / 1000); last = ts;
   if (state.sim || state.run) state.t += dt;
   const k = 1 - Math.exp(-9 * dt);
   state.explode += (state.target - state.explode) * k;
-  if (renderer && !state.ga) {
+  if (renderer && !state.ga && renderGate(ts)) {
     const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
     if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) renderer.setSize(w, h, false);
     fitFov(camera, w / h); camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -1804,6 +1819,7 @@ function init() {
   });
   document.querySelectorAll('#cams button').forEach(b => b.onclick = () => preset(b.dataset.cam));
   $('tLabels').onchange = e => state.labels = e.target.checked; $('tSim').onchange = e => state.sim = e.target.checked;
+  if (COARSE) { state.sim = false; $('tSim').checked = false; }                    // phones start with the continuous spin animation off
   $('tPanto').onchange = e => state.panto = e.target.checked;
   $('tEdges').onchange = e => { state.edges = e.target.checked; applyMaterials(); };
   $('tTheme').onchange = e => setDark(e.target.checked);
@@ -1824,9 +1840,9 @@ function init() {
   $('openBogie').onclick = () => openModal('bogie'); $('openGear').onclick = () => openModal('gear'); $('openNS').onclick = () => openModal('ns');
 
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !(matchMedia('(pointer:coarse)').matches && (devicePixelRatio || 1) >= 2), alpha: true, powerPreference: 'high-performance' });
   } catch (e) { $('nogl').style.display = 'flex'; renderParts(); select(state.sel); updateCoachUI(); requestAnimationFrame(frame); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2)); renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, COARSE ? 1.5 : 2)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .3, 1800);
@@ -1839,6 +1855,7 @@ function init() {
   window.__coach = { state, parts, cam, select, deselect, preset, setMode, setCoach, setScene, setRun, applyLights, scene, renderer };
   XA = { state, cam, picks, select, setCoach, renderLayers, onCoach, $, esc, buildBogie, makeEnv, addLights, attachOrbit, stepCam, placeCam, mkCam, lab, getCamera: () => camera };
   if (window.coachExtras) { try { window.coachExtras(XA); } catch (e) { console.error('extras', e); } }
+  wake(5000); try { new ResizeObserver(() => wake()).observe($('stage')); } catch (e) {}
   requestAnimationFrame(frame);
 }
 init();

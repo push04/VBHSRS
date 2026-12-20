@@ -36,7 +36,8 @@ async function get(url) {
 const vendored = new Map();
 async function vendor(url) {
   if (vendored.has(url)) return vendored.get(url);
-  const base = path.basename(url.split('?')[0]) || 'file', name = crypto.createHash('sha1').update(url).digest('hex').slice(0, 6) + '-' + base.replace(/[^\w.\-]/g, '_');
+  let base = path.basename(url.split('?')[0]) || 'file'; if (!/\.(js|css|svg|png|woff2?|ttf)$/i.test(base)) base += '.js';   // a script must have a .js name so the app serves it as JavaScript
+  const name = crypto.createHash('sha1').update(url).digest('hex').slice(0, 6) + '-' + base.replace(/[^\w.\-]/g, '_');
   const dir = path.join(WWW, 'vendor'); fs.mkdirSync(dir, { recursive: true });
   let buf = await get(url);
   if (/\.css$/.test(base)) {                                                  // fonts referenced by a stylesheet
