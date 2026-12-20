@@ -128,3 +128,4 @@ body.night{--stage:#02050B;--stage2:#0B1526}
 @media(max-width:1000px){.cm-b{grid-template-columns:1fr}.cm-i{display:none}#gs{display:none}}
 .nb{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#FF6A00;color:#fff;font:700 10.5px var(--sans);margin-right:4px}
 .cmv{display:flex;gap:4px}.cm-i em{font-style:normal;font:500 9.5px var(--mono);color:var(--tx3)}
+#rake .rk{min-width:84px;padding:5px 12px 4px}#rake .rk b{font-size:12.5px}#rake .rk span{font-size:9px;display:block;margin-top:1px}

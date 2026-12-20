@@ -311,7 +311,7 @@
     return 'Part: ' + c.name + ' (' + c.code + '); layer ' + c.layer + ' ' + L.name + '; quantity on ' + st.type + ': ' + qty + '; source confidence: ' + CONF[c.conf].title + '\nWhat it is: ' + c.desc + '\nHow it works: ' + c.how + '\n' +
       (oc ? 'On this coach (' + st.type + '): ' + oc + '\n' : '') + 'Key data: ' + c.kv.map(k => k[0] + ': ' + k[1]).join('; ') + '\nSub-components: ' + c.parts.join('; ') + '\n' + (c.note ? 'Depot field note: ' + c.note : '');
   }
-  const coachName = () => COACH_TYPES[st.type].name + ' (' + st.type + ', C' + st.pos + ')';
+  const coachName = () => COACH_TYPES[st.type].name + ' (' + st.type + ')';
   let studied = new Set(); try { studied = new Set(JSON.parse(LS.getItem('cv_studied') || '[]')); } catch (e) { /* ignore */ }
   const saveStudied = () => LS.setItem('cv_studied', JSON.stringify(Array.from(studied)));
   function markStudied(id, on) { if (on) studied.add(id); else studied.delete(id); saveStudied(); decorateParts(); refreshActions(); updateLearn(); }
@@ -388,7 +388,7 @@
     if (text && text.trim()) { ta.value = ''; ask(text.trim(), true); } else if (ok !== false) { micUi(false, LL('Did not catch that. Tap the mic and try again.', 'सुनाई नहीं दिया। माइक दबाकर दोबारा बोलिए।')); setTimeout(() => micUi(false), 3500); }
   }
   async function listenRecord() {
-    const AC = window.AudioContext || window.webkitAudioContext; let stream, ctx, proc, src, done = false, heard = false, quiet = 0, t0 = Date.now(); const chunks = [];
+    const AC = window.AudioContext || window.webkitAudioContext; let stream, ctx, proc, src, done = false, heard = false, voiced = 0, quiet = 0, t0 = Date.now(); const chunks = [];
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (e) { mic = null; micUi(false, LL('Microphone access was blocked. Allow it in app settings.', 'माइक की अनुमति नहीं मिली। सेटिंग में अनुमति दें।')); return; }
     ctx = new AC(); src = ctx.createMediaStreamSource(stream); proc = ctx.createScriptProcessor(4096, 1, 1); const sink = ctx.createGain(); sink.gain.value = 0;
@@ -401,7 +401,7 @@
     };
     proc.onaudioprocess = ev => {
       if (done) return; const d = new Float32Array(ev.inputBuffer.getChannelData(0)); chunks.push(d); let e = 0; for (let i = 0; i < d.length; i += 8) e += d[i] * d[i]; const rms = Math.sqrt(e / (d.length / 8));
-      if (rms > 0.015) { heard = true; quiet = 0; } else if (heard) { quiet += d.length / ctx.sampleRate; if (quiet > 1.6) finish(); }
+      if (rms > 0.02) { voiced += d.length / ctx.sampleRate; quiet = 0; if (voiced > 0.4) heard = true; } else if (heard) { quiet += d.length / ctx.sampleRate; if (quiet > 1.6) finish(); }
       if (!heard && Date.now() - t0 > 8000) finish(true); if (Date.now() - t0 > 28000) finish();
     };
     src.connect(proc); proc.connect(sink); sink.connect(ctx.destination); mic = { stop() { finish(); } }; micUi(true);
@@ -420,7 +420,7 @@
   }
   window.__voiceAsk = () => { V.tab('tutor'); const b = $('cvMic'); if (b && !mic) b.click(); };
   function chips() { Q('#tab-tutor .tchips').innerHTML = U.sugg[lang === 'hi' ? 1 : 0].map(t => '<button type="button" class="cv-chip" data-act="chip">' + esc(t) + '</button>').join(''); }
-  function refreshCtx() { const c = COMP_MAP[st.sel], el = Q('#tab-tutor .cv-ctx'); if (el) el.innerHTML = (c ? '<b>' + esc(c.name.replace(/\s*\(.*$/, '')) + '</b> · ' : '') + esc(COACH_TYPES[st.type].short) + ' C' + st.pos; }
+  function refreshCtx() { const c = COMP_MAP[st.sel], el = Q('#tab-tutor .cv-ctx'); if (el) el.innerHTML = (c ? '<b>' + esc(c.name.replace(/\s*\(.*$/, '')) + '</b> · ' : '') + esc(COACH_TYPES[st.type].short) + ''; }
   document.addEventListener('coach:select', refreshCtx); document.addEventListener('coach:type', refreshCtx);
   function addMsg(role, text) { const m = document.createElement('div'); m.className = 'tm-' + role; m.innerHTML = role === 'user' ? '<p>' + esc(text) + '</p>' : mdToHtml(text) + '<button class="cv-b sm" data-act="msglisten" title="Listen">' + ico('listen') + '</button>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(m); box.scrollTop = 1e6; return m; }
   async function ask(q, byVoice) {
@@ -428,7 +428,7 @@
     const w = document.createElement('div'); w.className = 'tm-assistant'; w.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i></div>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(w); box.scrollTop = 1e6;
     const ctx = 'Coach: ' + coachName() + '\n' + (st.sel ? partCtx(st.sel) : '');
     try {
-      const r = await api({ action: 'chat', lang, task: 'ask', question: q, context: ctx, history: hist.slice(-8) });
+      const r = await api({ action: 'chat', lang, task: 'ask', question: q, context: ctx, history: hist.slice(-8), voice: !!byVoice });
       w.remove(); const am = addMsg('assistant', r.text); if (byVoice) speak(r.text, am.querySelector('[data-act=msglisten]')); hist.push({ role: 'user', content: q }, { role: 'assistant', content: r.text }); hist = hist.slice(-20);
       try { sessionStorage.setItem('cv_chat', JSON.stringify(hist)); } catch (e) { /* ignore */ }
     } catch (e) { w.innerHTML = '<p class="ai-err">' + esc(T('err')) + ': ' + esc(e.message) + '</p>'; }
@@ -566,6 +566,7 @@
   }
   function tourBar() { let b = $('cvTour'); if (!b) { const h = $('cvTourHost'); h.innerHTML = '<div id="cvTour" class="tour-card"></div>'; b = $('cvTour'); } return b; }
   function tourStop() { if (tour) { tour.on = false; tour.run++; } tour = null; stopSpeech(); if (V.highlight) V.highlight([]); tourHome(); }
+  const narr = id => { const c = COMP_MAP[id]; return chat({ task: 'narrate', title: c.name, coach: coachName(), context: partCtx(id) }); };
   async function tourGo(i) {
     if (!tour) return; tour.i = Math.max(0, Math.min(tour.list.length - 1, i)); const my = ++tour.run, id = tour.list[tour.i], c = COMP_MAP[id], b = tourBar(); stopSpeech();
     V.preset(TOUR_CAM[c.layer] || 'iso'); V.select(id, false); if (V.focus) V.focus(id);
@@ -576,11 +577,12 @@
       '<div class="tb-c"><button class="cv-b" data-act="tourprev">' + ico('prev') + esc(T('prev')) + '</button><button class="cv-b" data-act="tourplay">' + (tour.on ? ico('pause') + esc(T('pause')) : ico('play') + esc(T('play'))) + '</button><button class="cv-b" data-act="tournext">' + esc(T('next')) + ico('next') + '</button></div>' +
       '<label class="tb-v"><input type="checkbox" id="tourVoice"' + (tour.voice ? ' checked' : '') + '> ' + esc(T('auto')) + '</label>';
     $('tourVoice').onchange = e => { tour.voice = e.target.checked; };
-    let text = ready; if (!text) { try { text = await chat({ task: 'narrate', title: c.name, coach: coachName(), context: partCtx(id) }); } catch (e) { text = (lang === 'hi' && Q('#tab-inspect p.t') ? Q('#tab-inspect p.t').textContent : c.desc).split(/(?<=[.।])\s/).slice(0, 2).join(' '); } }
+    let text = ready; if (!text) { try { text = await narr(id); } catch (e) { text = (lang === 'hi' && Q('#tab-inspect p.t') ? Q('#tab-inspect p.t').textContent : c.desc).split(/(?<=[.।])\s/).slice(0, 2).join(' '); } }
     if (!tour || tour.run !== my) return; text = String(text).replace(/[#*`]+/g, '').replace(/\s*\n\s*/g, ' ').trim(); const tt = Q('.tb-t', b); tt.className = 'tb-t'; tt.textContent = text;
     if (tour.on) {
       const nxt = () => { if (tour && tour.run === my && tour.on) { if (tour.i + 1 < tour.list.length) tourGo(tour.i + 1); else { tour.on = false; tourGo(tour.i); } } };
-      if (tour.voice) { const done = await speak(text, null); if (done && tour && tour.run === my && tour.on) setTimeout(nxt, 1200); }
+      const later = tour.list[tour.i + 1]; if (later && !(PRE()[later] && PRE()[later].n)) narr(later).catch(() => {});   // fetch the next note while this one is read
+      if (tour.voice) { const done = await speak(text, null); if (tour && tour.run === my && tour.on) setTimeout(nxt, done ? 1200 : 2500); }   // if the voice fails the tour still moves on
       else setTimeout(nxt, Math.max(6000, text.length * 55));
     }
   }
@@ -657,7 +659,7 @@
       case 'qshow': V.select(b.dataset.id, false); if (V.focus) V.focus(b.dataset.id); break;
       case 'qstudy': V.select(b.dataset.id, true); if (V.focus) V.focus(b.dataset.id); break;
       case 'qretry': { const miss = lastMiss; if (miss && miss.length) { quiz = { qs: miss.map(q => reorder(Object.assign({}, q, { done: false, right: undefined, pick: undefined }))), i: 0, score: 0, streak: 0, best: 0 }; quizShow(); } break; }
-      case 'tourstart': { document.body.classList.remove('noside'); V.tab('learn'); tour = { list: tourList(b.dataset.m === 'all'), i: 0, on: false, run: 0, voice: false }; tourGo(0); break; }
+      case 'tourstart': { document.body.classList.remove('noside'); V.tab('learn'); tour = { list: tourList(b.dataset.m === 'all'), i: 0, on: true, run: 0, voice: false }; tourGo(0); break; }
       case 'tourstop': tourStop(); break;
       case 'tourprev': if (tour) { tour.on = false; tourGo(tour.i - 1); } break;
       case 'tournext': if (tour) { tour.on = false; tourGo(tour.i + 1); } break;

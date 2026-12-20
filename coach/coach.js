@@ -1342,22 +1342,23 @@ function toggleSide() { const c = document.body.classList.toggle('noside'); $('s
 
 /* ───────────────────────── orbit controls ───────────────────────── */
 function attachOrbit(canvas, c, onHover, onClick) {
-  let drag = false, pan = false, moved = 0, lx = 0, ly = 0, pinch = 0;
-  const pts = new Map(), span = () => { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; };
+  let drag = false, pan = false, moved = 0, lx = 0, ly = 0, pinch = 0, cx = 0, cy = 0, lastTap = 0, tapX = 0, tapY = 0;
+  const pts = new Map(), span = () => { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; }, mid = () => { const a = [...pts.values()]; return [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; };
+  const panBy = (dx, dy) => { const k = c.tDist * 0.0017; c.tTgt.x -= Math.cos(c.yaw) * dx * k; c.tTgt.z += Math.sin(c.yaw) * dx * k; c.tTgt.y += dy * k; c.tTgt.y = Math.max(-6, Math.min(12, c.tTgt.y)); c.tTgt.x = Math.max(-40, Math.min(40, c.tTgt.x)); c.tTgt.z = Math.max(-20, Math.min(20, c.tTgt.z)); };
   canvas.addEventListener('pointerdown', e => {
     pts.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
-    if (pts.size === 2) { pinch = span(); moved = 99; drag = false; return; }              // two fingers: pinch to zoom
-    drag = true; pan = e.shiftKey || e.button === 2; moved = 0; lx = e.clientX; ly = e.clientY;
+    if (pts.size === 2) { pinch = span(); const m = mid(); cx = m[0]; cy = m[1]; moved = 99; drag = false; return; }              // two fingers: pinch to zoom and slide to move the view
+    drag = true; pan = e.shiftKey || e.button === 2 || !!c.panMode; moved = 0; lx = e.clientX; ly = e.clientY;
   });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  const up = e => { const wasPinch = pts.size > 1; pts.delete(e.pointerId); drag = false; if (pts.size === 1) { const r = [...pts.values()][0]; lx = r[0]; ly = r[1]; drag = true; moved = 99; } if (!wasPinch && moved < 4 && onClick && e.type === 'pointerup') onClick(e); };
+  const up = e => { const wasPinch = pts.size > 1; pts.delete(e.pointerId); drag = false; if (pts.size === 1) { const r = [...pts.values()][0]; lx = r[0]; ly = r[1]; drag = true; moved = 99; pan = !!c.panMode; } if (!wasPinch && moved < 4 && onClick && e.type === 'pointerup') onClick(e); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointermove', e => {
     if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 2) { const d = span(); c.tDist = Math.max(3, Math.min(state.run && c === cam ? 320 : 70, c.tDist * pinch / d)); pinch = d; return; }
+    if (pts.size === 2) { const d = span(), m = mid(); c.tDist = Math.max(3, Math.min(state.run && c === cam ? 320 : 70, c.tDist * pinch / d)); pinch = d; panBy(m[0] - cx, m[1] - cy); cx = m[0]; cy = m[1]; return; }
     if (drag) {
       const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-      if (pan) { const k = c.tDist * 0.0017; c.tTgt.x -= Math.cos(c.yaw) * dx * k; c.tTgt.z += Math.sin(c.yaw) * dx * k; c.tTgt.y += dy * k; }
+      if (pan) panBy(dx, dy);
       else { c.tYaw -= dx * 0.006; c.tPitch = Math.max(-1.4, Math.min(1.5, c.tPitch + dy * 0.006)); }
     } else if (onHover) onHover(e);
   });
@@ -1407,7 +1408,7 @@ function select(id, scrollTab) {
   state.sel = id; const c = COMP_MAP[id], L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][state.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][state.type];
   $('tab-inspect').innerHTML = `
     <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect</button><span class="tag">${c.code}</span>
-    <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type} C${state.pos}</div></div>
+    <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type}</div></div>
     <h4>What it is</h4><p class="t">${esc(c.desc)}</p>
     <h4>How it works</h4><p class="t">${esc(c.how)}</p>
     ${oc ? `<div class="note" style="margin:0 0 8px;background:var(--blue-pale);border-left-color:var(--blue)"><b style="color:var(--blue)">On this coach (${state.type}).</b> ${esc(oc)}</div>` : ''}
@@ -1550,7 +1551,7 @@ function drawGA() {
   const span = isD ? 25.3 : 24.0, bw = Math.min(w - 440, 860), x0 = 270 + (w - 300 - bw) / 2, s = bw / span, ox = x0 + .45 * s;
   const rail = h * .42, X = m => ox + (m + 11.55) * s, XF = isD ? NOSE.x0 : 11.55;
   c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.6; c.font = '600 12px IBM Plex Mono, monospace';
-  c.fillText('GENERAL ARRANGEMENT (schematic) · C' + state.pos + ' ' + T + ' · ' + COACH_TYPES[T].name + (T === 'DTC' ? ', 44 seats' : T === 'TC' ? ', 78 seats, pantograph' : T === 'MC' ? (state.variant === 'cc' ? ', 78 seats' : ', 52 seats exec.') : (state.variant === 'cc' ? ', 78 seats' : ', 52 seats exec.')), x0, 104);
+  c.fillText('GENERAL ARRANGEMENT (schematic) · ' + T + ' · ' + COACH_TYPES[T].name + (T === 'DTC' ? ', 44 seats' : T === 'TC' ? ', 78 seats, pantograph' : T === 'MC' ? (state.variant === 'cc' ? ', 78 seats' : ', 52 seats exec.') : (state.variant === 'cc' ? ', 78 seats' : ', 52 seats exec.')), x0, 104);
   c.beginPath(); c.moveTo(x0 - 20, rail); c.lineTo(x0 + bw + 20, rail); c.stroke();
   const yy = m => rail - m * s;
   // side elevation outline
@@ -1767,14 +1768,15 @@ function setCoach(type, pos) {
   if (seatParts.ec) { seatParts.cc.hide = state.variant !== 'cc'; seatParts.ec.hide = state.variant !== 'ec'; }
   redrawDecals(); applyMaterials(); applyScene(); renderParts($('q').value || ''); select(state.sel); updateCoachUI(); preset(state.preset);
 }
-function renderRake() {
-  $('rake').innerHTML = FORMATION.map((t, i) => `<button class="rk ${COACH_TYPES[t].cls}${i + 1 === state.pos ? ' on' : ''}${i % 4 === 3 && i < 15 ? ' gap' : ''}" data-pos="${i + 1}" title="C${i + 1}: ${COACH_TYPES[t].name}"><b>C${i + 1}</b><span>${t}</span></button>`).join('');
-  $('rake').querySelectorAll('button').forEach(b => b.onclick = () => setCoach(FORMATION[b.dataset.pos - 1], +b.dataset.pos));
+function renderRake() {      // the four coach types of the rake (no C1..C16 chips)
+  const SUB = { DTC: 'cab + nose', MC: 'motors', TC: 'pantograph', NDTC: 'plain' };
+  $('rake').innerHTML = ['DTC', 'MC', 'TC', 'NDTC'].map(t => `<button class="rk ${COACH_TYPES[t].cls}${t === state.type ? ' on' : ''}" data-type="${t}" title="${COACH_TYPES[t].name}"><b>${t}</b><span>${SUB[t]}</span></button>`).join('');
+  $('rake').querySelectorAll('button').forEach(b => b.onclick = () => { const t = b.dataset.type; if (t !== state.type) setCoach(t, FORMATION.indexOf(t) + 1); });
 }
 const coachId = n => state.zone + ' ' + coachNo(n);
 function renderTrain() {
   const CT = COACH_TYPES[state.type];
-  $('tab-train').innerHTML = `<div class="hd"><span class="tag">C${state.pos} · ${state.type}</span><div class="ttl">${esc(CT.name)}</div><div class="lyl">${esc(CT.bu)} · ${esc(CT.qty)} · ${esc(CT.pw)}</div></div>
+  $('tab-train').innerHTML = `<div class="hd"><span class="tag">${state.type}</span><div class="ttl">${esc(CT.name)}</div><div class="lyl">${esc(CT.bu)} · ${esc(CT.qty)} · ${esc(CT.pw)}</div></div>
     <p class="t">${esc(CT.blurb)}</p>
     <div class="kv">${CT.facts.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
     <h4>Identification (edit: the 3D decals and boards update)</h4>

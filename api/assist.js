@@ -39,6 +39,7 @@ function system(lang, extra) {
     : 'Reply in clear, simple English for Indian Railways depot staff, engineers and students. Never use em dashes. Never say that you are an AI or a language model.';
   return 'You are a patient, accurate tutor inside the 3D coach viewer of the Vande Bharat (Train 18) 16-car electric trainset used at Rajendra Nagar Coaching Complex, Patna (Danapur Division, East Central Railway). ' + L +
     ' Prefer the facts given in the supplied context; when you add general engineering knowledge say "generally" or "typically". Never invent specifications (kW, kVA, voltages, limits, part numbers) that are not in the context; say they are not given. ' +
+    'Start with the answer itself. Never open with a greeting or welcome, never introduce yourself, and do not mention the depot or its name unless the question is about it. '+
     'Format: short paragraphs, **bold** for key terms, "-" bullet lists, numbered steps; no tables; headings only with ##. ' + (extra || '');
 }
 const DEPTH = {
@@ -85,8 +86,8 @@ function build(b) {
     case 'selection': return { messages: [{ role: 'system', content: system(lang) }, { role: 'user', content: depth + '\nExplain this selected text clearly in under 200 words and say why it matters at the depot.\n\nSelected:\n"""' + cut(b.target, 1200) + '"""\n\nContext:\n"""' + cut(ctx, 1800) + '"""' }], max: 650 };
     default: {
       const hist = Array.isArray(b.history) ? b.history.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: cut(m.content, 1500) })) : [];
-      return { messages: [{ role: 'system', content: system(lang, 'Use this viewer context when relevant:\n"""' + cut(b.context, 3400) + '"""\nStay on this trainset, its coaches and parts, and railway maintenance; politely decline unrelated requests.') }]
-        .concat(hist, [{ role: 'user', content: q || 'Give me an overview of the selected part.' }]).filter(m => m.content), max: 900 };
+      return { messages: [{ role: 'system', content: system(lang, 'Use this viewer context when relevant:\n"""' + cut(b.context, 3400) + '"""\nStay on this trainset, its coaches and parts, and railway maintenance; politely decline unrelated requests.' + (b.voice ? ' This answer will be read aloud: reply in at most 4 short plain sentences with no lists, no markdown and no symbols, and answer the question first.' : '')) }]
+        .concat(hist, [{ role: 'user', content: q || 'Give me an overview of the selected part.' }]).filter(m => m.content), max: b.voice ? 350 : 900 };
     }
   }
 }
