@@ -11,11 +11,13 @@
   "dependencies": {
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.0.0",
-    "@capacitor/status-bar": "^8.0.0",
-    "@capacitor/core": "^8.7.1"
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/status-bar": "^8.0.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.7.1",
-    "@capacitor/assets": "^3.0.5"
+    "clean-css": "^5.3.3",
+    "terser": "^5.51.4"
   }
 }

@@ -89,6 +89,19 @@ window.VBHSRS_APP = true; window.RVD_API_BASE = ${JSON.stringify(API_BASE)};
     h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + (process.env.NO_CSP ? '' : `<meta http-equiv="Content-Security-Policy" content="${CSP}">`) + `<script src="${pre}app-config.js"></script>`) : `<script src="${pre}app-config.js"></script>` + h;
     fs.writeFileSync(f, h);
   }
+  /* shrink the app copy: minify first-party JS and CSS (the site's own files are untouched) */
+  if (!process.env.NO_MIN) {
+    const { minify } = require('terser'), CleanCSS = require('clean-css'); let before = 0, after = 0;
+    for (const f of walk(WWW)) {
+      if (/[\\/]vendor[\\/]|\.min\./.test(f)) continue;
+      const src = fs.readFileSync(f, 'utf8');
+      try {
+        if (/\.js$/.test(f)) { const r = await minify(src, { compress: { passes: 2 }, mangle: true, format: { comments: false } }); if (r.code) { fs.writeFileSync(f, r.code); before += src.length; after += r.code.length; } }
+        else if (/\.css$/.test(f)) { const r = new CleanCSS({ level: 1 }).minify(src); if (!r.errors.length) { fs.writeFileSync(f, r.styles); before += src.length; after += r.styles.length; } }
+      } catch (e) { console.warn('not minified:', path.relative(WWW, f), e.message); }
+    }
+    console.log('minified', (before / 1024) | 0, 'KB ->', (after / 1024) | 0, 'KB');
+  }
   const size = walk(WWW).reduce((a, f) => a + fs.statSync(f).size, 0);
   console.log('www ready:', htmls.length, 'pages,', vendored.size, 'vendored libraries,', (size / 1048576).toFixed(1), 'MB; API_BASE =', API_BASE || '(none)');
 })().catch(e => { console.error(e); process.exit(1); });
