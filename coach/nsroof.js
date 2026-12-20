@@ -112,12 +112,13 @@
     const p = P[st.roofSel] || P.panhead;
     const grp = { ohe: 'OHE', panto: 'Pantograph', hv: 'HV and VCB', air: 'Air system' };
     const chips = ['ohe', 'panto', 'hv', 'air'].map(g => `<div class="rgrp"><b>${grp[g]}</b>${R.PARTS.filter(x => x.grp === g).map(x => `<button type="button" data-rp="${x.id}" class="${x.id === st.roofSel ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>`).join('');
-    const det = `<div class="nsnotes rdet"><h4>${esc(p.name)}</h4>${factsHtml(p.facts)}</div>`;
     const tech = `<div class="nsnotes rcols"><div><h4>Pantograph data</h4>${factsHtml(R.TECH)}</div><div><h4>Before work on the roof</h4>${factsHtml(R.SAFETY)}<h4>Start-up checklist</h4>${factsHtml(R.CHECKS)}</div><div><h4>Generic pantograph labels</h4>${factsHtml(R.GENERIC)}</div></div>`;
-    return `<div class="nsnotes"><span class="nsh">Click a part in the drawing or in the list. The drawing is schematic. Part names and data are from the pantograph manual, the supplied labelled figure and the roof photo.</span></div><div class="svgwrap tl">${svg}</div><div class="rchips">${chips}</div>${det}${tech}`;
+    return `<div class="nsnotes"><span class="nsh">Click a part in the drawing or in the list; its details open in the right panel. The drawing is schematic. Part names and data are from the pantograph manual, the supplied labelled figure and the roof photo.</span></div><div class="svgwrap tl">${svg}</div><div class="rchips">${chips}</div>${tech}`;
   }
 
-  const pick = (t) => { const g = t.closest('[data-rp]'); if (!g) return false; st.roofSel = g.dataset.rp; V.paintStage(); return true; };
+  const GRP = { ohe: 'Overhead equipment', panto: 'Pantograph', hv: 'HV and VCB', air: 'Air system' };
+  V.ext.roofPane = () => { const p = P[st.roofSel] || P.panhead; return `<button class="nsback" data-back="1">← Back</button><div class="ttl">${esc(p.name)}</div><div class="lyl">${GRP[p.grp]}</div><h4>Facts</h4>${factsHtml(p.facts)}`; };
+  const pick = (t) => { const g = t.closest('[data-rp]'); if (!g) return false; st.roofSel = g.dataset.rp; st.roofShown = true; V.paintStage(); V.renderSide(); return true; };
   V.VIEWS.roof = { label: 'H · TC roof', html, click: pick };
   const order = ['schem', 'roof', 'aux', 'timeline', 'wayside', 'ens', 'matrix', 'compare'], VW = {}; order.forEach(k => VW[k] = V.VIEWS[k]);
   Object.keys(V.VIEWS).forEach(k => delete V.VIEWS[k]); order.forEach(k => { if (VW[k]) V.VIEWS[k] = VW[k]; });

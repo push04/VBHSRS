@@ -600,7 +600,41 @@ function buildCoach(type) {
     [-.44, .44].forEach(z => add(headG, new THREE.BoxGeometry(.06, .028, .84), dk(0x15181C, .2, .8), 0, .034, z));
     [-1, 1].forEach(s => add(headG, new THREE.BoxGeometry(.06, .03, .22), mx, 0, .01, s * 1.04, [s * .5, 0, 0]));
     const limb = (m, p0, p1) => { m.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, 0); m.scale.x = p0.distanceTo(p1); m.rotation.z = Math.atan2(p1.y - p0.y, p1.x - p0.x); };
-    pan = { k: 1, set(k) { const a = .16 + .54 * k, b = .12 + .21 * k, K = new V3(A.x + L * Math.cos(a), A.y + L * Math.sin(a), 0), H = new V3(K.x - L * Math.cos(b), K.y + L * Math.sin(b), 0); limb(lower, A, K); limb(upper, K, H); knee.position.copy(K); headG.position.set(H.x, H.y + .03, 0); limb(rod, new V3(A.x + .2, A.y + .02, 0), new V3(H.x, H.y - .06, 0)); rod.position.z = -.22; this.k = k; } };
+    /* pantograph details (manual of model WBL22.03): shunts, damper, guide bar, buffers, ADD, ORD, air tubes, HV hook-up */
+    const cuM = new THREE.MeshStandardMaterial({ color: C(0xB4623A), metalness: .8, roughness: .4 }), grn = dk(0x22A04B, .1, .5), blu = dk(0x2F7BE0, .1, .5), wht = dk(0xF2F2F2, .1, .5), grey = dk(0x4A525B, .5, .45), hose = dk(0xD8D2BE, .1, .6);
+    const dyn = [];                                                          // thin bars that follow the frame: [mesh, fn(A,K,H) -> [p0, p1]]
+    const bar = (gg, geo, mat, z, fn) => { const m = add(gg, geo, mat, 0, 0, z); m.userData.z = z; dyn.push([m, fn]); return m; };
+    const at = (a, b, t) => new V3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 0);
+    g = newPart('panto_shunts', [0, 7.4, 0]);
+    [-.3, .3].forEach(z => { const geo = new THREE.BoxGeometry(1, .03, .05); bar(g, geo, cuM, z, (A, K, H) => [new V3(A.x - .15, A.y + .03, 0), at(A, K, .14)]); bar(g, geo, cuM, z, (A, K, H) => [at(A, K, .8), at(K, H, .14)]); bar(g, geo, cuM, z, (A, K, H) => [at(K, H, .8), new V3(H.x, H.y - .01, 0)]); });
+    g = newPart('panto_damper', [0, 7.4, 0]);
+    bar(g, new THREE.BoxGeometry(1, .07, .07), grey, -.32, (A, K, H) => { const p1 = at(A, K, .5), p0 = new V3(A.x + .65, A.y + .03, 0); return [p0, at(p0, p1, .55)]; });
+    bar(g, new THREE.BoxGeometry(1, .03, .03), mx, -.32, (A, K, H) => { const p1 = at(A, K, .5), p0 = new V3(A.x + .65, A.y + .03, 0); return [at(p0, p1, .55), p1]; });
+    g = newPart('panto_guide', [0, 7.4, 0]);
+    bar(g, new THREE.BoxGeometry(1, .04, .04), mx, .24, (A, K, H) => [new V3(A.x - .2, A.y + .04, 0), at(K, H, .3)]);
+    add(g, new THREE.CylinderGeometry(.12, .12, .05, 18), grey, A.x, A.y + .02, 0, [Math.PI / 2, 0, 0]);
+    [-.17, .17].forEach(z => add(g, new THREE.CylinderGeometry(.05, .05, .07, 12), blk, A.x, A.y + .02, z, [Math.PI / 2, 0, 0]));
+    g = newPart('panto_buffer', [0, 7.4, 0]);
+    [-.3, .3].forEach(z => { add(g, new THREE.CylinderGeometry(.05, .06, .09, 12), M.rubber, .62, y0 + .04, z); add(g, new THREE.CylinderGeometry(.03, .03, .06, 8), grey, .62, y0 + .1, z); });
+    add(g, new THREE.CylinderGeometry(.04, .04, .12, 8), grey, -.2, y0 + .06, -.36);
+    g = newPart('panto_add', [0, 7.4, 0]);
+    add(g, new THREE.BoxGeometry(.2, .12, .16), grey, -.95, y0 + .06, .3); add(g, new THREE.CylinderGeometry(.03, .045, .09, 10), blk, -.95, y0 + .16, .3); add(g, new THREE.CylinderGeometry(.025, .025, .08, 8), mx, -.82, y0 + .08, .3, [0, 0, Math.PI / 2]);
+    const gh = new THREE.BoxGeometry(1, .02, .02);
+    bar(g, gh, grn, .1, (A, K, H) => [new V3(A.x - .1, A.y + .06, 0), K]); bar(g, gh, grn, .1, (A, K, H) => [K, new V3(H.x, H.y - .01, 0)]);
+    g = newPart('panto_ord', [0, 7.4, 0]);
+    add(g, new THREE.BoxGeometry(.16, .1, .12), grey, .22, y0 + .05, .36); add(g, new THREE.CylinderGeometry(.025, .025, .1, 8), mx, .22, y0 + .15, .36);
+    bar(g, new THREE.BoxGeometry(1, .06, .07), blk, .3, (A, K, H) => { const c = at(A, K, .4); return [new V3(c.x - .05, c.y, 0), new V3(c.x + .05, c.y + .01, 0)]; });
+    bar(g, new THREE.BoxGeometry(1, .03, .03), mx, .3, (A, K, H) => { const c = at(A, K, .4); return [new V3(c.x, c.y, 0), new V3(c.x + .02, c.y - .09, 0)]; });
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(.22, y0 + .1, .36), new V3(.1, y0 + .02, .5), new V3(-.5, 4.1, .5), new V3(-1.0, y0 - .02, .12)]), 20, .012, 6, false), blu, 0, 0, 0);
+    g = newPart('panto_air', [0, 7.4, 0]);
+    [[wht, -.04], [grn, .02], [blu, .08]].forEach(([m, z]) => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-.95, y0 - .04, z), new V3(-1.2, y0 - .1, z), new V3(-2.2, 4.0, z), new V3(-2.35, 3.8, z)]), 24, .014, 6, false), m, 0, 0, 0));
+    add(g, new THREE.CylinderGeometry(.045, .045, 1.0, 12), hose, -1.7, 4.05, .02, [0, 0, Math.PI / 2 - .06]); [-2.2, -1.2].forEach(x => add(g, new THREE.CylinderGeometry(.06, .06, .05, 12), grey, x, x < -2 ? 3.99 : 4.1, .02, [0, 0, Math.PI / 2]));
+    add(g, new THREE.CylinderGeometry(.09, .09, .03, 14), grey, -2.35, 3.8, .02);
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-.5, y0 + .1, .25), new V3(-.7, y0 + .02, .22), new V3(-.95, y0 - .04, .08)]), 12, .01, 6, false), wht, 0, 0, 0);
+    g = newPart('panto_hv', [0, 7.4, 0]);
+    add(g, new THREE.BoxGeometry(.18, .02, .16), cuM, -.72, y0 + .005, .25); add(g, new THREE.CylinderGeometry(.045, .045, .09, 12), cuM, -.72, y0 + .06, .25);
+    [[-.78, .2], [-.66, .3]].forEach(([x, z]) => add(g, new THREE.CylinderGeometry(.014, .014, .05, 6), grey, x, y0 + .03, z));
+    pan = { k: 1, set(k) { const a = .16 + .54 * k, b = .12 + .21 * k, K = new V3(A.x + L * Math.cos(a), A.y + L * Math.sin(a), 0), H = new V3(K.x - L * Math.cos(b), K.y + L * Math.sin(b), 0); limb(lower, A, K); limb(upper, K, H); knee.position.copy(K); headG.position.set(H.x, H.y + .03, 0); limb(rod, new V3(A.x + .2, A.y + .02, 0), new V3(H.x, H.y - .06, 0)); rod.position.z = -.22; dyn.forEach(([m, fn]) => { const q = fn(A, K, H); limb(m, q[0], q[1]); m.position.z = m.userData.z; }); this.k = k; } };
     pan.set(state.panto ? 1 : 0);
     g = newPart('vcb', [0, 6.2, 0]);
     [[1.6], [2.5]].forEach(([x]) => add(g, new THREE.CylinderGeometry(.07, .09, .3, 10), ins, x, 3.95, 0));
@@ -1548,7 +1582,7 @@ function drawGA() {
 const PINS = {
   DTC: [['nose', 'Streamlined cab nose', 'r'], ['windscreen', 'Cab windscreen', 'r'], ['headlight', 'LED headlight', 'r'], ['front_coupler', 'Front coupler + cover', 'r'], ['rmpu', 'Roof-mounted AC unit', 'r'], ['doors', 'Plug door', 'l'], ['gangway', 'Sealed gangway', 'l'], ['seats', 'Seating, 44', 'l'], ['cab_desk', 'Driver desk + displays', 'r'], ['compressor', 'Oil-free compressor', 'l'], ['battery', 'Battery box', 'l'], ['charger', 'Battery charger', 'r'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l']],
   MC: [['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors + sliding step', 'r'], ['gangway', 'Sealed gangway + fairing', 'r'], ['seats', 'Seating', 'l'], ['ceiling', 'Ceiling duct + diffuser', 'l'], ['ltc', 'Line & traction converter', 'l'], ['bcr', 'Brake chopper resistor', 'r'], ['water_tank', 'Fresh-water tank 1,100 L', 'r'], ['motor', 'Frame-suspended motors', 'l'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l'], ['coupler', 'Semi-permanent coupler', 'r']],
-  TC: [['pantograph', 'Pantograph', 'r'], ['vcb', 'Vacuum circuit breaker', 'r'], ['surge_arrester', 'Surge arrester', 'l'], ['low_roof', 'Low-roof pocket + sleek duct', 'l'], ['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors', 'r'], ['seats', 'Seating', 'l'], ['transformer', 'Main transformer', 'l'], ['acu', 'Auxiliary converter', 'r'], ['reservoir', 'Air reservoirs', 'r'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l']],
+  TC: [['pantograph', 'Pantograph', 'r'], ['vcb', 'Vacuum circuit breaker', 'r'], ['panto_shunts', 'Pantograph shunts', 'r'], ['panto_add', 'ADD valve + strip hose', 'r'], ['panto_ord', 'ORD over-reach valve', 'r'], ['panto_air', 'Air tubes + insulating hose', 'l'], ['panto_damper', 'Hydraulic damper', 'r'], ['surge_arrester', 'Surge arrester', 'l'], ['low_roof', 'Low-roof pocket + sleek duct', 'l'], ['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors', 'r'], ['seats', 'Seating', 'l'], ['transformer', 'Main transformer', 'l'], ['acu', 'Auxiliary converter', 'r'], ['reservoir', 'Air reservoirs', 'r'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l']],
   NDTC: [['rmpu', 'Roof-mounted AC unit', 'r'], ['windows', 'Continuous flush windows', 'l'], ['doors', 'Plug doors', 'r'], ['gangway', 'Sealed gangway', 'r'], ['seats', 'Seating', 'l'], ['ceiling', 'Ceiling duct + diffuser', 'l'], ['cc415', '415 V changeover contactor', 'l'], ['water_tank', 'Fresh-water tank', 'r'], ['livery', 'Coach ID + brand plates', 'l'], ['airspring', 'Secondary air springs', 'r'], ['wheelset', 'Wheelsets + discs', 'l'], ['coupler', 'Semi-permanent coupler', 'r']]
 };
 const tmp = new V3(); let XA = null;

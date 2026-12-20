@@ -271,8 +271,10 @@
     return `<button class="nsback" data-back="1">← Back</button><div class="nsfigbig d-${DOM[st.node]} s-${s}"><svg viewBox="0 0 120 64" role="img" aria-label="Schematic figure of ${esc(n.label)}">${FG.defs()}${FG.fig(n.fig, s)}</svg><small>Schematic illustration of the kind of device, not a scale drawing ${badge(D.G)}</small></div>
       <div class="ttl">${esc(n.label)}</div><div class="nsstate s-${s}"><b>${ns.icon} ${ns.label}</b> in “${esc(c.label)}”${stNote}</div>${n.rating ? `<div class="nsrate mono">${esc(n.rating)}</div>` : ''}<div class="lyl">${esc(n.lane === 'wayside' ? 'Wayside' : n.lane === 'TC-roof' ? 'TC roof' : n.lane === 'TC' ? 'TC underframe' : n.lane === 'MC' ? 'MC underframe' : 'DTC / NDTC')}</div><h4>Facts</h4>${factsHtml(n.facts)}`;
   }
+  const ext = {};
   function paneHtml() {
     if (st.node) return nodePane();
+    if (st.view === 'roof' && st.roofShown && ext.roofPane) return ext.roofPane();
     return ({ overview: paneOverview, steps: paneSteps, loads: paneLoads, why: paneWhy, faults: paneFaults, sources: paneSources })[st.tab]();
   }
   function renderSide() {
@@ -372,8 +374,8 @@
       if ((x = t.closest('[data-pm]'))) return setMode(x.dataset.pm);
       if ((x = t.closest('[data-gen]'))) { st.gen = x.dataset.gen; return renderAll(); }
       if ((x = t.closest('[data-view]'))) return setView(x.dataset.view);
-      if ((x = t.closest('[data-tab]'))) { st.tab = x.dataset.tab; st.node = null; renderSide(); return; }
-      if (t.closest('[data-back]')) { st.node = null; paintStage(); return renderSide(); }
+      if ((x = t.closest('[data-tab]'))) { st.tab = x.dataset.tab; st.node = null; st.roofShown = false; renderSide(); return; }
+      if (t.closest('[data-back]')) { st.node = null; st.roofShown = false; paintStage(); return renderSide(); }
       if ((x = t.closest('[data-step]'))) return jumpStep(+x.dataset.step);
       if ((x = t.closest('[data-pair]'))) { st.pair = x.dataset.pair; clampT(); cache.k = ''; st.selBU = raisedBUs()[0]; return renderAll(); }
       if ((x = t.closest('[data-dead]'))) { st.dead = x.dataset.dead; cache.k = ''; return renderAll(); }
@@ -427,5 +429,5 @@
   }
   function close() { st.open = false; st.playing = false; cancelAnimationFrame(raf); if (st.el) { st.el.box.classList.remove('ns'); hideTip(); const v = st.el.box.querySelector('#nsv'); if (v) v.remove(); } }
 
-  root.NSV = { st, D, FG, esc, f1, TAU, badge, badges, factHtml, factsHtml, M, current, phaseOf, stepAt, stepStart, deadLen, raisedBUs, schematic, legend, swim, card, tile, POS, ROUTE, edgeSvg, DOM, SHORT, VIEWS, open, close, renderAll, paintStage, paintLive, setMode, setView, jumpStep, clampT, reduced, PH_LABEL };
+  root.NSV = { ext, renderSide, st, D, FG, esc, f1, TAU, badge, badges, factHtml, factsHtml, M, current, phaseOf, stepAt, stepStart, deadLen, raisedBUs, schematic, legend, swim, card, tile, POS, ROUTE, edgeSvg, DOM, SHORT, VIEWS, open, close, renderAll, paintStage, paintLive, setMode, setView, jumpStep, clampT, reduced, PH_LABEL };
 })(typeof window !== 'undefined' ? window : globalThis);
