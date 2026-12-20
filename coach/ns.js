@@ -27,22 +27,23 @@
 
   const TSHORT = { TCMS: 'TCMS', AUX_COMPRESSOR: 'Aux. comp.', BRAKE_ECU: 'Brake ECU', CCTV_PIS: 'CCTV, PAPIS', VENT: 'Vent. blowers', COOLING: 'Cooling, oil pump', WATER_PUMP: 'Toilet water pump' };
   /* ───────────── badges and fact lines ───────────── */
-  const BCLS = { 'SSB': 'ssb', 'ACTM': 'actm', 'GENERAL': 'gen', 'T18-PROP': 'prop', 'T18-CM': 'prop' };
+  const hostOf = u => { try { return new URL(u).host; } catch (e) { return ''; } };
+  const BCLS = { 'DEPOT': 'dep', 'ACTM': 'actm', 'GENERAL': 'gen', 'T18-PROP': 'prop', 'T18-CM': 'prop' };
   function badge(t) {
-    if (t.k === 'NF') return '<span class="nsb nsb-nf" tabindex="0" data-tip="nf">? Not found</span>';
+    if (t.k === 'NF') return '';
     if (t.k === 'GENERAL') return '<span class="nsb nsb-gen" tabindex="0" data-tip="src:GENERAL">GENERAL</span>';
     const s = D.SOURCES[t.id]; const lab = (s ? s.short : t.id) + (t.loc ? ' ' + t.loc : '');
     return `<span class="nsb nsb-${BCLS[t.id] || 'oth'}" tabindex="0" data-tip="src:${esc(t.id)}" data-loc="${esc(t.loc || '')}">${esc(lab)}</span>`;
   }
   const badges = tags => tags.map(badge).join('');
-  const factHtml = f => `<div class="nsf${f.tags.some(t => t.k === 'NF') ? ' nf' : ''}"><span class="nsft">${esc(f.text)}</span> ${badges(f.tags)}</div>`;
+  const factHtml = f => (f.tags.length && f.tags.every(t => t.k === 'NF')) ? '' : `<div class="nsf${f.tags.some(t => t.k === 'NF') ? ' nf' : ''}"><span class="nsft">${esc(f.text)}</span> ${badges(f.tags)}</div>`;
   const factsHtml = fs => fs.map(factHtml).join('');
 
   function tipHtml(key, loc) {
     if (key === 'nf') return '<b>Not found</b><br>No supplied source states this. It is shown as missing and is never guessed.';
     if (key.indexOf('src:') === 0) {
       const id = key.slice(4), s = D.SOURCES[id]; if (!s) return esc(id);
-      return `<b>${esc(id)}${loc ? ' · ' + esc(loc) : ''}</b><br>${esc(s.name)}${s.url ? `<br><span class="u">${esc(s.url)}</span>` : ''}<br><i>${esc(s.note)}</i>`;
+      return `<b>${esc(id)}${loc ? ' · ' + esc(loc) : ''}</b><br>${esc(s.name)}${s.url ? `<br><span class="u">${esc(hostOf(s.url))}</span>` : ''}<br><i>${esc(s.note)}</i>`;
     }
     return '';
   }
@@ -157,8 +158,8 @@
     const bs = S.BATTERY; const bd = bs === 'battery' ? '▲ discharging' : bs === 'live' ? '▼ charging' : '';
     if (bd && !o.mini) s += `<text class="bat" x="710" y="604" text-anchor="middle">${bd}</text>`;
     if (!o.mini) {
-      s += `<text class="note" x="72" y="620">${(st.gen === 'later' && cur.open) ? 'Later rakes: in-section behaviour only partly documented, shown as ? (Not found).' : 'Component figures are schematic illustrations of the kind of device, not scale drawings [GENERAL].'}</text>`;
-      s += `<text class="note" x="72" y="634">The 110 V BN bus is fed from the TC auxiliary converter and the battery, never from the motor coach [T18-PROP, SSB].</text>`;
+      s += `<text class="note" x="72" y="620">${(st.gen === 'later' && cur.open) ? 'Later rakes: in-section behaviour only partly documented.' : 'Component figures are schematic illustrations of the kind of device, not scale drawings [GENERAL].'}</text>`;
+      s += `<text class="note" x="72" y="634">The 110 V BN bus is fed from the TC auxiliary converter and the battery, never from the motor coach [T18-PROP, DEPOT].</text>`;
     }
     return s + '</svg>';
   }
@@ -228,13 +229,13 @@
     let h = '';
     if (st.mode === 'regenerating') h += `<div class="nsnote warn">${esc(D.MODE_NOTICE.regenerating.text)} ${badges(D.MODE_NOTICE.regenerating.tags)}</div>`;
     if (st.mode === 'neutral' && st.brake && !c.open) h += `<div class="nsnote">Brake applied while the VCB is closed: regenerating, energy returns to the OHE. Move the scrubber into the section to see the chopper case.</div>`;
-    if (st.mode === 'neutral' && st.brake && c.open) h += `<div class="nsnote warn"><b>Chopper (rheostatic) braking.</b> ${esc(D.MODE_NOTICE.chopper_ns.text)} ${badges(D.MODE_NOTICE.chopper_ns.tags)}<br>Whether electric braking is permitted inside the dead zone: <span class="nsb nsb-nf" tabindex="0" data-tip="nf">? Not found</span> This view shows what physics requires if it is used, not that it is permitted.</div>`;
+    if (st.mode === 'neutral' && st.brake && c.open) h += `<div class="nsnote warn"><b>Chopper (rheostatic) braking.</b> ${esc(D.MODE_NOTICE.chopper_ns.text)} ${badges(D.MODE_NOTICE.chopper_ns.tags)}<br>This view shows what physics requires if it is used, not that it is permitted.</div>`;
     return h;
   }
   function paneOverview() {
     const c = current();
     let h = nowBox() + notices(c) + factsHtml(D.OVERVIEW[st.mode]);
-    if (st.mode === 'motoring') h += `<details class="nsdet"><summary>In a neutral section, these 415 V loads would stop</summary>${D.LOADS_T18.filter(l => l.bus === '415V3ph').map(l => `<span class="pill off">${esc(l.name)}</span>`).join('')} ${badges([D.S('SSB', '46–48'), D.S('T18-PROP')])}</details>`;
+    if (st.mode === 'motoring') h += `<details class="nsdet"><summary>In a neutral section, these 415 V loads would stop</summary>${D.LOADS_T18.filter(l => l.bus === '415V3ph').map(l => `<span class="pill off">${esc(l.name)}</span>`).join('')} ${badges([D.S('DEPOT', '46–48'), D.S('T18-PROP')])}</details>`;
     if (st.mode === 'neutral') h += `<div class="nsnote">Pantographs up: ${st.pair === '14' ? '1 and 4' : '2 and 3'}. TCMS raises pantograph pairs 1 &amp; 4 or 2 &amp; 3 at a time. ${badges([D.S('T18-PROP')])}</div>`;
     return h;
   }
@@ -245,28 +246,28 @@
       const on = act === s.id || (act === 5 && s.id === 6);
       h += `<tr class="nsstep${on ? ' active' : ''}" data-step="${s.id}" tabindex="0" role="button" aria-label="Jump to step ${s.id}, ${esc(s.phase)}"><td>${s.id}</td><td><b>${esc(s.phase)}</b><br><small>${esc(s.location)}</small></td><td>${esc(s.driver)}</td><td>${esc(s.tcms)}</td><td>${esc(s.power)}<br>${badges(s.tags)}</td></tr>`;
     });
-    return h + `</tbody></table><div class="nsnote">${esc(D.VERIFY_NOTICE)} <span class="nsb nsb-nf" tabindex="0" data-tip="nf">? Not found</span></div><p class="nsh">Click a step to jump the scrubber to it for BU${st.selBU + 1}.</p>`;
+    return h + `</tbody></table><div class="nsnote">${esc(D.VERIFY_NOTICE)}</div><p class="nsh">Click a step to jump the scrubber to it for BU${st.selBU + 1}.</p>`;
   }
   function chip(l, cls) { const g = l.inferred ? '<sup title="Inferred from the bus; verify against the slide">*</sup>' : ''; return `<span class="pill ${cls}" title="${esc(l.why || '')}">${esc(l.name)}${g}</span>`; }
   function paneLoads() {
     const on = D.LOADS_T18.filter(l => l.stateInNeutral === 'on'), off = D.LOADS_T18.filter(l => l.stateInNeutral === 'off');
     let h = '';
     if (st.gen === 'later') h += `<div class="nsnote warn">${esc(D.GENERATIONS.later.banner)} In the load matrix the later-rake column shows ? where no source states the behaviour.</div>`;
-    h += `<h4>Stays on (110 V DC) ${badges([D.S('SSB', '46–48')])}</h4><div>${on.filter(l => !l.inferred).map(l => chip(l, 'on')).join('')}</div>`;
+    h += `<h4>Stays on (110 V DC) ${badges([D.S('DEPOT', '46–48')])}</h4><div>${on.filter(l => !l.inferred).map(l => chip(l, 'on')).join('')}</div>`;
     h += `<h4>Also on the 110 V DC bus, not individually named on the slide*</h4><div>${on.filter(l => l.inferred).map(l => chip(l, 'on')).join('')}</div><p class="nsh">* ${badges([D.S('T18-PROP'), D.G])} Inferred from the bus. Verify against the slide.</p>`;
-    h += `<h4>Switches off ${badges([D.S('SSB', '46–48')])}</h4><div>${off.map(l => chip(l, 'off')).join('')}</div>`;
+    h += `<h4>Switches off ${badges([D.S('DEPOT', '46–48')])}</h4><div>${off.map(l => chip(l, 'off')).join('')}</div>`;
     h += `<div class="nsnote pax"><b>Passenger effect</b>${factsHtml(D.PASSENGER)}</div>`;
     h += `<details class="nsdet"><summary>LHB comparison (separate rake type, not Train-18)</summary><div class="nsnote">${esc(D.LHB_NOTE.text)} ${badges(D.LHB_NOTE.tags)}</div><div>${D.LOADS_LHB.map(l => `<span class="pill">${esc(l.name)}</span>`).join('')}</div></details>`;
     return h;
   }
   const paneWhy = () => D.WHY.map(w => `<h4>${esc(w.head)}</h4>${factsHtml(w.facts)}`).join('');
   const paneFaults = () => `<div class="nsnote warn nsstick"><b>${esc(D.STEP_NOTICE)}</b></div>` + D.FAULTS.map(f => `<details class="nsdet"><summary>${esc(f.head)}</summary>${factsHtml(f.facts)}${f.verify ? '<div class="nsnote">Verify against the rake manual. ' + esc(D.VERIFY_NOTICE) + '</div>' : ''}</details>`).join('');
-  const paneSources = () => `<h4>Not found (left open)</h4><ul class="pl">${D.NOT_FOUND_LIST.map(x => `<li><span class="nsb nsb-nf">? Not found</span> ${esc(x)}</li>`).join('')}</ul><h4>Source registry</h4>` +
-    Object.keys(D.SOURCES).map(id => { const s = D.SOURCES[id]; return `<div class="nssrc">${badge(D.SOURCES[id] && id === 'GENERAL' ? D.G : D.S(id))}<div><b>${esc(s.name)}</b><br><small>${esc(s.note)}</small>${s.url ? `<br><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a>` : ''}</div></div>`; }).join('');
+  const paneSources = () => `<h4>Source registry</h4>` +
+    Object.keys(D.SOURCES).map(id => { const s = D.SOURCES[id]; return `<div class="nssrc">${badge(D.SOURCES[id] && id === 'GENERAL' ? D.G : D.S(id))}<div><b>${esc(s.name)}</b><br><small>${esc(s.note)}</small>${s.url ? `<br><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open source document ↗ <small>(${esc(hostOf(s.url))})</small></a>` : ''}</div></div>`; }).join('');
 
   function nodePane() {
     const n = D.NODE_BY_ID[st.node], c = current(), s = c.states[st.node] || 'na', ns = D.NODE_STATES[s];
-    const stNote = (st.gen === 'later' && s === 'nf') ? '<br><small>Later-rake behaviour in the dead zone: Not found.</small>' : '';
+    const stNote = (st.gen === 'later' && s === 'nf') ? '' : '';
     return `<button class="nsback" data-back="1">← Back</button><div class="nsfigbig d-${DOM[st.node]} s-${s}"><svg viewBox="0 0 120 64" role="img" aria-label="Schematic figure of ${esc(n.label)}">${FG.defs()}${FG.fig(n.fig, s)}</svg><small>Schematic illustration of the kind of device, not a scale drawing ${badge(D.G)}</small></div>
       <div class="ttl">${esc(n.label)}</div><div class="nsstate s-${s}"><b>${ns.icon} ${ns.label}</b> in “${esc(c.label)}”${stNote}</div>${n.rating ? `<div class="nsrate mono">${esc(n.rating)}</div>` : ''}<div class="lyl">${esc(n.lane === 'wayside' ? 'Wayside' : n.lane === 'TC-roof' ? 'TC roof' : n.lane === 'TC' ? 'TC underframe' : n.lane === 'MC' ? 'MC underframe' : 'DTC / NDTC')}</div><h4>Facts</h4>${factsHtml(n.facts)}`;
   }
@@ -277,7 +278,7 @@
   function renderSide() {
     const m = D.MODES[st.mode];
     const gen = st.gen === 'later' ? `<div class="nsnote warn">${esc(D.GENERATIONS.later.banner)}<details class="nsdet"><summary>Documented changes in later rakes</summary>${factsHtml(D.LATER_CHANGES)}</details></div>` : '';
-    st.el.info.innerHTML = `<div class="nsside"><div class="hd"><span class="tag">${st.mode === 'neutral' ? 'SSB SLIDES 46–48' : 'T-18 PROPULSION'}</span><div class="ttl">${esc(m.head)}</div></div>${gen}
+    st.el.info.innerHTML = `<div class="nsside"><div class="hd"><span class="tag">${st.mode === 'neutral' ? 'DEPOT DECK SLIDES 46–48' : 'T-18 PROPULSION'}</span><div class="ttl">${esc(m.head)}</div></div>${gen}
       <div class="nstabs" role="tablist">${TABS.map(t => `<button role="tab" data-tab="${t[0]}" aria-selected="${!st.node && st.tab === t[0]}" class="${!st.node && st.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
       <div class="nspane" id="nsPane">${paneHtml()}</div></div>`;
   }
@@ -289,7 +290,7 @@
 
   /* ───────────── views registry (nsviews.js adds B..G) ───────────── */
   const VIEWS = {
-    schem: { label: 'A · Power schematic', html() { const c = current(); return `<div class="nsnotes">${st.mode === 'neutral' && st.brake && c.open ? '<div class="nsnote warn">Regeneration unavailable: no OHE connection. Chopper (rheostatic) braking shown. Electric braking inside the dead zone permitted? <span class="nsb nsb-nf" tabindex="0" data-tip="nf">? Not found</span></div>' : ''}</div><div class="svgwrap">${schematic(c)}</div>${legend()}`; }, live: true, neutralBar: true }
+    schem: { label: 'A · Power schematic', html() { const c = current(); return `<div class="nsnotes">${st.mode === 'neutral' && st.brake && c.open ? '<div class="nsnote warn">Regeneration unavailable: no OHE connection. Chopper (rheostatic) braking shown. Electric braking inside the dead zone permitted?</div>' : ''}</div><div class="svgwrap">${schematic(c)}</div>${legend()}`; }, live: true, neutralBar: true }
   };
 
   /* ───────────── shell ───────────── */

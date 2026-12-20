@@ -147,8 +147,8 @@ window.coachExtras = function (A) {
       const { p, label } = tag, n = pinNo(p.it.id); c.font = '600 11px Inter, sans-serif'; const tw = c.measureText(label).width, left = p.x + 16 + tw + 16 > x1;
       c.fillStyle = '#FF6A00'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 11, 0, 6.2832); c.fill(); c.stroke();
       c.fillStyle = '#fff'; c.font = '700 10.5px Inter, sans-serif'; c.fillText(n, p.x, p.y + .5);
-      const bx = left ? p.x - 16 - tw - 14 : p.x + 16; c.fillStyle = dark ? 'rgba(16,28,48,.95)' : 'rgba(255,255,255,.96)'; c.strokeStyle = '#FF6A00'; c.lineWidth = 1.2;
-      c.beginPath(); c.rect(bx, p.y - 10, tw + 14, 20, 3); c.fill(); c.stroke(); c.fillStyle = dark ? '#E6EEFB' : '#0B1A2E'; c.textAlign = 'left'; c.font = '600 11px Inter, sans-serif'; c.fillText(label, bx + 7, p.y + .5);
+      const bx = left ? p.x - 16 - tw - 14 : p.x + 16; c.fillStyle = dark ? 'rgba(12,12,12,.95)' : 'rgba(255,255,255,.96)'; c.strokeStyle = '#FF6A00'; c.lineWidth = 1.2;
+      c.beginPath(); c.rect(bx, p.y - 10, tw + 14, 20, 3); c.fill(); c.stroke(); c.fillStyle = dark ? '#ECECEC' : '#0B1A2E'; c.textAlign = 'left'; c.font = '600 11px Inter, sans-serif'; c.fillText(label, bx + 7, p.y + .5);
     }
     c.textAlign = 'left';
   }

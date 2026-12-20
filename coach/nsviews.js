@@ -64,8 +64,8 @@
     s += `<rect class="cont" x="240" y="364" width="400" height="116" rx="6"/><text class="conttl" x="250" y="378">DC converter module (takes the AC2 DC link)</text>`;
     s += `<g class="nd s-${a.DCC} d-dc" tabindex="0" role="img" aria-label="Isolated DC-DC converter: ${D.NODE_STATES[a.DCC].label}" data-tipraw="Isolated 110 V DC from the AC2 DC link · T18-PROP" transform="translate(262,390)"><rect class="cb" width="136" height="80" rx="5"/><g transform="translate(8,6)" class="fig"><g fill="none"><rect x="2" y="6" width="34" height="38"/><rect x="74" y="6" width="34" height="38"/><path d="M36 25h38" /><path d="M54 8v34" stroke-dasharray="3 2"/></g><text class="ft" x="19" y="30" text-anchor="middle">DC</text><text class="ft" x="91" y="30" text-anchor="middle">DC</text><text class="ft" x="55" y="52" text-anchor="middle" font-size="8">isolated</text></g><text class="sl" x="68" y="76" text-anchor="middle">${D.NODE_STATES[a.DCC].icon} ${D.NODE_STATES[a.DCC].label}</text></g>`;
     s += edgeP([[398, 416], [440, 416]], 'dc110', f) + edgeP([[398, 446], [440, 446]], 'dc110', 'n');
-    s += `<g class="nd s-${a.BN} d-dc" data-tipraw="BN = battery-normal · T18-PROP. Detailed definition: Not found." tabindex="0" transform="translate(440,398)"><rect class="cb" width="74" height="36" rx="4"/><text class="lb" x="37" y="15" text-anchor="middle">BN</text><text class="sl" x="37" y="28" text-anchor="middle">${D.NODE_STATES[a.BN].icon} ${D.NODE_STATES[a.BN].label}</text></g>`;
-    s += `<g class="nd s-nf d-brk" data-tipraw="BD = battery-direct · T18-PROP. Detailed definition: Not found." tabindex="0" transform="translate(440,438)"><rect class="cb" width="74" height="36" rx="4"/><text class="lb" x="37" y="15" text-anchor="middle">BD</text><text class="sl" x="37" y="28" text-anchor="middle">? Not found</text></g>`;
+    s += `<g class="nd s-${a.BN} d-dc" data-tipraw="BN = battery-normal · T18-PROP." tabindex="0" transform="translate(440,398)"><rect class="cb" width="74" height="36" rx="4"/><text class="lb" x="37" y="15" text-anchor="middle">BN</text><text class="sl" x="37" y="28" text-anchor="middle">${D.NODE_STATES[a.BN].icon} ${D.NODE_STATES[a.BN].label}</text></g>`;
+    s += `<g class="nd s-nf d-brk" data-tipraw="BD = battery-direct · T18-PROP." tabindex="0" transform="translate(440,438)"><rect class="cb" width="74" height="36" rx="4"/><text class="lb" x="37" y="15" text-anchor="middle">BD</text><text class="sl" x="37" y="28" text-anchor="middle">? Not found</text></g>`;
     s += `<text class="note" x="524" y="420">BN = battery-normal</text><text class="note" x="524" y="460">BD = battery-direct</text>`;
     /* BN rail, charger, battery, loads */
     s += edgeP([[477, 434], [477, 520]], 'dc110', a.BN === 'battery' ? 'n' : f);
@@ -74,7 +74,7 @@
     s += blk('BATTERY', 450, 546, 150, 90, 'battery', 'Battery', a.BAT, 'dc') + edgeP([[390, 591], [450, 591]], 'dc110', ns ? 'n' : 'f') + edgeP([[540, 546], [540, 520]], 'dc110', ns ? 'f' : 'n');
     s += `<text class="bat" x="610" y="580">${ns ? '▲ battery discharges onto the bus' : '▼ charger holds the battery full'}</text>`;
     s += `<text class="note" x="610" y="598">Charger: PWM IGBT converter fed from</text><text class="note" x="610" y="610">the BN bus (115–130 V DC), constant-voltage</text><text class="note" x="610" y="622">with current limit [T18-PROP]</text>`;
-    if (later) s += `<path class="syncl" d="M180 620H240" marker-end="url(#mk-ac415)"/><text class="note" x="20" y="616">Later rakes: charger fed from 415 V AC [SSB]</text>`;
+    if (later) s += `<path class="syncl" d="M180 620H240" marker-end="url(#mk-ac415)"/><text class="note" x="20" y="616">Later rakes: charger fed from 415 V AC [DEPOT]</text>`;
     s += `<rect class="cont" x="800" y="546" width="294" height="90" rx="6"/><text class="conttl" x="808" y="562">110 V loads</text><text class="ld ${a.BNL === 'nf' ? 'nf' : ''}" x="808" y="580">${a.BNL === 'nf' ? '?' : '●'} control electronics, lights, doors</text><text class="ld" x="808" y="597">${a.BNL === 'nf' ? '?' : '●'} brakes, CCTV, PIS, aux compressor</text><text class="ld" x="808" y="614">${a.BDL === 'nf' ? '?' : '●'} BD loads: Not found</text>`;
     s += edgeP([[900, 520], [900, 546]], 'dc110', ns ? 'f' : 'f');
     const toggle = `<div class="nsnotes"><div class="auxtog" role="group" aria-label="Auxiliary power state"><button data-aux="0" class="${ns ? '' : 'on'}" aria-pressed="${!ns}">Normal: all fed</button><button data-aux="1" class="${ns ? 'on' : ''}" aria-pressed="${ns}">Neutral section: transformer side dead</button>${st.gen === 'later' ? '<span class="nsb nsb-gen">Later rakes: behaviour partly documented</span>' : ''}<span class="nsh">Source: ${badges([S('T18-PROP')])} (module chain); sine filter and output contactor as drawn in the brief ${badge(G)}</span></div></div>`;
@@ -123,8 +123,8 @@
     for (let t = 0; t <= mx; t += 5) r += `<line class="grid" x1="${rx(t)}" y1="100" x2="${rx(t)}" y2="108"/><text class="axt" x="${rx(t)}" y="120" text-anchor="middle">${t}</text>`;
     r += `<text class="rowl" x="10" y="42">Dead-zone transit, whole train</text><rect class="bd dead" x="${R0}" y="30" width="${rx(tr) - R0}" height="18"/><text class="bdt out" x="${rx(tr) + 6}" y="43">${f1(tr)} s  (${D.TIMELINE.trainLength} + ${m.L}) / v</text>`;
     r += `<text class="rowl" x="10" y="76">BU${st.selBU + 1}: VCB open → restart</text><rect class="bd rst" x="${R0}" y="64" width="${rx(own) - R0}" height="18"/><text class="bdt out" x="${rx(own) + 6}" y="77">${f1(own)} s</text>`;
-    r += `<line class="mk20" x1="${rx(20)}" y1="22" x2="${rx(20)}" y2="104"/><text class="mkt" x="${rx(20) + 4}" y="28">20 s: mobile / laptop charging interrupted [SSB]</text>`;
-    r += `<line class="mk20" x1="${rx(60)}" y1="22" x2="${rx(60)}" y2="104"/><text class="mkt" x="${rx(60) - 4}" y="28" text-anchor="end">60 s: toilet water interrupted [SSB]</text>`;
+    r += `<line class="mk20" x1="${rx(20)}" y1="22" x2="${rx(20)}" y2="104"/><text class="mkt" x="${rx(20) + 4}" y="28">20 s: mobile / laptop charging interrupted [DEPOT]</text>`;
+    r += `<line class="mk20" x1="${rx(60)}" y1="22" x2="${rx(60)}" y2="104"/><text class="mkt" x="${rx(60) - 4}" y="28" text-anchor="end">60 s: toilet water interrupted [DEPOT]</text>`;
     h += wrapSvg('0 0 1100 128', r, 'Comparison of dead-zone transit time with the measured 20 s and 60 s passenger interruptions', 'ruler') + '</div>';
     h += `<div class="nsnote">The measured passenger interruptions (about 20 s for charging, about 60 s for toilet water) are longer than the dead-zone transit because loads must restart after the VCB closes and the water tank must refill. ${badge(G)} Spacing between BUs follows the formation (TC position in each BU), so BU4, drawn mirrored, is closer to BU3. ${badge(G)}</div>`;
     h += `<div class="nsleg"><span class="lg"><i class="sw ok"></i>green: VCB closed, traction available</span><span class="lg"><i class="sw ramp"></i>amber dotted: tractive effort ramping to zero</span><span class="lg"><i class="sw dead"></i>grey: VCB open, 25 kV isolated, 415 V off, 110 V on battery</span><span class="lg"><i class="sw rst"></i>teal hatched: restart (VCB closed → DC-link charge → ACU output → 415 V loads restart)</span><span class="lg"><i class="sw under"></i>dark strip: pantograph under the neutral section</span><span class="lg">▼ VCB opens · ▲ VCB closes</span></div>`;
@@ -144,7 +144,7 @@
     s += `<rect class="nsec" x="500" y="40" width="100" height="44"/><text class="lb sm" x="550" y="100" text-anchor="middle">SP · neutral section</text>`;
     for (let x = 140; x < 1000; x += 70) if (x < 480 || x > 620) s += `<line class="mast" x1="${x}" y1="62" x2="${x}" y2="78"/>`;
     [[220, '250 m board', 'press ENS'], [370, 'breaker-open board', 'open breaker'], [700, 'breaker-close board', 'close breaker']].forEach(([x, a, bb]) => s += `<g><rect class="brdsign" x="${x - 52}" y="106" width="104" height="30" rx="3"/><text class="lb sm" x="${x}" y="119" text-anchor="middle">${a}</text><text class="sl" x="${x}" y="130" text-anchor="middle">${bb}</text></g>`);
-    s += `<text class="note" x="10" y="156">Board names are those in the sources; spacing is not stated there (Not found). The 250 m board is the point where the driver presses ENS [T18-CM]. Warning boards: open before, coast, close after [ACTM].</text>`;
+    s += `<text class="note" x="10" y="156">Board names are those in the sources; spacing is not stated there. The 250 m board is the point where the driver presses ENS [T18-CM]. Warning boards: open before, coast, close after [ACTM].</text>`;
     s += `<text class="note" x="860" y="100" text-anchor="middle">feeding posts on different phases</text>`;
     /* pantograph close-up */
     const cx0 = 150, cx1 = 950, win = [-45, L + 45], xs = q => cx0 + (q - win[0]) / (win[1] - win[0]) * (cx1 - cx0), pp = Math.max(win[0] - 4, Math.min(win[1] + 4, st.t * m.v - b.p));
@@ -212,23 +212,23 @@
   /* ═══════════════ Diagram F: load matrix ═══════════════ */
   const BUS = { '110VDC': '110 V DC', '415V3ph': '415 V 3-phase', '220VAC': '220 V AC', '110VAC': '110 V AC', other: 'bus not stated on the slide' };
   const ICON = (l) => /light|lamp/i.test(l.name) ? 'lamp' : /CCTV|PAPIS|alarm|communication/i.test(l.name) ? 'camera' : /door/i.test(l.name) ? 'door' : /compressor/i.test(l.name) ? 'compressor' : /blower|fan|ventilation/i.test(l.name) ? 'fan' : /pump|water/i.test(l.name) ? 'pump' : /RMPU|AC/.test(l.name) && /RMPU|AC compact|Cab AC/.test(l.name) ? 'rmpu' : /charg/i.test(l.name) ? 'charger' : /control|brake|anti-skid|ECU/i.test(l.name) ? 'tcms' : 'bus415';
-  const GL = { on: ['●', 'on'], off: ['○', 'off'], nf: ['?', 'Not found'] };
+  const GL = { on: ['●', 'on'], off: ['○', 'off'], nf: ['?', 'not detailed'] };
   function matrixHtml() {
     const flt = st.loadFilter, rows = D.LOADS_T18.filter(l => !flt || (l.cls || []).indexOf(flt) >= 0);
     const chips = [['', 'All'], ['safety', 'Safety-critical'], ['pax', 'Passenger-visible'], ['thermal', 'Cooling / thermal']].map(c => `<button data-flt="${c[0]}" class="${(flt || '') === c[0] ? 'on' : ''}" aria-pressed="${(flt || '') === c[0]}">${c[1]}</button>`).join('');
-    let h = `<div class="nsnotes"><div class="auxtog">${chips}<span class="nsh">${badges([S('SSB', '46–48'), S('T18-PROP')])} Train-18 rows only; LHB is listed separately in the Loads tab.</span></div></div><div class="mxwrap"><table class="nsmx"><thead><tr><th>Device</th><th>Normal running</th><th>Neutral section<br>Gen-1</th><th>Neutral section<br>later rakes</th><th>Why / duration</th></tr></thead><tbody>`;
+    let h = `<div class="nsnotes"><div class="auxtog">${chips}<span class="nsh">${badges([S('DEPOT', '46–48'), S('T18-PROP')])} Train-18 rows only; LHB is listed separately in the Loads tab.</span></div></div><div class="mxwrap"><table class="nsmx"><thead><tr><th>Device</th><th>Normal running</th><th>Neutral section<br>Gen-1</th><th>Neutral section<br>later rakes</th><th>Why / duration</th></tr></thead><tbody>`;
     ['110VDC', '415V3ph', '220VAC', '110VAC', 'other'].forEach(bus => {
       const g = rows.filter(l => l.bus === bus); if (!g.length) return;
       h += `<tr class="grp"><th colspan="5">${BUS[bus]}</th></tr>`;
       g.forEach(l => {
         const n = GL[l.stateInNeutral], lat = l.later === 'on' ? ['●†', 'on, per deck'] : GL[l.later] || GL.nf;
-        const dur = l.duration ? `<span class="dbar" title="${l.durLabel} ${'[SSB]'}"><i style="width:${l.duration / 60 * 100}%"></i></span> ${l.durLabel} ` : '';
+        const dur = l.duration ? `<span class="dbar" title="${l.durLabel} ${'[DEPOT]'}"><i style="width:${l.duration / 60 * 100}%"></i></span> ${l.durLabel} ` : '';
         h += `<tr><td class="dev"><svg viewBox="0 0 120 64" class="ico s-${l.stateInNeutral}" aria-hidden="true">${FG.fig(ICON(l), l.stateInNeutral)}</svg><span>${esc(l.name)}${l.inferred ? '<sup>*</sup>' : ''}</span></td>
-          <td class="g on" title="on"><b>●</b> on</td><td class="g ${l.stateInNeutral}" title="${n[1]}"><b>${n[0]}</b> ${n[1]}${l.inferred ? ' (inferred)' : ''}</td><td class="g ${l.later === 'on' ? 'on' : l.later || 'nf'}" title="${esc(l.laterNote || 'Later-rake behaviour: Not found')}"><b>${lat[0]}</b> ${lat[1]}</td>
+          <td class="g on" title="on"><b>●</b> on</td><td class="g ${l.stateInNeutral}" title="${n[1]}"><b>${n[0]}</b> ${n[1]}${l.inferred ? ' (inferred)' : ''}</td><td class="g ${l.later === 'on' ? 'on' : l.later || 'nf'}" title="${esc(l.laterNote || 'Later-rake behaviour not detailed')}"><b>${lat[0]}</b> ${lat[1]}</td>
           <td>${dur}${esc(l.why || '')} ${badges(l.tags)}${l.laterNote ? `<br><small>† ${esc(l.laterNote)}</small>` : ''}</td></tr>`;
       });
     });
-    return h + `</tbody></table></div><p class="nsh">● on · ○ off · ? Not found · * inferred from the bus, not individually named on slide 47 · † the deck says the toilet-water pause is fixed by a 415 V bus; how it is powered is Not found. “Normal running” is ● for every device by definition.</p>`;
+    return h + `</tbody></table></div><p class="nsh">● on · ○ off · ? not detailed · * inferred from the bus, not individually named on slide 47 · † the deck says the toilet-water pause is fixed by a 415 V bus. “Normal running” is ● for every device by definition.</p>`;
   }
   V.VIEWS.matrix = { label: 'F · Load matrix', html: matrixHtml, click(t) { const b = t.closest('[data-flt]'); if (!b) return false; st.loadFilter = b.dataset.flt || null; V.paintStage(); return true; } };
 
@@ -236,7 +236,7 @@
   function compareHtml() {
     const sets = [['motoring', 'Motoring: OHE → motors', V.D.STATES.motoring, D.FLOW.motoring], ['regenerating', 'Regenerating: motors → OHE', D.STATES.regenerating, D.FLOW.regenerating], ['chopper', 'Chopper: motors → resistor', D.STATES.chopper, D.FLOW.chopper],
       ['neutral', 'Neutral section: battery → control; OHE path dead', D.STATES.ns_dead, D.FLOW.ns_dead]];
-    return `<div class="nsnotes"><span class="nsh">Arrows only. Click a miniature to open that mode. ${badges([S('T18-PROP'), S('SSB'), G])}</span></div><div class="cmp4">${sets.map(q => `<button class="cmpc" data-cmp="${q[0]}" aria-label="Open mode: ${esc(q[1])}"><b>${esc(q[1])}</b>${schematic({ states: q[2], flow: q[3], label: q[1], open: q[0] === 'neutral' }, { mini: true })}</button>`).join('')}</div>`;
+    return `<div class="nsnotes"><span class="nsh">Arrows only. Click a miniature to open that mode. ${badges([S('T18-PROP'), S('DEPOT'), G])}</span></div><div class="cmp4">${sets.map(q => `<button class="cmpc" data-cmp="${q[0]}" aria-label="Open mode: ${esc(q[1])}"><b>${esc(q[1])}</b>${schematic({ states: q[2], flow: q[3], label: q[1], open: q[0] === 'neutral' }, { mini: true })}</button>`).join('')}</div>`;
   }
   V.VIEWS.compare = { label: 'G · Compare modes', html: compareHtml, click(t) { const b = t.closest('[data-cmp]'); if (!b) return false; V.setMode(b.dataset.cmp); V.setView('schem'); return true; } };
 

@@ -1,10 +1,11 @@
 /* Checks for coach/nsdata.js (neutral-section viewer data): run with `node scripts/ns-data.test.js` */
 const assert = require('assert');
 const D = require('../coach/nsdata.js');
+require('../coach/nsroofdata.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const facts = [];
 const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if (typeof o.text === 'string' && Array.isArray(o.tags)) facts.push(o); Object.values(o).forEach(walk); };
-['NODES', 'OVERVIEW', 'WHY', 'FAULTS', 'WAYSIDE', 'PASSENGER', 'LATER_CHANGES'].forEach(k => walk(D[k]));
+['NODES', 'OVERVIEW', 'WHY', 'FAULTS', 'WAYSIDE', 'PASSENGER', 'LATER_CHANGES', 'ROOF'].forEach(k => walk(D[k]));
 ok(facts.length > 40, 'facts collected');
 facts.forEach(f => ok(f.tags.length >= 1, 'fact without tag: ' + f.text));
 facts.forEach(f => f.tags.forEach(t => { ok(['SRC', 'GENERAL', 'NF'].includes(t.k), 'bad tag kind'); if (t.k === 'SRC') ok(D.SOURCES[t.id], 'unknown source ' + t.id); }));

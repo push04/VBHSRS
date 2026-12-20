@@ -1,6 +1,6 @@
 /* Vande Bharat motor coach - 3D anatomy viewer.
    Geometry notes: x = along the coach, y = up (rail head = 0), z = across. Dimensions come from the ICF GA drawings
-   in the IRIMEE/SSB presentations: body 23,100 mm, 24,000 mm over gangway shrouds, width 3,240 mm, bogie centres 14,900 mm,
+   in the IRIMEE/depot presentations: body 23,100 mm, 24,000 mm over gangway shrouds, width 3,240 mm, bogie centres 14,900 mm,
    wheelbase 2,700 mm (assumed from the bogie slide proportions), floor 1,320 mm, broad gauge 1,676 mm. */
 (function () {
 'use strict';
@@ -1047,7 +1047,7 @@ function buildTrack() {
   fit(new THREE.BoxGeometry(.05, .03, .045), std(0x9AA3AD, .8, .4), [[0, -.135, -.925], [0, -.135, -.751], [0, -.135, .751], [0, -.135, .925]]);
   [30, 90, 150, 210, 270, 330, 390, 450].forEach(b => { const o = new THREE.Group(); const tag = new THREE.Mesh(new THREE.BoxGeometry(.55, .035, .3), std(0xE5B800, .2, .6)); tag.position.set(0, -.15, 0); const cap = new THREE.Mesh(new THREE.BoxGeometry(.4, .012, .2), std(0x1B1F24, .3, .5)); cap.position.set(0, -.13, 0); o.add(tag, cap); trackGroup.add(o); scen.push({ o, base: b % 400 }); });   // Kavach RFID tags between the rails
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(160, 40), new THREE.ShadowMaterial({ opacity: .22 })); sh.rotation.x = -Math.PI / 2; sh.position.y = -.81; sh.receiveShadow = true; trackGroup.add(sh);
-  groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: C(0x0A0E14), roughness: 1, metalness: 0 }));
+  groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: C(0x0A0A0A), roughness: 1, metalness: 0 }));
   groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -.84; groundMesh.receiveShadow = true; groundMesh.visible = false; trackGroup.add(groundMesh);
   const mastM = std(0x6E7680, .6, .5);                                   // trackside scenery that scrolls past when the train runs
   buildOHE();
@@ -1126,7 +1126,7 @@ function variant(base, kind) {
     if (m.emissive) { m.emissive = OR.clone(); m.emissiveIntensity = kind === 'hi' ? 0.3 : 0.12; }
   }
   else if (kind === 'xr') { m = base.clone(); m.transparent = true; m.opacity = base.userData.isGlass ? 0.1 : 0.14; m.depthWrite = false; }
-  else if (kind === 'bp') { m = new THREE.MeshStandardMaterial({ color: C(state.dark ? 0x17325E : 0xEAF0FA), roughness: .9, metalness: 0, transparent: !!base.transparent, opacity: base.transparent ? .35 : 1, side: base.side }); }
+  else if (kind === 'bp') { m = new THREE.MeshStandardMaterial({ color: C(state.dark ? 0x242424 : 0xEAF0FA), roughness: .9, metalness: 0, transparent: !!base.transparent, opacity: base.transparent ? .35 : 1, side: base.side }); }
   derived.set(k, m); return m;
 }
 function matFor(mesh) {
@@ -1150,7 +1150,7 @@ function applyMaterials() {
   });
   if (state.edges || state.mode === 'blueprint') {
     if (!edgesBuilt) { picks.forEach(m => { if (m.isInstancedMesh || !m.geometry || m.geometry.attributes.position.count > 20000) return; const l = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), new THREE.LineBasicMaterial({ color: 0x1B2B45, transparent: true, opacity: .45 })); l.userData.edge = true; m.add(l); }); edgesBuilt = true; }
-    picks.forEach(m => m.children.forEach(c => { if (c.userData.edge) { c.visible = true; c.material.color.setHex(state.mode === 'blueprint' ? (state.dark ? 0x6FB0FF : 0x103E8F) : 0x1B2B45); c.material.opacity = state.mode === 'blueprint' ? .85 : .4; } }));
+    picks.forEach(m => m.children.forEach(c => { if (c.userData.edge) { c.visible = true; c.material.color.setHex(state.mode === 'blueprint' ? (state.dark ? 0x9CC4F2 : 0x103E8F) : 0x1B2B45); c.material.opacity = state.mode === 'blueprint' ? .85 : .4; } }));
   } else picks.forEach(m => m.children.forEach(c => { if (c.userData.edge) c.visible = false; }));
 }
 function setMode(mode) {
@@ -1165,7 +1165,7 @@ function setMode(mode) {
   applyMaterials();
 }
 
-/* ───────────────────────── the whole train (run mode): 16 coaches in SSB formation, cloned from one build of each type ───────────────────────── */
+/* ───────────────────────── the whole train (run mode): 16 coaches in depot formation, cloned from one build of each type ───────────────────────── */
 let consist = null, consistInfo = [], poolLights = [], lodNose = null, consistSig = '';
 const PITCH = 24.1;                                                // coach spacing: the two half-couplers meet at the joint
 function cloneTemplate(root) {
@@ -1268,13 +1268,14 @@ function applyScene() {
   scene.traverse(o => { if (o.material && !o.isSprite) (Array.isArray(o.material) ? o.material : [o.material]).forEach(setEnv); });
   derived.forEach(setEnv);
   const fogOn = n || state.run, wasFog = !!scene.fog;
-  scene.fog = fogOn ? new THREE.Fog(n ? 0x070D18 : 0xDDE5F0, 150, 700) : null;
-  if (groundMesh) { groundMesh.visible = fogOn; groundMesh.material.color.copy(C(n ? 0x0A0E14 : 0xA3AAA0)); }
+  scene.fog = fogOn ? new THREE.Fog(n ? 0x050505 : 0xDDE5F0, 150, 700) : null;
+  if (groundMesh) { groundMesh.visible = fogOn; groundMesh.material.color.copy(C(n ? 0x0A0A0A : 0xA3AAA0)); }
   applyLights();
 }
 function setDark(v) {
   state.dark = v; $('tTheme').checked = v; document.body.classList.toggle('dark', v);
-  derived.forEach((m, k) => { if (k.endsWith('bp')) m.color.copy(C(v ? 0x17325E : 0xEAF0FA)); }); applyMaterials();
+  const mt = $('mTheme'); if (mt) { mt.textContent = v ? 'Light mode' : 'Dark mode'; mt.setAttribute('aria-pressed', String(v)); }
+  derived.forEach((m, k) => { if (k.endsWith('bp')) m.color.copy(C(v ? 0x242424 : 0xEAF0FA)); }); applyMaterials();
 }
 function setScene(night) {
   if (night === state.night) return;
@@ -1393,7 +1394,7 @@ function renderParts(q = '') {
 const tbl = (head, rows) => `<table class="st"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 function renderStatic() {
   const T = SPEC_TABLES;
-  $('tab-specs').innerHTML = `<div class="hd"><span class="tag">IRIMEE · SSB</span><div class="ttl">Train 18 reference data</div><div class="lyl">All values in this tab are copied from the two presentations.</div></div>
+  $('tab-specs').innerHTML = `<div class="hd"><span class="tag">IRIMEE · DEPOT DECK</span><div class="ttl">Train 18 reference data</div><div class="lyl">All values in this tab are copied from the two presentations.</div></div>
     <h4>Trainset</h4>${tbl(['Item', 'Value'], T.train)}
     <h4>Measured fleet figures</h4>${tbl(['Attribute', 'Rake 1', 'Rake 2'], T.fleet)}
     <h4>Emergency and service stopping distance</h4>${tbl(['Speed', 'Service ED+EP', 'Service, auto-brake handle', 'Emergency'], T.ebd)}
@@ -1403,14 +1404,14 @@ function renderStatic() {
     <h4>TCMS communication network</h4><ul class="pl"><li>ECN (Ethernet Consist Network): inside a Basic Unit</li><li>ETB (Ethernet Train Backbone): between Basic Units, in TC1 and MC2</li><li>Train line signal: loop from front DTC to rear DTC and back</li><li>Frequency Generator Unit: if the train line fails, Vmax drops to 100 km/h (rescue drive)</li><li>CAN: if both fail, Vmax drops to 60 km/h</li></ul>`;
   const mx = Math.max(...T.warranty.map(w => w[1]));
   const notes = COMPONENTS.filter(c => c.note);
-  $('tab-field').innerHTML = `<div class="hd" style="border-left-color:#B45309"><span class="tag">SSB DEPOT</span><div class="ttl">What went wrong in service, and what was changed</div><div class="lyl">Rake 1 since 17.02.2019, Rake 2 since 05.10.2019; over 15 lakh km; 1 line failure in 15 lakh km attributable to the train.</div></div>
+  $('tab-field').innerHTML = `<div class="hd" style="border-left-color:#B45309"><span class="tag">TRAINSET DEPOT</span><div class="ttl">What went wrong in service, and what was changed</div><div class="lyl">Rake 1 since 17.02.2019, Rake 2 since 05.10.2019; over 15 lakh km; 1 line failure in 15 lakh km attributable to the train.</div></div>
     <h4>Line failures</h4><ul class="pl"><li>2 × surge-arrester insulator flashed over (OHE voltage surge)</li><li>1 × primary spring failure</li><li>1 × air pipes broken by ballast hit</li></ul>
     <h4>Warranty complaints by item</h4>${T.warranty.map(w => `<div class="bar"><span>${w[0]}</span><i style="width:${w[1] / mx * 100}%"></i><b>${w[1]}</b></div>`).join('')}
     <h4>Per-part notes</h4>${notes.map(c => `<div class="note" style="margin-top:6px"><b>${esc(c.name)}.</b> ${esc(c.note)}</div>`).join('')}`;
   $('tab-src').innerHTML = `<div class="hd"><span class="tag">PROVENANCE</span><div class="ttl">Where each fact comes from</div></div>
-    <p class="t"><span class="conf S">Source</span> stated in the IRIMEE or SSB slides. <span class="conf D">Drawing</span> read from the GA drawings inside them. <span class="conf G">General</span> from public supplier information or engineering convention; not in either PDF.</p>
+    <p class="t"><span class="conf S">Source</span> stated in the IRIMEE or depot slides. <span class="conf D">Drawing</span> read from the GA drawings inside them. <span class="conf G">General</span> from public supplier information or engineering convention; not in either PDF.</p>
     <h4>Documents</h4><ul class="pl">${SOURCES.map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>
-    <h4>Status</h4><ul class="pl"><li>Rajendra Nagar Coaching Complex, Patna.<br>Danapur Division, East Central Railways.</li></ul><h4>Limits of this model</h4><ul class="pl"><li>Positions of underframe equipment are read from the GA side view and are approximate.</li><li>The presentations do not give kVA, DC-link voltage, motor kW, bearing type or brake-chopper resistance, so none are shown as facts. Public figures for motor power range from 210 to 252 kW.</li><li>Bogie parts are modelled to be plausible and in proportion; the bogie slide photographs show the real arrangement.</li><li>The cab nose is modelled from photographs of the train (short blunt fibre-reinforced-plastic nose, wide windscreen, blue cheek swoosh) and public reports; the PDFs give no drawings of the cab end, so its exact curves and length are approximate. The pantograph design, lights and cab desk are likewise general.</li><li>Equipment positions under the DTC, TC and NDTC follow the SSB equipment table (what is fitted) but their exact order and sizes are approximate.</li><li>Coach numbers, the zone code, the train number and the destination board are illustrative and editable; the PDFs do not give real coach numbers.</li></ul>`;
+    <h4>Status</h4><ul class="pl"><li>Rajendra Nagar Coaching Complex, Patna.<br>Danapur Division, East Central Railways.</li></ul><h4>Limits of this model</h4><ul class="pl"><li>Positions of underframe equipment are read from the GA side view and are approximate.</li><li>The presentations do not give kVA, DC-link voltage, motor kW, bearing type or brake-chopper resistance, so none are shown as facts. Public figures for motor power range from 210 to 252 kW.</li><li>Bogie parts are modelled to be plausible and in proportion; the bogie slide photographs show the real arrangement.</li><li>The cab nose is modelled from photographs of the train (short blunt fibre-reinforced-plastic nose, wide windscreen, blue cheek swoosh) and public reports; the PDFs give no drawings of the cab end, so its exact curves and length are approximate. The pantograph design, lights and cab desk are likewise general.</li><li>Equipment positions under the DTC, TC and NDTC follow the depot equipment table (what is fitted) but their exact order and sizes are approximate.</li><li>Coach numbers, the zone code, the train number and the destination board are illustrative and editable; the PDFs do not give real coach numbers.</li></ul>`;
 }
 function renderLayers() {
   $('layers').innerHTML = '';
@@ -1499,9 +1500,9 @@ function drawGA() {
   const cv = $('ga'), dpr = Math.min(devicePixelRatio || 1, 2), r = cv.parentElement.getBoundingClientRect();
   const w = Math.floor(r.width), h = Math.floor(r.height); if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const T = state.type, isD = T === 'DTC', isT = T === 'TC', cs = getComputedStyle(document.body), ink = state.dark ? '#7DB6FF' : '#0B2F7A', dim = '#B45309', bg = cs.getPropertyValue('--bg').trim();
+  const T = state.type, isD = T === 'DTC', isT = T === 'TC', cs = getComputedStyle(document.body), ink = state.dark ? '#9CC4F2' : '#0B2F7A', dim = '#B45309', bg = cs.getPropertyValue('--bg').trim();
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  c.strokeStyle = state.dark ? 'rgba(125,182,255,.07)' : 'rgba(0,63,165,.06)'; for (let x = 0; x < w; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  c.strokeStyle = state.dark ? 'rgba(255,255,255,.06)' : 'rgba(0,63,165,.06)'; for (let x = 0; x < w; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
   const span = isD ? 25.3 : 24.0, bw = Math.min(w - 440, 860), x0 = 270 + (w - 300 - bw) / 2, s = bw / span, ox = x0 + .45 * s;
   const rail = h * .42, X = m => ox + (m + 11.55) * s, XF = isD ? NOSE.x0 : 11.55;
   c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = 1.6; c.font = '600 12px IBM Plex Mono, monospace';
@@ -1570,12 +1571,12 @@ function drawCallouts(w, h) {
   lay(L); lay(R); c.font = '600 10.5px Inter, sans-serif';
   const col = (a, left) => a.forEach(it => {
     const act = it.id === state.sel || it.id === state.hov, tw = c.measureText(it.label).width, bx = left ? 258 : w - tw - 30, ex = left ? bx + tw + 14 : bx;
-    c.strokeStyle = act ? '#FF6A00' : (state.dark ? 'rgba(150,180,220,.5)' : 'rgba(11,26,46,.4)'); c.lineWidth = act ? 1.6 : .9;
+    c.strokeStyle = act ? '#FF6A00' : (state.dark ? 'rgba(190,190,190,.5)' : 'rgba(11,26,46,.4)'); c.lineWidth = act ? 1.6 : .9;
     c.beginPath(); c.moveTo(it.sx, it.sy); c.lineTo(left ? ex + 6 : ex - 6, it.ly); c.lineTo(left ? ex : ex, it.ly); c.stroke();
     c.fillStyle = act ? '#FF6A00' : '#1A5FBF'; c.beginPath(); c.arc(it.sx, it.sy, act ? 3.6 : 2.6, 0, TAU); c.fill();
-    c.fillStyle = act ? '#FF6A00' : (state.dark ? 'rgba(16,28,48,.92)' : 'rgba(255,255,255,.92)'); c.strokeStyle = act ? '#FF6A00' : (state.dark ? '#2C456E' : '#C8D4E8');
+    c.fillStyle = act ? '#FF6A00' : (state.dark ? 'rgba(12,12,12,.92)' : 'rgba(255,255,255,.92)'); c.strokeStyle = act ? '#FF6A00' : (state.dark ? '#3A3A3A' : '#C8D4E8');
     c.beginPath(); c.roundRect ? c.roundRect(bx, it.ly - 10, tw + 14, 20, 3) : c.rect(bx, it.ly - 10, tw + 14, 20); c.fill(); c.stroke();
-    c.fillStyle = act ? '#fff' : (state.dark ? '#E6EEFB' : '#0B1A2E'); c.fillText(it.label, bx + 7, it.ly + 3.6);
+    c.fillStyle = act ? '#fff' : (state.dark ? '#ECECEC' : '#0B1A2E'); c.fillText(it.label, bx + 7, it.ly + 3.6);
   });
   col(L, true); col(R, false);
 }
@@ -1637,7 +1638,7 @@ const openModal = type => {
     ctl.innerHTML = `Explode <input type="range" id="lx" min="0" max="100" value="45" style="width:90px"> Speed <input type="range" id="ls" min="0" max="200" value="130" style="width:100px"><b id="lsv">130 km/h</b><button id="lw">Wheel 952 new</button>`;
     lab.explode = .45; lab.speed = 130; lab.worn = false; buildLabGear(); Object.assign(lab.cam, { tYaw: -.55, tPitch: .28, tDist: 6.2 }); lab.cam.tTgt.set(.2, -.1, 0);
     info.innerHTML = `<div class="hd"><span class="tag">GENERAL</span><div class="ttl">Single-stage reduction</div></div><div class="tele" id="tele"></div>
-      <p class="t">The pinion turns about 5.16 times for each turn of the axle gear, so a motor running at several thousand rpm drives a wheel at a few hundred. The tooth counts (19:98) and the 952 / 877 mm wheel diameters are supplier reference data (TSA), not figures in the IRIMEE or SSB slides. Teeth here are straight for clarity; the real gears are helical.</p>`;
+      <p class="t">The pinion turns about 5.16 times for each turn of the axle gear, so a motor running at several thousand rpm drives a wheel at a few hundred. The tooth counts (19:98) and the 952 / 877 mm wheel diameters are supplier reference data (TSA), not figures in the IRIMEE or depot slides. Teeth here are straight for clarity; the real gears are helical.</p>`;
     $('lx').oninput = e => lab.explode = e.target.value / 100; $('ls').oninput = e => { lab.speed = +e.target.value; $('lsv').textContent = lab.speed + ' km/h'; tele(); };
     $('lw').onclick = e => { lab.worn = !lab.worn; e.target.textContent = lab.worn ? 'Wheel 877 worn' : 'Wheel 952 new'; tele(); }; tele();
   } else {
@@ -1719,7 +1720,7 @@ function renderTrain() {
     <div class="kv">${CT.facts.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
     <h4>Identification (edit: the 3D decals and boards update)</h4>
     <div class="form"><label>Zone<select id="inZone">${Object.keys(ZONES).map(z => `<option value="${z}"${z === state.zone ? ' selected' : ''}>${z}  ${ZONES[z]}</option>`).join('')}</select></label><label>Coach no. of C1<input id="inBase" maxlength="6" value="${state.base}"></label><label>Train no.<input id="inNo" maxlength="5" value="${esc(state.trainNo)}"></label><label class="w">Destination board<input id="inDest" maxlength="22" value="${esc(state.dest)}"></label></div>
-    <p class="t" style="font-size:11.5px;color:var(--tx3)">Side markings copy what is on the real coaches: the owning-zone code in Hindi and English with a six-digit coach number (top, left), a small LED board reading the coach code and "Vande Bharat" (top, right), the "वंदे भारत EXPRESS" logo and "INDIAN RAILWAYS" lettering (lower body). Position C1 to C16 follows the SSB formation; chair cars are coded C and executive cars E. The coach numbers here are illustrative, not a real rake.</p>
+    <p class="t" style="font-size:11.5px;color:var(--tx3)">Side markings copy what is on the real coaches: the owning-zone code in Hindi and English with a six-digit coach number (top, left), a small LED board reading the coach code and "Vande Bharat" (top, right), the "वंदे भारत EXPRESS" logo and "INDIAN RAILWAYS" lettering (lower body). Position C1 to C16 follows the depot formation; chair cars are coded C and executive cars E. The coach numbers here are illustrative, not a real rake.</p>
     <h4>All 16 coaches (click to open)</h4>
     <table class="st form-t"><thead><tr><th>Pos</th><th>Type</th><th>ID</th><th>Seats</th><th>Carries</th></tr></thead><tbody>${FORMATION.map((t, i) => { const C = COACH_TYPES[t]; return `<tr data-pos="${i + 1}" class="${i + 1 === state.pos ? 'sel' : ''}"><td>C${i + 1}</td><td><span class="pill ${C.cls}">${t}</span></td><td class="cid">${esc(coachId(i + 1))}</td><td>${C.seats}</td><td>${t === 'TC' ? 'Pantograph, transformer' : t === 'MC' ? 'Motors, converter' : t === 'DTC' ? 'Cab, compressor' : '415 V contactor'}</td></tr>`; }).join('')}</tbody></table>
     <h4>Basic units</h4><ul class="pl"><li>C1 to C4: DTC · MC · TC · MC (end unit with front cab)</li><li>C5 to C8: NDTC · MC · TC · MC (middle unit)</li><li>C9 to C12: NDTC · MC · TC · MC (middle unit)</li><li>C13 to C16: MC · TC · MC · DTC (end unit, mirror image)</li></ul>
@@ -1762,6 +1763,7 @@ function init() {
   $('tPanto').onchange = e => state.panto = e.target.checked;
   $('tEdges').onchange = e => { state.edges = e.target.checked; applyMaterials(); };
   $('tTheme').onchange = e => setDark(e.target.checked);
+  $('mTheme').onclick = () => setDark(!state.dark);
   document.querySelectorAll('#scene button').forEach(b => b.onclick = () => setScene(b.dataset.sc === 'night'));
   $('tGuides').onchange = e => state.guides = e.target.checked;
   $('tLights').onchange = e => { state.lights = e.target.checked; applyLights(); };

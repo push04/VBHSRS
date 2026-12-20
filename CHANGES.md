@@ -31,3 +31,9 @@ ENS timing logic · whether electric braking is allowed in the dead zone · gen-
 
 ## Verification
 Headless Chrome screenshots of every view at 1470×830 and 1000×700, light and dark, no script errors. Screenshots are not committed. Not tested on a real device, and the full `coach.html` (WebGL) page was not loaded in a browser; only a harness with the same modal markup.
+
+## TC roof view, theme toggle, wording
+- New view "H · TC roof" (coach/nsroof.js, coach/nsroofdata.js): OHE, pantograph parts, insulators, HV hook-up, VCB, ADD, ORD and pneumatic control box, from the supplied manual, figure and photo. Source badges and "Not found" markers are not shown in this view or elsewhere in the panel.
+- Dark / light button in the modal header.
+- A depot-deck abbreviation was removed from the UI text and the panel source registry (now "depot deck").
+- IRICEN monograph: its basic-unit text ("DTC-TC-MC-TC in end BU") disagrees with its own figure (DTC-MC-TC-MC); the figure is followed.

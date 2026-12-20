@@ -1,6 +1,6 @@
 /* Vande Bharat (Train 18) coach components: database for the motor-coach base set (extra coach-type data is in data2.js).
    Every record carries a confidence tag so the viewer never presents an assumption as a fact:
-     S = stated in the IRIMEE / SSB depot presentations (see Sources tab)
+     S = stated in the IRIMEE depot presentations (see Sources tab)
      D = dimension or layout read from the ICF General Arrangement drawings inside those presentations
      G = general engineering knowledge or a public supplier reference; NOT stated in the two PDFs
    Layers: 1 Roof & HVAC · 2 Body shell & exterior · 3 Saloon interior · 4 Underframe & propulsion equipment · 5 Motor bogies */
@@ -14,7 +14,7 @@ const LAYERS = [
 ];
 
 const CONF = {
-  S: { label: 'Source', title: 'Stated in the IRIMEE / SSB presentations' },
+  S: { label: 'Source', title: 'Stated in the IRIMEE depot presentations' },
   D: { label: 'Drawing', title: 'Read from the ICF General Arrangement drawings in those presentations' },
   G: { label: 'General', title: 'General engineering / public supplier reference. Not stated in the two PDFs' }
 };
@@ -64,7 +64,7 @@ const COMPONENTS = [
   name: 'Continuous flush window band and emergency window units',
   kv: [['Supplier', 'Universal Engineers (Flatch glass, Schalbu)'], ['Design', 'Sealed glass units + pillar glass, reads as one window'], ['Bay (GA)', '1,500 mm'], ['Blinds', 'Concealed roller blinds on every window']],
   desc: 'Sealed double glazing is bonded flush so the side of the car looks like one continuous window. Certain units are emergency exits that are broken with a hammer.',
-  how: 'Pillar glass hides the structural pillars from outside. Fixing and sealant curing are slow, so replacing a pane takes much longer than on conventional coaches (SSB depot feedback).',
+  how: 'Pillar glass hides the structural pillars from outside. Fixing and sealant curing are slow, so replacing a pane takes much longer than on conventional coaches (depot feedback).',
   parts: ['Sealed glass units', 'Pillar glass', 'Emergency window units + hammer', 'Concealed roller blinds'],
   note: 'Roller blinds are the top warranty item: 46 complaints, because the guiding wire breaks under rough use.' },
 { id: 'doors', code: 'VB-2.3', layer: 2, qty: '4 doors', conf: 'S',
@@ -92,7 +92,7 @@ const COMPONENTS = [
   desc: 'A sealed passage joins coaches with no gap to wind and dust, and an outer fairing gives the smooth exterior line. The ribbed grey shroud visible at each end is the exterior fairing.',
   how: 'Flexible panels, outer bellows and treadplates absorb relative movement between coaches. The exploded drawing in the slides lists: flexible panel, outer bellows, ceiling system, vehicle mounting plate, platform barrier, fixed and flexible treadplates.',
   parts: ['Outer bellows and fairing', 'Flexible panel', 'Fixed and flexible treadplate', 'Ceiling system', 'Vehicle mounting plate'],
-  note: 'Coupling and uncoupling takes too long with the present design; the SSB depot asks for a redesign.' },
+  note: 'Coupling and uncoupling takes too long with the present design; the depot asks for a redesign.' },
 { id: 'coupler', code: 'VB-2.7', layer: 2, qty: '2 ends', conf: 'S',
   name: 'Semi-permanent coupler (CBC draft gear with Dellner head)',
   kv: [['Choice', 'CBC draft gear with Dellner semi-permanent head'], ['Height', '940 mm from rail'], ['Sub-assemblies', 'Socket joints, stiff tubes (20MnV6), drawbar, elastomer spring package, anchor']],
@@ -163,7 +163,7 @@ const COMPONENTS = [
   name: 'Electrical control cabinet (GA: electrical panel)',
   kv: [['Location', 'Vestibule end (GA: ELECTRICAL PANEL)'], ['Contents', 'Coach control units, relays, breakers (typical)'], ['Variants', 'MC1, MC2 and MC3 differ in the 415 V changeover contactor and the inter-coach couplers']],
   desc: 'Power-distribution and control cubicle for the coach.',
-  how: 'Distributes the 415 V, 220 V and 110 V supplies. The SSB table shows that MC1, MC2/CC, MC2/EC and MC3 are electrically different.',
+  how: 'Distributes the 415 V, 220 V and 110 V supplies. The depot table shows that MC1, MC2/CC, MC2/EC and MC3 are electrically different.',
   parts: ['Coach control unit', 'Contactors and MCBs', '415 V changeover contactor (MC2)'] },
 { id: 'lavatory', code: 'VB-3.10', layer: 3, qty: '2 cubicles', conf: 'S',
   name: 'Vacuum-assisted bio-toilet (Evac) and PRM toilet',
@@ -374,6 +374,6 @@ const SPEC_TABLES = {
 
 const SOURCES = [
   { t: 'Introduction of Train 18 (IRIMEE, Prof. Silabhadra Das)', u: 'https://rskr.irimee.in/sites/default/files/Introduction%20of%20Train%2018.pdf' },
-  { t: 'Trainset maintenance experience, SSB (Shakurbasti trainset depot)', u: 'https://rskr.irimee.in/sites/default/files/Trainset%20maintenance%20experience%20SSB.pdf' },
+  { t: 'Trainset maintenance experience, (Shakurbasti trainset depot)', u: 'https://rskr.irimee.in/sites/default/files/Trainset%20maintenance%20experience%20%53SB.pdf' },
   { t: 'TSA traction motor and gearbox reference for Train 18', u: 'https://tsa.at/tsa-referenzen/tsa-traction-motor-and-tsa-gearbox-for-india-normal-high-speed-emu-train-18/' }
 ];
