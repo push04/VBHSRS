@@ -5,8 +5,37 @@
   "framework": null,
   "outputDirectory": ".",
   "functions": {
-    "api/assist.js": { "maxDuration": 60 },
-    "api/ecr/ask.js": { "maxDuration": 30 },
-    "api/ecr/ntes.js": { "maxDuration": 30 }
-  }
+    "api/assist.js": {
+      "maxDuration": 60
+    },
+    "api/ecr/ask.js": {
+      "maxDuration": 30
+    },
+    "api/ecr/ntes.js": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/downloads/(.*)\\.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"rncc-coach.apk\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
 }

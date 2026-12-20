@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..'), WWW = path.join(__dirname, 'www'), C
 const API_BASE = (process.env.API_BASE || '').replace(/\/+$/, '');
 /* the app holds only the 3D coach and the depot portal */
 const COPY = ['coach.html', 'coach', 'depot', 'images'];
-const GONE = /^(\.\.\/|\.\/)*(index\.html|documentation\.html|fluid-sim\.html|learn\/|ecr\/)/;   // pages that are not in the app
+const GONE = /^(\.\.\/|\.\/)*(index\.html|documentation\.html|fluid-sim\.html|learn\/|ecr\/|downloads\/)/;   // pages that are not in the app
 const SKIP = /(^|[\\/])(node_modules|\.venv|\.git)([\\/]|$)/;
 const CDN = /https:\/\/(?:cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|code\.jquery\.com|ajax\.googleapis\.com\/ajax|maxcdn\.bootstrapcdn\.com|use\.fontawesome\.com|upload\.wikimedia\.org)[^"'\s)<>\\]*/g;
 const apiHost = API_BASE ? ' ' + API_BASE : '';

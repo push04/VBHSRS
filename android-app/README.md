@@ -48,3 +48,8 @@ Needed from you before publishing:
 - The depot portal and the AI tutor need a network connection. The 3D coach and its part cards work offline.
 - The OCR feature loads its language data from a CDN at run time, so it works online only.
 - Not tested on a physical device or emulator in this build environment (no device available). The web pages were checked at phone sizes in headless Chrome, and the APK builds.
+
+## Hosting the APK on the site
+`downloads/rncc-coach.apk` in the site root is a copy of the signed release APK. `vercel.json` serves it as a download (`application/vnd.android.package-archive`, attachment). Links: "Android App" in the top bar of the main page and the 3D coach, "Android app" under the depot sign-in, and the phone notice on the 3D coach page.
+To publish a new version: run `node build-apk.js release` (raise `versionCode` in `android/app/build.gradle` first), copy `dist/rncc-coach-release.apk` to `downloads/rncc-coach.apk`, commit and push.
+Phones show a "install unknown apps" prompt for a file installed from a website. That is normal for apps outside Google Play.
