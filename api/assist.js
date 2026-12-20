@@ -179,8 +179,15 @@ async function cached(kind, lang, payload, make) {
   return r;
 }
 
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost'];   // the Android app's WebView origins; no other site gets CORS access
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  const org = (req.headers || {}).origin;
+  if (org && APP_ORIGINS.includes(org)) {
+    res.setHeader('Access-Control-Allow-Origin', org); res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400');
+    if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  }
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(obj)); };
   if (req.method !== 'POST') return send(405, { error: 'POST only' });
   if (!CHAIN.some(n => PROV[n].key())) return send(503, { error: "not_configured", message: "No AI key (GEMINI_API_KEY or GROQ_API_KEY) is set on the server." });
@@ -202,6 +209,21 @@ module.exports = async function handler(req, res) {
       const p = build(b), max = Math.min(+p.max || 900, 1800), same = b.task === 'part' || b.task === 'narrate' || b.task === 'card';   // same question, same answer: share it
       const r = same ? await cached(b.task, b.lang === 'hi' ? 'hi' : 'en', JSON.stringify(p.messages), () => llm(p.messages, max, 0.3)) : await llm(p.messages, max, 0.3);
       return send(200, { text: noDash(r.text), finish: r.finish, provider: r.provider });
+    }
+    if (b.action === 'stt') {     // speech to text for the voice assistant: a short 16 kHz WAV clip in, the words out (Gemini audio understanding)
+      const a = typeof b.audio === 'string' ? b.audio : ''; if (a.length < 400 || a.length > 3300000) return send(400, { error: 'bad_audio', message: 'Recording is empty or too long.' });
+      const gk = GKEY(); if (!gk) return send(503, { error: 'not_configured', message: 'No speech key is set on the server.' });
+      const ask = 'Transcribe this short voice recording exactly as spoken. The speaker is an Indian Railways depot worker or student asking about a Vande Bharat train coach and may speak English, Hindi or a mix. Write Hindi words in Devanagari and keep technical part names (bogie, pantograph, traction motor, TCMS and similar) in English. Output only the transcript, nothing else. If there is no clear speech, output exactly: [none]';
+      let last = null;
+      for (const m of [process.env.GEMINI_STT_MODEL || 'gemini-2.5-flash', 'gemini-3.1-flash-lite']) {
+        try {
+          const j = await post('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { 'x-goog-api-key': gk },
+            { contents: [{ parts: [{ text: ask }, { inlineData: { mimeType: 'audio/wav', data: a } }] }], generationConfig: { temperature: 0, maxOutputTokens: 400 } }, 30000);
+          const t = (((j.candidates || [])[0] || {}).content || {}).parts; const text = noDash((t || []).map(x => x.text || '').join('')).trim();
+          return send(200, { text: /^\[none\]$/i.test(text) ? '' : cut(text, 600) });
+        } catch (e) { last = e; }
+      }
+      throw last || Object.assign(new Error('speech recognition unavailable'), { status: 503 });
     }
     if (b.action === 'tts') {
       const text = cut(b.text, 2400); if (!text.trim()) return send(400, { error: 'empty' });

@@ -10,6 +10,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   /* custom line icons (inline SVG, drawn for this viewer; they take the colour of the text around them) */
   const IC = {
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
     listen: '<path d="M4 9.5v5h3.5l4.5 3.5V6L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     deep: '<path d="M3.5 6c2.8-1.2 5.9-1 8.5.8 2.6-1.8 5.7-2 8.5-.8v12.5c-2.8-1.2-5.9-1-8.5.8-2.6-1.8-5.7-2-8.5-.8z"/><path d="M12 6.8v12.5"/>',
     ask: '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8.5 10h7"/>',
@@ -360,24 +361,75 @@
   function buildTutorTab() {
     const tabs = Q('.tabs'), body = Q('.tbody');
     [['fault', 'faultTab'], ['tutor', 'tutorTab'], ['learn', 'learnTab']].forEach(x => { const b = document.createElement('button'); b.dataset.tab = x[0]; b.dataset.u2 = x[1]; b.textContent = T(x[1]); b.onclick = () => V.tab(x[0]); tabs.appendChild(b); const s = document.createElement('section'); s.id = 'tab-' + x[0]; s.className = 'pane'; body.appendChild(s); });
-    $('tab-tutor').innerHTML = '<div class="cv-chat"><div class="cv-ctx"></div><div class="tmsgs"></div><div class="tchips"></div><form><textarea rows="2" maxlength="600"></textarea><button class="cv-b pri" type="submit" data-u="send">' + esc(T('send')) + '</button></form></div>';
+    $('tab-tutor').innerHTML = '<div class="cv-chat"><div class="cv-ctx"></div><div class="tmsgs"></div><div class="tchips"></div><form><textarea rows="2" maxlength="600"></textarea><button class="cv-b mic" type="button" id="cvMic" aria-label="Speak your question" title="Speak your question">' + ico('mic') + '</button><button class="cv-b pri" type="submit" data-u="send">' + esc(T('send')) + '</button></form></div>';
     $('tab-tutor').querySelector('textarea').placeholder = T('ph');
     hist.forEach(m => addMsg(m.role, m.content)); chips();
     Q('#tab-tutor form').addEventListener('submit', e => { e.preventDefault(); const ta = Q('#tab-tutor textarea'), q = ta.value.trim(); if (q) { ta.value = ''; ask(q); } });
     Q('#tab-tutor textarea').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Q('#tab-tutor form').requestSubmit(); } e.stopPropagation(); });
-    refreshCtx();
+    initMic(); refreshCtx();
   }
+
+  /* ---- voice questions: speak, the words fill the box and are sent, the answer is read aloud ---- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let mic = null;       // { stop() } while listening
+  function wavB64(chunks, rate) {      // mono 16-bit PCM at 16 kHz -> base64 WAV
+    let n = 0; chunks.forEach(c => n += c.length); const all = new Float32Array(n); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+    const k = rate / 16000, len = Math.floor(n / k), buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf), W = (i, t) => { for (let j = 0; j < t.length; j++) v.setUint8(i + j, t.charCodeAt(j)); };
+    W(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); W(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); W(36, 'data'); v.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) { const a = all[Math.floor(i * k)] || 0, x = Math.max(-1, Math.min(1, a)); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin);
+  }
+  function micUi(on, msg) {
+    const b = $('cvMic'), ta = Q('#tab-tutor textarea'); if (b) { b.classList.toggle('rec', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (ta) ta.placeholder = on ? LL('Listening... speak now', 'सुन रहा हूँ... बोलिए') : (msg || T('ph'));
+  }
+  function micDone(text, ok) {
+    mic = null; micUi(false); const ta = Q('#tab-tutor textarea');
+    if (text && text.trim()) { ta.value = ''; ask(text.trim(), true); } else if (ok !== false) { micUi(false, LL('Did not catch that. Tap the mic and try again.', 'सुनाई नहीं दिया। माइक दबाकर दोबारा बोलिए।')); setTimeout(() => micUi(false), 3500); }
+  }
+  async function listenRecord() {
+    const AC = window.AudioContext || window.webkitAudioContext; let stream, ctx, proc, src, done = false, heard = false, quiet = 0, t0 = Date.now(); const chunks = [];
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { mic = null; micUi(false, LL('Microphone access was blocked. Allow it in app settings.', 'माइक की अनुमति नहीं मिली। सेटिंग में अनुमति दें।')); return; }
+    ctx = new AC(); src = ctx.createMediaStreamSource(stream); proc = ctx.createScriptProcessor(4096, 1, 1); const sink = ctx.createGain(); sink.gain.value = 0;
+    const finish = async cancel => {
+      if (done) return; done = true; try { proc.disconnect(); src.disconnect(); sink.disconnect(); } catch (e) { /* ignore */ } stream.getTracks().forEach(t => t.stop()); const rate = ctx.sampleRate; try { ctx.close(); } catch (e) { /* ignore */ }
+      if (cancel || !heard) { micDone('', true); return; }
+      micUi(false, LL('Understanding...', 'समझ रहा हूँ...')); mic = { stop() {} };
+      try { const r = await api({ action: 'stt', lang, audio: wavB64(chunks, rate) }); micDone(r.text, true); }
+      catch (e) { mic = null; micUi(false, LL('Could not understand the audio: ', 'आवाज़ समझ नहीं सका: ') + e.message); setTimeout(() => micUi(false), 4000); }
+    };
+    proc.onaudioprocess = ev => {
+      if (done) return; const d = new Float32Array(ev.inputBuffer.getChannelData(0)); chunks.push(d); let e = 0; for (let i = 0; i < d.length; i += 8) e += d[i] * d[i]; const rms = Math.sqrt(e / (d.length / 8));
+      if (rms > 0.015) { heard = true; quiet = 0; } else if (heard) { quiet += d.length / ctx.sampleRate; if (quiet > 1.6) finish(); }
+      if (!heard && Date.now() - t0 > 8000) finish(true); if (Date.now() - t0 > 28000) finish();
+    };
+    src.connect(proc); proc.connect(sink); sink.connect(ctx.destination); mic = { stop() { finish(); } }; micUi(true);
+  }
+  function listenNative() {      // browsers that have the built-in recogniser (Chrome): free and instant
+    const r = new SR(); r.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; r.interimResults = true; r.maxAlternatives = 1; let txt = '', ended = false;
+    r.onresult = ev => { txt = Array.prototype.map.call(ev.results, x => x[0].transcript).join(' '); Q('#tab-tutor textarea').value = txt; };
+    r.onerror = ev => { if (ended) return; ended = true; mic = null; micUi(false, ev.error === 'not-allowed' ? LL('Microphone access was blocked.', 'माइक की अनुमति नहीं मिली।') : null); };
+    r.onend = () => { if (ended) return; ended = true; micDone(txt, true); };
+    mic = { stop() { try { r.stop(); } catch (e) { /* ignore */ } } }; micUi(true); try { r.start(); } catch (e) { mic = null; micUi(false); }
+  }
+  function initMic() {
+    const b = $('cvMic'); if (!b) return;
+    if (!SR && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext))) { b.hidden = true; return; }
+    b.onclick = () => { if (mic) { mic.stop(); return; } stopSpeech(); mic = {}; if (SR && !window.VBHSRS_APP) listenNative(); else listenRecord(); };
+  }
+  window.__voiceAsk = () => { V.tab('tutor'); const b = $('cvMic'); if (b && !mic) b.click(); };
   function chips() { Q('#tab-tutor .tchips').innerHTML = U.sugg[lang === 'hi' ? 1 : 0].map(t => '<button type="button" class="cv-chip" data-act="chip">' + esc(t) + '</button>').join(''); }
   function refreshCtx() { const c = COMP_MAP[st.sel], el = Q('#tab-tutor .cv-ctx'); if (el) el.innerHTML = (c ? '<b>' + esc(c.name.replace(/\s*\(.*$/, '')) + '</b> · ' : '') + esc(COACH_TYPES[st.type].short) + ' C' + st.pos; }
   document.addEventListener('coach:select', refreshCtx); document.addEventListener('coach:type', refreshCtx);
   function addMsg(role, text) { const m = document.createElement('div'); m.className = 'tm-' + role; m.innerHTML = role === 'user' ? '<p>' + esc(text) + '</p>' : mdToHtml(text) + '<button class="cv-b sm" data-act="msglisten" title="Listen">' + ico('listen') + '</button>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(m); box.scrollTop = 1e6; return m; }
-  async function ask(q) {
+  async function ask(q, byVoice) {
     V.tab('tutor'); addMsg('user', q);
     const w = document.createElement('div'); w.className = 'tm-assistant'; w.innerHTML = '<div class="ai-wait"><i></i><i></i><i></i></div>'; const box = Q('#tab-tutor .tmsgs'); box.appendChild(w); box.scrollTop = 1e6;
     const ctx = 'Coach: ' + coachName() + '\n' + (st.sel ? partCtx(st.sel) : '');
     try {
       const r = await api({ action: 'chat', lang, task: 'ask', question: q, context: ctx, history: hist.slice(-8) });
-      w.remove(); addMsg('assistant', r.text); hist.push({ role: 'user', content: q }, { role: 'assistant', content: r.text }); hist = hist.slice(-20);
+      w.remove(); const am = addMsg('assistant', r.text); if (byVoice) speak(r.text, am.querySelector('[data-act=msglisten]')); hist.push({ role: 'user', content: q }, { role: 'assistant', content: r.text }); hist = hist.slice(-20);
       try { sessionStorage.setItem('cv_chat', JSON.stringify(hist)); } catch (e) { /* ignore */ }
     } catch (e) { w.innerHTML = '<p class="ai-err">' + esc(T('err')) + ': ' + esc(e.message) + '</p>'; }
   }

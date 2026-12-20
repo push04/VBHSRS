@@ -53,3 +53,10 @@ Needed from you before publishing:
 `downloads/rncc-coach.apk` in the site root is a copy of the signed release APK. `vercel.json` serves it as a download (`application/vnd.android.package-archive`, attachment). Links: "Android App" in the top bar of the main page and the 3D coach, "Android app" under the depot sign-in, and the phone notice on the 3D coach page.
 To publish a new version: run `node build-apk.js release` (raise `versionCode` in `android/app/build.gradle` first), copy `dist/rncc-coach-release.apk` to `downloads/rncc-coach.apk`, commit and push.
 Phones show a "install unknown apps" prompt for a file installed from a website. That is normal for apps outside Google Play.
+
+## v1.1.0 additions: AI, voice, offline OCR
+
+- **AI in the app** calls `https://vbhsrs.vercel.app/api/assist` (set another server with `API_BASE=... node build-www.js`). The server answers CORS only for the app's own origins (`https://localhost`, `capacitor://localhost`).
+- **Voice questions**: microphone button in the AI tutor and next to the "Ask AI" button. The app records a short clip (up to ~28 s, stops after silence) and the server turns it into text (`action: "stt"`). Audio is not stored. Needs the `RECORD_AUDIO` permission, asked only when the mic is tapped.
+- **Photo OCR in the depot portal**: the camera opens through the system camera app (no CAMERA permission). The OCR engine and English data are bundled in the app (about 6 MB), so reading gauge photos works offline and the photo never leaves the device.
+- **Play Console**: in the Data safety form declare that voice recordings are sent to the developer's server for transcription, are not shared with third parties beyond the AI provider that processes them, and are not stored. Mention this in the privacy policy as well.
