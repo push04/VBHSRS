@@ -1619,7 +1619,7 @@ const openModal = type => {
   if (type === 'bogie') {
     const tr = state.type !== 'MC';
     $('mt').textContent = tr ? 'Trailer bogie lab: same bolsterless frame as the motor bogie, no motors, wheel-mounted discs' : 'Motor bogie lab: bolsterless, frame-suspended motors, wheel-mounted discs';
-    ctl.innerHTML = `Explode <input type="range" id="lx" min="0" max="100" value="40" style="width:90px"> Speed <input type="range" id="ls" min="0" max="200" value="130" style="width:90px"><b id="lsv">130 km/h</b><button id="lTop">Top-down plan</button><button id="lIso">3D</button><button id="lCad">CAD colours</button>`;
+    ctl.innerHTML = `Explode <input type="range" id="lx" min="0" max="100" value="40" style="width:90px"><button id="lTop">Top-down plan</button><button id="lIso">3D</button><button id="lCad">CAD colours</button>`;
     lab.explode = .4; lab.speed = 130; lab.cad = false; buildLabBogie(); Object.assign(lab.cam, { tYaw: -.7, tPitch: .4, tDist: 7.5 }); lab.cam.tTgt.set(0, .6, 0);
     info.innerHTML = `<div class="hd"><span class="tag">SLIDES 25–31</span><div class="ttl">Bolsterless bogie with fully suspended traction motors</div></div>
       <p class="t">The Fiat 160 km/h bogie could not be a motor bogie, so ICF developed a new bogie used under both motor and trailer coaches. Disc brakes are mounted on the wheel, not the axle, which frees the axle for the gearbox.</p>
@@ -1627,7 +1627,7 @@ const openModal = type => {
       ${tr ? '<h4>Trailer version</h4><p class="t">Under a DTC, TC or NDTC the frame, air springs, dampers, axle boxes and wheel discs are the same; the motor and gear positions are simply empty. The presentations say the new bogie was made as one design for both motor and trailer coaches so car body and bogie stay standardised.</p>' : ''}
       <h4>${tr ? 'Where the motors would sit' : 'Diagonal drive'}</h4><p class="t">The motor and gearbox of one axle sit on opposite sides from those of the other axle, so mass is balanced around the bogie centre. Use "Top-down plan" to see it. This arrangement is shown in the bogie CAD slide; part sizes here are proportional, not measured.</p>
       <div class="note"><b>Validation:</b> frame EN 13749:2011, bolted joints VDI 2230:2014, monobloc wheel EN 13979-1, running behaviour EN 14363:2016 (stable to 180 km/h).</div>`;
-    $('lx').oninput = e => lab.explode = e.target.value / 100; $('ls').oninput = e => { lab.speed = +e.target.value; $('lsv').textContent = lab.speed + ' km/h'; };
+    $('lx').oninput = e => lab.explode = e.target.value / 100;
     if (XA && XA.labParts) XA.labParts(info);
     $('lTop').onclick = () => { Object.assign(lab.cam, { tYaw: 0, tPitch: 1.5, tDist: 6.5 }); lab.explode = 0; $('lx').value = 0; };
     $('lIso').onclick = () => { Object.assign(lab.cam, { tYaw: -.7, tPitch: .4, tDist: 7.5 }); lab.explode = .4; $('lx').value = 40; };
@@ -1641,41 +1641,17 @@ const openModal = type => {
     $('lx').oninput = e => lab.explode = e.target.value / 100; $('ls').oninput = e => { lab.speed = +e.target.value; $('lsv').textContent = lab.speed + ' km/h'; tele(); };
     $('lw').onclick = e => { lab.worn = !lab.worn; e.target.textContent = lab.worn ? 'Wheel 877 worn' : 'Wheel 952 new'; tele(); }; tele();
   } else {
-    $('mt').textContent = 'Power flow and neutral section: what keeps working on 110 V DC';
-    ctl.innerHTML = `<button data-pm="motor" class="on">Motoring</button><button data-pm="regen">Regenerating</button><button data-pm="dyn">Chopper braking</button><button id="lNS">Pass neutral section</button>`;
-    lab.ns = false; lab.mode = 'motor'; nsInfo();
-    ctl.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { lab.mode = b.dataset.pm; ctl.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); });
-    $('lNS').onclick = e => { lab.ns = !lab.ns; e.target.classList.toggle('on', lab.ns); nsInfo(); };
+    /* the neutral-section viewer lives in coach/ns*.js (facts in nsdata.js) */
+    NSV.open({ box: document.querySelector('#modal .mbox'), title: $('mt'), ctl, info, canvasWrap: document.querySelector('.mcv') });
   }
 };
 function tele() {
   const d = lab.worn ? .877 : .952, wr = (lab.speed * 1000 / 60) / (Math.PI * d), mr = wr * 98 / 19;
   $('tele').innerHTML = `<div><small>Wheel</small><b>${Math.round(wr)} rpm</b></div><div><small>Motor</small><b>${Math.round(mr)} rpm</b></div><div><small>Stator freq. (4-pole, no slip)</small><b>${(mr * 2 / 60).toFixed(1)} Hz</b></div><div><small>Ratio</small><b>5.158</b></div>`;
 }
-function nsInfo() {
-  const T = SPEC_TABLES;
-  $('mi').innerHTML = `<div class="hd"><span class="tag">SSB SLIDES 46–48</span><div class="ttl">${lab.ns ? 'In the neutral section (no 25 kV)' : '25 kV supply present'}</div></div>
-    <p class="t">Each Basic Unit has one pantograph, on the trailer coach. In a neutral section the pantograph is dead, so everything on 415 V / 220 V stops, while the 110 V DC battery bus keeps the train's control and safety systems alive.</p>
-    <h4>Stays on (110 V DC)</h4><div>${T.nsOn.map(x => `<span class="pill on">${esc(x)}</span>`).join('')}</div>
-    <h4>${lab.ns ? 'Switched off now' : 'Would switch off in a neutral section'}</h4><div>${T.nsOff.map(x => `<span class="pill ${lab.ns ? 'off' : ''}">${esc(x)}</span>`).join('')}</div>
-    <div class="note"><b>Passenger effect:</b> phone charging pauses about 20 s and toilet water about 60 s (no overhead tank). The air-conditioning blower keeps running, so passengers do not hear it stop. Next rakes add a 415 V bus.</div>`;
-}
-function drawNS(c, w, h) {
-  const dark = state.dark, ink = dark ? '#E6EEFB' : '#0B1A2E', mut = dark ? '#9DB2D0' : '#3A5270', card = dark ? '#101C30' : '#fff';
-  c.clearRect(0, 0, w, h); const ns = lab.ns, m = lab.mode;
-  const N = { ohe: [.15, .14, ns ? 'Neutral section' : '25 kV OHE', ns ? 'no supply' : 'single-phase AC', ns ? '#64748B' : '#DC2626'], tc: [.5, .14, 'Trailer coach (TC)', 'Pantograph, VCB, transformer, aux conv.', ns ? '#64748B' : '#EA580C'], dtc: [.85, .14, 'DTC / NDTC', 'Compressor, battery, charger', '#0284C7'],
-    mc: [.5, .42, 'Motor coach: line & traction converter', 'Rectifier → DC link → inverter', '#1A5FBF'], bcr: [.17, .62, 'Brake chopper resistor', 'absorbs surplus braking energy', '#B45309'], mot: [.5, .74, 'Four traction motors', 'frame-suspended, 2 per bogie', '#00724D'], bus: [.83, .62, '110 V DC bus', 'control, lights, brakes, doors', '#0F766E'] };
-  const P = {}; Object.entries(N).forEach(([k, v]) => P[k] = { x: v[0] * w, y: v[1] * h, t: v[2], s: v[3], c: v[4] });
-  const E = [['ohe', 'tc', !ns && m !== 'dyn', m === 'regen', '#DC2626'], ['tc', 'mc', !ns && m !== 'dyn', m === 'regen', '#EA580C'], ['mc', 'mot', !ns, m !== 'motor', '#00724D'], ['mc', 'bcr', m === 'dyn' || (ns && m !== 'motor'), false, '#B45309'], ['dtc', 'bus', true, false, '#0F766E'], ['bus', 'mc', true, false, '#0F766E']];
-  const t0 = (state.t * .5) % 1;
-  E.forEach(([a, b, on, rev, col]) => {
-    let A = P[rev ? b : a], B = P[rev ? a : b]; c.globalAlpha = on ? .9 : .2; c.strokeStyle = col; c.lineWidth = on ? 2.6 : 1.3; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
-    if (on) for (let k = 0; k < 3; k++) { const t = (t0 + k / 3) % 1; c.fillStyle = '#fff'; c.beginPath(); c.arc(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, 4, 0, TAU); c.fill(); c.stroke(); }
-  }); c.globalAlpha = 1;
-  Object.values(P).forEach(n => { const bw = 262, bh = 54, x = n.x - bw / 2, y = n.y - bh / 2; c.fillStyle = card; c.strokeStyle = n.c; c.lineWidth = 2; c.fillRect(x, y, bw, bh); c.strokeRect(x, y, bw, bh); c.fillStyle = n.c; c.fillRect(x, y, 6, bh); c.fillStyle = ink; c.font = '700 11.5px Inter, sans-serif'; c.textAlign = 'left'; c.fillText(n.t, x + 14, y + 22); c.fillStyle = mut; c.font = '500 10px IBM Plex Mono, monospace'; c.fillText(n.s.slice(0, 38), x + 14, y + 40); });
-}
-$('mx').onclick = () => { $('modal').classList.remove('open'); lab.type = null; };
-$('modal').addEventListener('click', e => { if (e.target.id === 'modal') { $('modal').classList.remove('open'); lab.type = null; } });
+const closeModal = () => { if (lab.type === 'ns') NSV.close(); $('modal').classList.remove('open'); lab.type = null; };
+$('mx').onclick = closeModal;
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
 /* ───────────────────────── frame loop ───────────────────────── */
 let last = performance.now();
@@ -1705,7 +1681,7 @@ function frame(ts) {
   if (state.ga) drawGA();
   if (lab.type && lab.r) {
     const a = document.querySelector('.mcv'), w = a.clientWidth, h = a.clientHeight;
-    if (lab.type === 'ns') { const cv = $('m2d'), dpr = Math.min(devicePixelRatio || 1, 2); if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; } const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); drawNS(c, w, h); }
+    if (lab.type === 'ns') { /* drawn as SVG by NSV */ }
     else {
       lab.r.setSize(w, h, false); lab.camera.aspect = w / h; lab.camera.updateProjectionMatrix(); stepCam(lab.cam, k); placeCam(lab.camera, lab.cam);
       if (lab.type === 'bogie') {

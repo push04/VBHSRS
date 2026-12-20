@@ -1,7 +1,7 @@
 /* Vande Bharat coach viewer. Visual identity follows the RS-HSRA platform / learning modules. */
 :root{--blue:#003FA5;--blue-dk:#002A70;--blue-mid:#1A5FBF;--blue-pale:#EEF3FB;--line:#D5DEEC;--line2:#E6ECF5;--amber:#B45309;--amber-pale:#FEF6E7;--green:#00724D;--green-pale:#E8F4EF;--red:#B91C1C;
 --bg:#F3F5F9;--surf:#fff;--tx:#0B1A2E;--tx2:#3A5270;--tx3:#6B849E;--mono:'IBM Plex Mono',Consolas,monospace;--sans:'Inter','Segoe UI',Arial,sans-serif;--stage:#D9E2EF;--stage2:#F4F7FB}
-body.dark{--bg:#0A1220;--surf:#101C30;--line:#223555;--line2:#1A2A45;--tx:#E6EEFB;--tx2:#9DB2D0;--tx3:#6F88AB;--blue-pale:#14243F;--blue:#5AA2FF;--blue-mid:#7DB6FF;--stage:#0B1424;--stage2:#16253F;--amber-pale:#2B2110;--green-pale:#0F2A21}
+body.dark{--bg:#000;--surf:#0B0B0B;--line:#2A2A2A;--line2:#1C1C1C;--tx:#ECECEC;--tx2:#B0B0B0;--tx3:#8A8A8A;--blue-pale:#161616;--blue:#6AA5E8;--blue-mid:#8DBBEF;--stage:#000;--stage2:#141414;--amber-pale:#241C0C;--green-pale:#0D1F18}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
 body{font-family:var(--sans);font-size:13px;color:var(--tx);background:var(--bg)}

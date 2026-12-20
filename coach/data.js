@@ -368,7 +368,7 @@ const SPEC_TABLES = {
     'Flood-proofing of underslung traction converter to 650 mm',
     'Side-wall duct for traction motors; larger filter mesh on auxiliary converters; oil-cooled line and traction converters'
   ],
-  nsOn: ['All control computers', 'Saloon and gangway lights, headlight, marker light', 'Reading lights', 'Ventilation blowers', 'CCTV, PAPIS, passenger alarm', 'Anti-skid device', 'AC compact controller and RMPU contactors', 'Brake electronic control units', 'Internal and external doors', 'Auxiliary air compressor', 'Smoke detection', 'Toilet system'],
+  nsOn: ['All control computers', 'Saloon and gangway lights, headlight, marker light', 'Reading lights', 'Ventilation blowers', 'CCTV, PAPIS, passenger alarm', 'Anti-skid device', 'AC compact controller and RMPU contactors', 'Brake electronic control units', 'Internal and external doors', 'Auxiliary air compressor', 'Passenger emergency communication units', 'Lighting contactors'],
   nsOff: ['All 415 V three-phase devices', '220 V AC and 110 V AC single-phase supplies', 'RMPU compressor', 'Mobile-charging sockets (about 20 s)', 'Pantry equipment', 'Water raising pump (about 60 s, no overhead tank)']
 };
 
