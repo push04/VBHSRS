@@ -1,0 +1,9 @@
+{
+  "appId": "in.vbhsrs.app",
+  "appName": "RNCC Coach 3D",
+  "webDir": "www",
+  "backgroundColor": "#F3F5F9",
+  "server": { "androidScheme": "https", "cleartext": false },
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "plugins": { "StatusBar": { "style": "LIGHT", "backgroundColor": "#FFFFFF", "overlaysWebView": false } }
+}

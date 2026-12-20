@@ -1342,11 +1342,19 @@ function toggleSide() { const c = document.body.classList.toggle('noside'); $('s
 
 /* ───────────────────────── orbit controls ───────────────────────── */
 function attachOrbit(canvas, c, onHover, onClick) {
-  let drag = false, pan = false, moved = 0, lx = 0, ly = 0;
-  canvas.addEventListener('pointerdown', e => { drag = true; pan = e.shiftKey || e.button === 2; moved = 0; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  let drag = false, pan = false, moved = 0, lx = 0, ly = 0, pinch = 0;
+  const pts = new Map(), span = () => { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1; };
+  canvas.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
+    if (pts.size === 2) { pinch = span(); moved = 99; drag = false; return; }              // two fingers: pinch to zoom
+    drag = true; pan = e.shiftKey || e.button === 2; moved = 0; lx = e.clientX; ly = e.clientY;
+  });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  canvas.addEventListener('pointerup', e => { drag = false; if (moved < 4 && onClick) onClick(e); });
+  const up = e => { const wasPinch = pts.size > 1; pts.delete(e.pointerId); drag = false; if (pts.size === 1) { const r = [...pts.values()][0]; lx = r[0]; ly = r[1]; drag = true; moved = 99; } if (!wasPinch && moved < 4 && onClick && e.type === 'pointerup') onClick(e); };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const d = span(); c.tDist = Math.max(3, Math.min(state.run && c === cam ? 320 : 70, c.tDist * pinch / d)); pinch = d; return; }
     if (drag) {
       const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
       if (pan) { const k = c.tDist * 0.0017; c.tTgt.x -= Math.cos(c.yaw) * dx * k; c.tTgt.z += Math.sin(c.yaw) * dx * k; c.tTgt.y += dy * k; }
@@ -1355,6 +1363,8 @@ function attachOrbit(canvas, c, onHover, onClick) {
   });
   canvas.addEventListener('wheel', e => { e.preventDefault(); c.tDist = Math.max(3, Math.min(state.run && c === cam ? 320 : 70, c.tDist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: false });
 }
+/* narrow (portrait) screens: widen the vertical field of view so the horizontal view stays as wide as on a 1.3:1 screen */
+function fitFov(cam3, aspect) { if (!cam3.userData.fov0) cam3.userData.fov0 = cam3.fov; const f0 = cam3.userData.fov0 * Math.PI / 360; cam3.fov = aspect < 1.3 ? 2 * Math.atan(Math.tan(f0) * 1.3 / aspect) * 180 / Math.PI : cam3.userData.fov0; }
 function stepCam(c, k) {
   c.yaw += (c.tYaw - c.yaw) * k; c.pitch += (c.tPitch - c.pitch) * k; c.dist += (c.tDist - c.dist) * k; c.tgt.lerp(c.tTgt, k);
 }
@@ -1698,7 +1708,7 @@ function frame(ts) {
   if (renderer && !state.ga) {
     const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
     if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    fitFov(camera, w / h); camera.aspect = w / h; camera.updateProjectionMatrix();
     stepCam(cam, k); placeCam(camera, cam);
     const e = state.explode;
     parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide && !(state.cut && (p.id === 'ceiling' || p.id === 'safety_roof')); p.g.position.set(p.vec.x * e, p.vec.y * e, p.vec.z * e); });
@@ -1718,7 +1728,7 @@ function frame(ts) {
     const a = document.querySelector('.mcv'), w = a.clientWidth, h = a.clientHeight;
     if (lab.type === 'ns') { /* drawn as SVG by NSV */ }
     else {
-      lab.r.setSize(w, h, false); lab.camera.aspect = w / h; lab.camera.updateProjectionMatrix(); stepCam(lab.cam, k); placeCam(lab.camera, lab.cam);
+      lab.r.setSize(w, h, false); fitFov(lab.camera, w / h); lab.camera.aspect = w / h; lab.camera.updateProjectionMatrix(); stepCam(lab.cam, k); placeCam(lab.camera, lab.cam);
       if (lab.type === 'bogie') {
         lab.list.forEach(c => c.g.position.set(c.vec[0] * lab.explode * 1.6, c.vec[1] * lab.explode * 1.6, c.vec[2] * lab.explode * 1.6));
         const om = (lab.speed / 3.6) / .476; lab.spin.forEach(s => s.obj.rotation.z -= om * dt * .25);
@@ -1816,7 +1826,7 @@ function init() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { $('nogl').style.display = 'flex'; renderParts(); select(state.sel); updateCoachUI(); requestAnimationFrame(frame); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .3, 1800);

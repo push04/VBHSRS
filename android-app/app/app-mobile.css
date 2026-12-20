@@ -1,0 +1,72 @@
+/* Phone layout for the Android app only (injected into the app copy of coach.html; the website is unchanged).
+   Uses the site's own colours, borders and type; the 3D view stays full screen and the side panels slide over it. */
+@media (max-width:1000px) {
+  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); width: 100%; height: 100vh; height: 100dvh; }
+  /* header: brand with its second line, language switch, navigation (own row on narrow screens) */
+  #top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 4px 10px 0; min-height: 46px; }
+  #top .brandwrap { flex: 1 1 0 !important; min-width: 0 !important; gap: 8px; padding: 2px 0; overflow: hidden; }
+  .brandlogo { height: 30px; width: 30px; flex: none; }
+  .brand { min-width: 0; }
+  .brand b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #brandSub, .brand span { display: block !important; font-size: 9px; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  #gs { display: block !important; order: 2; }
+  .topnav { order: 3; flex: none; min-width: 0; max-width: 100%; overflow-x: auto; }
+  .topnav a { padding: 12px 8px; font-size: 10px; white-space: nowrap; }
+  #rake { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+  #rake > * { flex: none; }
+  #hint, #sideToggle { display: none !important; }
+  #spd { top: 56px; right: 8px; }
+
+  /* information panel: bottom sheet in portrait, right drawer in landscape */
+  #side { display: flex !important; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; height: 58vh; height: 58dvh; border-left: 0; border-top: 3px solid var(--blue);
+          box-shadow: 0 -6px 24px rgba(10,30,70,.22); transform: translateY(105%); transition: transform .2s; }
+  body.app-info #side { transform: none; }
+  #side .sheetx { position: absolute; top: 6px; right: 8px; z-index: 2; border: 1px solid var(--line); background: var(--surf); color: var(--tx2); font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 3px; }
+  .tabs button { padding: 12px 2px; }
+  #top { align-items: center; }
+
+  /* controls: slide-in panel on the left */
+  #dock { display: none; position: fixed; z-index: 25; top: 50px; left: 8px; bottom: 62px; width: min(300px, 86vw); max-height: none; }
+  body.app-dock #dock { display: block; }
+  .seg button, .grid3 button, .wide { padding: 9px 4px; font-size: 11.5px; }
+  .ly { padding: 8px 6px; }
+
+  /* bottom bar: Controls, Info and the lab buttons */
+  #appbar { position: absolute; z-index: 20; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; align-items: stretch; }
+  #appbar .bb { flex: none; font-size: 12px; font-weight: 700; padding: 9px 14px; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 4px; background: var(--surf); color: var(--tx); box-shadow: 0 4px 16px rgba(10,30,70,.12); }
+  #appbar .bb.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  #appbar #insets { position: static; display: flex !important; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; }
+  #appbar .inset { flex: none; padding: 6px 10px; }
+  #appbar .inset span { display: none; }
+
+  /* lab windows fill the screen */
+  .mbox { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; border: 0; }
+  .mh { gap: 8px; padding: 8px 10px; }
+  .mh h2 { min-width: 0; font-size: 12px; }
+}
+@media (max-width:1000px) and (orientation:landscape) {
+  #side { left: auto; right: 0; top: 46px; bottom: 0; height: auto; width: min(46vw, 440px); border-top: 0; border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(10,30,70,.18); transform: translateX(105%); }
+  body.app-info #side { transform: none; }
+  #dock { bottom: 60px; }
+}
+@media (max-width:699px) {
+  .topnav { flex: 1 1 100%; width: 100%; border-top: 1px solid var(--line2); margin: 2px -10px 0; padding: 0 10px; }
+  #side { top: auto; }
+}
+@media (max-width:699px) {
+  #gsq::placeholder { color: transparent; }
+  #gs:focus-within #gsq::placeholder { color: var(--tx3); }
+}
+@media (max-width:400px) { .brand b { font-size: 12px; } .brandlogo { height: 26px; width: 26px; } }
+
+@media (max-width:959px) {
+  /* search folds into a round icon; tapping it opens a full-width search bar over the header */
+  #gs { flex: none; width: 38px; min-width: 0; height: 34px; }
+  #gsq { width: 38px; height: 34px; padding: 0; color: transparent; cursor: pointer; border-radius: 99px; }
+  #gs .gsi { left: 12px; width: 14px; height: 14px; opacity: .75; }
+  #gs:focus-within { position: fixed; left: 8px; right: 8px; top: 6px; width: auto; height: auto; z-index: 60; max-width: none; }
+  #gs:focus-within #gsq { width: 100%; height: auto; padding: 9px 12px 9px 32px; color: var(--tx); }
+  #gs:focus-within .gsi { left: 11px; }
+  #gsq::placeholder { color: transparent; }
+  #gs:focus-within #gsq::placeholder { color: var(--tx3); }
+}
