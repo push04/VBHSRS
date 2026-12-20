@@ -61,7 +61,7 @@
   async function run(file, params, coaches, onProgress) {
     if (!g.Tesseract) throw new Error('OCR engine could not be loaded (needs internet on first use).');
     const cv = await prep(file);
-    const r = await g.Tesseract.recognize(cv, 'eng', { logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); } });
+    const r = await g.Tesseract.recognize(cv, 'eng', Object.assign({ logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); } }, g.RVD_TESS || {}));
     return Object.assign({ text: r.data.text, confidence: r.data.confidence }, parse(r.data.text, params, coaches));
   }
   g.DOCR = { run, parse };
