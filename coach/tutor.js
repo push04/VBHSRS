@@ -237,7 +237,22 @@
   }
   function setLoad(btn, on) { if (!btn) return; btn.classList.toggle('ld', on); const lb = btn.querySelector('.lb'); if (lb && btn.dataset.u && btn.classList.contains('on')) lb.textContent = on ? T('prep') : T('stop'); }
   function setPlay(btn, on) { if (!btn) return; btn.classList.toggle("on", on); const lb = btn.querySelector(".lb"); if (lb && btn.dataset.u) lb.textContent = on ? T("stop") : T(btn.dataset.u); }
-  function stopSpeech() { speakId++; setLoad(activeBtn, false); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (player) { try { player.pause(); } catch (e) { /* ignore */ } player = null; } setPlay(activeBtn, false); activeBtn = null; }
+  /* pause / resume / stop bar shown while anything is being read aloud */
+  let paused = false, bar = null;
+  const PL = (e, h) => (typeof lang !== 'undefined' && lang === 'hi') ? h : e;
+  function barSet() { if (!bar) return; const pb = bar.querySelector('[data-p]'); pb.textContent = paused ? PL('Resume', 'फिर चलाएँ') : PL('Pause', 'रोकें'); pb.setAttribute('aria-label', pb.textContent); bar.querySelector('[data-s]').textContent = PL('Stop', 'बंद'); bar.querySelector('i').textContent = paused ? PL('Paused', 'रुका हुआ') : PL('Reading aloud', 'पढ़ा जा रहा है'); bar.classList.toggle('pz', paused); }
+  function barShow(on) {
+    if (on && !bar) { bar = document.createElement('div'); bar.className = 'rvd cv-pbar'; bar.setAttribute('role', 'group'); bar.innerHTML = '<i></i><button type="button" data-p></button><button type="button" data-s></button>'; document.body.appendChild(bar);
+      bar.querySelector('[data-p]').onclick = () => togglePause(); bar.querySelector('[data-s]').onclick = () => { stopSpeech(); if (typeof tour !== 'undefined' && tour) tourStop(); }; }
+    if (bar) { bar.classList.toggle('on', on); if (on) { paused = false; barSet(); } }
+  }
+  function togglePause() {
+    if (!bar || !bar.classList.contains('on')) return; paused = !paused;
+    try { if (player) { paused ? player.pause() : player.play(); } else if (window.speechSynthesis) { paused ? speechSynthesis.pause() : speechSynthesis.resume(); } } catch (e) { /* ignore */ }
+    barSet();
+  }
+  window.__cvTogglePause = togglePause;
+  function stopSpeech() { speakId++; paused = false; barShow(false); setLoad(activeBtn, false); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (player) { try { player.pause(); } catch (e) { /* ignore */ } player = null; } setPlay(activeBtn, false); activeBtn = null; }
   const ttsMem = new Map();      // replaying the same text costs no speech quota
   /* ---- follow along: when the narration names a part, select it and move the camera to it ---- */
   let nameIdx = null;
@@ -283,7 +298,7 @@
   });
   async function speak(text, btn) {            // resolves true when it played to the end
     const was = btn && activeBtn === btn; stopSpeech(); if (was || !text) return false;
-    const chunks = chunkText(text, 450); if (!chunks.length) return false; const me = speakId; activeBtn = btn || null; setPlay(btn, true);
+    const chunks = chunkText(text, 450); if (!chunks.length) return false; const me = speakId; activeBtn = btn || null; setPlay(btn, true); barShow(true);
     const L = i => lang === 'hi' && hasDev(chunks[i]) ? 'hi' : 'en', get = i => { const k = L(i) + '|' + chunks[i]; if (ttsMem.has(k)) return Promise.resolve(ttsMem.get(k)); return api({ action: 'tts', text: chunks[i], lang: L(i) }).then(r => { if (r && r.audio) { if (ttsMem.size > 24) ttsMem.delete(ttsMem.keys().next().value); ttsMem.set(k, r); } return r; }); };
     try {
       let next = Date.now() < ttsOff ? null : get(0); if (next) next.catch(() => {});
