@@ -90,6 +90,7 @@ window.VBHSRS_APP = true; window.RVD_TESS = { workerPath: location.origin + '/ve
     /* links to pages that are not in the app are removed from the copy */
     h = h.replace(/<a\s[^>]*href="([^"#]+)"[^>]*>[^<]*<\/a>(\s*·\s*)?/g, (m, href) => GONE.test(href) ? '' : m).replace(/(\s*·\s*)(<\/p>)/g, '$2');
     h = h.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/tesseract\.js@5\/dist\/tesseract\.min\.js/g, pre + 'vendor/tess/tesseract.min.js');
+    h = h.replace(/<script src="(?:\.\.\/)?intro\.js"><\/script>/g, '');   // the welcome screen is for the website only
     h = h.replace(/<script[^>]*securepubads\.g\.doubleclick\.net[^>]*><\/script>/g, '');
     for (const u of new Set(h.match(CDN) || [])) { if (KEEP_ONLINE.test(u)) continue; try { h = h.split(u).join(pre + 'vendor/' + await vendor(u)); } catch (e) { console.warn('kept online:', u, e.message); } }
     if (path.basename(f) === 'coach.html' && path.dirname(f) === WWW) h = h.replace('if (!small && !ua) return;', 'return;');
