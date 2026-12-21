@@ -169,11 +169,11 @@ window.coachExtras = function (A) {
   const CAT = [
     ['Frame and brackets', ['bogie_frame', 'transom', 'frame_hook', 'frame_pad', 'frame_pot', 'frame_bracket', 'lifting_lug', 'wire_rope']],
     ['Wheelset and axle box', ['wheelset', 'wheel', 'axle', 'axlebox', 'axlebox_cover', 'ctrb_bearing', 'hot_box', 'speed_sensor', 'earthing', 'bogie_accel']],
-    ['Primary suspension', ['control_arm', 'control_bush', 'primary', 'primary_inner', 'spring_pad', 'primary_bump', 'primary_damper', 'lift_stop']],
-    ['Secondary suspension', ['airspring', 'airspring_plate', 'emergency_spring', 'height_valve', 'install_lever', 'damper', 'yaw_damper', 'yaw_bracket', 'lateral_damper', 'bump_stop', 'anti_roll', 'stab_lever', 'stab_link']],
+    ['Primary suspension', ['control_arm', 'control_bush', 'control_plate', 'primary', 'primary_inner', 'spring_pad', 'primary_bump', 'primary_damper', 'lift_stop']],
+    ['Secondary suspension', ['airspring', 'airspring_plate', 'emergency_spring', 'height_valve', 'install_lever', 'damper', 'yaw_damper', 'yaw_bracket', 'lateral_damper', 'bump_stop', 'bumper_plate', 'anti_roll', 'stab_lever', 'stab_link']],
     ['Traction link', ['center_pivot_base', 'center_pivot_pin', 'traction_link']],
     ['Brakes', ['disc', 'caliper', 'brake_pad', 'parking_brake', 'brake_hanger', 'brake_hose', 'bogie_piping']],
-    ['Drive (motor bogie)', ['motor', 'gearbox', 'motor_coupling', 'motor_fan', 'motor_tbox', 'gear_oil', 'motor_bellows', 'motor_bush', 'motor_pad', 'motor_catch', 'reaction_rod', 'gear_catch']],
+    ['Drive (motor bogie)', ['motor', 'gearbox', 'motor_coupling', 'motor_fan', 'motor_tbox', 'gear_oil', 'motor_bellows', 'motor_bush', 'motor_pad', 'tm_pin', 'motor_catch', 'reaction_rod', 'gear_catch']],
     ['Signalling and cables', ['rfid_beam', 'apc_beam', 'bogie_cable']]
   ];
   const tint = (m, key, mk) => { const u = m.userData; if (!u.cl) u.cl = {}; if (!u.cl[key]) { const b = (u.m0 || m.material).clone(); mk(b); u.cl[key] = b; } return u.cl[key]; };
