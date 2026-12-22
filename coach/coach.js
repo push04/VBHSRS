@@ -369,24 +369,29 @@ function buildBogie(root, o) {
       spin.push({ obj: pv });
     });
   });
-  /* 5.7 calipers: at the outer end of each wheel, straddling the disc (boxy body, round actuator cover, tall pad holders), hung from a bracket on the beam end */
+  /* 5.7 calipers (side view of drawing OGA 132984 and plan sheet 40): lever-type unit RZS beside each wheel at axle height. The pad holders straddle the disc 300 mm out from the axle; two lever arms run on to the actuator housing 600 mm out, whose round cylinder cover sits 640 mm from the axle, under the end leg of the side beam; the housing top is the bracket plane 701 mm above the rail */
   SG.forEach(s => {
     const gc = comp('caliper', [0, -.1, s * .6]), gp = comp('brake_pad', [0, -.2, s * .9]), gk = comp('parking_brake', [0, .1, s * 1.2]), gh = comp('brake_hanger', [0, .6, s * .3]);
     AX.forEach(ax => {
-      const d = Math.sign(ax), dx = .27, dy = .12, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
-      const cg = new THREE.Object3D(); cg.userData.id = 'caliper'; cg.position.set(ax, Y, s * ZD); cg.scale.x = d; cg.rotation.z = d > 0 ? a : -a; gc.add(cg);
-      const cp = new THREE.Object3D(); cp.userData.id = 'brake_pad'; cp.position.copy(cg.position); cp.scale.x = d; cp.rotation.z = cg.rotation.z; gp.add(cp);
-      const ck = new THREE.Object3D(); ck.userData.id = 'parking_brake'; ck.position.copy(cg.position); ck.scale.x = d; ck.rotation.z = cg.rotation.z; gk.add(ck);
-      put(cg, rbox(.20, .24, .17, .03), mat(P.cal, .5, .5), r, 0, 0);
-      put(cg, Cy(.11, .03, 28), mat(0x5A7DB5, .5, .5), r, 0, s * .10, ZR); put(cg, Cy(.045, .02, 16), steel(), r, 0, s * .12, ZR);
-      put(cg, Cy(.058, .05, 20), M.rubber, r, 0, s * .15, ZR); put(cg, Cy(.02, .035, 10), gold(), r + .07, .1, s * .02);   // actuator boot and air-pipe port
-      [-1, 1].forEach(f => put(cg, rbox(.16, .26, .008, .002), mat(0x2B2E31, .9, .3), r, .02, f * .031));   // friction linings either side of the disc
-      put(cg, Cy(.008, .22, 8), steel(), r - .05, .05, 0, ZR); put(cg, Cy(.008, .22, 8), steel(), r + .05, .05, 0, ZR);   // pad retaining pins through the holders
-      put(cg, rbox(.045, .02, .012, .003), dkm(), r, -.14, s * .03);   // wear indicator tab
-      { const mp = new THREE.Object3D(); gh.add(mp); const hx = ax + d * .30; put(gh, rbox(.24, .03, .20, .008), mat(P.cal, .5, .5), hx, .715, s * ZD); for (let k = 0; k < 4; k++) pc('brake_hanger', gh, boltGeo, steel(), hx + (k % 2 ? .08 : -.08), .735, s * ZD + (k < 2 ? 1 : -1) * .065); }   // brake bracket plane at 701 mm above the rail, fixed under the beam end
-      [-1, 1].forEach(f => put(cp, rbox(.17, .30, .022, .005), mat(0x9AA3AD, .6, .5), r, .02, f * .045));                // pad holders, taller than the body
-      if ((d > 0) === (s > 0)) { put(ck, Cy(.05, .12, 16), mat(0x5A7DB5, .5, .5), r, -.19, s * .03); put(ck, Cy(.06, .05, 16), M.rubber, r, -.27, s * .03); }   // spring-applied parking unit (one per wheelset, on diagonal corners as in the disc-brake fixing drawing)
-      [-1, 1].forEach(f => { put(gh, rbox(.20, .20, .025, .005), mat(P.cal, .5, .5), ax + d * .30, .81, s * (ZD + f * .09)); bolts(gh, 'brake_hanger', ax + d * .30, .905, s * (ZD + f * .09), .06, 3, 'y'); });   // forked hanger from the beam end down to the bracket plane
+      const d = Math.sign(ax), cm = mat(P.cal, .5, .5), XA2 = .60;
+      const cg = new THREE.Object3D(); cg.userData.id = 'caliper'; cg.position.set(ax, Y, s * ZD); cg.scale.x = d; gc.add(cg);
+      const cp = new THREE.Object3D(); cp.userData.id = 'brake_pad'; cp.position.copy(cg.position); cp.scale.x = d; gp.add(cp);
+      const ck = new THREE.Object3D(); ck.userData.id = 'parking_brake'; ck.position.copy(cg.position); ck.scale.x = d; gk.add(ck);
+      put(cg, rbox(.40, .35, .17, .04), cm, XA2, .055, s * .115);                                   // actuator housing: 400 mm long, 350 mm high, from the disc plane outwards
+      put(cg, Cy(.09, .03, 28), mat(0x5A7DB5, .5, .5), .64, 0, s * .215, ZR); put(cg, Cy(.108, .012, 28), steel(), .64, 0, s * .2, ZR);   // round cylinder cover, 83 mm radius in the drawing, with its flange ring
+      for (let k = 0; k < 6; k++) { const a2 = k * TAU / 6; put(cg, Cy(.009, .012, 6), dkm(), .64 + Math.cos(a2) * .1, Math.sin(a2) * .1, s * .228, ZR); }
+      put(cg, Cy(.042, .02, 16), steel(), .64, 0, s * .235, ZR); put(cg, Cy(.058, .05, 20), M.rubber, .64, 0, s * .255, ZR);   // breather and end boot
+      put(cg, Cy(.02, .04, 10), gold(), .68, .175, s * .12);                                         // air port on top of the housing
+      [-1, 1].forEach(f => { put(cg, rbox(.34, .06, .02, .006), cm, .45, 0, f * .068); put(cg, Cy(.018, .05, 8), steel(), .34, 0, f * .068, ZR); });   // the two lever arms from the pad holders to the housing
+      put(cg, Cy(.02, .20, 8), steel(), .5, 0, 0, ZR);                                                 // lever pivot pin
+      [-1, 1].forEach(f => put(cg, rbox(.13, .27, .008, .002), mat(0x2B2E31, .9, .3), .30, 0, f * .031));   // friction linings either side of the disc
+      [-.05, .05].forEach(x => put(cg, Cy(.008, .22, 8), steel(), .30 + x, .1, 0, ZR));              // pad retaining pins
+      put(cg, rbox(.22, .028, .03, .006), cm, .52, .20, s * .1); put(cg, Cy(.022, .035, 8), gold(), .62, .20, s * .1);   // slack adjuster with its return screw
+      put(cg, rbox(.045, .02, .012, .003), dkm(), .30, -.15, s * .03);                                 // wear indicator tab
+      { const hx = ax + d * XA2; put(gh, rbox(.24, .03, .20, .008), cm, hx, .72, s * (ZD + .115)); for (let k = 0; k < 4; k++) pc('brake_hanger', gh, boltGeo, steel(), hx + (k % 2 ? .08 : -.08), .74, s * (ZD + .115) + (k < 2 ? 1 : -1) * .065); }   // bracket plane at 701 mm above the rail
+      [-1, 1].forEach(f => put(gh, rbox(.20, .12, .025, .005), cm, ax + d * XA2, .78, s * (ZD + .115 + f * .085)));   // the two brackets up to the end leg of the side beam
+      [-1, 1].forEach(f => put(cp, rbox(.15, .30, .022, .005), mat(0x9AA3AD, .6, .5), .30, 0, f * .045));   // pad holders, taller than the body
+      if ((d > 0) === (s > 0)) { put(ck, Cy(.05, .12, 16), mat(0x5A7DB5, .5, .5), XA2, -.24, s * .115); put(ck, Cy(.06, .05, 16), M.rubber, XA2, -.32, s * .115); }   // spring-applied parking unit below the housing, one per wheelset on diagonal corners
     });
   });
   /* 5.8 axle boxes: cartridge bearing housing, end cover, control arm with its pivot bush, lift stop */
@@ -426,12 +431,24 @@ function buildBogie(root, o) {
       put(gbs, Cy(.032, .182, 16), steel(), ax, .76, z); put(gbs, new THREE.CylinderGeometry(.034, .034, .034, 16), M.rubber, ax, .855, z);   // central bump stop pin, 182 mm long, with its rubber ring (34 mm gap)
     });
   });
-  /* brake pipe along each side, flexible hoses out to the calipers */
+  /* brake pipe network (piping diagram TA46991/11A: cylinder pipe from the car, isolating cock per bogie, T piece, rigid pipe along each side beam, flexible hoses C04 and C05 to the caliper units RZS) */
+  const pm = mat(0xB9A27A, .7, .4), PZ = 1.245;
   SG.forEach(s => {
-    g = comp('bogie_piping', [0, .6, s * .4]);
-    [-1, 1].forEach(d => rod(g, [d * 1.28, .80, s * .60], [d * 1.5, .80, s * .60], .014, mat(0xB9A27A, .7, .4), 8));   // short pipe stubs only: the figures show no pipe along the beam
+    g = comp('bogie_piping', [0, .9, s * .5]);
+    const run = [[-1.62, .865], [-1.08, .865], [-.66, .60], [.66, .60], [1.08, .865], [1.62, .865]];
+    for (let i = 0; i < run.length - 1; i++) rod(g, [run[i][0], run[i][1], s * PZ], [run[i + 1][0], run[i + 1][1], s * PZ], .0125, pm, 10);
+    run.forEach(([x, y]) => put(g, Cy(.02, .02, 10), pm, x, y, s * PZ, ZR));   // elbows
+    [-1.45, -.9, -.4, .4, .9, 1.45].forEach(x => { const yy = Math.abs(x) <= .66 ? .60 : (Math.abs(x) >= 1.08 ? .865 : .60 + (Math.abs(x) - .66) / .42 * .265);   // clips every 500 mm, on the beam face
+      put(g, rbox(.03, .04, .018, .004), steel(), x, yy + .005, s * (PZ - .02)); put(g, Cy(.007, .02, 6), dkm(), x, yy + .005, s * (PZ - .032), ZR); });
+    rod(g, [0, .60, s * PZ], [0, 1.05, s * PZ], .0125, pm, 10); put(g, Cy(.022, .05, 10), pm, 0, .60, s * PZ);   // riser to the car body connection
+    put(g, Cy(.02, .05, 8), M.rubber, 0, 1.075, s * PZ);
+    const gc = comp('bc_cock', [0, 1.2, s * .5]);   // bogie brake-cylinder isolating cock, the DIP-monitored cock of faults 2.230 and 2.231
+    put(gc, Cy(.03, .09, 12), mat(0xC4312E, .4, .5), 0, .80, s * PZ); put(gc, rbox(.11, .018, .03, .006), mat(0xC4312E, .4, .5), 0, .86, s * PZ); put(gc, Cy(.012, .05, 8), steel(), 0, .86, s * PZ);
+    rod(g, [0, .60, s * PZ], [0, .75, s * PZ], .0125, pm, 10);
+    const gt = comp('brake_test_point', [1.0, .4, s * .8]);   // test fittings on the pipe near each end
+    [-1.62, 1.62].forEach(x => { put(gt, Cy(.012, .05, 8), steel(), x, .90, s * (PZ + .03)); put(gt, Cy(.017, .015, 8), dkm(), x, .93, s * (PZ + .03)); put(gt, Cy(.008, .03, 8), pm, x, .88, s * (PZ + .015), ZR); });
     const gh = comp('brake_hose', [0, .5, s * .7]);
-    AX.forEach(ax => { const d = Math.sign(ax); hose(gh, [[d * 1.5, .80, s * .60], [d * 1.95, .66, s * .78], [d * 1.92, .45, s * .98], [ax + d * .38, Y - .06, s * 1.07]], .013); });
+    AX.forEach(ax => { const d = Math.sign(ax); hose(gh, [[d * 1.62, .865, s * PZ], [d * 1.86, .83, s * 1.19], [d * 2.06, .75, s * 1.12], [ax + d * .68, .665, s * (ZD + .12)]], .013); });   // flexible hose from the pipe end to the caliper
   });
   g = comp('earthing', [0, -.5, 1.0]);                                                              // earth-return unit (ERCU) on the +z axle end: round housing, end cap, bolts and a braided cable to the frame
   AX.forEach(ax => { put(g, Cy(.085, .11, 22), mat(0x3A3F46, .5, .5), ax, Y, SZ + .225, ZR); put(g, Cy(.062, .03, 20), steel(), ax, Y, SZ + .295, ZR); bolts(g, 'earthing', ax, Y, SZ + .282, .075, 6, 'z');
@@ -468,8 +485,8 @@ function buildBogie(root, o) {
   /* frame lifting lugs on the outside of the beam ends */
   SG.forEach(s => {
     g = comp('lifting_lug', [0, 1.2, s * .6]);
-    [-1, 1].forEach(sx => { const x = sx * 1.84; put(g, rbox(.16, .12, .22, .02), fr(), x, .96, s * (SB + .16)); put(g, new THREE.TorusGeometry(.04, .014, 8, 16), steel(), x, 1.098, s * 1.32, [0, Math.PI / 2, 0]); put(g, Cy(.018, .1, 10), steel(), x, 1.04, s * 1.32); });   // outer eyes, 2,640 mm apart across the bogie, 1,098 mm above rail (view E, M12x55)
-    [-1, 1].forEach(sx => { const x = sx * .47; put(g, rbox(.12, .30, .04, .01), fr(), x, .83, s * .583); put(g, new THREE.TorusGeometry(.035, .013, 8, 16), steel(), x, .978, s * .583, [0, Math.PI / 2, 0]); });   // inner eyes, 1,166 mm apart, 978 mm above rail (view E, M14x60)
+    { const x = s > 0 ? .546 : -.47; put(g, rbox(.12, .08, .17, .015), fr(), x, .70, s * 1.29); rod(g, [x, .70, s * 1.22], [x, .70, s * 1.30], .03, fr(), 8); put(g, new THREE.TorusGeometry(.04, .014, 8, 16), steel(), x, 1.098, s * 1.32, [0, Math.PI / 2, 0]); put(g, Cy(.018, .30, 10), steel(), x, .92, s * 1.32); put(g, rbox(.1, .02, .1, .01), fr(), x, .78, s * 1.30); }   // outer lifting eye on a bracket from the side beam, 2,640 mm apart across the bogie, one each side on opposite corners (general arrangement plan, drawing sheet 40)
+    put(g, rbox(.12, .30, .06, .01), fr(), -.04, .83, s * .60); put(g, new THREE.TorusGeometry(.035, .013, 8, 16), steel(), -.04, .978, s * .60, [0, Math.PI / 2, 0]);   // inner lifting eye on the transom side bracket, 978 mm above rail, 1,166 mm apart (plan: one each side near the middle)
   });
   /* safety wire ropes: 4 per bogie, the two on each side 740 mm apart (drawing), from a bracket on the beam up to an eye at 1,216 mm above rail */
   SG.forEach(s => {
@@ -1792,6 +1809,8 @@ const openModal = type => {
       <p class="t">The pinion turns about 5.16 times for each turn of the axle gear, so a motor running at several thousand rpm drives a wheel at a few hundred. The tooth counts (19:98) and the 952 / 877 mm wheel diameters are supplier reference data (TSA), not figures in the IRIMEE or depot slides. Teeth here are straight for clarity; the real gears are helical.</p>`;
     $('lx').oninput = e => lab.explode = e.target.value / 100; $('ls').oninput = e => { lab.speed = +e.target.value; $('lsv').textContent = lab.speed + ' km/h'; tele(); };
     $('lw').onclick = e => { lab.worn = !lab.worn; e.target.textContent = lab.worn ? 'Wheel 877 worn' : 'Wheel 952 new'; tele(); }; tele();
+  } else if (type === 'brake') {
+    BrakeLab.open({ lab, $, ctl, info });
   } else {
     /* the neutral-section viewer lives in coach/ns*.js (facts in nsdata.js) */
     NSV.open({ box: document.querySelector('#modal .mbox'), title: $('mt'), ctl, info, canvasWrap: document.querySelector('.mcv') });
@@ -1801,7 +1820,7 @@ function tele() {
   const d = lab.worn ? .877 : .952, wr = (lab.speed * 1000 / 60) / (Math.PI * d), mr = wr * 98 / 19;
   $('tele').innerHTML = `<div><small>Wheel</small><b>${Math.round(wr)} rpm</b></div><div><small>Motor</small><b>${Math.round(mr)} rpm</b></div><div><small>Stator freq. (4-pole, no slip)</small><b>${(mr * 2 / 60).toFixed(1)} Hz</b></div><div><small>Ratio</small><b>5.158</b></div>`;
 }
-const closeModal = () => { if (lab.type === 'ns') NSV.close(); $('modal').classList.remove('open'); lab.type = null; };
+const closeModal = () => { if (lab.type === 'ns') NSV.close(); if (lab.type === 'brake' && window.BrakeLab) BrakeLab.close(); $('modal').classList.remove('open'); lab.type = null; };
 $('mx').onclick = closeModal;
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
@@ -1854,6 +1873,8 @@ function frame(ts) {
       if (lab.type === 'bogie') {
         lab.list.forEach(c => c.g.position.set(c.vec[0] * lab.explode * 1.6, c.vec[1] * lab.explode * 1.6, c.vec[2] * lab.explode * 1.6));
         const om = (lab.speed / 3.6) / .476; lab.spin.forEach(s => s.obj.rotation.z -= om * dt * .25);
+      } else if (lab.type === 'brake') {
+        if (window.BrakeLab) BrakeLab.frame(dt, w, h);
       } else {
         const om = (lab.speed / 3.6) / (lab.worn ? .4385 : .476);
         lab.ang += om * dt * .08; lab.pin.rotation.x = lab.ang * 98 / 19; lab.rotor.rotation.x = lab.ang * 98 / 19; lab.bull.rotation.x = -lab.ang; lab.axle.rotation.x = -lab.ang;
@@ -1945,7 +1966,7 @@ function init() {
     else if ((e.key === 'i' || e.key === 'I') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSide();
   });
   $('btnGA').onclick = e => { state.ga = !state.ga; e.target.classList.toggle('on', state.ga); $('ga').classList.toggle('on', state.ga); $('callouts').style.display = state.ga ? 'none' : 'block'; };
-  $('openBogie').onclick = () => openModal('bogie'); $('openGear').onclick = () => openModal('gear'); $('openNS').onclick = () => openModal('ns');
+  $('openBogie').onclick = () => openModal('bogie'); $('openGear').onclick = () => openModal('gear'); $('openNS').onclick = () => openModal('ns'); $('openBrake').onclick = () => openModal('brake');
 
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !(matchMedia('(pointer:coarse)').matches && (devicePixelRatio || 1) >= 2), alpha: true, powerPreference: 'high-performance' });

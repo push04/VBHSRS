@@ -172,7 +172,7 @@ window.coachExtras = function (A) {
     ['Primary suspension', ['control_arm', 'control_bush', 'control_plate', 'primary', 'primary_inner', 'spring_pad', 'primary_bump', 'primary_damper', 'lift_stop']],
     ['Secondary suspension', ['airspring', 'airspring_plate', 'emergency_spring', 'height_valve', 'install_lever', 'damper', 'yaw_damper', 'yaw_bracket', 'lateral_damper', 'bump_stop', 'bumper_plate', 'anti_roll', 'stab_lever', 'stab_link']],
     ['Traction link', ['center_pivot_base', 'center_pivot_pin', 'traction_link']],
-    ['Brakes', ['disc', 'caliper', 'brake_pad', 'parking_brake', 'brake_hanger', 'brake_hose', 'bogie_piping']],
+    ['Brakes', ['disc', 'caliper', 'brake_pad', 'parking_brake', 'brake_hanger', 'brake_hose', 'bogie_piping', 'bc_cock', 'brake_test_point']],
     ['Drive (motor bogie)', ['motor', 'gearbox', 'motor_coupling', 'motor_fan', 'motor_tbox', 'gear_oil', 'motor_bellows', 'motor_bush', 'motor_pad', 'tm_pin', 'motor_eye', 'motor_catch', 'reaction_rod', 'gear_catch']],
     ['Signalling and cables', ['rfid_beam', 'apc_beam', 'btm_beam', 'bogie_cable']]
   ];

@@ -177,6 +177,84 @@
   /* drawing 89002007 (roller bearing arrangement, outer wheel set, motor bogies) and 89001001 */
   P('control_bush', { set: [['Position', '425 mm inboard of the axle centre at axle height; the bush is 146 mm long between the arm and its bottom cover [D]'], ['Fitting torque', 'M16-10.9 bolts 248 Nm in three even steps of 124, 186 and 248 Nm [D]'], ['Assembly', 'Arm and bottom cover are machined as a pair and carry the same serial number; the bush is lubricated with Loctite 8023, Molykote DX or G-N Plus; its drain hole faces the rear (wheel side) cover [D]']] });
   P('axlebox', { set: [['Bearing unit', 'Tapered roller bearing unit 130 x 230 x 160 mm on a 130 p6 journal: Timken E59773 (part NP737217) or SKF BT2-8555CA; journal area lubricated with Molykote TP42 or DX / G-N Plus [D]'], ['Covers and fasteners', 'Front cover with security plate, rear cover and security discs; M20 screws torqued to 336 Nm, M16 screws 279 Nm and M16 fit bolts 273 Nm, each marked with a permanent marker after tightening; O-rings by Trelleborg OR4023000 [D]'], ['Phonic wheel', 'Knorr-Bremse C192816 or Faiveley FT0053767-000, screws M20 x 80 (phonic wheel) and M20 x 65 (other end) [D]']] });
+  /* brake pipe network and reservoirs on the bogie */
+  P('bogie_piping', { conf: 'D', qty: '1 rigid pipe per side beam (2 per bogie), 4 hoses', name: 'Brake cylinder pipe and flexible hoses', set: [
+    ['Route', 'From the car body connection at the middle of each side beam, through the isolating cock and a T piece, along the beam in both directions, then by flexible hose to the caliper units [D]'],
+    ['Piping diagram', 'Knorr-Bremse TA46991/11A (DTC), 11B (MC), 11D (TC), 11E (NDTC): caliper units C02 (with spring actuator) and C03 (without), hoses C04 and C05, disc C06 [D]'],
+    ['Fixing', 'Pipe held to the beam face by clips about every 500 mm; hoses leave the pipe end in a loop so the caliper can follow the axle box [D]'],
+    ['Position', 'Pipe height and clip positions are drawn as an estimate; the piping diagram gives the circuit, not the route [G]']],
+    desc: 'The rigid pipe along each side beam and the four flexible hoses that carry brake cylinder air to the calipers.',
+    how: 'Air from the bogie brake control reaches the cock at the middle of the beam. From there it splits both ways to the caliper units. The hoses are flexible because the axle boxes move up and down against the frame.',
+    parts: ['Rigid pipe', 'Clips', 'Elbows', 'Riser to the car body', 'Flexible hoses', 'Test fittings'] });
+  const NEW2 = [
+    { id: 'bc_cock', code: 'VB-5.80', layer: 5, qty: '1 per bogie side (2 per bogie)', conf: 'D',
+      name: 'Brake cylinder isolating cock',
+      kv: [['Function', 'Cuts one bogie off from brake cylinder air and is monitored by a digital input; the driver display reports faults 2.230 (bogie 1, code 1025) and 2.231 (bogie 2) when it is not open [D]'], ['Normal position', 'Open (handle along the pipe) [D]'], ['Fault check', 'Cock must be open; if it is, check the wiring to the digital input card and then the card [D]']],
+      desc: 'The red-handled cock at the middle of each brake pipe. Closing it isolates that bogie from brake cylinder pressure.',
+      how: 'It is closed only to isolate a defective brake on that bogie. With the cock shut the bogie has no friction brake, so the train must run at a restricted speed. The cock position is read electrically and shown to the driver.',
+      parts: ['Cock body', 'Handle', 'Position switch'] },
+    { id: 'brake_test_point', code: 'VB-5.81', layer: 5, qty: '2 per bogie side', conf: 'G',
+      name: 'Brake test fittings',
+      kv: [['Use', 'Quick-connect fittings for a gauge when the brake cylinder pressure and the brake release are checked [G]']],
+      desc: 'Small capped fittings on the brake pipe where a test gauge is fitted.',
+      how: 'A gauge is screwed on to read brake cylinder pressure during the brake test, and the cap is refitted afterwards to keep dirt out.',
+      parts: ['Fitting', 'Cap'] }
+  ];
+  NEW2.forEach(c2 => { if (!COMP_MAP[c2.id]) { COMPONENTS.push(c2); COMP_MAP[c2.id] = c2; } });
+  /* IRICEN monograph on the Train 18 bogie (public), brake and wheel sections */
+  P('caliper', { set: [
+    ['Position', 'Caliper units are at the ends of the bogie frame, outside the wheels; on the older Fiat bogie they sat inside the frame, with an axle-mounted disc [D]'],
+    ['Load weighing', 'Friction braking is guided by the air pressure in the air spring of each bogie, so each coach brakes in step with the load it carries and buffing forces stay low [D]'],
+    ['Checks', 'Brake cylinder bellows, levers and pin joints for damage and free movement; slack adjuster for soiling; vent plug and bellows relief valve for blockage; hoses for cracks, ballast strikes and leaks; pad clearance about equal on both sides of the disc, each and in total within 2 to 4 mm; disc and pad fixings for wear, thermal or fatigue cracks and axial play [D]']] });
+  P('parking_brake', { set: [
+    ['Share', 'Half of the wheels of every coach carry a spring-applied parking brake, on diagonally opposite wheels for the stability of a parked train; the older Fiat stock had a hand brake in power cars only [D]']] });
+  P('disc', { set: [['Heat damage', 'Heating of the wheel tyre by braking causes plastic deformation, thermal cracks and shelling of the tread; a flat or thermal defect on the tread must stay under 60 mm in length [D]']] });
+  /* Knorr-Bremse training manual TA46991/91 (EP brake system) and ESRA 3.0 service instructions TA46991/614 (wheel slide protection) */
+  P('speed_sensor', { set: [
+    ['Sensor type', 'Knorr-Bremse FS01-B (item G03 in the piping diagram), a Hall sensor that reads the change of magnetic flux between the teeth and gaps of the pole wheel (item G04) and switches its output current accordingly [D]'],
+    ['Channels', 'Double sensor: a second channel gives speed information for axles that the other brake control unit does not regulate (distributed wheel slide protection) [D]'],
+    ['Controller', 'Wheel slide protection board LAD05A of the ESRA 3.0 brake electronics: 4 speed sensor inputs, 4 pressure sensor inputs, up to 4 dump valves, also detects non-rotating axles [D]'],
+    ['Dump valve', 'Anti-skid valve GV12-3 (item G01) per axle, with hold and vent outputs; axles 1 and 2 on brake control unit 1, axles 3 and 4 on unit 2 [D]'],
+    ['Fault check', 'On "failure of wheelset 1 or 2": check the speed sensors, the pole wheel and the sensor mounting, then the wheel slide valve, repeat the test run, check the brake cylinder pressure sensors, change the LAD05A [D]']] });
+  P('caliper', { set: [
+    ['Type', 'Knorr-Bremse compact caliper unit RZS: item C02 with spring-applied parking actuator, item C03 without; flexible hoses C04 and C05; brake disc C06 [D]'],
+    ['Parts', 'Bracket, spring-applied brake cylinder, slack adjuster, brake lever and the slack adjuster return screw [D]'],
+    ['Service check', 'Poke out the breather hole with a rod, inspect the bellows for damage, check pad thickness, keep pad clearance at 2 to 4 mm [D]']] });
+  P('parking_brake', { set: [
+    ['Control', 'Impulse magnet valve fed by a short train-lined impulse from the driver; the parking brake releases when the spring actuators are vented, can be operated by hand, and always applies if the main reservoir pipe pressure is lost [D]']] });
+  P('airspring', { set: [
+    ['Levelling', 'Levelling valve SV1205-K (item L07) keeps the car body at constant height above the rail; the system is fed from the main reservoir pipe through a cut-out cock and an overflow valve into a 75 litre air reservoir (item L04) [D]']] });
+  /* Troubleshooting manual VBE_TM_Vol_1 (fault codes 2.88, 2.230, 2.754, 2.823, 4.9 and the locked axle group) */
+  P('airspring', { set: [
+    ['Fault: pressure difference', 'Fault 2.88 "suspension pressure difference too high between bogies" (codes 576, 4672): check the isolation cocks are normal and the bellow setting, then replace the card, then the load sensor [D]'],
+    ['Fault: sensor', 'Fault 2.823 "air spring sensor faulty in at least one bellow" (code 14258): look at the bellow for a puncture, then replace the AFIP card, then the load sensor [D]'],
+    ['Override', 'The driver display records an entry into air spring override settings as an information message (code 13396) [D]']] });
+  P('speed_sensor', { set: [
+    ['Fault: connectors', 'Fault 4.9 "TM1 and TM2 speed sensor connectors open": reconnect the speed sensor connectors and check for loose connections at the wago terminals, then exchange the cards, then change the sensor; keep sensor cables apart from power cables and check the shield at both ends [D]'],
+    ['Fault: locked axle', 'Locked axle detected by the traction control unit is always reported with other speed sensor faults, so check the sensor wiring for open or short circuit first; the add-on messages say which motor (1 or 2) is sensed as locked [D]']] });
+  P('caliper', { set: [
+    ['Isolation', 'Brake cylinder cock isolation per bogie is reported to the driver display as faults 2.230 (bogie 1, code 1025) and 2.231 (bogie 2): the cock must be open; if it is, check the wiring to the digital input card [D]']] });
+  /* Volume 3 part 3: Hubner gangway technical description 049395349, IFE-Victall single leaf plug sliding door manual DDSTE11071, Prag Polymers internal sliding door */
+  P('gangway', { set: [
+    ['Dimensions (Hubner 049395349)', 'Distance between the coach interfaces 900 mm; clear passage height 1,953.5 +-5 mm; clear passage width about 1,150 mm at half height [D]'],
+    ['Mass and load', 'Complete gangway 394 kg +-10 %; bridge system designed for 435 kg (6 passengers per square metre at 70 kg); maximum speed 160 km/h [D]'],
+    ['Materials', 'Bellows fabric with a proven life above 12 years on aluminium profiles; side walls GRP, aluminium, rubber and stainless steel; combination bridge aluminium plates, stainless steel and sliding material [D]'],
+    ['Fire and sound', 'Non-metallic parts meet EN 45545 HL2; expected sound insulation of the mounted bellows 27 dB; operating temperature about -30 to +80 degrees C; service life up to 12 years [D]'],
+    ['Combination bridge', 'Scissors system carries both bridge plates and the tread plate; self-supporting, it needs no coupler support or box in the carbody; sliding ledges on the scissors carry the plates and the tread plate stays gap free through all movements including roll [D]'],
+    ['Side walls', 'Two roll bodies turning on vertical axes joined by a pre-tensioned vaulted flexible panel; locked to the guiding bodies by a curve shaft turned clockwise with a 9 mm square spanner at the lower left of the wall, which pushes the locking rod out about 30 mm to unlock; lock only on straight track in normal position [D]'],
+    ['Linking ceiling', 'One plain and two slotted ceiling plates on a scissors suspension, hung on hinges and two stainless steel shackles per coach interface; must be removed before moves with the maximum height misalignment (failure cases) [D]'],
+    ['Check intervals', 'Visual check of bellows, folding wall, combination bridge, linking ceiling and side wall at 1 month and 1 year; bellows floor cleaned by flipping up the bridge plate flaps; end-of-life assessment offered at 12 years [D]'],
+    ['Safety', 'Nobody may step on or walk on the roof of the bellows or inside them [D]']] });
+  P('doors', { set: [
+    ['Make', 'IFE-Victall (Knorr-Bremse group) single-leaf plug sliding door with step, system SST-e1, assembly drawings 66408U1AR11, R12 and R21 [D]'],
+    ['Control unit', 'MDC2-110-I-RS4 per door: 110 V DC +25/-30 %, under 25 W, motor current up to 10 A, 42 inputs and 10 outputs, RS485 link to the train control, diagnostic read-out by laptop over RS232 [D]'],
+    ['Interlock', 'A solenoid valve (Y3) stops the unlocking cylinder getting air above 5 km/h, and two safety relays in the control unit only energise on the hard-wired no-motion signal with speed below 5 km/h; the door can always be driven closed [D]'],
+    ['Obstacle handling', 'Motor current and way-time monitoring while closing: the door backs off about 200 mm, waits 2 seconds and closes again; after 5 attempts it stays open until reactivated; buzzer and inside and outside warning lamps run during every movement [D]'],
+    ['Conditions', 'Air supply 6 to 9 bar, clean and free of additives; ambient 5 to 70 degrees C; vehicle speed up to 200 km/h; control wiring IP 20 [D]'],
+    ['Interior sliding doors', 'Prag Polymers (Pars Komponenty drawings 1.0269.36.01.0 and .02.0): opening 810 mm by 1,960 mm, leaf 30 kg and drive 18 kg, 110 V DC, opens in 3 to 5 s, 4 mm printed safety glass, contact strip in the leaf edge, red emergency switches each side release the leaf for hand operation, 1,000,000 cycles [D]']] });
+  P('door_operator', { set: [
+    ['Make', 'IFE-Victall single-leaf plug sliding door drive with door control unit MDC2-110-I-RS4; door motor M1, step motor M2, main lock limit switches S1 (closed and locked) and S8 (98 % closed), isolation switch S5 [D]'],
+    ['Interior door drive', 'DC motor through a planetary gear and a motion screw; leaf runs on a ball bushing on a cut steel rod; lubricate ball bushings with ISOFLEX 18 SPECIAL A and the screw with BERUCOAT AF 438; plastic nut checked at the first substantial repair [D]']] });
   /* OEM volume 3 part 1 (Bonatrans wheel and axle manual, GMT air spring manual, TSA GKD 1-52-372A manual, IRCAMTECH bogie chapter) */
   P('wheel', { set: [
     ['Tread profile', 'RDSO/SK-91146 Alt. 3 [D]'],
