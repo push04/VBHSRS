@@ -171,26 +171,55 @@ function wheelGeo(sign) {
   const g = new THREE.LatheGeometry(P, 64); g.rotateX(Math.PI / 2); return g;
 }
 const discGeo = (() => { const g = new THREE.LatheGeometry([[.23, -.0175], [.375, -.0175], [.375, .0175], [.23, .0175], [.23, -.0175]].map(p => new THREE.Vector2(p[0], p[1])), 56); g.rotateX(Math.PI / 2); return g; })();
-const airBellowsGeo = new THREE.LatheGeometry([[.001, 0], [.2, 0], [.265, .03], [.285, .055], [.25, .085], [.24, .1], [.275, .125], [.285, .15], [.25, .18], [.2, .2], [.001, .2]].map(p => new THREE.Vector2(p[0], p[1])), 40);
+const airBellowsGeo = new THREE.LatheGeometry([[.001, 0], [.22, 0], [.30, .02], [.345, .06], [.335, .09], [.29, .108], [.335, .13], [.355, .17], [.34, .21], [.30, .235], [.22, .245], [.001, .245]].map(p => new THREE.Vector2(p[0], p[1])), 40);
 const addSpringGeo = new THREE.LatheGeometry([[.001, 0], [.17, 0], [.19, .015], [.15, .04], [.125, .06], [.15, .08], [.19, .105], [.17, .12], [.001, .12]].map(p => new THREE.Vector2(p[0], p[1])), 32);   // "half hour-glass" additional rubber spring
 const airCapGeo = new THREE.LatheGeometry([[.001, 0], [.31, 0], [.335, .012], [.335, .03], [.30, .042], [.1, .047], [.001, .047]].map(p => new THREE.Vector2(p[0], p[1])), 40);                  // red top cap of the air spring
-const springOuterGeo = new THREE.TubeGeometry(new Helix(0.095, 0.09, 3.3), 90, 0.02, 7, false), springInnerGeo = new THREE.TubeGeometry(new Helix(0.058, 0.09, 4.5), 90, 0.013, 6, false);
+const springOuterGeo = new THREE.TubeGeometry(new Helix(0.1, 0.285, 6), 260, 0.0175, 7, false), springInnerGeo = new THREE.TubeGeometry(new Helix(0.062, 0.285, 8), 300, 0.012, 6, false);   // primary spring stack: 285 mm of coil between the 5 mm lower pad at 645 mm and the upper spring pad (drawing 89001001, detail B)
 const boltGeo = new THREE.CylinderGeometry(.013, .013, .014, 6);
+const phonicGeo = (() => { const s = new THREE.Shape(), N = 48; for (let i = 0; i < N * 4; i++) { const a = i * TAU / (N * 4), r = (i % 4 === 1 || i % 4 === 2) ? .088 : .077; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const h = new THREE.Path(); h.absarc(0, 0, .052, 0, TAU, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }); g.translate(0, 0, -.015); return g; })();   // toothed phonic wheel: 48 teeth read by the axle speed sensor
 /* Side frame seen from the side (Train-18 photos): a deep dog-leg box beam. High and shallow over the axle boxes, dropping to a deep low middle
    section that carries the air spring. The ends curl inward and down into hooks that carry the brake units (frame length 4,308 mm). */
-function frameSideGeo() {
-  const s = new THREE.Shape();
-  [[-1.75, .98], [-1.0, .98], [-.62, .66], [.62, .66], [1.0, .98], [1.75, .98], [1.75, .82], [1.0, .82], [.66, .34], [-.66, .34], [-1.0, .82], [-1.75, .82]].forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
-  const g = new THREE.ExtrudeGeometry(s, { depth: .22, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); g.translate(0, 0, -.11); return g;
+const BEAM_PTS = [[-1.84, .98], [-1.02, .98], [-.58, .675], [.58, .675], [1.02, .98], [1.84, .98], [1.84, .90], [1.32, .90], [.64, .385], [-.64, .385], [-1.32, .90], [-1.84, .90]];
+function roundedBeamShape() {                              // side beam outline with 50 mm fillets at every corner, as the fabricated box has
+  const s = new THREE.Shape(), P0 = BEAM_PTS, n0 = P0.length, rr = .05;
+  P0.forEach((p, i) => { const a = P0[(i + n0 - 1) % n0], b = P0[(i + 1) % n0], la = Math.hypot(p[0] - a[0], p[1] - a[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), ka = Math.min(rr, la * .4) / la, kb = Math.min(rr, lb * .4) / lb;
+    const p1 = [p[0] + (a[0] - p[0]) * ka, p[1] + (a[1] - p[1]) * ka], p2 = [p[0] + (b[0] - p[0]) * kb, p[1] + (b[1] - p[1]) * kb]; i ? s.lineTo(p1[0], p1[1]) : s.moveTo(p1[0], p1[1]); s.quadraticCurveTo(p[0], p[1], p2[0], p2[1]); });
+  s.closePath(); return s;
+}
+function insetBeamPath(t) {                                // the same outline pulled in by the plate thickness t (mitred), used as the hollow of the box
+  const P = BEAM_PTS, n = P.length, h = new THREE.Path(); let area = 0; P.forEach((p, i) => { const q = P[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; });
+  const sg = area < 0 ? 1 : -1;                              // clockwise outline: inward normal is the right-hand one
+  const pts = P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
+    const n1 = (() => { const dx = p[0] - a[0], dy = p[1] - a[1], l = Math.hypot(dx, dy); return [sg * dy / l, -sg * dx / l]; })(), n2 = (() => { const dx = b[0] - p[0], dy = b[1] - p[1], l = Math.hypot(dx, dy); return [sg * dy / l, -sg * dx / l]; })();
+    const bx = n1[0] + n2[0], by = n1[1] + n2[1], k = 2 / (bx * bx + by * by) * t; return [p[0] + bx * k, p[1] + by * k]; });
+  pts.forEach((p, i) => i ? h.lineTo(p[0], p[1]) : h.moveTo(p[0], p[1])); h.closePath(); return h;
+}
+function frameSideGeo() {                                  // hollow box: the 14 mm perimeter wall (top, bottom and end plates) extruded across the beam; the two web plates close it
+  const s = roundedBeamShape(); s.holes.push(insetBeamPath(.014));
+  const g = new THREE.ExtrudeGeometry(s, { depth: .22, bevelEnabled: false }); g.translate(0, 0, -.11); return g;
+}
+function frameWebGeo() {                                   // 12 mm web plate over each face of the box with two rounded lightening windows
+  const sh = roundedBeamShape();
+  [-1, 1].forEach(e => { const h = new THREE.Path(), x = e * .3, w = .17, hh = .075, y = .53, r = .04; h.moveTo(x - w + r, y - hh); h.lineTo(x + w - r, y - hh); h.quadraticCurveTo(x + w, y - hh, x + w, y - hh + r); h.lineTo(x + w, y + hh - r); h.quadraticCurveTo(x + w, y + hh, x + w - r, y + hh); h.lineTo(x - w + r, y + hh); h.quadraticCurveTo(x - w, y + hh, x - w, y + hh - r); h.lineTo(x - w, y - hh + r); h.quadraticCurveTo(x - w, y - hh, x - w + r, y - hh); sh.holes.push(h); });
+  return new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: false });
+}
+function frameTopGeo(s, e) {                                // top plate of one end of a side beam in plan, traced from the plan view of the measurement sheet (MT18Br2 070000-3-97): lens-shaped bulges over the spring pots, end leg towards the wheel, lightening slot. The middle of the beam dips below, so the plate stops where the beam slopes down.
+  const L = [[-1.144, .115], [-1.2, .13], [-1.3, .175], [-1.37, .18], [-1.5, .16], [-1.62, .13], [-1.72, .115], [-1.95, .115], [-2.06, .09], [-2.115, 0], [-2.115, -.36], [-1.84, -.36], [-1.84, -.115], [-1.72, -.115], [-1.62, -.13], [-1.5, -.16], [-1.37, -.18], [-1.3, -.175], [-1.2, -.13], [-1.144, -.115]];
+  const all = [[-1.02, .115]].concat(L, [[-1.02, -.115]]);
+  const sh = new THREE.Shape(); all.forEach((p, i) => { const x = e * p[0], y = s * e * p[1] * e; i ? sh.lineTo(x, y) : sh.moveTo(x, y); });
+  sh.closePath();
+  const h = new THREE.Path(), x0 = e * 1.82, w = .09, d = .054; [[-w, -d], [w, -d], [w, d], [-w, d]].forEach((p, i) => { const x = x0 + p[0], y = s * (p[1] + .004); i ? h.lineTo(x, y) : h.moveTo(x, y); }); h.closePath(); sh.holes.push(h);
+  return new THREE.ExtrudeGeometry(sh, { depth: .016, bevelEnabled: false });
 }
 function frameHookGeo() {                                   // the curled end of a side beam, local x runs outward from the joint
   const s = new THREE.Shape(); s.moveTo(0, .98); s.lineTo(.30, .98); s.quadraticCurveTo(.48, .98, .48, .82); s.quadraticCurveTo(.47, .66, .30, .68); s.lineTo(.14, .76); s.lineTo(0, .82); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: .22, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -.11); return g;
 }
-function controlArmGeo() {                                  // side view of the cast control arm, local +x runs inward from the axle box to the pivot eye
+function controlArmGeo() {                                  // side view of the cast control arm, local +x runs inward from the axle box to the bush eye, 425 mm from the axle centre at axle height (OGA side view; bush 146 mm long)
   const s = new THREE.Shape();
-  [[-.05, -.07], [-.05, .08], [.10, .10], [.40, .09], [.55, .12], [.64, .08], [.64, -.04], [.52, -.07], [.30, -.05], [.10, -.07]].forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
-  const g = new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }); g.translate(0, 0, -.06); return g;
+  [[-.16, .164], [.18, .164], [.22, .12], [.27, .092], [.33, .084], [.39, .09], [.45, .092], [.50, .07], [.545, .03], [.575, -.01], [.56, -.058], [.35, -.058], [.30, -.035], [.25, 0], [.15, -.03], [-.16, -.05]].forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
+  const g = new THREE.ExtrudeGeometry(s, { depth: .15, bevelEnabled: true, bevelSize: .014, bevelThickness: .014, bevelSegments: 2 }); g.translate(0, 0, -.075); return g;
 }
 
 /* Layout, from the Train-18 bogie drawings (x along the bogie, y up, z across; wheel centre y = 0.476):
@@ -226,26 +255,37 @@ function buildBogie(root, o) {
   const wheelMat = new THREE.MeshStandardMaterial({ color: C(P.wheel), metalness: cad ? 0.1 : 0.85, roughness: cad ? 0.5 : 0.38, side: THREE.DoubleSide });
   const treadMat = new THREE.MeshStandardMaterial({ color: C(P.tread), metalness: .3, roughness: .5, side: THREE.DoubleSide });
   const discMat = new THREE.MeshStandardMaterial({ color: C(P.disc), metalness: 0.75, roughness: 0.4, side: THREE.DoubleSide });
-  const AX = [-1.35, 1.35], Y = 0.476, SZ = 1.13, SB = 1.09, SA = 1.05, ZD = .952, TX = .40, SG = [-1, 1];   // SZ axle boxes (2,260 mm span), SB side-beam centreline, SA air springs (2,100 mm), ZD discs, TX transoms
+  const AX = [-1.35, 1.35], Y = 0.476, SZ = 1.13, SB = 1.09, SA = 1.05, ZD = .952, TX = .58, SG = [-1, 1];   // SZ axle boxes (2,260 mm span), SB side-beam centreline, SA air springs (2,100 mm), ZD discs, TX transoms
   let g;
 
   /* 5.1 frame: two dog-leg side beams with curled hook ends; welded brackets and spring pots */
-  const sideGeo = frameSideGeo(), hookGeo = frameHookGeo();
+  const sideGeo = frameSideGeo(), hookGeo = frameHookGeo(), webGeo = frameWebGeo();
   SG.forEach(s => {
     g = comp('bogie_frame', [0, .5, s * 1.0]);
     put(g, sideGeo, fr(), 0, 0, s * SB);
-    [-1, 1].forEach(e => { const h = put(g, hookGeo, fr(), e * 1.75, 0, s * SB); h.scale.x = e; h.rotation.y = s * e * .30; h.userData.comp = 'frame_hook'; });   // curled beam ends
+    [-1, 1].forEach(f => { put(g, webGeo, fr(), 0, 0, s * SB + (f > 0 ? .11 : -.122)); [-1, 1].forEach(e => put(g, rbox(.34, .15, .004, .04), dkm(), e * .3, .53, s * SB)); });   // outer and inner web plates; dark liner inside the box shows through each window
+    AX.forEach(ax => { [1, -1].forEach(f => { const ar = new THREE.Shape(); ar.absarc(0, 0, .50, .35, Math.PI - .35, false); ar.absarc(0, 0, .46, Math.PI - .35, .35, true); put(g, new THREE.ExtrudeGeometry(ar, { depth: .01, bevelEnabled: false }), fr(), ax, Y, s * SB + (f > 0 ? .122 : -.132)); });   // arched stiffener band round each wheel on both faces of the box
+    });
+    [[-1.55, .93], [-1.0, .93], [1.0, .93], [1.55, .93], [-.30, .70], [.30, .70]].forEach(([x, y]) => { put(g, rbox(.07, .045, .02, .006), fr(), x, y, s * SB + .132); [-1, 1].forEach(k => put(g, Cy(.007, .008, 6), steel(), x + k * .024, y, s * SB + .144, ZR)); });   // small cable-clip and sensor brackets along the beam
+    put(g, rbox(.05, .07, .02, .006), steel(), 0, .62, s * SB + .132); put(g, Cy(.011, .012, 8), dkm(), 0, .62, s * SB + .145, ZR);   // earthing lug
+    [-1, 1].forEach(e => { const tp = put(g, frameTopGeo(s, e), fr(), 0, .996, s * SB); tp.rotation.x = Math.PI / 2; tp.userData.comp = 'frame_hook'; });   // beam top plate with the plan outline from the drawing
+    [-1, 1].forEach(e => pc('frame_hook', g, rbox(.275, .16, .475, .012), fr(), e * 1.9775, .90, s * (SB - .1225)));
+    [-1, 1].forEach(e => pc('frame_hook', g, rbox(.17, .004, .098, .03), dkm(), e * 1.82, .988, s * (SB + .004)));   // dark floor of the lightening slot
+    [-1, 1].forEach(e => [2.057, 1.876].forEach(x => [-.197, -.32].forEach(zr => { pc('frame_hook', g, Cy(.032, .012, 20), steel(), e * x, 1.002, s * (SB + zr)); pc('frame_hook', g, Cy(.018, .018, 6), dkm(), e * x, 1.012, s * (SB + zr)); })));   // four bolted joints on each end leg (plan view, circles 80 mm across)   // end leg that carries the caliper and guide brackets
     pc('frame_pad', g, rbox(.62, .03, .5, .02), fr(), 0, .675, s * SA);                                                  // air-spring seating area
     bolts(g, 'frame_pad', 0, .695, s * SA, .26, 6, 'y', .3);
     AX.forEach(ax => { const d = Math.sign(ax);
-      pc('frame_pot', g, Cy(.14, .05, 24), fr(), ax, .835, s * SZ); bolts(g, 'frame_pot', ax, .86, s * SZ, .1, 4, 'y');            // primary suspension pot (upper spring seat)
-      pc('frame_bracket', g, rbox(.12, .10, .24, .01), fr(), ax - d * .55, .50, s * SB);                                      // control-arm bracket under the beam
+      pc('frame_pot', g, Cy(.15, .06, 28), fr(), ax, .915, s * SZ); bolts(g, 'frame_pot', ax, .95, s * SZ, .11, 4, 'y');            // primary suspension pot (upper spring seat)
+      pc('frame_bracket', g, rbox(.16, .26, .24, .01), fr(), ax - d * .425, .60, s * SB);                                      // control-arm bracket under the beam
       pc('frame_bracket', g, rbox(.10, .07, .12, .01), fr(), ax + d * .31, .835, s * (SB + .0));                              // top bracket of the primary damper
     });
   });
+  SG.forEach(s => {                                                                                  // bogie identification plate on the outer face of each side beam (visible on the ICF disc-brake drawing)
+    const gp = comp('bogie_plate', [0, -.4, s * 1.2]); put(gp, rbox(.26, .12, .008, .002), mat(0xD8DEE6, .8, .35), -.28, .80, s * (SB + .125)); [0, 1, 2, 3].forEach(k => put(gp, rbox(.2, .008, .004, .001), dkm(), -.28, .84 - k * .027, s * (SB + .131))); [-1, 1].forEach(k => put(gp, Cy(.007, .006, 8), steel(), -.28 + k * .115, .80 + .045, s * (SB + .13), ZR));
+  });
   g = comp('transom', [0, .95, 0]);
   [-TX, TX].forEach(x => {
-    put(g, rbox(.28, .30, 1.96, .02), fr(), x, .50, 0);                                                                       // box transom
+    put(g, rbox(.20, .30, 1.96, .02), fr(), x, .50, 0);                                                                       // box transom
     SG.forEach(s => { put(g, rbox(.30, .08, .2, .01), fr(), x, .67, s * .9); bolts(g, 'transom', x, .715, s * .9, .09, 4, 'y', .8); });
   });
   /* 5.2 centre pivot base between the transoms, centre pivot pin from the body, traction rods */
@@ -255,8 +295,15 @@ function buildBogie(root, o) {
   g = comp('center_pivot_pin', [0, 1.4, 0]);
   put(g, new THREE.CylinderGeometry(.13, .06, .2, 24), mat(P.link, .6, .4), 0, .93, 0); put(g, Cy(.17, .02, 28), mat(P.link, .6, .4), 0, 1.04, 0); bolts(g, 'center_pivot_pin', 0, 1.06, 0, .145, 8, 'y');
   g = comp('traction_link', [0.5, 1.0, 0]);
-  [-1, 1].forEach(s => { pc('traction_link', g, rbox(.12, .08, .14, .01), mat(P.link, .5, .5), TX, .70, s * .40);
-    rod(g, [.2, .70, s * .12], [TX, .70, s * .40], .028, mat(P.link, .5, .5), 12); pc('traction_link', g, Cy(.05, .1, 14), M.rubber, TX, .70, s * .40, ZR); pc('traction_link', g, Cy(.05, .1, 14), M.rubber, .2, .70, s * .12, ZR); });   // two traction rods, rubber bushes
+  const TY = .27;                                                                                  // low-level traction: the rods and the traction yoke hang below the transoms (section C-C and view E of the OGA drawing)
+  pc('traction_link', g, Cy(.055, .22, 20), steel(), 0, TY + .11, 0); pc('traction_link', g, rbox(.70, .06, .40, .02), mat(P.link, .5, .5), 0, TY, 0);   // traction yoke plate, detail A of drawing D-A675UV2-132984: 604 mm bolt span, 288 mm and 96 mm hole pitch
+  pc('traction_link', g, Cy(.06, .064, 28), dkm(), 0, TY, 0);                                                          // phi 120 H8 bore for the centre pin
+  [-1, 1].forEach(a => { [-1, 1].forEach(b => pc('traction_link', g, Cy(.05, .064, 20), dkm(), a * .13, TY, b * .105));    // four lightening and access holes
+    [-1, 1, -.33, .33].forEach(k => { pc('traction_link', g, Cy(.017, .075, 10), steel(), a * .302, TY, k * .144 * (Math.abs(k) === 1 ? 1 : 1)); }); });   // eight M24x100 bolts
+  [-1, 1].forEach(sx => { const z = -sx * .143, xi = sx * .35, xo = sx * TX;                    // plan drawing D-A675UV2-132983: two straight longitudinal rods, one each side of the centre pin, 143 mm off the centreline, diagonally opposite
+    pc('traction_link', g, rbox(.12, .16, .15, .012), mat(P.link, .5, .5), xo, TY + .02, z);    // bracket hanging from the transom
+    rod(g, [xi, TY, z], [xo, TY, z], .03, mat(P.link, .5, .5), 12);
+    [xi, xo].forEach(x => { pc('traction_link', g, Cy(.052, .11, 16), M.rubber, x, TY, z, ZR); pc('traction_link', g, Cy(.022, .15, 10), steel(), x, TY, z, ZR); }); });   // rubber-metal ball joints at both ends
   /* 5.10 air springs: hexagonal base plate, additional rubber spring (half hour-glass), black two-lobe bellows, red top cap */
   SG.forEach(s => {
     g = comp('airspring_plate', [0, .5, s * .85]);
@@ -265,26 +312,32 @@ function buildBogie(root, o) {
     g = comp('emergency_spring', [0, .7, s * .85]);
     put(g, addSpringGeo, rub(), 0, .69, s * SA);
     g = comp('airspring', [0, .95, s * .85]);
-    const b = put(g, airBellowsGeo, rub(), 0, .80, s * SA); b.scale.set(.9, .7, .9);
-    put(g, airCapGeo, mat(P.air, .1, .6), 0, .94, s * SA); put(g, Cy(.04, .03, 14), steel(), 0, .985, s * SA);
+    put(g, airBellowsGeo, rub(), 0, .705, s * SA);                                                    // GMT air spring, 710 mm across, 300 mm high with its top plate (seat 688 mm, top 988 mm above rail)
+    put(g, airCapGeo, mat(P.air, .1, .6), 0, .94, s * SA); put(g, Cy(.04, .03, 14), steel(), 0, .995, s * SA);
     [0, 1, 2, 3, 4, 5].forEach(k => { const a = k * TAU / 6 + .2; put(g, Cy(.02, .03, 8), steel(), Math.cos(a) * .27, .96, s * SA + Math.sin(a) * .27); });   // air-spring fasteners
     put(g, Cy(.012, .12, 8), M.rubber, .0, .76, s * (SA + .29), ZR);                                          // air inlet hose
   });
+  /* damper unit: eye at each end with rubber bush, pin and nut, fluid cylinder with clamp bands, dust tube over the piston rod */
+  const dampUnit = (g, A, B, dm, eyeRot, r0) => {
+    const u = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t];
+    rod(g, A, u(.08), .03, steel(), 10); rod(g, u(.08), u(.6), r0, dm, 18); rod(g, u(.6), u(.94), r0 * .72, dkm(), 14); rod(g, u(.94), B, .02, steel(), 10);
+    [.12, .55].forEach(t => { const p = u(t); put(g, Cy(r0 * 1.12, .012, 18), steel(), p[0], p[1], p[2], eyeRot === 'z' ? ZR : [0, 0, Math.PI / 2]); });
+    [A, B].forEach(e => { const R = eyeRot === 'z' ? ZR : [0, 0, Math.PI / 2], o = eyeRot === 'z' ? [0, 0, .062] : [.062, 0, 0]; put(g, Cy(.042, .07, 14), M.rubber, e[0], e[1], e[2], R); put(g, Cy(.015, .12, 10), steel(), e[0], e[1], e[2], R); put(g, Cy(.026, .012, 6), steel(), e[0] + o[0], e[1], e[2] + o[2], R); });
+  };
   /* 5.11 dampers: yaw damper inclined along the outside of each side beam up to a body-mounted Y bracket; vertical secondary damper beside the spring */
   SG.forEach(s => {
     const d = s, z = s * 1.33, dm = mat(P.damp, .4, .5);
     const F = [-d * .35, .50, z], B = [d * .55, .64, z], at = t => [F[0] + (B[0] - F[0]) * t, F[1] + (B[1] - F[1]) * t, z];
     g = comp('yaw_damper', [d * .6, .1, s * .9]);
-    rod(g, F, at(.32), .05, dm, 18); rod(g, at(.32), at(.64), .062, dm, 18); rod(g, at(.64), B, .022, steel(), 10);
-    [F, B].forEach(e => put(g, Cy(.05, .07, 14), M.rubber, e[0], e[1], e[2], ZR));
+    dampUnit(g, F, B, dm, 'z', .062);
     g = comp('yaw_bracket', [d * .6, .9, s * .9]);
     put(g, rbox(.12, .16, .08, .01), fr(), F[0], F[1], s * 1.27); bolts(g, 'yaw_bracket', F[0], F[1], s * 1.31, .04, 4, 'z', .8);   // bracket on the beam
     rod(g, [B[0] - .16, 1.0, z], B, .025, fr(), 8); rod(g, [B[0] + .16, 1.0, z], B, .025, fr(), 8);        // Y-shaped body bracket
     put(g, rbox(.4, .03, .1, .01), fr(), B[0], 1.0, z); bolts(g, 'yaw_bracket', B[0], 1.02, z, .15, 4, 'y');
     const xv = -d * .50, zv = s * 1.16;                                                                     // vertical damper
     g = comp('damper', [-d * .3, .6, s * .9]);
-    put(g, rbox(.2, .025, .2, .01), fr(), xv, .673, zv); put(g, rbox(.1, .04, .1, .01), fr(), xv, .985, zv); bolts(g, 'damper', xv, .69, zv, .08, 4, 'y', .8);
-    put(g, Cy(.05, .16, 16), dm, xv, .78, zv); put(g, Cy(.025, .15, 10), steel(), xv, .93, zv); [.69, .975].forEach(y => put(g, Cy(.035, .08, 12), M.rubber, xv, y, zv, ZR));
+    put(g, rbox(.2, .025, .2, .01), fr(), xv, .673, zv); put(g, rbox(.1, .04, .1, .01), fr(), xv, 1.098, zv); bolts(g, 'damper', xv, .69, zv, .08, 4, 'y', .8);
+    dampUnit(g, [xv, .69, zv], [xv, 1.085, zv], dm, 'z', .052);   // 490 mm damper from the frame bracket up to the body bracket
   });
   /* secondary lateral dampers: two, forming a V from the traction centre out to the transom brackets (as in the lateral-damper figure) */
   SG.forEach(s => {
@@ -292,8 +345,7 @@ function buildBogie(root, o) {
     g = comp('lateral_damper', [.3, .8, s * .6]);
     const A = [.10, .80, s * .16], B = [.36, .74, s * .64], at = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t];
     put(g, rbox(.10, .12, .10, .015), fr(), A[0], A[1], A[2]); put(g, rbox(.10, .10, .08, .015), fr(), B[0], B[1] - .03, B[2]);
-    rod(g, A, at(.35), .05, dm, 18); rod(g, at(.35), at(.68), .06, dm, 18); rod(g, at(.68), B, .022, steel(), 10);
-    [A, B].forEach(e => put(g, Cy(.045, .08, 12), gold(), e[0], e[1], e[2], ZR));
+    dampUnit(g, A, B, dm, 'z', .06);
   });
   /* 5.5 wheelsets (spin): forged wheels with green rim bands, axle running on through the axle boxes */
   AX.forEach(ax => {
@@ -321,31 +373,46 @@ function buildBogie(root, o) {
   SG.forEach(s => {
     const gc = comp('caliper', [0, -.1, s * .6]), gp = comp('brake_pad', [0, -.2, s * .9]), gk = comp('parking_brake', [0, .1, s * 1.2]), gh = comp('brake_hanger', [0, .6, s * .3]);
     AX.forEach(ax => {
-      const d = Math.sign(ax), dx = .30, dy = -.10, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
+      const d = Math.sign(ax), dx = .27, dy = .12, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
       const cg = new THREE.Object3D(); cg.userData.id = 'caliper'; cg.position.set(ax, Y, s * ZD); cg.scale.x = d; cg.rotation.z = d > 0 ? a : -a; gc.add(cg);
       const cp = new THREE.Object3D(); cp.userData.id = 'brake_pad'; cp.position.copy(cg.position); cp.scale.x = d; cp.rotation.z = cg.rotation.z; gp.add(cp);
       const ck = new THREE.Object3D(); ck.userData.id = 'parking_brake'; ck.position.copy(cg.position); ck.scale.x = d; ck.rotation.z = cg.rotation.z; gk.add(ck);
       put(cg, rbox(.20, .24, .17, .03), mat(P.cal, .5, .5), r, 0, 0);
       put(cg, Cy(.11, .03, 28), mat(0x5A7DB5, .5, .5), r, 0, s * .10, ZR); put(cg, Cy(.045, .02, 16), steel(), r, 0, s * .12, ZR);
-      put(cg, rbox(.10, .03, .18, .01), mat(P.cal, .5, .5), r, .135, 0); for (let k = 0; k < 4; k++) pc('caliper', cg, boltGeo, steel(), r + (k % 2 ? .045 : -.045), .155, (k < 2 ? 1 : -1) * .06);
+      put(cg, Cy(.058, .05, 20), M.rubber, r, 0, s * .15, ZR); put(cg, Cy(.02, .035, 10), gold(), r + .07, .1, s * .02);   // actuator boot and air-pipe port
+      [-1, 1].forEach(f => put(cg, rbox(.16, .26, .008, .002), mat(0x2B2E31, .9, .3), r, .02, f * .031));   // friction linings either side of the disc
+      put(cg, Cy(.008, .22, 8), steel(), r - .05, .05, 0, ZR); put(cg, Cy(.008, .22, 8), steel(), r + .05, .05, 0, ZR);   // pad retaining pins through the holders
+      put(cg, rbox(.045, .02, .012, .003), dkm(), r, -.14, s * .03);   // wear indicator tab
+      { const mp = new THREE.Object3D(); gh.add(mp); const hx = ax + d * .30; put(gh, rbox(.24, .03, .20, .008), mat(P.cal, .5, .5), hx, .715, s * ZD); for (let k = 0; k < 4; k++) pc('brake_hanger', gh, boltGeo, steel(), hx + (k % 2 ? .08 : -.08), .735, s * ZD + (k < 2 ? 1 : -1) * .065); }   // brake bracket plane at 701 mm above the rail, fixed under the beam end
       [-1, 1].forEach(f => put(cp, rbox(.17, .30, .022, .005), mat(0x9AA3AD, .6, .5), r, .02, f * .045));                // pad holders, taller than the body
       if ((d > 0) === (s > 0)) { put(ck, Cy(.05, .12, 16), mat(0x5A7DB5, .5, .5), r, -.19, s * .03); put(ck, Cy(.06, .05, 16), M.rubber, r, -.27, s * .03); }   // spring-applied parking unit (one per wheelset, on diagonal corners as in the disc-brake fixing drawing)
-      [-1, 1].forEach(f => { put(gh, rbox(.16, .28, .03, .005), mat(P.cal, .5, .5), ax + d * .36, .67, s * (ZD + f * .07)); bolts(gh, 'brake_hanger', ax + d * .36, .81, s * (ZD + f * .07), .05, 3, 'y'); });   // forked hanger from the beam end
+      [-1, 1].forEach(f => { put(gh, rbox(.20, .20, .025, .005), mat(P.cal, .5, .5), ax + d * .30, .81, s * (ZD + f * .09)); bolts(gh, 'brake_hanger', ax + d * .30, .905, s * (ZD + f * .09), .06, 3, 'y'); });   // forked hanger from the beam end down to the bracket plane
     });
   });
   /* 5.8 axle boxes: cartridge bearing housing, end cover, control arm with its pivot bush, lift stop */
   SG.forEach(s => {
-    g = comp('axlebox', [0, -.75, s * .8]); const gcv = comp('axlebox_cover', [0, -.4, s * 1.3]), gbr = comp('ctrb_bearing', [0, -.2, -s * .3]), gcp = comp('control_plate', [0, -.3, s * .9]), ga = comp('control_arm', [0, .1, s * .5]), gb = comp('control_bush', [0, -.5, s * .9]), gl = comp('lift_stop', [0, -.3, s * 1.0]);
+    g = comp('axlebox', [0, -.75, s * .8]); const gph = s < 0 ? comp('phonic_wheel', [0, -.3, s * 1.9]) : null; const gcv = comp('axlebox_cover', [0, -.4, s * 1.3]), gbr = comp('ctrb_bearing', [0, -.2, -s * .3]), gcp = comp('control_plate', [0, -.3, s * .9]), ga = comp('control_arm', [0, .1, s * .5]), gb = comp('control_bush', [0, -.5, s * .9]), gl = comp('lift_stop', [0, -.3, s * 1.0]);
     AX.forEach(ax => { const d = Math.sign(ax), z = s * SZ;
-      put(g, Cy(.14, .20, 28), mat(P.abox, .6, .5), ax, Y, z, ZR); put(g, rbox(.30, .08, .20, .02), mat(P.abox, .6, .5), ax, Y + .14, z);
+      put(g, Cy(.158, .20, 32), mat(P.abox, .6, .5), ax, Y, z, ZR); put(g, rbox(.34, .07, .20, .02), mat(P.abox, .6, .5), ax, Y + .16, z);   // housing bore 262 mm with a 27 mm wall, wide spring seat on top (drawing 89002007)
+      put(g, new THREE.CylinderGeometry(.166, .166, .19, 32, 1, false, -Math.PI / 2, Math.PI), mat(0x5E6A74, .6, .5), ax, Y, z, ZR);   // lower half of the split housing as its own casting, slightly proud of the upper half and a different tone
+      [-1, 1].forEach(k => put(g, rbox(.07, .02, .19, .005), mat(0x5E6A74, .6, .5), ax + k * .16, Y - .005, z));   // its bolting flanges at the split line
+      put(g, Cy(.172, .022, 32), mat(P.abox, .6, .5), ax, Y, z + s * .09, ZR); put(g, rbox(.37, .007, .215, .002), dkm(), ax, Y, z);       // front flange and the horizontal split line of the two-part housing (drawing 89002010)
+      [-1, 1].forEach(k => { const lx = ax + k * .19;                                                       // clamp lugs with the vertical M16 fit bolts, washers and all-steel lock nuts
+        put(g, rbox(.06, .09, .13, .012), mat(P.abox, .6, .5), lx, Y, z); put(g, Cy(.009, .15, 8), steel(), lx, Y, z);
+        put(g, Cy(.019, .012, 6), steel(), lx, Y + .076, z); put(g, Cy(.022, .003, 14), steel(), lx, Y + .0675, z); put(g, Cy(.018, .018, 6), steel(), lx, Y - .078, z); put(g, Cy(.022, .003, 14), steel(), lx, Y - .0465, z); });
+      [-1, 1].forEach(k => put(gcv, rbox(.012, .06, .006, .002), dkm(), ax + k * .075, Y + .02, s * (SZ + .152)));   // kidney-shaped slots of the front cover (detail C)
       put(gcv, Cy(.115, .05, 24), mat(0x5A6A9A, .6, .35), ax, Y, s * (SZ + .125), ZR); put(gcv, Cy(.07, .03, 20), mat(0x7A86B0, .6, .35), ax, Y, s * (SZ + .15), ZR); bolts(gcv, 'axlebox_cover', ax, Y, s * (SZ + .105), .095, 6, 'z');
+      if (gph) { put(gph, phonicGeo, mat(0xB4BBC3, .6, .45), ax, Y, s * (SZ + .06)); put(gph, Cy(.06, .006, 18), steel(), ax, Y, s * (SZ + .087), ZR);   // phonic wheel on the axle end, with its security plate and three M20 screws
+        for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + .5; put(gph, Cy(.017, .012, 6), steel(), ax + Math.cos(a) * .04, Y + Math.sin(a) * .04, s * (SZ + .096), ZR); } }
+      if (s < 0) { put(gcv, rbox(.065, .075, .012, .003), steel(), ax + d * .07, Y + .07, s * (SZ + .157)); [-1, 1].forEach(k => put(gcv, Cy(.006, .004, 8), dkm(), ax + d * .07 + k * .02, Y + .07, s * (SZ + .165), ZR)); }   // sensor mounting plate (detail C)
       put(gbr, Cy(.115, .05, 24), mat(0xC8CED4, .85, .3), ax, Y, s * (SZ - .125), ZR);
-      const arm = put(ga, controlArmGeo(), mat(P.arm, .5, .5), ax, .50, z); arm.scale.x = -d;               // articulated control arm, local +x inward
+      const arm = put(ga, controlArmGeo(), mat(P.arm, .5, .5), ax, Y, z); arm.scale.x = -d;               // articulated control arm, local +x inward
+      [-1, 1].forEach(f => { put(ga, rbox(.26, .05, .006, .02), dkm(), ax - d * .30, Y + .03, z + f * .077); put(ga, rbox(.30, .01, .01, .004), mat(P.arm, .5, .5), ax - d * .30, Y + .064, z + f * .075); put(ga, rbox(.30, .01, .01, .004), mat(P.arm, .5, .5), ax - d * .30, Y - .004, z + f * .075); });   // lightening pocket in each face of the cast arm, with a raised rim
       put(ga, Cy(.14, .03, 28), mat(P.arm, .5, .5), ax, .632, z);                                            // spring seat ring cast on the arm
       put(ga, rbox(.20, .05, .10, .01), mat(P.arm, .5, .5), ax + d * .22, .55, z);                           // outer lug for the primary damper
-      put(gb, Cy(.065, .16, 20), gold(), ax - d * .58, .54, z, ZR); put(gb, Cy(.03, .20, 14), steel(), ax - d * .58, .54, z, ZR); put(gb, rbox(.14, .02, .20, .005), gold(), ax - d * .58, .46, z);   // silent-bloc bush and retaining plate
-      bolts(gb, 'control_bush', ax - d * .58, .45, z, .06, 4, 'y', .8);
-      put(gcp, rbox(.17, .15, .016, .004), steel(), ax - d * .58, .54, z + s * .105); bolts(gcp, 'control_plate', ax - d * .58, .54, z + s * .116, .052, 4, 'z', .8);   // closing plate over the bush housing
+      put(gb, Cy(.075, .146, 24), gold(), ax - d * .425, Y, z, ZR); put(gb, Cy(.035, .19, 14), steel(), ax - d * .425, Y, z, ZR); put(gb, rbox(.19, .035, .17, .008), mat(P.arm, .5, .5), ax - d * .425, Y - .092, z);   // silent-bloc bush (146 mm long), its shaft and the bottom cover that clamps it
+      bolts(gb, 'control_bush', ax - d * .425, Y - .11, z, .07, 4, 'y', .8);
+      put(gcp, rbox(.17, .15, .016, .004), steel(), ax - d * .425, Y, z + s * .105); bolts(gcp, 'control_plate', ax - d * .425, Y, z + s * .116, .052, 4, 'z', .8);   // closing plate over the bush housing
       hose(gl, [[ax + d * .20, .82, z], [ax + d * .21, .62, z], [ax + d * .19, .40, z], [ax + d * .03, .30, z]], .013, mat(0xE0C040, .4, .5));   // safety lift-stop hook
     });
   });
@@ -353,10 +420,10 @@ function buildBogie(root, o) {
   SG.forEach(s => {
     const go = comp('primary', [0, .2, s * .5]), gi = comp('primary_inner', [0, .45, s * .5]), gs = comp('spring_pad', [0, .7, s * .5]), gbs = comp('primary_bump', [0, .1, s * .5]);
     AX.forEach(ax => { const z = s * SZ;
-      put(go, springOuterGeo, mat(P.spring, .6, .4), ax, .726, z); put(gi, springInnerGeo, mat(0xE2D468, .6, .4), ax, .726, z);
-      put(gs, Cy(.125, .014, 24), M.rubber, ax, .657, z); put(gs, Cy(.125, .014, 24), M.rubber, ax, .797, z);                // rubber pads, top and bottom
-      put(gs, Cy(.12, .012, 24), mat(P.spring, .5, .5), ax, .645, z); put(gs, Cy(.115, .008, 24), mat(0xE9E4EC, .5, .5), ax, .811, z);   // lower guide and shim
-      put(gbs, new THREE.CylinderGeometry(.018, .032, .045, 12), M.rubber, ax, .675, z);                                    // bump stop on the lower guide
+      put(go, springOuterGeo, mat(P.spring, .6, .4), ax, .7925, z); put(gi, springInnerGeo, mat(0xE2D468, .6, .4), ax, .7925, z);
+      put(gs, Cy(.13, .014, 24), M.rubber, ax, .657, z); put(gs, Cy(.13, .014, 24), M.rubber, ax, .940, z);                // lower spring pad complete and upper GMT spring pad
+      put(gs, Cy(.125, .012, 24), mat(P.spring, .5, .5), ax, .645, z); put(gs, Cy(.12, .006, 24), mat(0xE9E4EC, .5, .5), ax, .950, z);   // lower guide and compensating rings
+      put(gbs, Cy(.032, .182, 16), steel(), ax, .76, z); put(gbs, new THREE.CylinderGeometry(.034, .034, .034, 16), M.rubber, ax, .855, z);   // central bump stop pin, 182 mm long, with its rubber ring (34 mm gap)
     });
   });
   /* brake pipe along each side, flexible hoses out to the calipers */
@@ -366,10 +433,13 @@ function buildBogie(root, o) {
     const gh = comp('brake_hose', [0, .5, s * .7]);
     AX.forEach(ax => { const d = Math.sign(ax); hose(gh, [[d * 1.5, .80, s * .60], [d * 1.95, .66, s * .78], [d * 1.92, .45, s * .98], [ax + d * .38, Y - .06, s * 1.07]], .013); });
   });
-  g = comp('earthing', [0, -.5, 1.0]);                                                              // earth-return brush (ERCU) on the +z axle end
-  AX.forEach(ax => { put(g, rbox(.16, .16, .12, .03), mat(0x3A3F46, .5, .5), ax, Y, SZ + .25); hose(g, [[ax, Y + .08, SZ + .25], [ax - .1, Y + .3, SZ + .15], [ax - .1, .74, SZ + .09]], .012); });
-  g = comp('speed_sensor', [0, -.5, -1.0]);                                                         // WSP speed sensor on the -z axle end
-  AX.forEach(ax => { put(g, Cy(.04, .12, 12), mat(0x3A3F46, .5, .5), ax, Y, -(SZ + .23), ZR); put(g, Cy(.028, .04, 10), mat(0x2B6A68, .4, .5), ax, Y, -(SZ + .3), ZR); hose(g, [[ax, Y + .04, -(SZ + .23)], [ax + .1, Y + .3, -(SZ + .15)], [ax + .1, .74, -(SZ + .09)]], .01); });
+  g = comp('earthing', [0, -.5, 1.0]);                                                              // earth-return unit (ERCU) on the +z axle end: round housing, end cap, bolts and a braided cable to the frame
+  AX.forEach(ax => { put(g, Cy(.085, .11, 22), mat(0x3A3F46, .5, .5), ax, Y, SZ + .225, ZR); put(g, Cy(.062, .03, 20), steel(), ax, Y, SZ + .295, ZR); bolts(g, 'earthing', ax, Y, SZ + .282, .075, 6, 'z');
+    put(g, rbox(.05, .04, .04, .008), steel(), ax - .02, Y + .085, SZ + .225); hose(g, [[ax - .02, Y + .1, SZ + .225], [ax - .08, Y + .3, SZ + .17], [ax - .1, .74, SZ + .09]], .012); });
+  g = comp('speed_sensor', [0, -.5, -1.0]);                                                         // WSP speed sensor on the -z axle end, on the plate on the cover, reading the phonic wheel through the cover
+  AX.forEach(ax => { const d = Math.sign(ax), sx = ax + d * .07, sy = Y + .07;
+    put(g, Cy(.028, .12, 14), mat(0x3A3F46, .5, .5), sx, sy, -(SZ + .225), ZR); put(g, Cy(.036, .012, 6), steel(), sx, sy, -(SZ + .17), ZR); put(g, Cy(.02, .04, 10), mat(0x2B6A68, .4, .5), sx, sy, -(SZ + .3), ZR);
+    hose(g, [[sx, sy, -(SZ + .32)], [sx + d * .03, sy + .1, -(SZ + .3)], [sx + d * .08, sy + .26, -(SZ + .18)], [ax + d * .1, .74, -(SZ + .09)]], .01); });
   /* stabiliser (anti-roll) assembly: torsion bar low under the centre in the transom window, bearing housings, levers, links up to the body (1,166 mm span) */
   g = comp('anti_roll', [0, -.4, 0]);
   const ob = mat(0xB7793E, .5, .5);
@@ -378,8 +448,11 @@ function buildBogie(root, o) {
   SG.forEach(s => {
     const gl = comp('stab_lever', [0, .3, s * .3]);
     rod(gl, [0, .40, s * .583], [0, .62, s * .583], .035, ob, 12); put(gl, Cy(.05, .1, 14), ob, 0, .64, s * .583, [0, 0, Math.PI / 2]);
-    const gk = comp('stab_link', [0, .9, s * .3]);
-    rod(gk, [0, .66, s * .583], [.03, 1.0, s * .583], .016, mat(P.damp, .4, .5), 8); [[0, .66], [.03, 1.0]].forEach(([x, y]) => put(gk, Cy(.03, .06, 12), M.rubber, x, y, s * .583, [0, 0, Math.PI / 2])); put(gk, rbox(.08, .05, .06, .01), mat(0x4C5560, .6, .5), .03, 1.02, s * .583);
+    const gk = comp('stab_link', [0, .9, s * .3]), zl = s * .583, lm = mat(P.damp, .4, .5);   // 600 mm link, adjustable 590-640, left and right hand threads, from the lever up to a bracket under the car body
+    rod(gk, [0, .66, zl], [.03, .80, zl], .016, lm, 10); rod(gk, [.03, .80, zl], [.03, 1.04, zl], .016, lm, 10); rod(gk, [.03, 1.04, zl], [.03, 1.26, zl], .016, lm, 10);
+    put(gk, Cy(.026, .09, 6), steel(), .03, .92, zl); [.87, .97].forEach(y => put(gk, Cy(.023, .014, 6), dkm(), .03, y, zl));   // central adjuster and its two lock nuts
+    [[0, .66], [.03, 1.26]].forEach(([x, y]) => { put(gk, Cy(.032, .06, 14), M.rubber, x, y, zl, [0, 0, Math.PI / 2]); put(gk, Cy(.012, .11, 8), steel(), x, y, zl, [0, 0, Math.PI / 2]); });
+    put(gk, rbox(.09, .05, .12, .01), mat(0x4C5560, .6, .5), .03, 1.3, zl); bolts(gk, 'stab_link', .03, 1.33, zl, .03, 2, 'y');
   });
   SG.forEach(s => {
     g = comp('bump_stop', [0, .7, s * .4]);                                                         // lateral bump stops on top of the transoms
@@ -388,29 +461,30 @@ function buildBogie(root, o) {
   });
   SG.forEach(s => {
     g = comp('height_valve', [-.4, .8, s * .5]);                                                    // levelling valve on the beam, white lever and red installation rod to the body
-    put(g, rbox(.12, .14, .12, .02), mat(0xC4312E, .4, .5), -.4, .60, s * .94); put(g, rbox(.2, .02, .04, .005), mat(0xEEEEEE, .1, .6), -.4, .66, s * .86);
+    put(g, rbox(.12, .14, .12, .02), mat(0xC4312E, .4, .5), s * .443, .60, s * .94); put(g, rbox(.2, .02, .04, .005), mat(0xEEEEEE, .1, .6), s * .443, .66, s * .86);
     const gi = comp('install_lever', [-.4, 1.1, s * .5]);
-    rod(gi, [-.4, .64, s * .80], [-.4, 1.0, s * .80], .012, mat(0xC4312E, .4, .5), 8); put(gi, Cy(.02, .04, 10), steel(), -.4, .64, s * .80, ZR); put(gi, Cy(.02, .04, 10), steel(), -.4, 1.0, s * .80, ZR);
+    rod(gi, [s * .443, .64, s * .80], [s * .443, 1.0, s * .80], .012, mat(0xC4312E, .4, .5), 8); put(gi, Cy(.02, .04, 10), steel(), s * .443, .64, s * .80, ZR); put(gi, Cy(.02, .04, 10), steel(), s * .443, 1.0, s * .80, ZR);
   });
   /* frame lifting lugs on the outside of the beam ends */
   SG.forEach(s => {
     g = comp('lifting_lug', [0, 1.2, s * .6]);
-    [-1, 1].forEach(sx => { put(g, rbox(.16, .09, .12, .02), fr(), sx * 1.9 - sx * .06, .90, s * (SB + .1)); put(g, new THREE.TorusGeometry(.04, .014, 8, 16), steel(), sx * 1.9 - sx * .06, .90, s * (SB + .17), [0, Math.PI / 2, 0]); });
+    [-1, 1].forEach(sx => { const x = sx * 1.84; put(g, rbox(.16, .12, .22, .02), fr(), x, .96, s * (SB + .16)); put(g, new THREE.TorusGeometry(.04, .014, 8, 16), steel(), x, 1.098, s * 1.32, [0, Math.PI / 2, 0]); put(g, Cy(.018, .1, 10), steel(), x, 1.04, s * 1.32); });   // outer eyes, 2,640 mm apart across the bogie, 1,098 mm above rail (view E, M12x55)
+    [-1, 1].forEach(sx => { const x = sx * .47; put(g, rbox(.12, .30, .04, .01), fr(), x, .83, s * .583); put(g, new THREE.TorusGeometry(.035, .013, 8, 16), steel(), x, .978, s * .583, [0, Math.PI / 2, 0]); });   // inner eyes, 1,166 mm apart, 978 mm above rail (view E, M14x60)
   });
-  /* safety wire ropes: 4 per bogie, from a bracket on the beam up to the underframe, next to the vertical damper */
+  /* safety wire ropes: 4 per bogie, the two on each side 740 mm apart (drawing), from a bracket on the beam up to an eye at 1,216 mm above rail */
   SG.forEach(s => {
     g = comp('wire_rope', [0, 1.5, s * .3]);
-    [-1, 1].forEach(sx => { const x = sx * .74, z = s * 1.08;
+    [-1, 1].forEach(sx => { const x = sx * .37, z = s * .775;
       put(g, rbox(.1, .04, .1, .01), fr(), x, .67, z);
-      hose(g, [[x, .68, z], [x + sx * .05, .78, z + s * .03], [x + sx * .03, .9, z], [x, 1.0, z]], .009);
-      put(g, rbox(.08, .08, .06, .01), mat(0x4C5560, .6, .5), x, 1.0, z); });
+      hose(g, [[x, .68, z], [x + sx * .05, .86, z + s * .03], [x + sx * .03, 1.05, z], [x, 1.19, z]], .009);
+      put(g, rbox(.08, .08, .06, .01), mat(0x4C5560, .6, .5), x, 1.0, z);
+      put(g, new THREE.TorusGeometry(.03, .01, 8, 16), steel(), x, 1.216, z, [0, 0, 0]); put(g, Cy(.012, .05, 8), steel(), x, 1.19, z); });
   });
   /* primary vertical dampers beside each axle box, from the arm lug up to the frame */
   SG.forEach(s => {
     g = comp('primary_damper', [0, .35, s * .7]);
     AX.forEach(ax => { const d = Math.sign(ax), x = ax + d * .31, z = s * SZ;
-      put(g, Cy(.04, .12, 14), mat(P.damp, .4, .5), x, .67, z); put(g, Cy(.018, .10, 10), steel(), x, .77, z);
-      put(g, Cy(.04, .07, 12), M.rubber, x, .585, z, [0, 0, Math.PI / 2]); put(g, rbox(.09, .06, .1, .01), fr(), x, .835, z); put(g, Cy(.035, .07, 12), M.rubber, x, .81, z, [0, 0, Math.PI / 2]);
+      dampUnit(g, [x, .585, z], [x, .81, z], mat(P.damp, .4, .5), 'x', .042); put(g, rbox(.09, .06, .1, .01), fr(), x, .86, z);
     });
   });
   /* ride-quality accelerometers on the transoms */
@@ -432,43 +506,63 @@ function buildBogie(root, o) {
      Flexible coupling to a gear unit riding on the axle next to a wheel; reaction rod up to the transom; safety catches under both */
   AX.forEach(ax => {
     if (o.trailer) return;
-    const d = Math.sign(ax), mx = ax - d * .55, mz = d * .10, gz = -d * .58, zc = -d * .385;
+    const d = Math.sign(ax), mx = ax - d * .372, mz = d * .36, gz = -d * .53, zc = -d * .21;   // plan drawing D-A675UV2-132983: pinion axis 372 mm from the axle (TSA centre distance); motor from the centreline out to 720 mm, coupling beside it, gearbox centred 530 mm to the other side
     const gm = comp('motor', [0, .3, d * .9]), gg = comp('gearbox', [0, .1, -d * .9]), gt = comp('motor_tbox', [0, 1.3, d * .4]), gc = comp('motor_coupling', [0, .2, -d * .5]), gf = comp('motor_fan', [0, .1, d * 1.3]), go = comp('gear_oil', [0, -.3, -d * 1.1]);
-    const gtp = comp('tm_pin', [0, -.8, d * .3]);
+    const gtp = comp('tm_pin', [0, -.8, d * .3]); const gme = comp('motor_eye', [0, 1.4, d * .2]);
     const gmb = comp('motor_bush', [d * .4, .9, d * .4]), gmp = comp('motor_pad', [d * .5, -.5, d * .4]), gmc = comp('motor_catch', [0, -.5, d * .6]), grr = comp('reaction_rod', [d * .3, .8, -d * .5]), ggc = comp('gear_catch', [0, -.5, -d * .6]);
-    put(gm, rbox(.54, .52, .80, .07), mat(P.motor, .45, .55), mx, Y, mz);                                  // boxy cast stator casing, as in the plan-view drawing
-    for (let i = -2; i <= 2; i++) put(gm, rbox(.56, .54, .016, .01), mat(P.motor, .45, .55), mx, Y, mz + i * .14);   // casing ribs
-    [-1, 1].forEach(k => { put(gm, rbox(.2, .16, .02, .005), mat(0x7B6A8A, .5, .5), mx, Y + .1, mz + k * .405); bolts(gm, 'motor', mx, Y + .1, mz + k * .418, .08, 4, 'z', .8); });   // bolted end covers
+    put(gm, rbox(.54, .52, .72, .07), mat(P.motor, .45, .55), mx, Y, mz);                                  // boxy cast stator casing, as in the plan-view drawing
+    for (let i = -2; i <= 2; i++) put(gm, rbox(.56, .54, .016, .01), mat(P.motor, .45, .55), mx, Y, mz + i * .125);   // casing ribs
+    [-1, 1].forEach(k => { put(gme, new THREE.TorusGeometry(.035, .011, 8, 16), steel(), mx + k * .16, Y + .30, mz, [Math.PI / 2, 0, 0]); put(gme, Cy(.016, .03, 8), steel(), mx + k * .16, Y + .27, mz); });
+    { const k = d; put(gm, rbox(.2, .16, .02, .005), mat(0x7B6A8A, .5, .5), mx, Y + .1, mz + k * .365); bolts(gm, 'motor', mx, Y + .1, mz + k * .378, .08, 4, 'z', .8); }   // bolted end covers
     put(gm, rbox(.2, .12, .5, .02), fr(), d * .62, .60, mz);                                             // motor suspension bracket to the transom
     put(gmb, Cy(.05, .22, 18), gold(), d * .62, .60, mz, ZR); put(gmb, Cy(.025, .26, 12), steel(), d * .62, .60, mz, ZR);   // traction-motor suspension bush
     put(gmp, rbox(.1, .08, .2, .01), fr(), d * .50, .32, mz); put(gmp, Cy(.05, .06, 16), gold(), d * .50 + d * .02, .38, mz, [0, 0, Math.PI / 2]); put(gmp, rbox(.1, .08, .12, .01), fr(), mx - d * .18, Y - .24, mz);   // motor suspension pad between motor lug and transom bracket
     put(gmp, rbox(.1, .08, .12, .01), fr(), mx - d * .18, Y - .24, mz + .24);                      // second motor suspension pad (drawing: 4 pads per bogie)
     put(gtp, Cy(.028, .2, 12), steel(), mx - d * .18, Y - .24, mz, ZR); [-1, 1].forEach(k => put(gtp, Cy(.046, .012, 14), steel(), mx - d * .18, Y - .24, mz + k * .106, ZR)); put(gtp, Cy(.006, .07, 6), dkm(), mx - d * .18, Y - .20, mz + .11, [0, 0, Math.PI / 2]);   // motor bracket pin with washers and split pin
     put(gmc, rbox(.34, .03, .34, .01), fr(), mx, Y - .30, mz); [-1, 1].forEach(k => put(gmc, rbox(.04, .06, .3, .01), fr(), mx + k * .15, Y - .26, mz));   // motor safety catch under the motor
-    put(gt, rbox(.28, .14, .3, .04), mat(0x8F7A9E, .4, .6), mx, .80, mz); put(gt, Cy(.045, .08, 12), M.rubber, mx, .895, mz);
-    hose(gt, [[mx, .89, mz], [mx + d * .1, .92, mz * .7], [mx + d * .14, .92, 0]], .028);
-    put(gc, Cy(.13, .12, 24), mat(0x7A838E, .8, .4), mx, Y, zc, ZR);
-    [-.05, .05].forEach(dz => put(gc, Cy(.16, .016, 24), steel(), mx, Y, zc + dz, ZR));
-    for (let k = 0; k < 8; k++) { const a = k * TAU / 8; put(gc, Cy(.012, .13, 6), dkm(), mx + Math.cos(a) * .14, Y + Math.sin(a) * .14, zc, ZR); }
-    put(gg, Cy(.30, .26, 40), mat(P.gear, .6, .45), ax, Y, gz, ZR);                                      // gear case round the axle
-    put(gg, Cy(.17, .26, 28), mat(P.gear, .6, .45), mx, Y, gz, ZR);                                      // pinion housing
-    put(gg, rbox(.55, .30, .26, .06), mat(P.gear, .6, .45), (mx + ax) / 2, Y, gz);
+    put(gt, rbox(.325, .17, .33, .03), mat(0x8F7A9E, .4, .6), mx, .82, mz - d * .06); [-1, 0, 1].forEach(k => put(gt, Cy(.017, .05, 10), M.rubber, mx + k * .07, .82, mz - d * .06 + d * .19, ZR)); bolts(gt, 'motor_tbox', mx, .91, mz - d * .06, .13, 4, 'y');   // terminal box on top of the stator: three cable glands, four cover screws (plan view of the measurement sheet)
+    hose(gt, [[mx, .81, mz + d * .13], [mx + d * .1, .80, mz * .7], [mx + d * .14, .78, 0]], .028);
+    put(gm, rbox(.53, .022, .25, .006), mat(P.motor, .45, .55), mx, Y + .27, mz + d * .235); put(gm, rbox(.41, .045, .14, .008), dkm(), mx, Y + .295, mz + d * .235);   // air inlet frame on top of the non-drive end
+    for (let k = -3; k <= 3; k++) put(gm, rbox(.40, .01, .012, .003), mat(P.motor, .45, .55), mx, Y + .306, mz + d * .235 + k * .018);   // louvre slats
+    put(gm, Cy(.255, .075, 40), mat(P.motor, .45, .55), mx, Y, mz - d * .395, ZR);   // round drive-end bell with its radial air-outlet grille
+    for (let k = 0; k < 36; k++) { const a = k * TAU / 36; put(gm, rbox(.035, .012, .01, .002), dkm(), mx + Math.cos(a) * .22, Y + Math.sin(a) * .22, mz - d * .44); gm.children[gm.children.length - 1].rotation.z = a; }
+    put(gm, Cy(.09, .02, 24), steel(), mx, Y, mz - d * .445, ZR);   // shaft end and coupling seat
+    const cm = mat(0x7A838E, .8, .4), gmt = mat(P.gear, .6, .45);
+    put(gc, Cy(.125, .13, 28), cm, mx, Y, zc, ZR);   // flexible gear coupling: sleeve between two bolted flanges and two hubs on the motor and pinion shafts
+    [-.075, .075].forEach(dz => { put(gc, Cy(.16, .018, 28), steel(), mx, Y, zc + dz, ZR); put(gc, Cy(.1, .05, 24), cm, mx, Y, zc + dz * 1.9, ZR); });
+    for (let k = 0; k < 10; k++) { const a = k * TAU / 10; [-.075, .075].forEach(dz => put(gc, Cy(.011, .028, 6), dkm(), mx + Math.cos(a) * .138, Y + Math.sin(a) * .138, zc + dz, ZR)); }
+    put(gc, Cy(.032, .03, 10), gold(), mx, Y + .125, zc);   // grease nipple on the sleeve
+    put(gg, Cy(.335, .34, 40), gmt, ax, Y, gz, ZR);                                      // gear case round the axle (TSA024288 cast housing)
+    put(gg, Cy(.17, .34, 28), gmt, mx, Y, gz, ZR);                                      // pinion housing
+    put(gg, rbox(.37, .32, .34, .06), gmt, (mx + ax) / 2, Y, gz);
+    const fl = Math.abs(mx - ax) + .17 + .335, fc = ax - d * ((.372 + .17 - .335) / 2);   // split-line flange of the two housing halves along the shaft plane
+    put(gg, rbox(fl, .018, .385, .01), gmt, fc, Y, gz);
+    for (let k = 0; k < 9; k++) [-1, 1].forEach(s2 => put(gg, Cy(.011, .014, 6), steel(), fc - fl / 2 + .04 + k * (fl - .08) / 8, Y + .012, gz + s2 * .18));
+    put(gg, Cy(.125, .035, 26), mat(0x5D6670, .8, .4), mx, Y, gz + (zc > gz ? .19 : -.19), ZR);   // pinion bearing cap on the coupling side
+    for (let k = 0; k < 8; k++) { const a = k * TAU / 8; put(gg, Cy(.009, .014, 6), steel(), mx + Math.cos(a) * .105, Y + Math.sin(a) * .105, gz + .205, ZR); }
     put(gg, Cy(.09, .22, 18), mat(0x5D6670, .8, .4), mx, Y, (gz + zc) / 2, ZR);
-    rod(grr, [ax - d * .25, Y + .27, gz], [d * .46, .62, gz], .022, mat(0x4C5560, .6, .5), 10);               // reaction rod to the transom bracket
-    [[ax - d * .25, Y + .27], [d * .46, .62]].forEach(([x, y]) => put(grr, Cy(.04, .06, 12), M.rubber, x, y, gz, ZR));
-    put(grr, rbox(.12, .1, .1, .01), fr(), d * .46, .66, gz);
-    put(ggc, rbox(.3, .03, .26, .01), fr(), ax - d * .05, Y - .32, gz);                                  // gearbox safety catch
-    const nz = mz + d * .43;                                                                         // motor cooling-air inlet at the non-drive end
+    const ry = Y + .27, rx0 = ax - d * .25, rx1 = d * .46;   // reaction rod: lug on the gear case, rod with a rubber eye bush at each end, clevis bracket on the transom
+    put(grr, rbox(.08, .1, .12, .012), gmt, rx0, ry - .04, gz);
+    rod(grr, [rx0, ry, gz], [rx1, .62, gz], .022, mat(0x4C5560, .6, .5), 10);
+    [[rx0, ry], [rx1, .62]].forEach(([x, y]) => { put(grr, Cy(.045, .075, 16), M.rubber, x, y, gz, ZR); put(grr, Cy(.017, .13, 10), steel(), x, y, gz, ZR); put(grr, Cy(.028, .012, 10), steel(), x, y, gz + .07, ZR); });
+    [-.045, .045].forEach(dz => put(grr, rbox(.12, .1, .016, .006), fr(), rx1, .66, gz + dz));
+    put(grr, rbox(.12, .03, .13, .008), fr(), rx1, .73, gz);
+    put(ggc, rbox(.3, .03, .30, .01), fr(), ax - d * .05, Y - .365, gz);                                  // gearbox safety catch
+    const nz = mz + d * .375;                                                                         // motor cooling-air inlet at the non-drive end
     put(gf, rbox(.5, .5, .06, .05), mat(P.motor, .45, .55), mx, Y, nz); put(gf, Cy(.17, .02, 24), mat(0x1B2027, .3, .7), mx, Y, nz + d * .04, ZR);
     for (let k = 0; k < 10; k++) { const a = k * TAU / 10; put(gf, new THREE.BoxGeometry(.13, .02, .012), mat(0x3A3F46, .5, .5), mx + Math.cos(a) * .1, Y + Math.sin(a) * .1, nz + d * .055, [0, 0, a]); }
     put(gf, Cy(.03, .02, 8), steel(), mx, Y, nz + d * .06, ZR);
     const gb = comp('motor_bellows', [0, 1.1, d * 1.0]);                                              // cooling-air bellows from the carbody down to the motor inlet
     const bl = put(gb, airBellowsGeo, M.rubber, mx, .77, nz + d * .02); bl.scale.set(.5, .95, .5); put(gb, rbox(.3, .02, .3, .01), mat(0x59626C, .6, .5), mx, .965, nz + d * .02); put(gb, rbox(.26, .03, .26, .01), mat(0x3A3F46, .5, .6), mx, .76, nz + d * .02);
-    const gzo = gz + d * .13;                                                                        // gear case: breather, sight glass, drain plug, cover bolts (inboard face)
-    put(go, Cy(.015, .1, 8), steel(), ax - .1, Y + .31, gz); put(go, Cy(.03, .03, 10), gold(), ax - .1, Y + .375, gz);
-    put(go, Cy(.04, .02, 18), mat(0x9FD3E8, .1, .2), ax + .12, Y - .12, gz - d * .13, ZR); put(go, Cy(.055, .012, 18), dkm(), ax + .12, Y - .12, gz - d * .135, ZR);
-    put(go, Cy(.026, .03, 6), dkm(), ax, Y - .30, gz);
-    for (let k = 0; k < 10; k++) { const a = k * TAU / 10; put(go, Cy(.012, .014, 6), mat(0x4C5560, .7, .4), ax + Math.cos(a) * .25, Y + Math.sin(a) * .25, gzo, ZR); }
+    const gzo = gz + d * .17;                                                                        // gear case: breather, sight glass, drain plug, cover bolts (inboard face)
+    put(go, Cy(.015, .1, 8), steel(), ax - .1, Y + .335, gz); put(go, Cy(.03, .03, 10), gold(), ax - .1, Y + .39, gz);
+    put(go, Cy(.04, .02, 18), mat(0x9FD3E8, .1, .2), ax + .12, Y - .12, gz - d * .17, ZR); put(go, Cy(.055, .012, 18), dkm(), ax + .12, Y - .12, gz - d * .175, ZR);
+    put(go, Cy(.026, .03, 6), dkm(), ax, Y - .335, gz);
+    for (let k = 0; k < 16; k++) { const a = k * TAU / 16; put(go, Cy(.012, .014, 6), mat(0x4C5560, .7, .4), ax + Math.cos(a) * .255, Y + Math.sin(a) * .255, gzo, ZR); }
+    for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + .13; put(gg, rbox(.13, .012, .05, .003), mat(P.gear, .6, .45), ax + Math.cos(a) * .165, Y + Math.sin(a) * .165, gzo + d * .02, [0, 0, a]); }   // radial stiffening ribs of the cast housing
+    put(gg, Cy(.075, .03, 22), mat(0x5D6670, .8, .4), ax, Y, gzo + d * .02, ZR);                  // wheelset-shaft seal cover
+    [-1, 1].forEach(k => { put(gg, Cy(.012, .02, 8), steel(), ax + .09, Y + .33, gz + k * .08); put(gg, new THREE.TorusGeometry(.026, .007, 8, 16), steel(), ax + .09, Y + .36, gz + k * .08, [0, Math.PI / 2, 0]); });   // M12 lifting rings
+    put(gg, rbox(.1, .055, .005, .002), mat(0xD8DEE6, .8, .35), ax + d * .12, Y - .20, gzo + d * .003);           // gearbox type plate
   });
   /* DTC bogies only: track-to-train signalling beams (Kavach / TCAS RFID reader on both bogies, APC receiver on the front bogie) */
   if (o.dtc) {
@@ -479,6 +573,7 @@ function buildBogie(root, o) {
       return gr; };
     beam('rfid_beam', 1.9, .30, 1.3, 0x3A6EA5);
     if (o.front) beam('apc_beam', 1.0, .26, 1.1, 0x8D5A2B);
+    if (o.front) beam('btm_beam', 1.45, .27, .9, 0x5B7C99);                                                                   // BTM antenna beam (spare list items 1068 and 1088)
   }
   return { comps, spin };
 }
