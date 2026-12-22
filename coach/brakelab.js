@@ -11,7 +11,7 @@ window.BrakeLab = (function () {
   const R = .476, MX = 12500, G = 9.81, FB_NOM = 12500, PN = 3.0, CD = 20000, TA = 25;
   let A = null, root = null, O = null, S = null, ui = null, hist = [], tele = 0, lastCtl = null;
 
-  const mat = (c, m, r, o) => new T.MeshStandardMaterial({ color: c, metalness: m == null ? .6 : m, roughness: r == null ? .45 : r, transparent: o != null && o < 1, opacity: o == null ? 1 : o });
+  const mat = (c, m, r, o) => new T.MeshStandardMaterial({ color: c, metalness: m == null ? .6 : m, roughness: r == null ? .45 : r, transparent: o != null && o < 1, opacity: o == null ? 1 : o, envMapIntensity: .25 });
   const mk = (geo, m, x, y, z, rot, parent) => { const o = new T.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); if (rot) o.rotation.set(rot[0], rot[1], rot[2]); (parent || root).add(o); return o; };
   const cyl = (r, h, s) => new T.CylinderGeometry(r, r, h, s || 24), box = (w, h, d) => new T.BoxGeometry(w, h, d), ZR = [Math.PI / 2, 0, 0];
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -28,17 +28,17 @@ window.BrakeLab = (function () {
       what: 'The piston, its return spring or the slack adjuster is seized, so the pad gap does not come back. The pads drag on the disc with no air in the cylinder.',
       see: 'After release the gap stays at zero, the disc glows dull red then orange, smoke comes off the pads, the train loses speed without any brake applied. Raise the speed to 4x or 20x to watch it build.',
       check: 'Hot disc after a run on one wheel only (infrared check), pad gap, slack adjuster soiling or seizure, breather hole blocked, piston boot damage. Replace or free the adjuster and renew pads and disc if overheated.',
-      setup: s => { s.N = 16; s.nf = 1; s.script = [[2, 'apply', .6], [9, 'release'], [10, 'stick', .32]]; } },
+      setup: s => { s.heatK = 4; s.N = 16; s.nf = 1; s.script = [[2, 'apply', .6], [9, 'release'], [10, 'stick', .32]]; } },
     { id: 'jam', n: 'Jammed pad holder (one pad drags)', t: 'One pad holder seizes on its pin. The other pad opens, so only one side rubs the disc.',
       what: 'A pad holder is jammed in its guide (rust, a broken spring clip or a bent pin). The pad on that side never retreats, wears fast and unevenly and heats one face of the disc.',
       see: 'After release one pad stays on the disc and the other opens. Temperature rises on one face, with a hot spot. Over time the pad wears taper-shaped.',
       check: 'Both pad gaps must be about equal and within 2 to 4 mm in total; pad retaining pins and holder sliding faces free; pad wear equal on both sides; disc free of thermal cracks.',
-      setup: s => { s.N = 16; s.nf = 1; s.script = [[2, 'apply', .6], [9, 'release'], [10, 'jam', .16]]; } },
+      setup: s => { s.heatK = 4; s.N = 16; s.nf = 1; s.script = [[2, 'apply', .6], [9, 'release'], [10, 'jam', .16]]; } },
     { id: 'park', n: 'Parking brake stuck on', t: 'The spring-applied parking unit does not release when the train moves off.',
       what: 'The parking brake is a spring that applies the pads when its air chamber is vented. It should release when the chamber is filled. If the release air or the valve fails, the spring keeps the pads clamped.',
       see: 'The spring unit stays extended, pads pressed on the disc from the start, disc heats while the train tries to run. Release the chamber by hand with the release key to see it free.',
       check: 'Impulse magnet valve and its train-line signal, main reservoir pipe pressure (the parking brake always applies when it is lost), manual release (Bowden cable or key). Half of the wheels carry a parking unit, on diagonal corners.',
-      setup: s => { s.N = 16; s.nf = 1; s.parkStuck = true; s.drag = .35; s.script = [[2, 'noop']]; } },
+      setup: s => { s.heatK = 4; s.N = 16; s.nf = 1; s.parkStuck = true; s.drag = .35; s.script = [[2, 'noop']]; } },
     { id: 'cock', n: 'Brake fail: cylinder cock closed', t: 'The brake cylinder isolating cock is shut, so the bogie gets no brake air.',
       what: 'The red cock on the bogie brake pipe cuts the bogie off. Shut by mistake, or left shut after a test, it removes the friction brake on that bogie while the driver demands a full brake.',
       see: 'Demand goes up but cylinder pressure stays near zero, the piston does not move, the train barely slows. Compare the stopping distance with the normal stop: it is much longer.',
@@ -63,7 +63,7 @@ window.BrakeLab = (function () {
       what: 'The disc has to absorb the energy of a long descent. Above about 450 degrees the friction coefficient falls and the driver has to press harder; above about 650 degrees the disc can crack.',
       see: 'Temperature climbs to orange, the friction fades, the train speeds up on the grade even with full pressure. Use 20x time to see it. Heat marks and cracks appear.',
       check: 'Heat discolouration, thermal cracks (not acceptable beyond the drawing limits), pad and disc wear, use of the regenerative brake on motor coaches to share the load.',
-      setup: s => { s.N = 4; s.nf = 4; s.grade = .04; s.v = 22; s.script = [[1, 'hold']]; } },
+      setup: s => { s.heatK = 4; s.N = 4; s.nf = 4; s.grade = .04; s.v = 22; s.script = [[1, 'hold']]; } },
     { id: 'adjust', n: 'Slack adjuster failed, worn pads', t: 'The slack adjuster no longer takes up wear. The pad gap grows until the piston runs out of stroke.',
       what: 'As pads and disc wear, the adjuster should reset the gap to 2 to 4 mm. If it is seized or soiled, the gap grows and the piston has to travel further.',
       see: 'The gap meter shows more than 4 mm, the brake builds late and weak, then at about 12 mm the piston bottoms and no clamp force is made at all.',
@@ -77,22 +77,25 @@ window.BrakeLab = (function () {
   }
   function build() {
     O = {}; root = new T.Group(); root.userData.lab = true; A.lab.scene.add(root);
-    const steel = mat(0x9AA3AD, .8, .35), dark = mat(0x2B2E31, .6, .5), blue = mat(0x2F5FA3, .5, .5), cal = mat(0x2D6FB5, .5, .5);
+    const steel = mat(0x474F58, .7, .5), dark = mat(0x2B2E31, .6, .5), blue = mat(0x2F5FA3, .5, .5), cal = mat(0x2A3139, .5, .5);
     O.wheel = new T.Group(); root.add(O.wheel);
-    mk(cyl(R, .13, 64), mat(0x55606B, .75, .4), 0, 0, 0, ZR, O.wheel); mk(cyl(R - .005, .131, 64), mat(0x0E5E3E, .6, .5), 0, 0, 0, ZR, O.wheel).scale.set(.985, 1, .985);
-    mk(cyl(.40, .03, 48), mat(0x66707B, .75, .4), 0, 0, 0, ZR, O.wheel); mk(cyl(.15, .26, 32), steel, 0, 0, 0, ZR, O.wheel);
-    O.discMat = mat(0x8E959C, .8, .35); O.discMat.emissive = new T.Color(0); O.disc = mk(discGeo(), O.discMat, 0, 0, .09, null, O.wheel);
+    mk(cyl(R, .13, 64), mat(0x2B323A, .75, .45), 0, 0, 0, ZR, O.wheel); mk(cyl(R - .005, .131, 64), mat(0x58616B, .7, .45), 0, 0, 0, ZR, O.wheel).scale.set(.985, 1, .985);
+    mk(cyl(.40, .03, 48), mat(0x3A424B, .75, .45), 0, 0, 0, ZR, O.wheel); mk(cyl(.15, .26, 32), steel, 0, 0, 0, ZR, O.wheel);
+    O.discMat = mat(0x3A4149, .7, .55); O.discMat.emissive = new T.Color(0); O.disc = mk(discGeo(), O.discMat, 0, 0, .09, null, O.wheel);
     for (let k = 0; k < 12; k++) { const a = k * TAU / 12; mk(cyl(.014, .1, 8), steel, Math.cos(a) * .3025, Math.sin(a) * .3025, .05, ZR, O.wheel); mk(cyl(.02, .012, 8), steel, Math.cos(a) * .3025, Math.sin(a) * .3025, .11, ZR, O.wheel); }
     for (let k = 0; k < 12; k++) { const a = k * TAU / 12 + .26; mk(box(.03, .09, .016), dark, Math.cos(a) * .32, Math.sin(a) * .32, .0, null, O.wheel).rotation.z = a - Math.PI / 2; }
     mk(cyl(.09, 1.1, 20), mat(0xB04BD0, .7, .4), 0, 0, 0, ZR, root);
     mk(cyl(.16, .2, 28), mat(0x5A6A9A, .6, .4), 0, 0, -.42, ZR, root);   // axle box (behind the wheel)
     /* track */
-    mk(box(14, .18, .075), mat(0x5B646E, .7, .5), 0, -R - .09, 0); O.sl = new T.Group(); root.add(O.sl);
-    for (let k = -12; k < 12; k++) mk(box(.26, .14, 2.6), mat(0x5E5648, .1, .9), k * .6, -R - .26, 0, null, O.sl);
-    mk(box(14, .02, 6), mat(0x39404A, .1, .95), 0, -R - .34, 0);
+    mk(box(14, .18, .075), mat(0x30363D, .5, .6), 0, -R - .09, 0); O.sl = new T.Group(); root.add(O.sl);
+    for (let k = -12; k < 12; k++) mk(box(.26, .14, 2.6), mat(0x6A5D4C, .1, .95), k * .6, -R - .26, 0, null, O.sl);
+    mk(box(14, .02, 6), mat(0xE3E7EC, .1, 1), 0, -R - .34, 0);
     /* caliper unit (the real arrangement: pads on the disc at 300 mm, levers out to a housing at 600 mm) */
     O.cal = new T.Group(); root.add(O.cal); const zd = .09;
-    mk(box(.40, .35, .17), mat(0x2D6FB5, .5, .5, .3), .60, .055, zd + .115, null, O.cal); mk(box(.24, .03, .20), cal, .60, .25, zd + .115, null, O.cal);   // housing drawn as a cutaway so the piston and levers show
+    /* housing outline taken from the bogie side view in the drawings: about 290 x 240 mm, cylinder cover 90 mm off its centre line, bolted flange on the outboard end */
+    mk(box(.29, .24, .17), mat(0x2A3139, .5, .5, .5), .652, 0, zd + .115, null, O.cal);   // drawn see-through so the piston and levers show
+    mk(box(.03, .26, .19), mat(0x3A424B, .6, .45), .80, 0, zd + .115, null, O.cal); mk(cyl(.017, .035, 14), dark, .815, 0, zd + .115, ZR, O.cal);
+    [[.72, .105], [.72, -.105], [.58, .105], [.58, -.105]].forEach(([x, y]) => mk(cyl(.012, .016, 6), steel, x, y, zd + .205, ZR, O.cal));   // flange and cover bolts
     O.cap = mk(cyl(.09, .03, 32), mat(0x5A7DB5, .5, .5), .64, 0, zd + .215, ZR, O.cal); mk(cyl(.108, .012, 32), steel, .64, 0, zd + .2, ZR, O.cal);
     for (let k = 0; k < 6; k++) { const a = k * TAU / 6; mk(cyl(.009, .012, 6), dark, .64 + Math.cos(a) * .1, Math.sin(a) * .1, zd + .228, ZR, O.cal); }
     mk(cyl(.058, .05, 20), mat(0x1B1D20, .1, .8), .64, 0, zd + .255, ZR, O.cal);
@@ -105,9 +108,9 @@ window.BrakeLab = (function () {
     mk(box(.34, .06, .02), cal, -.16, 0, -.07, null, O.levIn); mk(box(.34, .06, .02), cal, -.16, 0, .07, null, O.levOut);
     mk(cyl(.02, .2, 12), steel, 0, 0, 0, ZR, O.cal).position.set(.5, 0, 0);
     O.padIn = new T.Group(); O.padOut = new T.Group(); O.cal.add(O.padIn); O.cal.add(O.padOut);
-    [[O.padIn, -1], [O.padOut, 1]].forEach(([g, f]) => { mk(box(.15, .30, .022), mat(0x9AA3AD, .6, .5), 0, 0, f * .028, null, g); g.lining = mk(box(.13, .27, .012), mat(0x24262A, .9, .35), 0, 0, -f * .0, null, g); g.lining.position.z = -f * .004; g.lining.userData.f = f; });
+    [[O.padIn, -1], [O.padOut, 1]].forEach(([g, f]) => { mk(box(.15, .30, .022), mat(0x59616B, .6, .5), 0, 0, f * .028, null, g); g.lining = mk(box(.13, .27, .012), mat(0x24262A, .9, .35), 0, 0, -f * .0, null, g); g.lining.position.z = -f * .004; g.lining.userData.f = f; });
     O.padIn.position.set(.30, 0, zd); O.padOut.position.set(.30, 0, zd);
-    O.slk = mk(box(.22, .028, .03), cal, .52, .2, zd + .1, null, O.cal); O.slkKnob = mk(cyl(.022, .035, 8), mat(0xD6A21E, .7, .4), .62, .2, zd + .1, null, O.cal);
+    O.slk = mk(box(.22, .028, .03), cal, .52, .15, zd + .1, null, O.cal); O.slkKnob = mk(cyl(.022, .035, 8), mat(0xD6A21E, .7, .4), .62, .15, zd + .1, null, O.cal);
     O.park = new T.Group(); O.cal.add(O.park); O.park.position.set(.6, -.19, zd + .115); mk(cyl(.058, .13, 20), mat(0x5A7DB5, .5, .5, .45), 0, 0, 0, null, O.park);
     O.parkSpr = new T.Group(); O.park.add(O.parkSpr); for (let k = 0; k < 7; k++) mk(new T.TorusGeometry(.04, .005, 8, 18), mat(0xC7852E, .7, .4), 0, -.055 + k * .018, 0, [Math.PI / 2, 0, 0], O.parkSpr);
     O.parkKey = mk(box(.06, .02, .02), mat(0xC4312E, .4, .5), 0, -.08, 0, null, O.park);
@@ -118,9 +121,10 @@ window.BrakeLab = (function () {
     O.handle = new T.Group(); O.cock.add(O.handle); mk(box(.14, .02, .03), mat(0xC4312E, .4, .5), 0, .07, 0, null, O.handle);
     const gm = mk(cyl(.09, .03, 32), mat(0xEEF1F4, .2, .5), 1.4, 1.0, .4, ZR); mk(cyl(.011, .2, 8), pm, 1.4, .89, .39, null).rotation.z = 0;
     O.gauge = new T.Group(); root.add(O.gauge); O.gauge.position.set(1.4, 1.0, .42); O.needle = mk(box(.008, .075, .004), mat(0xC4312E, .2, .5), 0, .03, 0, null, O.gauge);
+    mk(cyl(.026, .04, 6), mat(0x8A9099, .8, .4), 1.05, .78, .38, [0, 0, Math.PI / 2]); mk(cyl(.021, .02, 14), pm, 1.025, .78, .38, [0, 0, Math.PI / 2]); mk(cyl(.021, .02, 14), pm, 1.075, .78, .38, [0, 0, Math.PI / 2]);   // union nut in the pipe
     O.hoseMat = mat(0x1B1D20, .1, .8); O.hose = null; O.hoseStubs = [];
     O.port = new V3(.68, .175, zd + .12);
-    O.leakAt = new V3(1.15, .78, .38);
+    O.leakAt = new V3(1.05, .78, .38);
     /* particles */
     const mkPts = (n, col, size, add, op) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); const p = new T.Points(g, new T.PointsMaterial({ color: col, size, transparent: true, opacity: op, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending })); p.frustumCulled = false; root.add(p); p.pool = Array.from({ length: n }, () => ({ l: 0, p: new V3(), v: new V3() })); p.i = 0; return p; };
     O.smoke = mkPts(110, 0x8F8F92, .12, false, .35); O.spark = mkPts(90, 0xFFA23A, .035, true, 1); O.air = mkPts(120, 0xDFF3FF, .05, false, .55);
@@ -142,7 +146,7 @@ window.BrakeLab = (function () {
       demand: 1, N: 4, nf: 0, ph: 0, f: 0, fb: 0, slip: 0, dec: 0, peakT: 30, dist0: 0, xp: 0, flags: {}, stopT: null, lockT: 0, wspCnt: 0, spark: 0, mu: 1, parkVent: 0, rel: false, hurt: false };
     sc.setup(S); S.v0 = S.v; S.vw = S.v; hist = []; tele = -1; S.dist0 = S.grade ? null : baseline();
     S.dragIn = S.dragOut = 0; if (O) { if (O.hose) { root.remove(O.hose); O.hose = null; } O.hoseStubs.forEach(m => root.remove(m)); O.hoseStubs = []; }
-    if (ui) ui.sel.value = sc.id; renderInfo();
+    renderInfo();
   }
   function baseline() {   // stopping distance of the same coach with a healthy brake, for comparison
     const keep = S; S = Object.assign({}, keep, { script: [[2, 'apply', 1]], si: 0, nf: 0, cockClosed: false, leak: 0, hose: 'ok', drag: 0, dragIn: 0, dragOut: 0, stuckPad: 0, parkStuck: false, clrGrow: 0, clr: 3, t: 0, v: keep.v0, vw: keep.v0, dist: 0, p: 0, ph: 0, T: 30, Tin: 30, Tout: 30, apply: false, held: false, stopT: null, fw: 1, slip: 0, lockT: 0, d0: null, flags: {} });
@@ -197,7 +201,7 @@ window.BrakeLab = (function () {
     if (S.vw < .3 && S.v > 3) S.lockT += h;
     /* heat */
     const Q = Fb * S.vw * .5, hA = 25 + 2.2 * S.vw;
-    S.T += (Q - hA * (S.T - TA)) / CD * h; S.peakT = Math.max(S.peakT, S.T);
+    S.T += (Q - hA * (S.T - TA)) / (CD / (S.heatK || 1)) * h; S.peakT = Math.max(S.peakT, S.T);
     const share = S.stuckPad ? .85 : .5;   // jammed pad: hotter face
     S.Tin += (Q * (share) * 2 - hA * (S.Tin - TA)) / CD * h; S.Tout += (Q * (1 - share) * 2 - hA * (S.Tout - TA)) / CD * h;
     S.t += h;
@@ -205,13 +209,16 @@ window.BrakeLab = (function () {
 
   /* ───────────────────────── drawing the state ───────────────────────── */
   const tc = new T.Color();
-  function glowColor(Tc) { const k = clamp((Tc - 300) / 450, 0, 1); tc.setRGB(k > 0 ? .6 + .4 * k : 0, k * .35 * k, k * k * .05); return tc; }
+  function glowColor(Tc) { const k = clamp((Tc - 220) / 380, 0, 1); tc.setRGB(k > 0 ? .6 + .4 * k : 0, k * .35 * k, k * k * .05); return tc; }
   function hoseCurve() {
     const B = O.port.clone(), Ap = O.pipeA.clone().add(new V3(.3, 0, 0)); const pts = [];
     const sag = new V3((Ap.x + B.x) / 2 + .02, Math.min(Ap.y, B.y) - .07, (Ap.z + B.z) / 2 + .08);
     if (S.hose === 'snag') {
-      const wa = S.ang + S.snagAng, r = .31 + .02 * Math.sin(S.hoseT * 3), m = discWorld(wa, r);
-      m.x += 0; pts.push(Ap, Ap.clone().lerp(m, .5).add(new V3(0, -.05, .05)), m, B);
+      /* the hose is picked up by a disc bolt at the rim, then winds inwards round the axle, a little more each turn */
+      const wa = S.ang + S.snagAng, turns = .35 + 2.7 * clamp(S.hoseTension, 0, 1), n = Math.max(8, Math.round(turns * 14));
+      const start = discWorld(wa, .33); start.z = .15; pts.push(Ap, Ap.clone().lerp(start, .55).add(new V3(0, -.04, .03)));
+      for (let i = 0; i <= n; i++) { const u = i / n, a = wa + u * turns * TAU, r = .33 - .19 * Math.min(1, u * 1.6), q = discWorld(a, r); q.z = .15 + .26 * u + .006 * Math.sin(u * 40); pts.push(q); }
+      const last = pts[pts.length - 1]; pts.push(last.clone().lerp(B, .5).add(new V3(0, .05, .1)), B);
     } else pts.push(Ap, Ap.clone().lerp(sag, .7), sag, B);
     return new T.CatmullRomCurve3(pts);
   }
@@ -225,11 +232,11 @@ window.BrakeLab = (function () {
       [c1, c2].forEach(c => { const m = new T.Mesh(new T.TubeGeometry(c, 10, .014, 8, false), O.hoseMat); root.add(m); O.hoseStubs.push(m); });
       return;
     }
-    O.hose = new T.Mesh(new T.TubeGeometry(hoseCurve(), 28, .014, 8, false), O.hoseMat); root.add(O.hose);
+    O.hose = new T.Mesh(new T.TubeGeometry(hoseCurve(), 160, .014, 8, false), O.hoseMat); root.add(O.hose);
   }
   function snagUpdate(dt) {
     if (S.hose === 'snag') {
-      S.hoseT += dt; S.hoseTension += (S.v / 36) * dt * .2 * (1 + S.hoseTension);   // winds up faster as the slack goes
+      S.hoseT += dt; S.hoseTension += dt / 9 * clamp(S.v / S.v0, .4, 1);   // the hose takes up its slack turn by turn, about 10 s to tear at line speed
       if (S.hoseTension > 1) { S.hose = 'burst'; S.burstT = S.hoseT; S.p = Math.max(S.p, 1.5); for (let k = 0; k < 40; k++) emit(O.air, O.port, new V3(-1 + Math.random() * .5, .8 + Math.random() * .8, Math.random() - .5), .9, 1.8); S.flags.burst = 1; }
     } else if (S.hose === 'burst') S.hoseT += dt;
   }
@@ -241,7 +248,7 @@ window.BrakeLab = (function () {
     O.sl.position.x = (O.sl.position.x - S.v * k) % 1.2;
     /* temperature glow, per face when one pad drags */
     const Tm = S.T; O.discMat.emissive.copy(glowColor(Tm)); O.discMat.emissiveIntensity = 1;
-    O.discMat.color.setRGB(.55 + clamp((Tm - 250) / 600, 0, 1) * .15, .58 - clamp((Tm - 200) / 500, 0, 1) * .25, .6 - clamp((Tm - 200) / 400, 0, 1) * .4);
+    O.discMat.color.setRGB(.17 + clamp((Tm - 250) / 600, 0, 1) * .2, .19 - clamp((Tm - 200) / 500, 0, 1) * .1, .21 - clamp((Tm - 200) / 400, 0, 1) * .15);
     /* pads (gap drawn 3 times real); a stuck piston or a parking spring keeps both on the disc, a jammed holder keeps one */
     const gn = Math.max(0, (S.clr - S.xp) / 2), bothOn = S.drag > 0 && (S.id === 'bind' || S.id === 'park'), inOn = S.id === 'jam' && S.stuckPad;
     O.padIn.position.z = .09 - (.0275 + (bothOn || inOn ? 0 : gn / 1000 * 3)); O.padOut.position.z = .09 + (.0275 + (bothOn ? 0 : gn / 1000 * 3));
@@ -266,74 +273,113 @@ window.BrakeLab = (function () {
     if (S.t - tele >= .4) { tele = S.t; hist.push([S.t, S.v * 3.6, S.vw * 3.6, S.p, S.T]); if (hist.length > 360) hist.shift(); }
   }
 
-  /* ───────────────────────── HUD ───────────────────────── */
-  const CALL = [['Brake cylinder (actuator)', () => new V3(.64, .1, .3)], ['Piston and spring', () => new V3(.64, .03, .2)], ['Lever arms', () => new V3(.45, .03, .16)], ['Pad holders and linings', () => new V3(.30, .16, .15)], ['Brake disc', () => new V3(-.22, .28, .1)], ['Slack adjuster', () => new V3(.55, .22, .2)], ['Parking spring unit', () => new V3(.6, -.27, .2)], ['Flexible hose', () => new V3(1.0, .6, .42)], ['Isolating cock', () => new V3(1.4, .78, .42)], ['Pressure gauge', () => new V3(1.4, 1.0, .46)]];
+  /* ───────────────────────── stage overlay ───────────────────────── */
+  const SEV = { normal: 'ok', bind: 'warn', jam: 'warn', park: 'warn', cock: 'fail', leak: 'fail', hose: 'fail', slide: 'warn', fade: 'warn', adjust: 'warn' };
+  const FOCUS = {
+    normal: ['Brake cylinder', () => new V3(.64, .1, .3)],
+    bind: ['Pad stays on the disc', () => new V3(.30, .16, .15)],
+    jam: ['Pad holder seized', () => new V3(.30, -.1, .15)],
+    park: ['Parking spring stuck applied', () => new V3(.6, -.27, .2)],
+    cock: ['Isolating cock closed', () => new V3(1.4, .78, .42)],
+    leak: ['Air escaping at the pipe joint', () => O.leakAt],
+    hose: ['Hose hangs low and can snag', () => O.port.clone().lerp(new V3(1.4, .78, .38), .62)],
+    slide: ['Wheel skidding on the rail', () => new V3(0, -R, .05)],
+    fade: ['Disc overheating', () => new V3(-.22, .28, .1)],
+    adjust: ['Slack adjuster not taking up wear', () => new V3(.55, .15, .2)]
+  };
+  const NAMES = [['Brake disc', () => new V3(-.22, .28, .1)], ['Pads', () => new V3(.30, .16, .15)], ['Brake cylinder', () => new V3(.64, .1, .3)], ['Parking spring', () => new V3(.6, -.27, .2)], ['Hose', () => new V3(1.0, .6, .42)], ['Isolating cock', () => new V3(1.4, .78, .42)]];
+  function scr(v, w, h) { const p = v.clone().project(A.lab.camera); return { x: (p.x * .5 + .5) * w, y: (-p.y * .5 + .5) * h, z: p.z }; }
+  function state() {
+    if (S.hose === 'burst') return ['Hose torn: this wheel has no brake', 'fail']; if (S.hose === 'snag') return ['Hose is being dragged round the wheel', 'warn'];
+    if (S.T > 650) return ['Disc overheated, crack risk', 'fail']; if (S.T > 450) return ['Brake fade: friction falling', 'warn'];
+    if (S.slip > .2 && S.v > 3) return [S.vw < .5 ? 'Wheel locked and sliding' : 'Wheel slide ' + fmt(S.slip * 100) + ' %', 'fail'];
+    if (S.cockClosed && S.apply) return ['Brake applied, but no air reaches the cylinder', 'fail']; if (S.leak && S.apply) return ['Brake applied, but air is leaking out', 'fail'];
+    if (S.parkStuck && !S.parkManual) return ['Parking spring holds the pads on the disc', 'warn']; if (S.clr > 12) return ['Pad gap too large: piston runs out of stroke', 'fail']; if (S.clr > 4.5) return ['Pad gap ' + fmt(S.clr, 1) + ' mm, limit 4 mm', 'warn'];
+    if (S.drag > 0 && S.p < .1 && S.d0 != null) return ['Brake released, pads still rubbing the disc', 'warn'];
+    if (S.v < .1) return ['Train stopped', 'ok']; if (S.apply) return ['Brake applied', 'ok']; return ['Running, brake off', 'ok'];
+  }
   function hud(w, h) {
     const cv = A.$('m2d'), dpr = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-    const dark = document.body.classList.contains('dark'), ink = dark ? '#E7EDF5' : '#1B2735', sub = dark ? '#9FB0C4' : '#546579', bg = dark ? 'rgba(14,22,34,.78)' : 'rgba(255,255,255,.84)';
-    c.font = '600 12px "IBM Plex Sans", system-ui, sans-serif';
-    /* callouts */
-    if (ui && ui.lbl.checked) {
-      c.font = '600 11px "IBM Plex Sans", system-ui, sans-serif';
-      const it = CALL.map(([t, fn]) => { const p = fn().project(A.lab.camera); return { t, x: (p.x * .5 + .5) * w, y: (-p.y * .5 + .5) * h, z: p.z }; }).filter(o => o.z < 1);
-      [it.filter(o => o.x < w * .5), it.filter(o => o.x >= w * .5)].forEach((col, side) => {
-        col.sort((a, b) => a.y - b.y); const y0 = 70, y1 = h - 150, st = col.length > 1 ? Math.min(34, (y1 - y0) / (col.length - 1)) : 0;
-        col.forEach((o, i) => { const ty = y0 + i * st, tw = c.measureText(o.t).width + 12, bx = side ? w - tw - 14 : 14; c.strokeStyle = '#E07B00'; c.lineWidth = 1; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(side ? bx : bx + tw, ty); c.stroke(); c.fillStyle = '#E07B00'; c.beginPath(); c.arc(o.x, o.y, 3, 0, TAU); c.fill(); c.fillStyle = bg; c.fillRect(bx, ty - 10, tw, 20); c.strokeStyle = '#E07B00'; c.strokeRect(bx + .5, ty - 9.5, tw - 1, 19); c.fillStyle = ink; c.fillText(o.t, bx + 6, ty + 4); });
-      });
+    const F = '"IBM Plex Sans", system-ui, sans-serif', COL = { ok: '#1F9D6B', warn: '#E8890C', fail: '#D63B3B' };
+    /* state chip, top left */
+    const [msg, lv] = state(); c.font = '600 13px ' + F; const tw = c.measureText(msg).width + 34;
+    c.fillStyle = 'rgba(12,18,28,.82)'; c.fillRect(14, 14, tw, 32); c.fillStyle = COL[lv]; c.fillRect(14, 14, 4, 32); c.beginPath(); c.arc(32, 30, 5, 0, TAU); c.fill(); c.fillStyle = '#F2F5F9'; c.fillText(msg, 44, 35);
+    /* the one part that matters for this fault */
+    const fc = S.id === 'hose' && S.hose !== 'ok' ? [S.hose === 'burst' ? 'Hose torn off here' : 'Hose wrapping round the axle', S.hose === 'burst' ? () => O.pipeA.clone().add(new V3(.1, -.08, .06)) : () => new V3(-.2, .22, .16)] : FOCUS[S.id];
+    if (fc) {
+      const p = scr(fc[1](), w, h);
+      if (p.z < 1) {
+        const k = (S.t * 1.6) % 1; c.strokeStyle = '#FFB020'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 12 + k * 16, 0, TAU); c.globalAlpha = 1 - k; c.stroke(); c.globalAlpha = 1;
+        c.beginPath(); c.arc(p.x, p.y, 5, 0, TAU); c.fillStyle = '#FFB020'; c.fill();
+        c.font = '700 13px ' + F; const lw = c.measureText(fc[0]).width + 20, left = p.x > w * .55, bx = left ? p.x - 46 - lw : p.x + 46, by = Math.max(60, p.y - 70);
+        c.strokeStyle = '#FFB020'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(left ? bx + lw : bx, by + 15); c.stroke();
+        c.fillStyle = '#FFB020'; c.fillRect(bx, by, lw, 30); c.fillStyle = '#1A1205'; c.fillText(fc[0], bx + 10, by + 20);
+      }
     }
-    /* status flags */
-    const fl = []; if (S.drag > 0 && S.p < .1 && S.id !== 'park') fl.push(['BINDING: pads on the disc with no air', '#D9480F']); if (S.parkStuck) fl.push(['PARKING SPRING APPLIED', '#D9480F']); if (S.cockClosed) fl.push(['CYLINDER COCK CLOSED: no brake air', '#C92A2A']); if (S.leak && S.apply) fl.push(['AIR LEAK: pressure low', '#C92A2A']);
-    if (S.hose === 'snag') fl.push(['HOSE SNAGGED ON THE WHEEL', '#D9480F']); if (S.hose === 'burst') fl.push(['HOSE TORN: this wheel has no brake', '#C92A2A']); if (S.slip > .2 && S.v > 3) fl.push([S.vw < .5 ? 'WHEEL LOCKED: sliding' : 'WHEEL SLIDE ' + fmt(S.slip * 100) + ' %', '#C92A2A']); if (S.fw < .7 && S.wsp) fl.push(['WSP dump valve venting', '#1971C2']);
-    if (S.T > 650) fl.push(['DISC OVERHEATED: crack risk', '#C92A2A']); else if (S.T > 450) fl.push(['BRAKE FADE: friction falling', '#D9480F']); if (S.clr > 4.5) fl.push(['PAD GAP ' + fmt(S.clr, 1) + ' mm: above 4 mm', '#D9480F']); if (S.clr > 12) fl.push(['PISTON OUT OF STROKE', '#C92A2A']);
-    c.font = '700 12px "IBM Plex Sans", system-ui, sans-serif'; fl.forEach(([t, col], i) => { const tw = c.measureText(t).width + 16, y = 12 + i * 26; c.fillStyle = col; c.fillRect(12, y, tw, 22); c.fillStyle = '#fff'; c.fillText(t, 20, y + 15); });
-    /* chart */
-    const cw = Math.min(w - 24, 420), ch = 112, cx = 12, cy = h - ch - 12;
-    c.fillStyle = bg; c.fillRect(cx, cy, cw, ch); c.strokeStyle = dark ? '#3B4C63' : '#C9D3DF'; c.strokeRect(cx + .5, cy + .5, cw, ch);
-    const ser = [[1, S.v0 * 3.6 * 1.05, '#1971C2', 'Train km/h'], [2, S.v0 * 3.6 * 1.05, '#E8590C', 'Wheel km/h'], [3, 4, '#0CA678', 'Cylinder bar'], [4, 700, '#C92A2A', 'Disc deg C']];
-    const t1 = hist.length ? hist[hist.length - 1][0] : 1, t0 = Math.max(0, t1 - 90);
-    ser.forEach(([ix, mx, col]) => { c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); let st = false; hist.forEach(r => { if (r[0] < t0) return; const x = cx + 4 + (r[0] - t0) / Math.max(30, t1 - t0) * (cw - 8), y = cy + ch - 6 - clamp(r[ix] / mx, 0, 1) * (ch - 30); st ? c.lineTo(x, y) : c.moveTo(x, y); st = true; }); c.stroke(); });
-    c.font = '600 10px "IBM Plex Sans", system-ui, sans-serif'; ser.forEach(([, , col, t], i) => { c.fillStyle = col; c.fillRect(cx + 8 + i * 98, cy + 8, 8, 8); c.fillStyle = sub; c.fillText(t, cx + 20 + i * 98, cy + 16); });
-    c.fillStyle = sub; c.fillText('last 90 s of simulated time, 4 values on their own scales', cx + 8, cy + ch - 2 - 4);
+    /* optional plain part names, no leader lines */
+    if (ui && ui.names.checked) {
+      c.font = '600 12px ' + F;
+      NAMES.forEach(([t, fn]) => { const p = scr(fn(), w, h); if (p.z >= 1) return; c.fillStyle = '#F2F5F9'; c.beginPath(); c.arc(p.x, p.y, 3.5, 0, TAU); c.fill(); const tw2 = c.measureText(t).width + 12; c.fillStyle = 'rgba(12,18,28,.8)'; c.fillRect(p.x + 8, p.y - 11, tw2, 22); c.fillStyle = '#F2F5F9'; c.fillText(t, p.x + 14, p.y + 4); });
+    }
+  }
+  /* ───────────────────────── side panel ───────────────────────── */
+  function css() {
+    if (document.getElementById('blcss')) return; const s = document.createElement('style'); s.id = 'blcss';
+    s.textContent = `.bl-h{font:700 10.5px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin:14px 0 6px}.bl-h:first-child{margin-top:0}
+.bl-list{display:flex;flex-direction:column;gap:1px}.bl-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid transparent;border-radius:3px;font:500 12.5px var(--sans,inherit);cursor:pointer;background:none;color:var(--tx);text-align:left;width:100%}
+.bl-item:hover{background:var(--blue-pale)}.bl-item.on{border-color:var(--blue);background:var(--blue-pale);font-weight:700;color:var(--blue-dk)}.bl-dot{width:8px;height:8px;border-radius:50%;flex:none;background:#1F9D6B}.bl-dot.warn{background:#E8890C}.bl-dot.fail{background:#D63B3B}
+.bl-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bl-m div{border:1px solid var(--line);border-radius:3px;padding:7px 9px}.bl-m small{display:block;font:700 9.5px var(--sans,inherit);letter-spacing:.05em;text-transform:uppercase;color:var(--tx3)}.bl-m b{display:block;font:600 17px var(--mono,monospace);color:var(--tx);margin:1px 0 4px}.bl-m i{display:block;height:4px;background:var(--line2);border-radius:2px;overflow:hidden}.bl-m i s{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+.bl-cmp{font-size:12px;color:var(--tx2);margin:8px 0 0}.bl-cmp b{color:var(--tx)}#blChart{width:100%;height:96px;display:block;border:1px solid var(--line);border-radius:3px;margin-top:8px}.bl-lg{display:flex;gap:12px;font-size:11px;color:var(--tx2);margin-top:4px}.bl-lg span:before{content:"";display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.bl-p{font-size:13px;line-height:1.55;margin:0 0 6px;color:var(--tx)}.bl-opt{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:12px}.bl-opt label{display:flex;gap:6px;align-items:center}.bl-opt button{align-self:flex-start}
+.mc .seg{display:inline-flex}.mc .seg button{border-radius:0;margin-left:-1px}.mc .seg button:first-child{border-radius:3px 0 0 3px;margin:0}.mc .seg button:last-child{border-radius:0 3px 3px 0}.mc .go{background:var(--blue);color:#fff;border-color:var(--blue)}.bl-det{margin-top:14px;font-size:11.5px;color:var(--tx2)}.bl-det summary{cursor:pointer;font-weight:600;color:var(--tx)}.bl-det p{margin:6px 0;line-height:1.5}`;
+    document.head.appendChild(s);
   }
   function renderInfo() {
     if (!ui) return; const sc = S.sc;
-    ui.info.innerHTML = `<div class="hd"><span class="tag">BRAKING LAB</span><div class="ttl">${sc.n}</div></div><p class="t">${sc.t}</p>
-      <div class="tele" id="blTele"></div>
-      <h4>What is happening</h4><p class="t">${sc.what}</p><h4>What to watch</h4><p class="t">${sc.see}</p><h4>How it is found and fixed</h4><p class="t">${sc.check}</p>
-      <div class="note"><b>What is drawn from the drawings and what is not:</b> from the drawings, the wheel (952 mm new), disc (460 mm inside, 750 mm outside, 12 bolts on a 605 mm circle), the caliper position (pads 300 mm from the axle, actuator cover 640 mm out, level with the axle, under the beam end), the 2 to 4 mm pad gap and the 5 mm wear limit. Drawn as a simplified shape because no drawing gives it: the housing outline, the lever arm shape, the spring and piston internals, the hose route and the gauge. Pressures, forces and heating are illustrative, scaled to about 1 m/s2 full service braking, and the pad gap is drawn 3 times larger than real.</div>`;
+    ui.info.innerHTML = `<div class="bl-h">Choose a situation</div><div class="bl-list">${SC.map(x => `<button class="bl-item${x.id === S.id ? ' on' : ''}" data-id="${x.id}"><span class="bl-dot ${SEV[x.id]}"></span>${x.n}</button>`).join('')}</div>
+      <div class="bl-h">Live readings</div><div class="bl-m"><div><small>Train speed</small><b id="blV">0</b><i><s id="blVb"></s></i></div><div><small>Cylinder pressure</small><b id="blP">0</b><i><s id="blPb"></s></i></div><div><small>Clamp force</small><b id="blF">0</b><i><s id="blFb"></s></i></div><div><small>Disc temperature</small><b id="blT">0</b><i><s id="blTb"></s></i></div></div>
+      <div class="bl-cmp" id="blCmp"></div><canvas id="blChart"></canvas><div class="bl-lg"><span style="--c:#4C9AFF">Train speed</span><span style="--c:#FF6B5B">Disc temperature</span></div>
+      <div class="bl-h">What is happening</div><p class="bl-p">${sc.what}</p><div class="bl-h">What you will see</div><p class="bl-p">${sc.see}</p><div class="bl-h">How it is found and fixed</div><p class="bl-p">${sc.check}</p>
+      <div class="bl-opt">${S.id === 'slide' ? '<label><input type="checkbox" id="blWsp"' + (S.wsp ? ' checked' : '') + '> Wheel slide protection on</label>' : ''}${S.id === 'park' ? '<button id="blKey" type="button">Release the spring by hand</button>' : ''}<label><input type="checkbox" id="blNames"' + (ui.names && ui.names.checked ? ' checked' : '') + '> Show part names</label></div>
+      <details class="bl-det"><summary>What is drawn from the drawings</summary><p>From the drawings: wheel 952 mm new, disc 460 to 750 mm with 12 bolts, caliper at the bogie frame end level with the axle (pads 300 mm and cylinder cover 640 mm from the axle), pad gap 2 to 4 mm, wear limit 5 mm, and the outline of the caliper housing (about 290 by 240 mm, with the cylinder cover and bolted end flange).</p><p>Simplified because no drawing gives it: the inside of the housing (drawn see-through), lever shape, spring and piston internals, hose route, pipe union and gauge. Pressures, forces and heating are illustrative, scaled to about 1 m/s2 full service braking. Disc heating is sped up about 4 times in the heating scenarios so it can be watched. The pad gap is drawn 3 times real size.</p></details>`;
+    ui.info.querySelectorAll('.bl-item').forEach(b => b.onclick = () => { const ts = S.ts; reset(b.dataset.id); S.ts = ts; });
+    ui.names = A.$('blNames'); ui.names.onchange = null;
+    const w = A.$('blWsp'); if (w) w.onchange = e => S.wsp = e.target.checked;
+    const k = A.$('blKey'); if (k) k.onclick = () => { S.parkManual = true; S.drag = 0; };
   }
   function telemetry() {
-    const el = document.getElementById('blTele'); if (!el) return;
-    el.innerHTML = `<div><small>Train</small><b>${fmt(S.v * 3.6)} km/h</b></div><div><small>Wheel</small><b>${fmt(S.vw * 3.6)} km/h</b></div><div><small>Slip</small><b>${fmt(S.slip * 100)} %</b></div>
-      <div><small>Cylinder</small><b>${fmt(S.p, 2)} bar</b></div><div><small>Clamp force</small><b>${fmt(Math.min(1.3, S.f) * 100)} %</b></div><div><small>Pad gap</small><b>${fmt(S.clr - Math.min(S.clr, S.xp), 1)} mm</b></div>
-      <div><small>Disc</small><b>${fmt(S.T)} deg C</b></div><div><small>Peak</small><b>${fmt(S.peakT)} deg C</b></div><div><small>Braking distance</small><b>${S.d0 == null ? '0' : fmt(S.dist - S.d0)} m</b></div>
-      ${S.dist0 ? `<div><small>Healthy brake, same speed</small><b>${fmt(S.dist0)} m</b></div>` : ''}`;
+    const g = id => document.getElementById(id); if (!g('blV')) return;
+    const set = (id, txt, frac, col) => { g(id).textContent = txt; const b = g(id + 'b'); b.style.width = clamp(frac, 0, 1) * 100 + '%'; b.style.background = col || ''; };
+    set('blV', fmt(S.v * 3.6) + ' km/h', S.v / Math.max(1, S.v0)); set('blP', fmt(S.p, 2) + ' bar', S.p / 3.5);
+    set('blF', fmt(Math.min(1.3, S.f) * 100) + ' %', S.f / 1.3); set('blT', fmt(S.T) + ' deg C', S.T / 700, S.T > 650 ? '#D63B3B' : S.T > 450 ? '#E8890C' : '');
+    const d = S.d0 == null ? 0 : S.dist - S.d0; g('blCmp').innerHTML = S.dist0 ? (S.v > .1 ? `Distance since braking began <b>${fmt(d)} m</b>. A healthy brake stops this train in <b>${fmt(S.dist0)} m</b>.` : `Stopped in <b>${fmt(d)} m</b>. A healthy brake stops this train in <b>${fmt(S.dist0)} m</b>.`) : `Braking distance <b>${fmt(d)} m</b>`;
+    const cv = g('blChart'), dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const t1 = hist.length ? hist[hist.length - 1][0] : 1, t0 = Math.max(0, t1 - 90), span = Math.max(30, t1 - t0);
+    [[1, S.v0 * 3.6 * 1.05, '#4C9AFF'], [4, 700, '#FF6B5B']].forEach(([ix, mx, col]) => { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); let st = false; hist.forEach(r => { if (r[0] < t0) return; const x = 4 + (r[0] - t0) / span * (w - 8), y = h - 5 - clamp(r[ix] / mx, 0, 1) * (h - 10); st ? c.lineTo(x, y) : c.moveTo(x, y); st = true; }); c.stroke(); });
   }
 
   /* ───────────────────────── interface ───────────────────────── */
   function open(ctx) {
-    A = ctx; const ctl = ctx.ctl, info = ctx.info; ctx.lab.type = 'brake';
+    A = ctx; const ctl = ctx.ctl, info = ctx.info; ctx.lab.type = 'brake'; css();
     A.$('m2d').style.display = 'block'; A.$('m2d').style.pointerEvents = 'none';
     A.$('mt').textContent = 'Braking lab';
-    ctl.innerHTML = `<select id="blSel" aria-label="Scenario">${SC.map(x => `<option value="${x.id}">${x.n}</option>`).join('')}</select><button id="blRun">Replay</button><button id="blApply">Apply brake</button><button id="blRel">Release</button>
-      Speed <select id="blTs"><option value="1">1x</option><option value="4">4x</option><option value="20">20x</option></select><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="blWsp" checked> Wheel slide protection</label><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="blLbl" checked> Labels</label><button id="blKey" title="Release the parking spring by hand">Manual release</button>`;
-    ui = { sel: A.$('blSel'), lbl: A.$('blLbl'), info };
+    ctl.innerHTML = `<button id="blApply" class="go">Apply brake</button><button id="blRel">Release</button><button id="blRun">Restart</button><span class="seg" role="group" aria-label="Simulation speed"><button data-ts="1" class="on">1x</button><button data-ts="4">4x</button><button data-ts="20">20x</button></span>`;
+    ui = { info, names: { checked: false } };
     if (!O || !root || root.parent !== ctx.lab.scene) { if (root && root.parent) root.parent.remove(root); build(); }
     S = null; reset(SC[0].id); S.ts = 1;
-    ui.sel.onchange = () => { reset(ui.sel.value); S.ts = +A.$('blTs').value; };
     A.$('blRun').onclick = () => { const w = S.wsp, ts = S.ts; reset(S.id); S.wsp = w; S.ts = ts; };
     A.$('blApply').onclick = () => { command('apply', 1); S.script = []; };
     A.$('blRel').onclick = () => { command('release'); S.script = []; };
-    A.$('blTs').onchange = e => S.ts = +e.target.value; A.$('blWsp').onchange = e => S.wsp = e.target.checked;
-    A.$('blKey').onclick = () => { S.parkManual = true; S.drag = 0; };
-    Object.assign(ctx.lab.cam, { tYaw: -.38, tPitch: .1, tDist: 3.3 }); ctx.lab.cam.tTgt.set(.6, .12, .12);
+    ctl.querySelectorAll('[data-ts]').forEach(b => b.onclick = () => { S.ts = +b.dataset.ts; ctl.querySelectorAll('[data-ts]').forEach(x => x.classList.toggle('on', x === b)); });
+    Object.assign(ctx.lab.cam, { tYaw: -.38, tPitch: .1, tDist: 3.2, yaw: -.38, pitch: .1, dist: 3.2 }); ctx.lab.cam.tTgt.set(.45, .1, .12); ctx.lab.cam.tgt.set(.45, .1, .12);
     root.visible = true;
   }
   function frame(dt, w, h) {
     if (!S || !O) return; update(Math.min(dt, .1)); hud(w, h);
     if (S.t - (S.lastTele || 0) > .2 || S.t < .3) { S.lastTele = S.t; telemetry(); }
   }
-  function close() { if (A) { const m = A.$('m2d'); m.style.pointerEvents = ''; m.style.display = 'none'; } if (root) root.visible = false; }
-  return { sim: sec => { for (let t = 0; t < sec; t += .004) physics(.004); return S; }, open, frame, close, hist: () => hist, scenarios: SC, state: () => S, set: id => { reset(id); }, ts: v => { if (S) S.ts = v; }, cmd: command };
+  function close() { if (A) {  const m = A.$('m2d'); m.style.pointerEvents = ''; m.style.display = 'none'; } if (root) root.visible = false; }
+  return { sim: sec => { for (let t = 0; t < sec; t += .004) { physics(.004); snagUpdate(.004); if (S.t - tele >= .4) { tele = S.t; hist.push([S.t, S.v * 3.6, S.vw * 3.6, S.p, S.T]); } } return S; }, open, frame, close, hist: () => hist, scenarios: SC, state: () => S, set: id => { reset(id); }, ts: v => { if (S) S.ts = v; }, cmd: command };
 })();
