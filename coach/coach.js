@@ -43,7 +43,7 @@ const M = {
 const NM = { white: M.white.clone(), blue: M.blue.clone(), dark: new THREE.MeshStandardMaterial({ color: C(0x0B0E13), metalness: 0.4, roughness: 0.4, side: THREE.DoubleSide }) };
 NM.white.side = NM.blue.side = THREE.DoubleSide;
 const PAINT_MODES = {                       // body, accent band, door leaf, thin lines, roof, metalness, roughness
-  classic: { white: 0xF3F5F7, blue: 0x1B2E8C, door: 0x1C5C9E, pin: 0x0B3A8F, roof: 0xC4CBD3, met: 0.12, rough: 0.34 },
+  classic: { white: 0xF3F5F7, blue: 0x15276B, door: 0x1C5C9E, pin: 0x0B3A8F, roof: 0xC4CBD3, met: 0.12, rough: 0.34 },
   saffron: { white: 0xF26A1B, blue: 0x434950, door: 0xD85A10, pin: 0xFFF1DE, roof: 0xA9B0B8, met: 0.32, rough: 0.24 }
 };
 
@@ -611,12 +611,12 @@ function pchip(xs, ys, flat0) {                            // monotone cubic thr
 const fromX = (xs, ys) => pchip(xs.map(noseT), ys, true);
 const fYT = fromX([8.3, 9.05, 9.2, 9.67, 9.89, 10.07, 10.61, 11.23, 11.86], [3.76, 3.80, 4.12, 4.18, 4.14, 4.02, 3.53, 2.94, 2.36]);
 const fYB = fromX([8.3, 10.37, 10.66, 11.0, 11.86], [1.0, 1.0, .68, .61, .60]);                             // skirt below the floor at the front
-const fHW = fromX([8.3, 9.2, 10.5, 11.4, 11.86], [1.62, 1.56, 1.38, 1.14, .95]);                            // plan view: blunt, wide front
+const fHW = fromX([8.3, 9.2, 10.5, 11.4, 11.86], [1.62, 1.60, 1.52, 1.40, 1.26]);                            // plan view: blunt, wide front
 const fBX = fromX([8.3, 9.5, 10.2, 11.0, 11.86], [1.5, 1.95, 2.1, 2.0, 1.7]);                               // upper edge of the blue cheek swoosh, below the side window
 const fBL = t => (fBX(t) - (fYT(t) + fYB(t)) / 2) / ((fYT(t) - fYB(t)) / 2);
 function nsec(t) {
   const yt = fYT(t), yb = fYB(t);
-  return { x: NOSE.x0 + NOSE.L * t, hw: fHW(t), yc: (yt + yb) / 2, hh: (yt - yb) / 2, n: 6.5 - 3.0 * t, yb, yt };
+  return { x: NOSE.x0 + NOSE.L * t, hw: fHW(t), yc: (yt + yb) / 2, hh: (yt - yb) / 2, n: 6.5 - 2.0 * t, yb, yt };
 }
 const nP = (t, th) => { const s = nsec(t), e = 2 / s.n; return [s.x, s.yc + s.hh * sp(Math.sin(th), e), s.hw * sp(Math.cos(th), e)]; };
 const nSide = (t, r, sg) => { const s = nsec(t); return [s.x, s.yc + s.hh * r, sg * s.hw * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(r), s.n)), 1 / s.n)]; };
@@ -893,15 +893,36 @@ function buildCoach(type) {
 
   /* ── L2 cab nose (DTC): short blunt FRP nose, wide wrap-around windscreen, blue cheek swoosh (after the photographs) ── */
   if (isD) {
-    const front = nsec(1), fz = t => .84 + .05 * Math.min(1, Math.max(0, (t - noseT(10.9)) / .25));
+    const front = nsec(1), fz = t => .72 + .05 * Math.min(1, Math.max(0, (t - noseT(10.9)) / .25));
+    /* Outlines below were measured from front photographs: each is a width at a height, laid on to the nose surface from the front */
+    const lin = pts => y => { if (y <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (y <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); } return pts[pts.length - 1][1]; };
+    const SNOUT = .52;                                                                                                 // how far the rounded end reaches ahead of the last body section
+    const wAt = (x, y) => { const q = nsec(noseT(x)), r = Math.abs(y - q.yc) / q.hh; return r >= 1 ? 0 : q.hw * Math.pow(1 - Math.pow(r, q.n), 1 / q.n); };                 // half width of the nose at (x, height)
+    const faceX = (y, z) => { const rr = Math.min(1, Math.pow(Math.pow(Math.abs(z) / front.hw, front.n) + Math.pow(Math.abs(y - front.yc) / front.hh, front.n), 1 / front.n)); return front.x + SNOUT * Math.pow(Math.max(0, 1 - Math.pow(rr, 2.5)), .6); };
+    const xAt = (y, z) => { const az = Math.max(.003, Math.abs(z)); if (Math.abs(y - front.yc) < front.hh && wAt(front.x, y) >= az) return faceX(y, z); let lo = 9.67, hi = front.x; if (wAt(lo, y) < az) return lo; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (wAt(m, y) >= az) lo = m; else hi = m; } return lo; };
+    const grid = (gr, ny, nz, at, mat) => { const pos = [], idx = []; for (let i = 0; i <= ny; i++) for (let j = 0; j <= nz; j++) { const p = at(i / ny, j / nz); pos.push(p[0], p[1], p[2]); }
+      for (let i = 0; i < ny; i++) for (let j = 0; j < nz; j++) { const a = i * (nz + 1) + j, b = a + nz + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return add(gr, geo, mat, 0, 0, 0, null, { noShadow: true }); };
+    const patch = (gr, y0, y1, zl, zr, mat, lift) => grid(gr, 56, 48, (u, v) => { const y = y0 + (y1 - y0) * u, z = zl(y) + (zr(y) - zl(y)) * v; return [xAt(y, z) + lift, y + lift * .6, z]; }, mat);
+    const rounded = (w, y0, y1, r) => y => { const d = Math.min(y - y0, y1 - y); return w(y) - (d < r ? r - Math.sqrt(Math.max(0, r * r - (r - d) * (r - d))) : 0); };
+    /* white centre of the front; everything outboard of it and ahead of the sweep line is blue */
+    const Zin = lin([[.6, .9], [1.3, .92], [1.8, .96], [2.15, 1.14], [2.7, 1.19], [3.4, 1.18], [3.9, .96], [4.2, .8]]);
+    const Xs = lin([[.6, 10.35], [1.0, 10.2], [1.7, 10.6], [2.4, 10.7], [3.3, 9.95], [3.9, 9.5], [4.2, 9.2]]);
     g = newPart('nose', [0, 3.4, 0]);
-    add(g, loft(nP, 48, 120, 0, 1, -Math.PI / 2, Math.PI * 1.5), NM.white);
-    SIDES.forEach(sg => add(g, loft((t, p) => nSide(t, -1 + (fBL(t) + 1) * p, sg), 70, 60, 0, 1, 0, 1, 1.009), NM.blue));
+    add(g, loft(nP, 72, 160, 0, 1, -Math.PI / 2, Math.PI * 1.5), NM.white);
+    SIDES.forEach(sg => {
+      const tin = y => { const z = Zin(y); if (wAt(front.x, y) >= z) return front.x; let lo = Xs(y), hi = front.x; if (wAt(lo, y) < z) return lo; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (wAt(m, y) >= z) lo = m; else hi = m; } return lo; };
+      grid(g, 150, 40, (u, v) => { const y0 = .62 + 3.56 * u, a = Xs(y0), y = Math.max(y0, fYB(a) + .03), b = Math.max(a, tin(y)), x = a + (b - a) * (sg > 0 ? 1 - v : v); return [x + .006, y + .004, sg * (wAt(x, y) * 1.006 + .002)]; }, NM.blue);       // blue along the side of the nose
+    });
+
     g = newPart('windscreen', [0, 4.6, 0]);
-    add(g, loft((t, p) => nTop(t, (p * 2 - 1) * (fz(t) + .06)), 30, 30, noseT(10.42), .995, 0, 1, 1.004), NM.dark);      // black surround, with the head-code band above the glass
-    add(g, loft((t, p) => nTop(t, (p * 2 - 1) * fz(t)), 30, 30, noseT(10.86), .975, 0, 1, 1.008), M.screen);
+    { const both = f => [y => -f(y), f];
+      const frame = rounded(lin([[2.44, 1.06], [3.38, 1.17]]), 2.44, 3.38, .14), glass = rounded(lin([[2.53, .97], [3.3, 1.08]]), 2.53, 3.3, .11), band = rounded(y => 1.2, 3.45, 3.8, .12);
+      patch(g, 2.44, 3.38, ...both(frame), NM.dark, .012); patch(g, 2.53, 3.3, ...both(glass), M.screen, .02);                 // windscreen in its black frame
+      patch(g, 3.45, 3.8, ...both(band), NM.dark, .012);                                                                        // black band with horn lamp, destination board and camera
+      patch(g, 3.8, 4.1, ...both(y => .3 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 3.93) / .19, 2)))), NM.dark, .014); }        // oval pod of the headlight
     /* cab side window: the five-cornered outline of the GA, corner points as (x, height) */
-    const WPTS = [[11.56, 2.17], [10.40, 3.31], [9.86, 3.23], [9.73, 3.08], [10.15, 2.32], [10.32, 2.23], [11.53, 2.13]];
+    const WPTS = [[10.45, 2.42], [9.98, 3.2], [9.5, 3.22], [9.3, 3.02], [9.32, 2.52], [9.48, 2.4]];
     const span = (pts, x) => { const ys = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; if (a[0] !== b[0] && (x - a[0]) * (x - b[0]) <= 0) ys.push(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); }); return ys.length ? [Math.min(...ys), Math.max(...ys)] : [2.2, 2.2]; };
     const sideAt = (x, y, sg) => { const q = nsec(noseT(x)); return nSide(noseT(x), Math.max(-.98, Math.min(.98, (y - q.yc) / q.hh)), sg); };
     const pane = (pts, grow, mat, lift, sg) => { const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])); add(g, loft((t, p) => { const x = NOSE.x0 + NOSE.L * t, r = span(pts, Math.max(x0 + 1e-4, Math.min(x1 - 1e-4, x))); return sideAt(x, r[0] - grow + (r[1] - r[0] + 2 * grow) * p, sg); }, 48, 14, noseT(x0 - grow), noseT(x1 + grow), 0, 1, lift), mat); };
@@ -925,9 +946,11 @@ function buildCoach(type) {
     g = newPart('marker_lamps', [1.0, 3.2, 0]);                                         // side pods: white marker above (red when trailing), red tail lamp below
     SIDES.forEach(sg => {
       const mk = new THREE.MeshBasicMaterial({ color: C(0xFFFFFF) }); markerRefs.mats.push(mk); const f = (t, r) => nSide(t, r, sg);
-      orient(add(g, new THREE.CircleGeometry(.11, 20), dk(0x0E1114, .4, .5), 0, 0, 0, null, { noShadow: true }), f, noseT(11.62), .3, .012, 0).scale.y = 1.7;
-      const lm = orient(add(g, new THREE.CircleGeometry(.055, 18), mk, 0, 0, 0, null, { noShadow: true }), f, noseT(11.62), .4, .022, 0);
-      orient(add(g, new THREE.CircleGeometry(.055, 18), new THREE.MeshBasicMaterial({ color: C(0x8E1B14) }), 0, 0, 0, null, { noShadow: true }), f, noseT(11.62), .2, .022, 0);
+      const zl = lin([[1.76, .97], [2.0, .94], [2.28, 1.07], [2.62, 1.26]]), zr = lin([[1.76, 1.03], [2.0, 1.17], [2.28, 1.24], [2.62, 1.285]]);
+      const blk = new THREE.MeshStandardMaterial({ color: C(0x0B0D11), metalness: .5, roughness: .25, side: THREE.DoubleSide });
+      if (sg > 0) patch(g, 1.76, 2.62, zl, zr, blk, .022); else patch(g, 1.76, 2.62, y => -zr(y), y => -zl(y), blk, .022);
+      const lamp = (y, z, r, mat) => { const m = add(g, new THREE.SphereGeometry(r, 18, 12), mat, xAt(y, z) + .02, y, sg * z, null, { noShadow: true }); m.scale.x = .5; return m; };
+      const lm = lamp(2.16, 1.1, .055, mk); lamp(1.94, 1.03, .045, new THREE.MeshBasicMaterial({ color: C(0x8E1B14) }));
       markerRefs.glows.push(glowAt(g, lm.position.x + .07, lm.position.y, lm.position.z, .5, 0xFFFFFF, 0, .8));
     });
     const camG = parts.find(q => q.id === 'nose').g;                                      // forward-facing camera, right of the head code
@@ -941,7 +964,7 @@ function buildCoach(type) {
       place(add(nose, rbox(.22, .12, .1, .05), dk(0x2A3038, .5, .5)), 8.77, 3.35, .04);                                   // signal exchange light (GA)
       place(add(nose, new THREE.CircleGeometry(.04, 14), lampMat(0x34D27A, 0x1B3A2A), 0, 0, 0, null, { noShadow: true }), 8.77, 3.35, .095);
     });
-    const nlg = mkDecal(560, 120, (c, w, h) => { c.textBaseline = 'middle'; c.fillStyle = '#FFFFFF'; c.font = `700 ${h * .55}px ${HI}`; c.fillText('वन्दे भारत', 10, h * .4); const tw = c.measureText('वन्दे भारत').width; c.lineWidth = h * .06; c.lineCap = 'round'; c.strokeStyle = '#FFFFFF'; c.beginPath(); c.moveTo(8, h * .8); c.quadraticCurveTo(tw * .6, h * 1.02, tw + 10, h * .5); c.stroke(); c.font = `700 ${h * .2}px Inter, Arial, sans-serif`; try { c.letterSpacing = (h * .05) + 'px'; } catch (e) { } c.fillText('EXPRESS', tw * .38, h * .86); });
+    const nlg = mkDecal(560, 120, (c, w, h) => { c.textBaseline = 'middle'; c.fillStyle = '#14285F'; c.font = `700 ${h * .55}px ${HI}`; c.fillText('वन्दे भारत', 10, h * .4); const tw = c.measureText('वन्दे भारत').width; c.lineWidth = h * .06; c.lineCap = 'round'; c.strokeStyle = '#14285F'; c.beginPath(); c.moveTo(8, h * .8); c.quadraticCurveTo(tw * .6, h * 1.02, tw + 10, h * .5); c.stroke(); c.font = `700 ${h * .2}px Inter, Arial, sans-serif`; try { c.letterSpacing = (h * .05) + 'px'; } catch (e) { } c.fillText('EXPRESS', tw * .38, h * .86); });
     SIDES.forEach(sg => orient(add(parts.find(q => q.id === 'nose').g, new THREE.PlaneGeometry(1.3, .28), decalMat(nlg), 0, 0, 0, null, { noShadow: true }), (t, r) => nSide(t, r, sg), .36, -.42, .016, -Math.PI / 2));
     g = newPart('cab_door', [0, 3.4, 1.4]); const cdB = newPart('cab_door', [0, 3.4, -1.4]);
     [[g, 1], [cdB, -1]].forEach(([gr, s]) => {
@@ -953,22 +976,37 @@ function buildCoach(type) {
       add(gr, new THREE.BoxGeometry(.55, .05, .22), std(0x6C757F, .7, .45), 8.25, 1.3, s * 1.7);
       [.98, 1.14].forEach(y => add(gr, new THREE.BoxGeometry(.42, .025, .18), M.steel, 8.25, y, s * 1.73));
     });
-    /* nose cone: the rounded two-piece cover standing proud of the front face, above the coupler pocket */
-    const noseG = newPart('nose_cone', [3.0, 3.4, 0]);
-    add(noseG, noseCap(1, 48), NM.white);                                                                                     // flat front face, removed together with the cover
-    [-.55, .55].forEach(z => add(noseG, new THREE.BoxGeometry(.01, front.hh * 2 * .9, .007), dk(0x2A3038, .3, .6), front.x + .003, front.yc, z));
-    /* rounded shield outline (wider at the top), bulging forward to a blunt point */
-    const onCone = (r, a, lift = 0) => { const c = Math.cos(a), sn = Math.sin(a), k = 2 / 2.6, v = Math.sign(sn) * Math.pow(Math.abs(sn), k), u = Math.sign(c) * Math.pow(Math.abs(c), k);
-      return new V3(front.x + .004 + lift + .3 * Math.pow(Math.max(0, 1 - r * r), .58), 1.83 + r * v * .52 - .05 * (1 - r), r * u * (.84 + .1 * v)); };
-    const geo = (() => { const nr = 30, na = 72, pos = [], idx = [];
-      for (let j = 0; j <= nr; j++) { const r = 1 - Math.pow(j / nr, 1.0); for (let i = 0; i <= na; i++) { const p = onCone(r, i / na * TAU); pos.push(p.x, p.y, p.z); } }
-      for (let j = 0; j < nr; j++) for (let i = 0; i < na; i++) { const a = j * (na + 1) + i, b = a + na + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-      const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g0.setIndex(idx); g0.computeVertexNormals(); return g0; })();
-    add(noseG, geo, std(0xEEF0F3, .12, .32, { side: THREE.DoubleSide }), 0, 0, 0);
-    const seam = (pts, r = .007) => add(noseG, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, r, 6, false), dk(0x2A3038, .4, .5), 0, 0, 0);
-    seam([...Array.from({ length: 11 }, (_, k) => onCone(1 - k / 10, -Math.PI / 2, .003)), ...Array.from({ length: 10 }, (_, k) => onCone((k + 1) / 10, Math.PI / 2, .003))]);   // the split between the two halves
-    seam(Array.from({ length: 73 }, (_, k) => onCone(.997, k / 72 * TAU, .002)), .011);                                          // seal round the cover
-    add(noseG, new THREE.CircleGeometry(.12, 32), decalMat(mkDecal(128, 128, (c, w, h) => { c.fillStyle = '#E8590C'; c.beginPath(); c.arc(w / 2, h / 2, w * .48, 0, TAU); c.fill(); c.fillStyle = '#FFC21A'; c.beginPath(); c.arc(w / 2, h / 2, w * .3, 0, TAU); c.fill(); c.strokeStyle = '#1B2A4A'; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, h / 2, w * .2, 0, TAU); c.stroke(); })), front.x + .31, 1.84, 0, [0, Math.PI / 2, 0], { noShadow: true });
+    /* front end after photographs of the 2.0 set: a gently rounded end face with blue cheeks, and on it the big white two-piece cone that hides the coupler */
+    const noseG = newPart('nose_cone', [3.0, 3.4, 0]), shellG = parts.find(p => p.id === 'nose').g;
+    const mesh = (gr, pos, idx, mat) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); add(gr, geo, mat, 0, 0, 0); };
+    const half = y => wAt(front.x, y);
+    const CTOP = z => 2.04 - .1 * Math.pow(Math.min(1, Math.abs(z)), 2);                                                      // upper edge of the cone: a little higher in the middle
+    const coneW = y => Math.min(Zin(y), half(y));
+    const surf = (y, z, lift = 0) => new V3(faceX(y, z) + lift, y, z);
+    /* one surface, cut by colour: white cone in the middle (removable), white panel above it, navy cheeks either side, so nothing stands proud and there is no rim */
+    const skin = (gr, ya, yb, zl, zr, mat) => { const nr = 90, na = 40, pos = [], idx = [];
+      for (let i = 0; i <= nr; i++) for (let j = 0; j <= na; j++) { const k = (1 - Math.cos(i / nr * Math.PI)) / 2, v = (1 - Math.cos(j / na * Math.PI)) / 2;
+        const top = yb(zl(2.0) + (zr(2.0) - zl(2.0)) * v), y = ya + (top - ya) * k, z = zl(y) + (zr(y) - zl(y)) * v, p = surf(y, z); pos.push(p.x, p.y, p.z); }
+      for (let i = 0; i < nr; i++) for (let j = 0; j < na; j++) { const a = i * (na + 1) + j, b = a + na + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      mesh(gr, pos, idx, mat); };
+    const yLo = front.yb + .002, yHi = front.yt - .002;
+    skin(noseG, yLo, CTOP, y => -coneW(y), coneW, NM.white);                                                                  // the cone
+    { const nr = 40, na = 40, pos = [], idx = [];                                                                             // white above the cone
+      for (let i = 0; i <= nr; i++) for (let j = 0; j <= na; j++) { const v = j / na * 2 - 1, y0 = CTOP(v * .95), y = y0 + (yHi - y0) * Math.sin(i / nr * Math.PI / 2), p = surf(y, v * coneW(y)); pos.push(p.x, p.y, p.z); }
+      for (let i = 0; i < nr; i++) for (let j = 0; j < na; j++) { const a = i * (na + 1) + j, b = a + na + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      mesh(shellG, pos, idx, NM.white); }
+    skin(shellG, yLo, () => yHi, coneW, half, NM.blue); skin(shellG, yLo, () => yHi, y => -half(y), y => -coneW(y), NM.blue);   // navy cheeks
+    const seam = (gr, pts, r = .006) => add(gr, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), pts.length * 2, r, 8, false), dk(0x3A424C, .4, .5), 0, 0, 0);
+    const yseq = (a, b, n = 60) => Array.from({ length: n + 1 }, (_, k) => a + (b - a) * (1 - Math.cos(k / n * Math.PI)) / 2);
+    seam(noseG, yseq(yLo, CTOP(0)).map(y => surf(y, 0, .003)));                                                               // the split between the two halves
+    seam(noseG, Array.from({ length: 41 }, (_, k) => { const v = k / 20 - 1, y = CTOP(v * .95); return surf(y, v * coneW(y), .003); }), .008);
+    [-1, 1].forEach(sg => seam(noseG, yseq(yLo, CTOP(.95)).map(y => surf(y, sg * coneW(y), .002))));
+    add(shellG, new THREE.BoxGeometry(.012, .9, 1.1), dk(0x14171C, .3, .8), front.x - .3, 1.29, 0);                  // back of the coupler compartment, seen when the cone is off
+    { const nu = 10, nv = 24, pos = [], uv = [], idx = [];                                                                     // name panel, bent to follow the snout
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const y = 2.1 + .21 * i / nu, z = .4 - .8 * j / nv; pos.push(faceX(y, z) + .014, y, z); uv.push(j / nv, i / nu); }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+      add(shellG, geo, decalMat(mkDecal(512, 132, (c, w, h) => { c.fillStyle = '#F4F6F8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#9AA4AF'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#14285F'; c.font = '600 66px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('वन्दे भारत', w / 2, h / 2 + 4); })), 0, 0, 0, null, { noShadow: true }); }
 
     /* Tight-lock centre buffer coupler, AAR type H. Head and knuckle are traced from the top-view outline in the VB maintenance manual; centre line 1,105 mm above rail (GA) */
     const HC = 1.105, K = .0008, tip = 12.12;
@@ -1069,14 +1107,17 @@ function buildCoach(type) {
     [-.17, .17].forEach(z => fg(add(g, rbox(.45, .022, .045, .004), CB.body, 10.275, mp + .022, z), FIG.yoke));
     [-.3, .3].forEach(z => [10.12, 10.275, 10.43].forEach(x => fg(add(g, new THREE.CylinderGeometry(.018, .018, .018, 6), CB.bright, x, mp - .018, z), FIG.bolt)));
     g = newPart('front_coupler', [2.6, -0.9, 0]);                                    // the pocket in the front face, with the air hoses and the electrical head
-    add(noseG, rbox(.012, .56, .84, .004), CB.dark, front.x + .008, HC, 0);
-    [[0, .31, .06, .92], [0, -.31, .06, .92], [.45, 0, .62, .06], [-.45, 0, .62, .06]].forEach(([z, dy, h, w]) => add(noseG, rbox(.07, h, w, .02), CB.body, front.x + .02, HC + dy, z));
     [[.52, CB.red], [.66, CB.yellow], [-.52, CB.red], [-.66, CB.yellow]].forEach(([z, col]) => { const dz = z > 0 ? 1 : -1;
-      add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(front.x, .86, z), new V3(front.x + .16, .74, z + dz * .02), new V3(front.x + .2, .58, z + dz * .05), new V3(front.x + .12, .5, z + dz * .06)]), 24, .026, 10, false), CB.rubber, 0, 0, 0);
-      add(g, new THREE.CylinderGeometry(.042, .042, .08, 14), col, front.x + .11, .49, z + dz * .062, [0, 0, 1.1]); add(g, rbox(.06, .09, .09, .012), CB.body, front.x + .02, .87, z); });
-    add(g, rbox(.14, .1, .2, .015), CB.dark, front.x + .09, HC - .24, 0); for (let i = 0; i < 4; i++) add(g, new THREE.BoxGeometry(.006, .022, .022), CB.yellow, front.x + .163, HC - .24, -.06 + i * .04);
-    g = newPart('deflector', [1.4, -1.4, 0]);                                         // white cattle-guard apron with blue cheeks, as in the photographs
-    const plough = new THREE.Shape(); plough.moveTo(11.56, .60); plough.lineTo(11.32, .22); plough.lineTo(10.76, .22); plough.lineTo(11.08, .60); plough.closePath();
+      add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3((front.x - .22), .86, z), new V3((front.x - .22) + .16, .74, z + dz * .02), new V3((front.x - .22) + .2, .58, z + dz * .05), new V3((front.x - .22) + .12, .5, z + dz * .06)]), 24, .026, 10, false), CB.rubber, 0, 0, 0);
+      add(g, new THREE.CylinderGeometry(.042, .042, .08, 14), col, (front.x - .22) + .11, .49, z + dz * .062, [0, 0, 1.1]); add(g, rbox(.06, .09, .09, .012), CB.body, (front.x - .22) + .02, .87, z); });
+    add(g, rbox(.14, .1, .2, .015), CB.dark, (front.x - .22) + .09, HC - .24, 0); for (let i = 0; i < 4; i++) add(g, new THREE.BoxGeometry(.006, .022, .022), CB.yellow, (front.x - .22) + .163, HC - .24, -.06 + i * .04);
+    g = newPart('deflector', [1.4, -1.4, 0]);                                         // cattle guard across the whole front: white centre, blue ends (photographs)
+    const fx = z => 12.1 - .42 * Math.pow(Math.abs(z) / 1.42, 2.4);
+    [[-1.42, -.92, NM.blue], [-.92, .92, NM.white], [.92, 1.42, NM.blue]].forEach(([a, b, mat]) => { const bar = new THREE.Shape();
+      for (let i = 0; i <= 16; i++) { const z = a + (b - a) * i / 16; i ? bar.lineTo(fx(z), -z) : bar.moveTo(fx(z), -z); }
+      for (let i = 16; i >= 0; i--) { const z = a + (b - a) * i / 16; bar.lineTo(fx(z) - .26, -z); }
+      const geo = new THREE.ExtrudeGeometry(bar, { depth: .3, bevelEnabled: true, bevelThickness: .025, bevelSize: .02, bevelSegments: 2 }); geo.rotateX(-Math.PI / 2); add(g, geo, mat, 0, .34, 0); });
+    const plough = new THREE.Shape(); plough.moveTo(11.56, .34); plough.lineTo(11.32, .2); plough.lineTo(10.9, .2); plough.lineTo(11.08, .34); plough.closePath();
     add(g, new THREE.ExtrudeGeometry(plough, { depth: 2.3, bevelEnabled: false }), NM.white, 0, 0, -1.15);
     SIDES.forEach(s => add(g, new THREE.ExtrudeGeometry(plough, { depth: .09, bevelEnabled: false }), NM.blue, .004, 0, s * 1.15 - .045));
     g = newPart('horn', [0, 6.0, 0]);
