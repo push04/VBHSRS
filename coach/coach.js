@@ -11,7 +11,7 @@ const TAU = Math.PI * 2;
 
 /* ───────────────────────── state ───────────────────────── */
 const state = {
-  real: true,
+  real: false,
   explode: 0, target: 0, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false, type: 'DTC', pos: 1, zone: 'NR', base: 193472, trainNo: '22436', dest: 'NEW DELHI', panto: true, cut: false, preset: 'assembled',
   vis: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false,
   guides: false, run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
