@@ -1004,7 +1004,7 @@ function buildCoach(type) {
     fg(add(g, new THREE.TorusGeometry(.082, .024, 14, 36), CB.dark, 10.75, HC + .078, 0, [Math.PI / 2, 0, 0]), FIG.ring);
     fg(add(g, new THREE.CylinderGeometry(.052, .052, .02, 28), CB.bright, 10.75, HC + .08, 0), FIG.bush);
     fg(add(g, new THREE.CylinderGeometry(.022, .022, .012, 20), CB.dark, 11.12, HC, .095, [Math.PI / 2, 0, 0]), FIG.ring);      // hole in the side of the shank
-    fg(add(g, rbox(.13, .07, .012, .006), CB.bright, 11.78, HC + .02, wz(345) - .008), FIG.mark);                                // maker's plate on the side of the head
+    fg(add(g, rbox(.11, .008, .06, .003), CB.bright, wx(255), HC + .144, wz(385)), FIG.mark);                                     // maker's plate on top of the head box
     [[wz(392), .1, .09], [wz(440), .1, -.085], [wz(490), .08, -.085]].forEach(([z, h, dy]) => fg(add(g, rbox(.008, h, .075, .003), CB.dark, wx(352) + .006, HC + dy, z), FIG.ring));   // openings in the face of the throat
     g.children.forEach(m => { if (m.userData.fig === undefined) m.userData.fig = m.material === CB.dark ? FIG.ring : FIG.head; });
     g = newPart('cbc_knuckle', [2.7, -.6, .5]);
@@ -1036,7 +1036,7 @@ function buildCoach(type) {
     g = newPart('cbc_silent', [-1.0, .7, 0]); fg(add(g, new THREE.CylinderGeometry(.078, .078, .16, 28), CB.rubber, 10.75, HC, 0), FIG.ring); fg(add(g, new THREE.CylinderGeometry(.046, .046, .166, 24), CB.bright, 10.75, HC, 0), FIG.bronze);
     g = newPart('cbc_pins', [2.3, -.9, .7]);
     fg(add(g, new THREE.CylinderGeometry(.022, .022, .37, 16), CB.bright, kx, HC, kz), FIG.pin); fg(add(g, new THREE.CylinderGeometry(.033, .033, .03, 24), CB.red, kx, HC + .19, kz), FIG.pin);
-    fg(add(g, new THREE.CylinderGeometry(.033, .033, .4, 16), CB.bright, 10.75, HC, 0), FIG.bush); bolt(g, kx, HC - .19, kz, 'y', .025);
+    fg(add(g, new THREE.CylinderGeometry(.033, .033, .31, 16), CB.bright, 10.75, HC, 0), FIG.bush); bolt(g, kx, HC - .19, kz, 'y', .025);
     g = newPart('cbc_support', [1.6, -1.6, 0]);                                      // supporting device (5.2.1-III): beam with wear plate on four compression springs, in a bolted frame
     const sx = 11.5, by = HC - .125;
     fg(add(g, rbox(.14, .07, .6, .008), CB.body, sx, by, 0), FIG.beam);
@@ -1436,6 +1436,7 @@ function variant(base, kind) {
     if (m.emissive) { m.emissive = OR.clone(); m.emissiveIntensity = kind === 'hi' ? 0.3 : 0.12; }
   }
   else if (kind === 'xr') { m = base.clone(); m.transparent = true; m.opacity = base.userData.isGlass ? 0.1 : 0.14; m.depthWrite = false; }
+  else if (kind === 'gh') { m = base.clone(); m.transparent = true; m.opacity = .045; m.depthWrite = false; }
   else if (kind === 'bp') { m = new THREE.MeshStandardMaterial({ color: C(state.dark ? 0x242424 : 0xEAF0FA), roughness: .9, metalness: 0, transparent: !!base.transparent, opacity: base.transparent ? .35 : 1, side: base.side }); }
   else if (kind.indexOf('rc') === 0) { m = base.clone(); if (m.color) m.color = C(parseInt(kind.slice(2), 10)); if (m.emissive) m.emissiveIntensity = 0; if (m.map) m.map = null; m.roughness = .6; m.metalness = Math.max(m.metalness || 0, .35); m.needsUpdate = true; }
   derived.set(k, m); return m;
@@ -1446,7 +1447,7 @@ function matFor(mesh) {
   if (state.mode === 'blueprint') m = variant(m, 'bp');
   else if (state.real && realHex(id) !== null && !(m.transparent && m.opacity < .9)) m = variant(m, 'rc' + realHex(id));
   else if (state.mode === 'xray' && (layer <= 2 || id === 'floor' || id === 'underframe' || id === 'cover_sheet')) m = variant(m, 'xr');
-  if (state.noCone && GHOST_NOSE.has(id)) m = variant(m, 'xr');               // coupler study: cab shell and floor turn see-through
+  if (state.noCone && GHOST_NOSE.has(id)) m = variant(m, 'gh');               // coupler study: cab shell and floor turn see-through
   if (id === state.sel || (state.multi && state.multi.has(id))) m = variant(m, 'hi'); else if (id === state.hov) m = variant(m, 'hv');
   return m;
 }

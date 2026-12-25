@@ -157,3 +157,11 @@ Not confirmed by a drawing read so far:
 
 Still differs from the general arrangement: the cab nose profile (tip about 0.3 m further forward than drawn), the
 cab side-window outline, the side camera and signal-exchange light, the corrugated fairing at the gangway end.
+
+## Front coupler (25 December 2026)
+
+Read closely: VANDE_BHARAT_Volume_2.pdf, maintenance manual section 5.2, the pages with the construction figures, the coupling procedure and the open/closed plan views.
+
+- Head and knuckle outlines traced from the plan views. Sizes are scaled by eye to a head about 0.66 m wide; the manual pages read give no head dimensions.
+- Draft gear, supporting device, uncoupling rods and mounting plates modelled from the 3D figures by eye. Positions and sizes are estimates.
+- Colours in the study view follow the manual's figures and are not the real finish.
