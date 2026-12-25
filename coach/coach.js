@@ -11,6 +11,7 @@ const TAU = Math.PI * 2;
 
 /* ───────────────────────── state ───────────────────────── */
 const state = {
+  real: false,
   explode: 0, target: 0, mode: 'classic', variant: 'cc', labels: true, sim: true, edges: false, dark: false, type: 'DTC', pos: 1, zone: 'NR', base: 193472, trainNo: '22436', dest: 'NEW DELHI', panto: true, cut: false, preset: 'assembled',
   vis: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true }, iso: null, sel: 'nose', hov: null, t: 0, ga: false,
   guides: false, run: false, speed: 90, runX: 0, exBefore: .8, night: false, lights: true, lead: true, darkBefore: false
@@ -134,7 +135,7 @@ function addLights(sc, shadows) {
   const k = new THREE.DirectionalLight(0xffffff, 1.5); k.position.set(14, 26, 18);
   if (shadows) {
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -0.0004; k.shadow.normalBias = 0.03;
-    const c = k.shadow.camera; c.left = -20; c.right = 20; c.top = 16; c.bottom = -16; c.near = 5; c.far = 90;
+    const c = k.shadow.camera; c.left = -17; c.right = 17; c.top = 14; c.bottom = -10; c.near = 5; c.far = 80; k.shadow.radius = 3;
   }
   sc.add(k);
   const f = new THREE.DirectionalLight(0x9db8e6, 0.45); f.position.set(-18, 8, -14); sc.add(f);
@@ -605,13 +606,13 @@ function pchip(xs, ys, flat0) {                            // monotone cubic thr
   for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]);
   return x => { let i = 0; while (i < n - 2 && x > xs[i + 1]) i++; const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1]; };
 }
-const fYT = pchip([0, .10, .30, .47, .64, .86, 1], [4.06, 3.97, 3.30, 2.38, 2.28, 2.20, 2.15], true);      // roof dome, windscreen, hood, front face top edge
-const fYB = pchip([0, .3, .7, 1], [1.0, 1.0, .80, .55], true);                                              // belly rising to the cattle-guard
-const fHW = pchip([0, .35, .65, .85, 1], [1.62, 1.55, 1.38, 1.08, .80], true);                              // plan: wide, then rounding in
+const fYT = pchip([0, .10, .30, .47, .64, .86, 1], [4.06, 3.97, 3.30, 2.38, 2.26, 2.10, 1.86], true);      // roof dome, windscreen, hood, front face top edge
+const fYB = pchip([0, .3, .7, 1], [1.0, 1.0, .84, .72], true);                                              // belly rising to the cattle-guard
+const fHW = pchip([0, .35, .65, .85, 1], [1.62, 1.55, 1.30, .90, .42], true);                              // plan: wide, then rounding in
 const fBL = pchip([0, .12, .30, .47, .64, .85, 1], [-.64, -.1, .85, .85, .55, .05, -.30], true);            // upper edge of the blue cheek swoosh (y_rel)
 function nsec(t) {
   const yt = fYT(t), yb = fYB(t);
-  return { x: NOSE.x0 + NOSE.L * t, hw: fHW(t), yc: (yt + yb) / 2, hh: (yt - yb) / 2, n: 6.5 - 3.3 * Math.pow(t, 1.3), yb, yt };
+  return { x: NOSE.x0 + NOSE.L * t, hw: fHW(t), yc: (yt + yb) / 2, hh: (yt - yb) / 2, n: 6.5 - 4.0 * Math.pow(t, 1.3), yb, yt };
 }
 const nP = (t, th) => { const s = nsec(t), e = 2 / s.n; return [s.x, s.yc + s.hh * sp(Math.sin(th), e), s.hw * sp(Math.cos(th), e)]; };
 const nSide = (t, r, sg) => { const s = nsec(t); return [s.x, s.yc + s.hh * r, sg * s.hw * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(r), s.n)), 1 / s.n)]; };
@@ -1272,6 +1273,27 @@ function stepScenery() {
   scen.forEach(c => { c.o.position.x = (((c.base - state.runX) % L) + L) % L - 200; });
 }
 
+
+/* ───────────── real-paint palette (switch: Part colours > Real) ───────────── */
+const REAL_RULES = [
+  [/^(wheel|wheelset)$/, 0x8d9094], [/^axle$/, 0x76797d], [/^disc$/, 0x93959a],
+  [/damper|yaw_damper|primary_damper|lateral_damper/, 0x6e7378],          // RAL 7012 basalt grey
+  [/airspring$|emergency_spring|motor_bellows/, 0x1f1f21], [/airspring_plate/, 0x6d7075],
+  [/primary$|primary_inner|spring_pad/, 0x2b2e33],
+  [/bush|silent|motor_pad|bump|hose|bogie_cable|wire_rope|bogie_piping/, 0x1b1b1d],
+  [/^motor$|motor_tbox|motor_fan/, 0x4a5058], [/gearbox|gear_oil/, 0x3d4247], [/motor_coupling/, 0x5a5f66],
+  [/caliper|brake_actuator|brake_hanger|parking_brake/, 0x3f464d], [/brake_pad/, 0x2a2a2a],
+  [/axlebox|ctrb|hot_box|speed_sensor|earthing/, 0x565b61],
+  [/bogie_frame|transom|frame_|center_pivot|control_arm|lift_stop|stab_|install_lever|reaction_rod|motor_catch|gear_catch|yaw_bracket|traction_link|anti_roll|lifting_lug|height_valve|aux_reservoir|bogie_accel|rfid_beam|apc_beam|motor_bush/, 0x3b4046],
+  [/^(ltc|acu|battery|charger|cc415|bcr|bcr_fan|line_reactor|shroud|cable_duct|converter_cooler)$/, 0xb9bec4],   // SS304 cabinets
+  [/^transformer$|tx_cooler|tx_conservator/, 0x5b636b], [/^(reservoir|water_tank|bio_tank)$/, 0x9aa3ab], [/^compressor$/, 0x5d646b],
+  [/^ep_panel$|iv_coupler/, 0x7d848b],
+  [/^pantograph$|panto_guide|panto_buffer|panto_add|panto_ord|panto_air|panto_damper|panto_shunts/, 0xaeb3b8], [/panto_hv/, 0x9b6a45],
+  [/^(vcb|surge_arrester|roof_pt|roof_isolator)$/, 0x8c9195], [/^rmpu$/, 0xd6d9dc], [/^horn$/, 0x666b70]
+];
+const realCache = {};
+function realHex(id) { if (id in realCache) return realCache[id]; let h = null; for (const [re, c] of REAL_RULES) if (re.test(id)) { h = c; break; } return realCache[id] = h; }
+
 /* ───────────────────────── materials per mode / selection ───────────────────────── */
 const derived = new Map();
 function variant(base, kind) {
@@ -1284,11 +1306,13 @@ function variant(base, kind) {
   }
   else if (kind === 'xr') { m = base.clone(); m.transparent = true; m.opacity = base.userData.isGlass ? 0.1 : 0.14; m.depthWrite = false; }
   else if (kind === 'bp') { m = new THREE.MeshStandardMaterial({ color: C(state.dark ? 0x242424 : 0xEAF0FA), roughness: .9, metalness: 0, transparent: !!base.transparent, opacity: base.transparent ? .35 : 1, side: base.side }); }
+  else if (kind.indexOf('rc') === 0) { m = base.clone(); if (m.color) m.color = C(parseInt(kind.slice(2), 10)); if (m.emissive) m.emissiveIntensity = 0; if (m.map) m.map = null; m.roughness = .6; m.metalness = Math.max(m.metalness || 0, .35); m.needsUpdate = true; }
   derived.set(k, m); return m;
 }
 function matFor(mesh) {
   let m = mesh.userData.m0; const id = mesh.userData.comp, layer = (COMP_MAP[id] || { layer: 2 }).layer;
   if (state.mode === 'blueprint') m = variant(m, 'bp');
+  else if (state.real && realHex(id) !== null && !(m.transparent && m.opacity < .9)) m = variant(m, 'rc' + realHex(id));
   else if (state.mode === 'xray' && (layer <= 2 || id === 'floor' || id === 'underframe' || id === 'cover_sheet')) m = variant(m, 'xr');
   if (id === state.sel || (state.multi && state.multi.has(id))) m = variant(m, 'hi'); else if (id === state.hov) m = variant(m, 'hv');
   return m;
@@ -1532,10 +1556,11 @@ function select(id, scrollTab) {
   $('tab-inspect').innerHTML = `
     <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect</button><span class="tag">${c.code}</span>
     <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type}</div></div>
-    <p class="t lead">${esc(firstSentence(c.desc))}</p>
+    <p class="t lead">${esc(c.lead || firstSentence(c.desc))}</p>
     ${oc ? `<div class="note" style="margin:0 0 8px;background:var(--blue-pale);border-left-color:var(--blue)"><b style="color:var(--blue)">On this coach (${state.type}).</b> ${esc(oc)}</div>` : ''}
-    <details class="fold" open><summary>Key points</summary><ul class="kp">${keyPoints(restOf(c.desc) + ' ' + c.how).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+    <details class="fold" open><summary>Key points</summary><ul class="kp">${(c.pts || keyPoints(restOf(c.desc) + ' ' + c.how)).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
     <details class="fold" open><summary>Key data</summary><div class="kv">${c.kv.map(k => `<div${String(k[1]).length > 46 ? ' class="w"' : ''}><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div></details>
+    ${c.chk ? `<details class="fold"><summary>Routine checks</summary><ul class="kp">${c.chk.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
     <details class="fold"><summary>Sub-components (${c.parts.length})</summary><ul class="pl">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>
     `;
   $('btnDesel').onclick = deselect;
@@ -1946,6 +1971,7 @@ function init() {
   $('q').oninput = e => renderParts(e.target.value);
   $('explode').oninput = e => { state.target = e.target.value / 100; $('exv').textContent = e.target.value + '%'; };
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll('#paint button').forEach(b => b.onclick = () => { state.real = b.dataset.paint === 'real'; document.querySelectorAll('#paint button').forEach(x => x.classList.toggle('on', x === b)); applyMaterials(); });
   document.querySelectorAll('#coachSel button').forEach(b => b.onclick = () => setCoach(b.dataset.type));
   document.querySelectorAll('#variants button').forEach(b => b.onclick = () => {
     state.variant = b.dataset.var; document.querySelectorAll('#variants button').forEach(x => x.classList.toggle('on', x === b));
@@ -1979,9 +2005,9 @@ $('openBD').onclick = () => openModal('bdiag');
   } catch (e) { $('nogl').style.display = 'flex'; renderParts(); select(state.sel); updateCoachUI(); requestAnimationFrame(frame); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, COARSE ? 1.5 : 2)); renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const SHADOWS = false; renderer.shadowMap.enabled = SHADOWS; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .3, 1800);
-  scene.environment = makeEnv(renderer); key = addLights(scene, false);
+  scene.environment = makeEnv(renderer); key = addLights(scene, SHADOWS);
   hemiL = scene.children.find(c => c.isHemisphereLight); fillL = scene.children.filter(c => c.isDirectionalLight)[1];
   coachGroup = new THREE.Group(); scene.add(coachGroup);
   buildTrack(); attachOrbit($('gl'), cam, onHover, onClick);

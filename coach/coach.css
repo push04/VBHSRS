@@ -175,3 +175,9 @@ ul.kp li::before{counter-increment:k;content:counter(k);position:absolute;left:0
 .hd .ttl{font-weight:700;letter-spacing:-.01em}
 .pane p.t.lead{font-size:14px!important;font-weight:600!important;color:var(--tx)}
 #insets .inset.more{display:inline-flex!important}#insets{max-width:calc(100% - 300px)}
+.pr u{display:none}
+
+/* labs bar: one line, no gear-drive button */
+#openGear{display:none!important}
+#insets{flex-wrap:nowrap!important;max-width:calc(100% - 24px)!important;gap:6px}
+#insets .inset{flex:0 0 auto;padding:9px 12px}
