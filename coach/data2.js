@@ -1059,6 +1059,14 @@ Object.assign(MORE, {
   roof_isolator: [['Earthing switch', '25 kV AC, 400 A, 2 poles; about 26 kg; roof mounted'], ['Design', 'Upper casing on the roof holds the main shaft and two blades; lower casing inside the coach holds the lever and lock'], ['Function', 'In the earth position the blades connect both sides of the VCB to the frame, so work can be done safely']]
 });
 CHK.pantograph = (CHK.pantograph || []).concat(['Weekly or 7,000 km: carbon strips and horns for damage and wear', 'Yearly or 250,000 km: contact force, raise and lower time, screw torque, air tightness, ADD function test, shunts, shock absorber', 'Shock absorber leak test: extend fully, push and pull; play no more than 25 mm; no liquid leakage']);
+
+Object.assign(MORE, {
+  motor: [['Motor (V2.0 rakes)', 'TSA-Medha TME 49-30-4: 210 kW each; 26.6 kN tractive effort per motor; 1,680 kW per 4-car unit'], ['Motor (first rakes)', 'TSA-Medha TME 49-35-4: 320 kW, 1,375 V, 159 A, 65.7 Hz, rated 1,949 rpm, maximum 4,992 rpm, 1,005 kg, IP6K9K'], ['Drive', 'Fully suspended motor; toothed coupling to a single-reduction helical gearbox; one motor per axle']],
+  underframe: [['Material', 'IRS M41 corten steel up to 10 mm; EN 10025 steel above 10 mm; centre-sill design with no trough floor'], ['Cover sheets', '2 mm stainless steel sheets under the frame in place of a trough floor'], ['Sole bar', 'Same section as LHB (6 mm)'], ['Coupler height', 'Headstock lowered so the semi-permanent coupler sits 940 mm above rail'], ['Standard', 'Car body meets EN 12663-1 and DVS 1612']],
+  roof_skin: [['Roof sheets', 'Austenitic stainless steel 1.25 and 1.7 mm'], ['Side wall, roof and end wall members', 'Ferritic stainless steel 2, 2.5, 3 and 4 mm']],
+  nose: [['Material', 'FRP (fibre-reinforced plastic) skin over the steel shell'], ['Shell', 'Tubular stainless steel body similar to LHB shells; design by EC Engineering, Poland']],
+  ep_panel: [['Electric braking', 'Maximum electro-dynamic brake force 376 kN; the electro-pneumatic brake supplies the rest'], ['Brake control', 'Bogie-level control with two-tier redundancy; load-corrected from air spring pressure']]
+});
 window.cleanComponents = function () {
   const SRC = /public reports?|PDFs?\b|photograph|general knowledge|catalogue|depot (?:deck|table|feedback|reports?|equipment|brake slide)|variant table|the slides/i;
   const tidy = t => {
