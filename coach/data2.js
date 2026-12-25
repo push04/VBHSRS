@@ -579,9 +579,9 @@ const BOGIE_EXTRA = [
   desc: 'A flexible duct that brings clean cooling air from the car body down to the inlet of each frame-suspended motor.',
   how: 'The body moves on the air springs while the motor stays fixed to the bogie. The corrugated bellows lets the two move relative to each other without opening a gap in the air path.',
   parts: ['Corrugated bellows', 'Mesh plate', 'Body flange', 'Motor flange'] },
-{ id: 'rfid_beam', code: 'VB-5.38', layer: 5, qty: '1 per DTC bogie', conf: 'G',
-  name: 'TCAS / Kavach RFID reader beam',
-  kv: [['Fitted', 'Both bogies of each DTC'], ['Use', 'Reads track-side RFID tags for the train-protection system']],
+{ id: 'rfid_beam', code: 'VB-5.38', layer: 5, qty: '1 per DTC (leading end)', conf: 'G',
+  name: 'TCAS / Kavach RFID reader',
+  kv: [['Fitted', 'Leading bogie of each DTC, at the front end on the track centreline'], ['Height', 'About 450 mm above rail'], ['Use', 'Reads track-side RFID tags for the train-protection system']],
   desc: 'A low beam slung from the bogie end, close to the rail, carrying the antenna that reads the tags between the rails.',
   how: 'Every tag the train passes tells the on-board computer where it is. The beam hangs from the bogie so that its height above the rail stays constant.',
   parts: ['Antenna beam', 'Hanger brackets', 'Cable'] },
@@ -830,7 +830,7 @@ Object.assign(PLAIN, {
   lateral_damper: ['Hydraulic dampers lying across the bogie.', ['2 per bogie, ZF T50/20x135H, to RDSO/CG-18005.', 'Fitted between the inside of each side frame and the body.', 'Take energy out of the body sideways sway.', 'Rubber lateral bump stops catch any large movement.']],
   wire_rope: ['Safety ropes that stop the bogie dropping away if the coach is lifted.', ['4 per bogie (8 per coach) in this layout.', 'Slack in normal running; they pull tight only if the body lifts away from the bogie.', 'Fixed with a clevis pin, washer and split pin.']],
   motor_bellows: ['A flexible duct that brings cooling air to each motor.', ['2 per motor bogie, 4 per motor coach.', 'The body moves on the air springs while the motor stays on the frame; the bellows lets them move without opening a gap.', 'A mesh plate behind it stops debris.']],
-  rfid_beam: ['A beam slung from the bogie that reads track tags for Kavach.', ['On both bogies of each DTC.', 'Hangs from the bogie so its height above the rail stays constant.', 'Each tag passed tells the on-board computer where the train is.']],
+  rfid_beam: ['A compact reader slung low at the leading end that reads track tags for Kavach.', ['One per DTC, at the leading end on the track centreline, about 450 mm above rail.', 'Hangs from the bogie so its height above the rail stays constant.', 'Each tag passed tells the on-board computer where the train is.']],
   apc_beam: ['A receiver beam for the neutral-section signal.', ['On the front bogie of each DTC.', 'Picks up the track signal telling the train to open the main breaker.', 'The signal comes before the gap, so the train coasts through with power off.']],
   bc_cock: ['The cock that cuts one bogie off from brake cylinder air.', ['Red handle, at the middle of each brake pipe; 2 per bogie.', 'Normal position: open, handle along the pipe.', 'Closed only to isolate a defective brake. The bogie then has no friction brake, so speed is restricted.', 'Its position is read electrically. The driver display reports faults 2.230 (bogie 1) and 2.231 (bogie 2) when it is not open.', 'If the cock is open, check the wiring to the digital input card, then the card.']],
   brake_test_point: ['Capped fittings where a test gauge is connected.', ['2 per bogie side, on the brake pipe.', 'A gauge screws on to read brake cylinder pressure during the brake test.', 'The cap goes back on afterwards to keep dirt out.']],
@@ -1067,6 +1067,13 @@ Object.assign(MORE, {
   nose: [['Material', 'FRP (fibre-reinforced plastic) skin over the steel shell'], ['Shell', 'Tubular stainless steel body similar to LHB shells; design by EC Engineering, Poland']],
   ep_panel: [['Electric braking', 'Maximum electro-dynamic brake force 376 kN; the electro-pneumatic brake supplies the rest'], ['Brake control', 'Bogie-level control with two-tier redundancy; load-corrected from air spring pressure']]
 });
+
+const MORE3 = {
+  rfid_beam: [['Why only the leading end', 'The reader must pass over each tag first, so it sits at the front of the train; the other DTC reads when it leads'], ['Connected to', 'Kavach (TCAS) unit in the DTC, with its own power supply in the driver cabin']],
+  antenna: [['Kavach antennas', 'GPS antenna and radio (UHF) antenna on the DTC cab roof; GPS gives the time reference for the radio link']],
+  ecc: [['Kavach (TCAS) unit', 'In the DTC: two vital computers (VC-A, VC-B), digital input and output cards, event logger, frequency and communication card; fed from the 110 V DC auxiliary converter output. Links to the RFID reader, radio modem, speed sensor, brake interface and driver display']]
+};
+Object.keys(MORE3).forEach(k => { MORE[k] = (MORE[k] || []).concat(MORE3[k]); });
 window.cleanComponents = function () {
   const SRC = /public reports?|PDFs?\b|photograph|general knowledge|catalogue|depot (?:deck|table|feedback|reports?|equipment|brake slide)|variant table|the slides/i;
   const tidy = t => {

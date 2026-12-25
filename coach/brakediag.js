@@ -247,6 +247,7 @@ window.BrakeDiag = (function () {
         ${D.cover ? `<details class="bdmore"><summary>About this drawing</summary><p class="bdmut">${D.cover}</p></details>` : ''}`;
     }
     info.innerHTML = h;
+    if (window.BrakeSim && BrakeSim.active() && st.sel) info.insertAdjacentHTML('beforeend', BrakeSim.partInfo(st.sel));
     wirePanel();
   }
   function wirePanel() {
@@ -320,13 +321,14 @@ window.BrakeDiag = (function () {
     h.box.classList.add('bd'); h.title.textContent = 'Brake piping diagram: ' + D.title;
     h.ctl.innerHTML = `<div class="bdsearch"><input id="bdQ" type="search" placeholder="Search a tag or word: G01, dump valve, parking" autocomplete="off" aria-label="Search the diagram"><div id="bdRes" class="bdres" hidden></div></div>
       <select id="bdType" aria-label="Coach type"><option value="dtc">DTC</option><option value="mc">MC</option><option value="tc">TC</option><option value="ndtc">NDTC</option></select>
-      <button id="bdFit" title="Show the whole diagram">Fit</button><button id="bdIn" aria-label="Zoom in">+</button><button id="bdOut" aria-label="Zoom out">&minus;</button>
+      <button id="bdSim" class="bdsim" title="Run the brake air through the diagram">Simulate</button><button id="bdFit" title="Show the whole diagram">Fit</button><button id="bdIn" aria-label="Zoom in">+</button><button id="bdOut" aria-label="Zoom out">&minus;</button>
       <label class="bdck"><input type="checkbox" id="bdLb" checked> Tags</label><label class="bdck"><input type="checkbox" id="bdSz"> Pipe sizes</label>`;
     const old = h.canvasWrap.querySelector('#bdv'); if (old) old.remove();
     h.canvasWrap.insertAdjacentHTML('beforeend', '<div id="bdv" class="bdv"></div>'); wrap = h.canvasWrap.querySelector('#bdv');
     svg = el('svg', { class: 'bdsvg', xmlns: NS, tabindex: 0, role: 'img', 'aria-label': 'Interactive brake piping diagram' }); wrap.appendChild(svg);
     Object.assign(st, { blk: null, sel: null, lesson: null, step: 0, hops: 0, q: '' });
     draw(); bind(); wireSearch();
+    if (window.BrakeSim) BrakeSim.attach({ host, svg, wrap, D, st, MED });
     const ty = host.ctl.querySelector('#bdType'); ty.value = st.type; ty.onchange = () => { st.type = ty.value; open(host); };
     host.ctl.querySelector('#bdFit').onclick = fit;
     const zoom = k => { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2, w = vb.w * k, h2 = vb.h * k; flyTo({ x: cx - w / 2, y: cy - h2 / 2, w, h: h2 }); };
@@ -334,6 +336,6 @@ window.BrakeDiag = (function () {
     host.ctl.querySelector('#bdLb').onchange = e => { st.labels = e.target.checked; apply(); }; host.ctl.querySelector('#bdSz').onchange = e => { st.sizes = e.target.checked; apply(); };
     setTimeout(fit, 30); setTimeout(fit, 250);
   }
-  function close() { if (host) { host.box.classList.remove('bd'); const v = host.canvasWrap.querySelector('#bdv'); if (v) v.remove(); } svg = null; tip = null; }
+  function close() { if (window.BrakeSim) BrakeSim.detach(); if (host) { host.box.classList.remove('bd'); const v = host.canvasWrap.querySelector('#bdv'); if (v) v.remove(); } svg = null; tip = null; }
   return { open, close, search: q => search(q).map(p => p.t), select: (t, f) => select(t, f), block: selectBlock, lesson, state: () => st, data: () => D, near };
 })();

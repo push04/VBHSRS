@@ -589,7 +589,7 @@ function buildBogie(root, o) {
       put(gr, rbox(.16, .09, len, .015), mat(col, .5, .5), dd * x, y, 0); put(gr, rbox(.1, .02, len * .8, .01), mat(0x1B2027, .4, .6), dd * x, y - .055, 0);
       SG.forEach(s => rod(gr, [dd * x, y, s * (len / 2 - .05)], [dd * x, .82, s * .98], .018, mat(0x4C5560, .6, .5), 8));
       return gr; };
-    beam('rfid_beam', 1.9, .30, 1.3, 0x3A6EA5);
+    if (o.front) beam('rfid_beam', 1.95, .45, .5, 0x3A6EA5);                                                                 // Kavach RFID reader: leading end only, on the centreline, about 450 mm above rail
     if (o.front) beam('apc_beam', 1.0, .26, 1.1, 0x8D5A2B);
     if (o.front) beam('btm_beam', 1.45, .27, .9, 0x5B7C99);                                                                   // BTM antenna beam (spare list items 1068 and 1088)
   }
