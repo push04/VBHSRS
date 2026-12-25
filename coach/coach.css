@@ -129,3 +129,49 @@ body.night{--stage:#02050B;--stage2:#0B1526}
 .nb{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#FF6A00;color:#fff;font:700 10.5px var(--sans);margin-right:4px}
 .cmv{display:flex;gap:4px}.cm-i em{font-style:normal;font:500 9.5px var(--mono);color:var(--tx3)}
 #rake .rk{min-width:84px;padding:5px 12px 4px}#rake .rk b{font-size:12.5px}#rake .rk span{font-size:9px;display:block;margin-top:1px}
+
+/* calmer layout: essentials first, the rest one click away */
+#dockMore{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+#dockMore>summary,.fold>summary{cursor:pointer;list-style:none;font:600 12px var(--sans);color:var(--blue)}
+#dockMore>summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+#dockMore>summary::before,.fold>summary::before{content:"+";display:inline-block;width:16px;font-weight:700}
+#dockMore[open]>summary::before,.fold[open]>summary::before{content:"\2212"}
+#dockMore[open]>summary{margin-bottom:6px}
+.fold{border-top:1px solid var(--line2);padding:9px 0 4px;margin-top:6px}
+.fold[open]>summary{margin-bottom:8px}
+.pane p.t.lead{font-size:14px;line-height:1.6;font-weight:500;color:var(--tx)}
+#insets:not(.open) .inset.more{display:none}
+#insets.open .inset.moreb{display:none}
+.inset.moreb{border-top-color:var(--tx3)}
+.cv-more{display:inline-block}.cv-more>summary{list-style:none;display:inline-block}.cv-more>summary::-webkit-details-marker{display:none}
+.cv-row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cv-actions .cv-chips+.cv-chips{display:none}
+/* one place to choose the coach type (the tabs on the model); tabs that fit without scrolling; labelled lab buttons */
+#coachSel{display:none}
+.tabs{overflow:visible!important}
+.tabs button{flex:1 1 0!important;padding:11px 0!important;font-size:9.5px!important;letter-spacing:0!important;min-width:0}
+#insets{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 330px)}
+
+/* hint sits bottom-left and never runs under the labs bar */
+#hint{left:14px!important;max-width:calc(100% - 700px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane p.t.lead{font-size:13px!important;line-height:1.5!important;font-weight:500}
+.pane p.t{font-size:12.5px;line-height:1.55}
+/* compact, space-efficient inspector */
+.tbody{padding:10px 14px 16px}
+.hd{margin-bottom:6px}
+.fold{padding:7px 0 2px;margin-top:4px}.fold[open]>summary{margin-bottom:6px}
+.kv{display:grid;grid-template-columns:1fr 1fr;border:0;gap:5px;overflow:visible}
+.kv div{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;background:var(--surf)}
+.kv div:last-child{border:1px solid var(--line)}
+.kv b{background:none;padding:5px 8px 0;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3)}
+.kv span{padding:1px 8px 6px;font-size:11.5px;font-weight:600;color:var(--tx)}
+ul.pl{flex-direction:row;flex-wrap:wrap;gap:4px}ul.pl li{padding:3px 8px;border-radius:99px;font-size:11.5px;background:var(--blue-pale);border-color:transparent}
+.kv div.w{grid-column:1/-1}
+.kv span{font-family:var(--sans)!important;font-weight:500!important;line-height:1.4}
+ul.kp{list-style:none;display:flex;flex-direction:column;gap:5px;counter-reset:k}
+ul.kp li{position:relative;padding-left:20px;font-size:12.5px;line-height:1.45;color:var(--tx2)}
+ul.kp li::before{counter-increment:k;content:counter(k);position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--blue-pale);color:var(--blue);font:700 9px/14px var(--sans);text-align:center}
+.fold>summary i{font:500 10px var(--sans);color:var(--tx3);margin-left:6px;font-style:normal;letter-spacing:.02em}
+.hd .ttl{font-weight:700;letter-spacing:-.01em}
+.pane p.t.lead{font-size:14px!important;font-weight:600!important;color:var(--tx)}
+#insets .inset.more{display:inline-flex!important}#insets{max-width:calc(100% - 300px)}

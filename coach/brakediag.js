@@ -14,8 +14,25 @@ window.BrakeDiag = (function () {
     CT: { n: 'Pilot, control and supply lines', c: '#64748B' }
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let D = null, host = null, svg = null, gPipes, gParts, gBlocks, gLbl, vb = { x: 0, y: 0, w: 1600, h: 1130 }, anim = 0, tip = null, wrap = null;
-  const st = { type: 'dtc', sel: null, med: { MR: 1, BP: 1, BC: 1, PB: 1, AS: 1, CT: 1 }, labels: true, sizes: false, hops: 0, lesson: null, step: 0, q: '', playing: true };
+  const BI = {
+    A06: ['Air supply', 'Makes, dries and cleans the compressed air for the whole train.'],
+    D00: ['Driver\'s equipment', 'The driver\'s brake controls and the horns.'],
+    B01: ['Parking brake panel', 'Releases and applies the spring parking brake.'],
+    B07: ['Traction cut-out', 'Stops traction power when air pressure is too low.'],
+    B36: ['Reservoirs', 'Air stores for the brake supply and the air suspension.'],
+    B03: ['Brake control unit', 'Turns the brake demand into brake cylinder pressure.'],
+    B04: ['Brake control unit', 'Turns the brake demand into brake cylinder pressure.'],
+    B02: ['Distributor valve panel', 'The pneumatic backup brake, and the load signal from the air springs.'],
+    B31: ['Air suspension', 'The air springs that carry the car body, with their height valves.'],
+    B32: ['Air suspension', 'The air springs that carry the car body, with their height valves.'],
+    B33: ['Air suspension', 'The air springs that carry the car body, with their height valves.'],
+    BG1: ['Bogie 1 brakes', 'Wheel slide protection, hoses, calipers and discs of the first bogie.'],
+    BG2: ['Bogie 2 brakes', 'Wheel slide protection, hoses, calipers and discs of the second bogie.'],
+    U11: ['Pantograph air', 'A small compressor circuit for the pantograph and the vacuum circuit breaker.'],
+    EL: ['Electrical units', 'They command the brakes. No air lines.'], EL1: ['Alarm', 'Passenger alarm. No air lines.'], EL2: ['Brake electronics', 'They command the brakes. No air lines.']
+  };
+  let D = null, host = null, svg = null, gOv, gPipes, gParts, gBlocks, gLbl, vb = { x: 0, y: 0, w: 1600, h: 1130 }, anim = 0, tip = null, wrap = null;
+  const st = { type: 'dtc', blk: null, sel: null, med: { MR: 1, BP: 1, BC: 1, PB: 1, AS: 1, CT: 1 }, labels: true, sizes: false, hops: 0, lesson: null, step: 0, q: '', playing: true };
 
   /* ───────── symbols, drawn in a 24 by 24 box centred on 0,0 ───────── */
   const S = {
@@ -120,10 +137,21 @@ window.BrakeDiag = (function () {
     const defs = el('defs', null, '<style>.bdsvg text{font-family:"IBM Plex Sans",system-ui,sans-serif}.bdsvg .sl{font-size:9px;font-weight:700;fill:currentColor;stroke:none}</style>');
     svg.appendChild(defs);
     gBlocks = el('g', { class: 'gb' }); gPipes = el('g', { class: 'gp' }); gParts = el('g', { class: 'gq' }); gLbl = el('g', { class: 'gl' });
-    svg.appendChild(gBlocks); svg.appendChild(gPipes); svg.appendChild(gParts); svg.appendChild(gLbl);
+    svg.appendChild(gBlocks); svg.appendChild(gPipes); svg.appendChild(gParts); svg.appendChild(gLbl); gOv = el('g', { class: 'gov' }); svg.appendChild(gOv);
     D.blocks.forEach(b => {
       gBlocks.appendChild(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3, class: 'blk' + (b.tone ? ' ' + b.tone : ''), 'data-b': b.id }));
       gBlocks.appendChild(el('text', { x: b.x + 4, y: b.y + b.h - 4, class: 'blt' }, esc(b.id + (b.n ? '  ' + b.n : ''))));
+    });
+    const seen = {};
+    D.blocks.forEach(b => {
+      const i = BI[b.id]; if (!i || seen[b.id]) return; seen[b.id] = 1;
+      const all = D.blocks.filter(q => q.id === b.id), x0 = Math.min(...all.map(q => q.x)), y0 = Math.min(...all.map(q => q.y)), x1 = Math.max(...all.map(q => q.x + q.w)), y1 = Math.max(...all.map(q => q.y + q.h));
+      const w = i[0].length * 10.5 + 24;
+      const g = el('g', { class: 'ovl', 'data-ob': b.id });
+      g.appendChild(el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, class: 'ovh' }));
+      g.appendChild(el('rect', { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - 15, width: w, height: 30, rx: 15, class: 'ovp' }));
+      g.appendChild(el('text', { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 7, 'text-anchor': 'middle', class: 'ovt' }, esc(i[0])));
+      gOv.appendChild(g);
     });
     D.pipes.forEach(pp => {
       const r = route(pp.xy), d = r.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
@@ -164,7 +192,10 @@ window.BrakeDiag = (function () {
     const on = { parts: new Set(), pipes: new Set() }; let any = false;
     const L = st.lesson ? D.lessons.find(l => l.id === st.lesson) : null, stp = L ? L.steps[st.step] : null;
     if (stp) { any = true; (stp.parts || []).forEach(t => on.parts.add(t)); (stp.pipes || []).forEach(i => on.pipes.add(i)); }
-    else if (st.sel) {
+    else if (st.blk) {
+      any = true; const inb = new Set(D.parts.filter(p => p.b === st.blk).map(p => p.t)); inb.forEach(t => on.parts.add(t));
+      D.pipes.forEach(pp => { if (pp.pts.some(t => typeof t === 'string' && inb.has(t))) on.pipes.add(pp.id); });
+    } else if (st.sel) {
       any = true; on.parts.add(st.sel);
       const f = follow(st.sel, st.hops + 1); f.parts.forEach(t => on.parts.add(t)); f.pipes.forEach(i => on.pipes.add(i));
       if (st.hops === 0) near(st.sel).forEach(n => { on.parts.add(n.tag); n.pipes.forEach(pp => on.pipes.add(pp.id)); });
@@ -190,22 +221,30 @@ window.BrakeDiag = (function () {
         <div class="bdh" style="margin-top:14px">PARTS IN THIS STEP</div><div class="bdchips">${(s.parts || []).map(chip).join('')}</div>`;
     } else if (st.sel) {
       const p = D.byTag[st.sel], nb = near(st.sel), md = MED[p.m] || MED.CT;
-      const blk = D.blocks.find(b => b.id === p.b);
-      h += `<div class="bdh">${esc(blk ? 'BLOCK ' + blk.id + (blk.n ? ' · ' + blk.n.toUpperCase() : '') : 'PART')}</div><div class="bdt"><span class="bdtag">${esc(p.l == null ? p.t : p.l || p.t)}</span> ${esc(p.n)}</div>
+      const blk = D.blocks.find(b => b.id === p.b), bi = blk && BI[blk.id];
+      const first = String(p.f || '').split(/(?<=\.)\s/)[0], rest = String(p.f || '').slice(first.length).trim();
+      h += `<div class="bdh">${esc(bi ? bi[0].toUpperCase() : 'PART')}</div><div class="bdt"><span class="bdtag">${esc(p.l == null ? p.t : p.l || p.t)}</span> ${esc(p.n)}</div>
         <div class="bdmed"><i style="background:${md.c}"></i>${esc(md.n)}${p.sub ? ' · ' + esc(p.sub) : ''}</div>
-        <div class="bdh">WHAT IT DOES</div><p class="bdp">${p.f}</p>
-        ${p.look ? `<div class="bdh">HOW TO RECOGNISE IT</div><p class="bdp">${p.look}</p>` : ''}
-        ${p.fault ? `<div class="bdh">WHEN IT GOES WRONG</div><p class="bdp">${p.fault}</p>` : ''}
-        <div class="bdh">CONNECTED TO</div><div class="bdchips">${nb.length ? nb.map(n => chip(n.tag)).join('') : '<span class="bdmut">Nothing is drawn to it on this part of the diagram.</span>'}</div>
-        <div class="bdh">FOLLOW THE AIR</div><div class="bdrow"><input type="range" id="bdHops" min="0" max="6" value="${st.hops}" aria-label="How far to follow"><span id="bdHv">${st.hops ? st.hops + ' step' + (st.hops > 1 ? 's' : '') : 'direct links'}</span></div>
-        <p class="bdmut">Moves outward through hoses, cocks, filters and test points, and stops at working valves.</p>
-        <div class="bdrow"><button id="bdClear">Clear selection</button></div>`;
+        <p class="bdlead">${first}</p>${rest ? `<p class="bdp">${rest}</p>` : ''}
+        ${p.fault ? `<div class="bdwarn"><b>If it fails</b> ${p.fault}</div>` : ''}
+        <div class="bdh">CONNECTED TO</div><div class="bdchips">${nb.length ? nb.slice(0, 8).map(n => chip(n.tag)).join('') + (nb.length > 8 ? `<span class="bdmut"> +${nb.length - 8} more</span>` : '') : '<span class="bdmut">No air line is drawn to it.</span>'}</div>
+        <details class="bdmore"><summary>Follow the air</summary><div class="bdrow"><input type="range" id="bdHops" min="0" max="6" value="${st.hops}" aria-label="How far to follow"><span id="bdHv">${st.hops ? st.hops + ' step' + (st.hops > 1 ? 's' : '') : 'direct links'}</span></div>
+        <p class="bdmut">Slide to light up the path outward through hoses, cocks and filters.</p></details>
+        ${p.look ? `<details class="bdmore"><summary>How to recognise it</summary><p class="bdp">${p.look}</p></details>` : ''}
+        <div class="bdrow"><button id="bdClear">Back to the whole diagram</button></div>`;
+    } else if (st.blk) {
+      const bi = BI[st.blk], ps = D.parts.filter(p => p.b === st.blk && p.k !== 'node' && p.k !== 'port' && p.n && p.k !== 'test');
+      h += `<div class="bdh">BLOCK ${esc(st.blk)}</div><div class="bdt">${esc(bi[0])}</div><p class="bdlead">${esc(bi[1])}</p>
+        <div class="bdh">PARTS IN IT, CLICK ONE</div><div class="bdchips">${ps.slice(0, 40).map(p => chip(p.t)).join('') || '<span class="bdmut">Electrical only.</span>'}</div>
+        <div class="bdrow"><button id="bdClear">Back to the whole diagram</button></div>`;
     } else {
-      h += `<div class="bdh">BRAKE PIPING DIAGRAM</div><div class="bdt">${esc(D.title)}</div><p class="bdp">${D.intro}</p>
-        <div class="bdh">LESSONS</div><div class="bdlist">${D.lessons.map((l, i) => `<button class="bdles" data-les="${l.id}"><b>${i + 1}</b><span>${esc(l.n)}<small>${esc(l.d)}</small></span></button>`).join('')}</div>
-        <div class="bdh">LINE COLOURS</div><div class="bdleg">${Object.keys(MED).map(k => `<button class="bdlg${st.med[k] ? ' on' : ''}" data-med="${k}"><i style="background:${MED[k].c}"></i>${esc(MED[k].n)}</button>`).join('')}</div>
-        <div class="bdh">HOW TO USE IT</div><p class="bdp">Type a tag or a word in the search box (G01, dump valve, parking). Click any part to see what it does and what it connects to. Drag to move, scroll or pinch to zoom. Lessons walk through one job at a time and show the air moving.</p>
-        ${D.cover ? `<div class="bdh">COVERAGE</div><p class="bdmut">${D.cover}</p>` : ''}`;
+      const seenB = {}, bl = D.blocks.filter(b => BI[b.id] && !seenB[b.id] && (seenB[b.id] = 1));
+      h += `<div class="bdh">${esc(D.title.toUpperCase())}</div><div class="bdt">How the brake air flows</div><p class="bdlead">${D.intro}</p>
+        <div class="bdh">1. LEARN ONE JOB AT A TIME</div><div class="bdlist">${D.lessons.map((l, i) => `<button class="bdles" data-les="${l.id}"><b>${i + 1}</b><span>${esc(l.n)}<small>${esc(l.d)}</small></span></button>`).join('')}</div>
+        <div class="bdh">2. OR LOOK INSIDE A BLOCK</div><div class="bdchips">${bl.map(b => `<button class="bdchip" data-blk="${esc(b.id)}">${esc(BI[b.id][0])}${/^(B03|B04|BG)/.test(b.id) ? ' ' + esc(b.id) : ''}</button>`).join('')}</div>
+        <p class="bdmut" style="margin-top:8px">Click a block in the picture, or search for a part by tag or name.</p>
+        <details class="bdmore"><summary>Line colours</summary><div class="bdleg">${Object.keys(MED).map(k => `<button class="bdlg${st.med[k] ? ' on' : ''}" data-med="${k}"><i style="background:${MED[k].c}"></i>${esc(MED[k].n)}</button>`).join('')}</div></details>
+        ${D.cover ? `<details class="bdmore"><summary>About this drawing</summary><p class="bdmut">${D.cover}</p></details>` : ''}`;
     }
     info.innerHTML = h;
     wirePanel();
@@ -213,6 +252,7 @@ window.BrakeDiag = (function () {
   function wirePanel() {
     const q = s => host.info.querySelector(s), qa = s => host.info.querySelectorAll(s);
     qa('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go, true));
+    qa('[data-blk]').forEach(b => b.onclick = () => selectBlock(b.dataset.blk));
     qa('[data-les]').forEach(b => b.onclick = () => lesson(b.dataset.les));
     qa('[data-med]').forEach(b => b.onclick = () => { st.med[b.dataset.med] = st.med[b.dataset.med] ? 0 : 1; apply(); });
     qa('[data-step]').forEach(b => b.onclick = () => { st.step = +b.dataset.step; stepGo(); });
@@ -220,12 +260,18 @@ window.BrakeDiag = (function () {
     if (nx) nx.onclick = () => { const L = D.lessons.find(l => l.id === st.lesson); if (st.step < L.steps.length - 1) { st.step++; stepGo(); } else lesson(null); };
     if (pv) pv.onclick = () => { if (st.step) { st.step--; stepGo(); } };
     if (ex) ex.onclick = () => lesson(null);
-    if (cl) cl.onclick = () => select(null);
+    if (cl) cl.onclick = () => { st.blk = null; select(null); fit(); };
     if (hp) hp.oninput = e => { st.hops = +e.target.value; apply(); };
   }
   function stepGo() { const L = D.lessons.find(l => l.id === st.lesson), s = L.steps[st.step]; apply(); focusOn(s.focus || s.parts || [], s.pad); }
-  function lesson(id) { st.lesson = id; st.step = 0; st.sel = null; apply(); if (id) stepGo(); else fit(); }
-  function select(t, fly) { st.lesson = null; st.sel = t; st.hops = 0; apply(); if (t && fly) { const p = D.byTag[t]; const w = Math.min(vb.w, 420); const h = w * (vb.h / vb.w); flyTo({ x: p.x - w / 2, y: p.y - h / 2, w, h }); } }
+  function lesson(id) { st.blk = null; st.lesson = id; st.step = 0; st.sel = null; apply(); if (id) stepGo(); else fit(); }
+  function selectBlock(id) {
+    st.lesson = null; st.sel = null; st.blk = id; apply();
+    const all = D.blocks.filter(q => q.id === id), x0 = Math.min(...all.map(q => q.x)), y0 = Math.min(...all.map(q => q.y)), x1 = Math.max(...all.map(q => q.x + q.w)), y1 = Math.max(...all.map(q => q.y + q.h));
+    const w = svg.clientWidth || 1000, h = svg.clientHeight || 700, ar = w / h; let W = x1 - x0 + 60, H = y1 - y0 + 60; if (W / H > ar) H = W / ar; else W = H * ar;
+    flyTo({ x: (x0 + x1) / 2 - W / 2, y: (y0 + y1) / 2 - H / 2, w: W, h: H });
+  }
+  function select(t, fly) { st.blk = null; st.lesson = null; st.sel = t; st.hops = 0; apply(); if (t && fly) { const p = D.byTag[t]; const w = Math.min(vb.w, 620); const h = w * (vb.h / vb.w); flyTo({ x: p.x - w / 2, y: p.y - h / 2, w, h }); } }
 
   /* ───────── search ───────── */
   function search(q) {
@@ -256,7 +302,7 @@ window.BrakeDiag = (function () {
     svg.addEventListener('pointerleave', () => hideTip());
     svg.addEventListener('wheel', e => { e.preventDefault(); const [wx, wy] = toW(e.clientX, e.clientY), k = Math.exp(e.deltaY * .0015), w = Math.max(160, Math.min(D.w * 1.2, vb.w * k)), h = w * vb.h / vb.w, fx = (wx - vb.x) / vb.w, fy = (wy - vb.y) / vb.h; setVB({ x: wx - fx * w, y: wy - fy * h, w, h }); }, { passive: false });
     function target(e) { const t = e.target.closest('[data-t]'); return t ? t.getAttribute('data-t') : null; }
-    function click(e) { const t = target(e); if (t && D.byTag[t] && D.byTag[t].k !== 'node' && D.byTag[t].n) select(t); else { const pg = e.target.closest('.pipe'); if (pg) { const pp = D.pipes.find(x => x.id === pg.getAttribute('data-id')); const it = pp && pp.items.find(i => D.byTag[i] && D.byTag[i].k !== 'node'); if (it) select(it); } else if (st.sel) select(null); } }
+    function click(e) { const ob = e.target.closest('[data-ob]'); if (ob && svg.classList.contains('far')) { selectBlock(ob.getAttribute('data-ob')); return; } const t = target(e); if (t && D.byTag[t] && D.byTag[t].k !== 'node' && D.byTag[t].n) select(t); else { const pg = e.target.closest('.pipe'); if (pg) { const pp = D.pipes.find(x => x.id === pg.getAttribute('data-id')); const it = pp && pp.items.find(i => D.byTag[i] && D.byTag[i].k !== 'node'); if (it) select(it); } else if (st.sel) select(null); } }
     function hover(e) {
       const t = target(e); if (t && D.byTag[t] && D.byTag[t].k !== 'node' && D.byTag[t].n) { const p = D.byTag[t]; showTip(e, `<b>${esc(p.l == null ? p.t : p.l || p.t)}</b> ${esc(p.n)}`); return; }
       const pg = e.target.closest('.pipe'); if (pg) { const pp = D.pipes.find(x => x.id === pg.getAttribute('data-id')); if (pp) { showTip(e, `<b>${esc(MED[pp.m].n)}</b>${pp.s ? ' · pipe ' + esc(pp.s) : ''}`); return; } }
@@ -279,7 +325,7 @@ window.BrakeDiag = (function () {
     const old = h.canvasWrap.querySelector('#bdv'); if (old) old.remove();
     h.canvasWrap.insertAdjacentHTML('beforeend', '<div id="bdv" class="bdv"></div>'); wrap = h.canvasWrap.querySelector('#bdv');
     svg = el('svg', { class: 'bdsvg', xmlns: NS, tabindex: 0, role: 'img', 'aria-label': 'Interactive brake piping diagram' }); wrap.appendChild(svg);
-    Object.assign(st, { sel: null, lesson: null, step: 0, hops: 0, q: '' });
+    Object.assign(st, { blk: null, sel: null, lesson: null, step: 0, hops: 0, q: '' });
     draw(); bind(); wireSearch();
     const ty = host.ctl.querySelector('#bdType'); ty.value = st.type; ty.onchange = () => { st.type = ty.value; open(host); };
     host.ctl.querySelector('#bdFit').onclick = fit;
@@ -289,5 +335,5 @@ window.BrakeDiag = (function () {
     setTimeout(fit, 30); setTimeout(fit, 250);
   }
   function close() { if (host) { host.box.classList.remove('bd'); const v = host.canvasWrap.querySelector('#bdv'); if (v) v.remove(); } svg = null; tip = null; }
-  return { open, close, search: q => search(q).map(p => p.t), select: (t, f) => select(t, f), lesson, state: () => st, data: () => D, near };
+  return { open, close, search: q => search(q).map(p => p.t), select: (t, f) => select(t, f), block: selectBlock, lesson, state: () => st, data: () => D, near };
 })();

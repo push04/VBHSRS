@@ -56,6 +56,17 @@
         <button data-type="DTC" class="on">DTC · cab + nose</button><button data-type="MC">MC · motors</button><button data-type="TC">TC · pantograph</button><button data-type="NDTC">NDTC · plain</button>
       </div>
       <div id="coachBlurb"></div>
+      <div class="dk-h">Camera</div>
+      <div class="grid3" id="cams">
+        <button data-cam="iso">Exploded</button><button data-cam="assembled">Assembled</button><button data-cam="side">Elevation</button>
+        <button data-cam="under">Underframe</button><button data-cam="bogie">Bogie</button><button data-cam="interior">Saloon</button>
+        <button data-cam="nose">Cab nose</button><button data-cam="roof">Roof</button><button data-cam="plan">Plan</button>
+      </div>
+      <button class="wide" id="btnRun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg> Run train (assembled view)</button>
+      <div id="runctl"><div class="dk-h">Speed <span id="spv">90 km/h</span></div><input type="range" id="runSpeed" min="0" max="130" value="90"></div>
+      <div class="dk-h">Layers <small>click: show/hide · ISO: isolate</small></div>
+      <div id="layers"></div>
+      <details id="dockMore"><summary>More view options</summary>
       <div class="dk-h">Explode <span id="exv">0%</span></div>
       <input type="range" id="explode" min="0" max="100" value="0">
       <div class="dk-h">Appearance</div>
@@ -67,16 +78,6 @@
       <div class="dk-h">Lights &amp; motion</div>
       <div class="seg" id="scene"><button data-sc="day" class="on">Day</button><button data-sc="night">Night</button></div>
       <div class="chips"><label><input type="checkbox" id="tLights" checked> Lights on</label><label id="lLead"><input type="checkbox" id="tLead" checked> Leading end</label></div>
-      <button class="wide" id="btnRun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></svg> Run train (assembled view)</button>
-      <div id="runctl"><div class="dk-h">Speed <span id="spv">90 km/h</span></div><input type="range" id="runSpeed" min="0" max="130" value="90"></div>
-      <div class="dk-h">Layers <small>click: show/hide · ISO: isolate</small></div>
-      <div id="layers"></div>
-      <div class="dk-h">Camera</div>
-      <div class="grid3" id="cams">
-        <button data-cam="iso">Exploded</button><button data-cam="assembled">Assembled</button><button data-cam="side">Elevation</button>
-        <button data-cam="under">Underframe</button><button data-cam="bogie">Bogie</button><button data-cam="interior">Saloon</button>
-        <button data-cam="nose">Cab nose</button><button data-cam="roof">Roof</button><button data-cam="plan">Plan</button>
-      </div>
       <div class="chips">
         <label><input type="checkbox" id="tLabels" checked> Callouts</label>
         <label><input type="checkbox" id="tGuides"> Guide lines</label>
@@ -86,6 +87,7 @@
         <label id="lPanto" style="display:none"><input type="checkbox" id="tPanto" checked> Pantograph up</label>
       </div>
       <button class="wide" id="btnGA">2D GA drawing view</button>
+      </details>
     </div>
 
     <div id="insets">

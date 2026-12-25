@@ -355,7 +355,7 @@
     const pane = $('tab-inspect'), id = st.sel; if (!pane || !id || !COMP_MAP[id]) return; const hd = Q('.hd', pane); if (!hd || Q('.cv-actions', pane)) return;
     const c = COMP_MAP[id], same = onThis().filter(x => x.layer === c.layer && x.id !== id).slice(0, 5), types = Object.keys(COACH_TYPES).filter(t => onCoach(id, t));
     const wrap = document.createElement('div'); wrap.className = 'rvd cv-actions';
-    wrap.innerHTML = '<div class="cv-row">' + btn('listenpart', 'listen', 'listen') + btn('deep', 'deep', 'deep') + btn('askpart', 'ask', 'ask') + btn('printcard', 'print', 'printcard') + '<button class="cv-b st" data-act="studiedtog"></button></div>' +
+    wrap.innerHTML = '<div class="cv-row">' + btn('listenpart', 'listen', 'listen') + btn('askpart', 'ask', 'ask') + '<details class="cv-more"><summary class="cv-b">More</summary><div class="cv-row2">' + btn('deep', 'deep', 'deep') + btn('printcard', 'print', 'printcard') + '<button class="cv-b st" data-act="studiedtog"></button></div></details></div>' +
       '<div class="cv-chips"><span class="cv-l">' + esc(T('fitted')) + '</span>' + types.map(t => '<button class="cv-chip' + (t === st.type ? ' on' : '') + '" data-act="gotype" data-t="' + t + '">' + t + '</button>').join('') + '</div>' +
       (same.length ? '<div class="cv-chips"><span class="cv-l">' + esc(T('same')) + '</span>' + same.map(x => '<button class="cv-chip" data-act="gopart" data-id="' + x.id + '" title="' + esc(x.name) + '">' + esc(short(x.name)) + '</button>').join('') + '</div>' : '');
     hd.after(wrap); refreshActions();

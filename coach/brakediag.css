@@ -25,7 +25,7 @@ body.dark .bdsvg .tg2{stroke:#0E1520;fill:#9FB0C4}
 .bdsvg .sz{font-size:7.5px;font-weight:600;fill:#5B6B7F;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:2.5px}
 body.dark .bdsvg .sz{stroke:#0E1520}
 .bdsvg .tg.hid{display:none}
-.bdsvg.far .tg,.bdsvg.far .tg2{font-size:12px}
+
 .bdsvg .pipe{cursor:pointer}
 .bdsvg .pipe .hit{fill:none;stroke:transparent;stroke-width:9}
 .bdsvg .pipe .ln{fill:none;stroke-width:1.8;stroke-linejoin:round}
@@ -78,3 +78,26 @@ body.dark .bdsvg .sz{stroke:#0E1520}
 .bdstep{background:var(--blue-pale);border-radius:4px;padding:10px 12px}.bdstep p{font-size:13px;line-height:1.55;margin:4px 0 0}
 .mbox.bd #bdType{font:600 12px Inter,system-ui,sans-serif;color:#0B3D91;background:#fff;border:1px solid #C9D3E3;border-radius:6px;padding:6px 8px;height:34px;cursor:pointer}
 .mbox.bd #bdType:focus-visible{outline:2px solid #1D4ED8;outline-offset:1px}
+
+/* semantic zoom: far = block names only, middle = tags, near = everything */
+.bdsvg .ovl{opacity:0;pointer-events:none}
+.bdsvg.far .ovl{opacity:1;pointer-events:all;cursor:pointer}
+.bdsvg .ovh{fill:rgba(29,78,216,.0);stroke:none}
+.bdsvg.far .ovl:hover .ovh{fill:rgba(29,78,216,.08)}
+.bdsvg .ovp{fill:#0B3D91;stroke:#fff;stroke-width:2}
+.bdsvg .ovt{font:700 15px Inter,system-ui,sans-serif;fill:#fff;pointer-events:none}
+.bdsvg.far .ovl:hover .ovp{fill:#1D4ED8}
+.bdsvg.far .tg,.bdsvg.far .tg2,.bdsvg.far .sz,.bdsvg.far .blt{display:none}
+.bdsvg.far:not(.dim) .part{opacity:.4}
+.bdsvg:not(.near) .tg2{display:none}
+.bdsvg.dim .tg:not(.on),.bdsvg.dim .tg2{opacity:0}
+.bdsvg.dim .ovl{opacity:0;pointer-events:none}
+.bdlead{font-size:14.5px;line-height:1.55;margin:8px 0 6px;color:var(--tx);font-weight:500}
+.bdwarn{margin:10px 0;padding:8px 10px;background:#FFF6E5;border-left:3px solid #E07B00;border-radius:3px;font-size:12.5px;line-height:1.5;color:#5A3A00}
+.bdwarn b{display:block;font:700 10px var(--mono,monospace);letter-spacing:.08em;margin-bottom:2px}
+body.dark .bdwarn{background:#2A2112;color:#F2D9A8}
+.bdmore{margin:10px 0;border-top:1px solid var(--line2,#E3E8EF);padding-top:8px}
+.bdmore summary{cursor:pointer;font:600 12.5px var(--sans);color:var(--blue,#1D4ED8);list-style:none}
+.bdmore summary::before{content:"+ ";font-weight:700}
+.bdmore[open] summary::before{content:"\2212  "}
+.bdmore[open]>summary{margin-bottom:6px}

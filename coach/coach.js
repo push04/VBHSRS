@@ -1532,11 +1532,11 @@ function select(id, scrollTab) {
   $('tab-inspect').innerHTML = `
     <div class="hd" style="border-left-color:${L.color}"><button class="desel" id="btnDesel" title="Clear the selection (Esc)">Deselect</button><span class="tag">${c.code}</span>
     <div class="ttl">${esc(c.name)}</div><div class="lyl">Layer ${c.layer} · ${L.name} · qty ${esc(qty)} · on ${state.type}</div></div>
-    <h4>What it is</h4><p class="t">${esc(c.desc)}</p>
-    <h4>How it works</h4><p class="t">${esc(c.how)}</p>
+    <p class="t lead">${esc(firstSentence(c.desc))}</p>
     ${oc ? `<div class="note" style="margin:0 0 8px;background:var(--blue-pale);border-left-color:var(--blue)"><b style="color:var(--blue)">On this coach (${state.type}).</b> ${esc(oc)}</div>` : ''}
-    <h4>Key data</h4><div class="kv">${c.kv.map(k => `<div><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
-    <h4>Sub-components</h4><ul class="pl">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    <details class="fold" open><summary>Key points</summary><ul class="kp">${keyPoints(restOf(c.desc) + ' ' + c.how).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+    <details class="fold" open><summary>Key data</summary><div class="kv">${c.kv.map(k => `<div${String(k[1]).length > 46 ? ' class="w"' : ''}><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div></details>
+    <details class="fold"><summary>Sub-components (${c.parts.length})</summary><ul class="pl">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>
     `;
   $('btnDesel').onclick = deselect;
   document.querySelectorAll('.pr').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
@@ -1544,6 +1544,9 @@ function select(id, scrollTab) {
   applyMaterials(); if (scrollTab) tab('inspect');
   document.dispatchEvent(new CustomEvent('coach:select', { detail: { id } }));
 }
+function firstSentence(t) { const m = /^.{20,}?[.!?](?=\s|$)/.exec(t || ''); return m ? m[0] : (t || ''); }
+function restOf(t) { return (t || '').slice(firstSentence(t).length).trim(); }
+function keyPoints(t) { return (t || '').split(/(?<=[.!?])\s+(?=[A-Z0-9"(])/).map(x => x.trim()).filter(x => x.length > 3).slice(0, 9); }
 function tab(name) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + name));
