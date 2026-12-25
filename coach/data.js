@@ -21,9 +21,9 @@ const CONF = {
 
 const COMPONENTS = [
 /* ───────────── LAYER 1 · ROOF & HVAC ───────────── */
-{ id: 'rmpu', code: 'VB-1.1', layer: 1, qty: '1 unit (per GA)', conf: 'D',
+{ id: 'rmpu', code: 'VB-1.1', layer: 1, qty: '2 units per coach', conf: 'D',
   name: 'Roof-Mounted Package Unit (AC compact unit, RMPU)',
-  kv: [['Location', 'Roof, one coach end (GA: 2,600 mm roof pocket)'], ['Control', 'AC compact controller (CPU) + RMPU contactors'], ['New-rake change', 'VVVF-driven compressor required'], ['Maintenance', 'Comprehensive AMC']],
+  kv: [['Location', 'Roof, one near each coach end, in a recessed well about 2,600 mm long'], ['Control', 'AC compact controller (CPU) + RMPU contactors'], ['New-rake change', 'VVVF-driven compressor required'], ['Maintenance', 'Comprehensive AMC']],
   desc: 'The self-contained air-conditioning plant of the coach. Compressor, condenser fans, evaporator coil and blowers sit in one roof package, so no air-conditioning equipment is hung under the floor where it would suffer from ballast and dust.',
   how: 'Conditioned air is pushed into the aluminium ceiling duct and leaves through a continuous diffuser along the saloon. Return air comes back through the ceiling. TCMS monitors every RMPU centrally. When the train crosses a neutral section the compressor stops with the 415 V supply, but the ventilation blower and the RMPU controller are on 110 V DC and keep running, so passengers do not hear the blower stop.',
   parts: ['Compressor (scroll; VVVF-driven in new rakes)', 'Condenser coil + axial fans', 'Evaporator coil + supply blower', 'Fresh-air damper and filter', 'RMPU controller on 110 V DC'],
@@ -60,7 +60,7 @@ const COMPONENTS = [
   desc: 'A lightweight welded stainless-steel tube. Window pillars, belt rails and cantrails form a ring section, and the whole car is painted with an anti-graffiti livery.',
   how: 'The shell is designed to EN 12663-1 and its welds to DVS 1612. There is no trough floor: 2 mm stainless cover sheets close the underframe instead, which saves weight and simplifies the structure.',
   parts: ['Window pillars and waist rails', 'Side-wall sheets', 'Anti-graffiti livery', 'End-wall frame'] },
-{ id: 'windows', code: 'VB-2.2', layer: 2, qty: '2 × 8 bays', conf: 'S',
+{ id: 'windows', code: 'VB-2.2', layer: 2, qty: '8 per side; DTC: 5 wide + 3 small', conf: 'S',
   name: 'Continuous flush window band and emergency window units',
   kv: [['Supplier', 'Universal Engineers (Flatch glass, Schalbu)'], ['Design', 'Sealed glass units + pillar glass, reads as one window'], ['Bay (GA)', '1,500 mm'], ['Blinds', 'Concealed roller blinds on every window']],
   desc: 'Sealed double glazing is bonded flush so the side of the car looks like one continuous window. Certain units are emergency exits that are broken with a hammer.',
@@ -165,7 +165,7 @@ const COMPONENTS = [
   desc: 'Power-distribution and control cubicle for the coach.',
   how: 'Distributes the 415 V, 220 V and 110 V supplies. The depot table shows that MC1, MC2/CC, MC2/EC and MC3 are electrically different.',
   parts: ['Coach control unit', 'Contactors and MCBs', '415 V changeover contactor (MC2)'] },
-{ id: 'lavatory', code: 'VB-3.10', layer: 3, qty: '2 cubicles', conf: 'S',
+{ id: 'lavatory', code: 'VB-3.10', layer: 3, qty: '2 cubicles; DTC: 1 accessible', conf: 'S',
   name: 'Vacuum-assisted bio-toilet (Evac) and PRM toilet',
   kv: [['System', 'Zero-discharge vacuum-assisted bio-toilet'], ['Style', 'European-style lavatory (GA); FRP modular toilet for persons with mobility restrictions'], ['Signals', 'Toilet-occupied light above door']],
   desc: 'Toilet waste is sucked away with very little water into retention tanks, so nothing is discharged on the track.',
@@ -206,7 +206,7 @@ const COMPONENTS = [
   how: 'Service demand is calculated from passenger load measured at the secondary air springs. The motor car uses electro-dynamic braking first; EP makes up the balance (blended braking). Wheel-slide protection and jerk control are part of the unit.',
   parts: ['Brake control unit (BCU)', 'Valve modules', 'Pressure transducers', 'Wheel-slide protection'],
   note: 'Extra shroud fitted to the BCU of 4 TCs. The BCU is less protected where the transformer occupies the underframe.' },
-{ id: 'reservoir', code: 'VB-4.6', layer: 4, qty: '2 (per GA)', conf: 'D',
+{ id: 'reservoir', code: 'VB-4.6', layer: 4, qty: '1 on DTC, 2 elsewhere', conf: 'D',
   name: 'Air reservoirs (circular items in the GA side view)',
   kv: [['Compressor', 'Oil-free piston compressors with air dryer, on DTC/NDTC'], ['Supply', 'Main reservoir pipe between coaches']],
   desc: 'Stored compressed air for brakes, doors and air suspension.',

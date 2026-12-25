@@ -47,7 +47,7 @@ window.BrakeSim = (function () {
     Object.keys(par).forEach(t => { const p = D.byTag[t], b = p && m.blkBog[p.b]; if (b) { const r = fd(t); (votes[r] = votes[r] || [0, 0, 0])[b]++; } });
     const bogOfTag = t => { if (!(t in par)) return 0; const v = votes[fd(t)]; return v ? (v[2] > v[1] ? 2 : 1) : 1; };
     D.pipes.forEach(pp => {
-      const xy = pp.xy.filter(Boolean); if (xy.length < 2 || pp.id === 'a_mot') { m.runs[pp.id] = []; return; }
+      const xy = pp.xy.filter(Boolean); if (xy.length < 2 || pp.broken || pp.id === 'a_mot') { m.runs[pp.id] = []; return; }
       let zone = pp.m;
       if (pp.m === 'BC') zone = 'BC' + (bogOfTag(pp.items[0]) || 1);
       m.pipeZone[pp.id] = zone;
@@ -84,10 +84,8 @@ window.BrakeSim = (function () {
   function step(dt) {
     const P = S.p, mrPrev = S.p.MR, was = { comp: S.comp, mrOK: S.mrOK, bpOK: S.bpOK, pbRel: S.pbRel, relief: S.relief > 0 };
     /* compressor and governor */
-    if (M.hasComp) {
-      if (S.compMode === 'auto') { if (!S.comp && P.MR <= 7.5) S.comp = true; else if (S.comp && P.MR >= 10 && S.flt !== 'gov') S.comp = false; }
-      else if (S.compMode === 'off') S.comp = false; else S.comp = true;
-    } else S.comp = false;
+    if (S.compMode === 'auto') { if (!S.comp && P.MR <= 7.5) S.comp = true; else if (S.comp && P.MR >= 10) S.comp = false; if (S.flt === 'gov') S.comp = true; }
+    else if (S.compMode === 'off') S.comp = false; else S.comp = true;
     const Qc = S.comp ? QC * TS * (1 - .35 * clamp(P.MR / 12, 0, 1)) : 0;
     /* driver demand */
     const emg = S.lever === 'emg', lv = emg ? 1 : S.lever === 'svc' ? S.lvl / 100 : 0, lf = .55 + .45 * S.load / 100;
@@ -102,10 +100,10 @@ window.BrakeSim = (function () {
     const backup = clamp((5.0 - P.BP) / (5.0 - 3.8), 0, 1);
     const dBC = [0, 0];
     for (let i = 0; i < 2; i++) {
-      let tg = Math.max(lv, backup) * BCMAX * lf;
+      let tg = Math.min(Math.max(lv, backup) * BCMAX * lf, Math.max(0, P.MR - .4));
       if (S.wsp[i] > 0) { tg = Math.min(tg, .25); S.wsp[i] -= dt; }
       let dp;
-      if (P.BC[i] < tg) dp = P.MR > tg + .4 ? Math.min(tg - P.BC[i], 1.3 * dt) : Math.min(tg - P.BC[i], .1 * dt);
+      if (P.BC[i] < tg) dp = Math.min(tg - P.BC[i], 1.3 * dt);
       else dp = -Math.min(P.BC[i] - tg, 1.8 * dt);
       P.BC[i] = clamp(P.BC[i] + dp, 0, BCMAX + .1); dBC[i] = dp;
     }
@@ -125,7 +123,7 @@ window.BrakeSim = (function () {
     if (P.PB < 3.5) S.pbRel = false; else if (P.PB >= 4.5) S.pbRel = true;
     /* rates for the display */
     const k = 1 - Math.exp(-dt * 5), tgt = {
-      AS: S.comp ? 1 : 0, MR: clamp((P.MR - mrPrev) / dt / .35, -1, 1) + (S.flt === 'mrleak' ? .3 : 0), BP: clamp((P.BP - bpPrev) / dt / .5, -1, 1) + (S.flt === 'bpleak' && !emg ? .25 : 0),
+      AS: S.comp ? 1 : 0, MR: clamp(Math.max(Qc, draw, S.flt === 'mrleak' ? 2 : 0) / 8, 0, 1), BP: clamp((P.BP - bpPrev) / dt / .5, -1, 1) + (S.flt === 'bpleak' && !emg ? .25 : 0),
       BC1: clamp(dBC[0] / dt / 1.3, -1, 1), BC2: clamp(dBC[1] / dt / 1.3, -1, 1), PB: clamp((P.PB - pbPrev) / dt / .45, -1, 1)
     };
     tgt.CT = Math.max(Math.abs(tgt.BC1), Math.abs(tgt.BC2), Math.abs(tgt.PB)) * .7;
@@ -136,7 +134,8 @@ window.BrakeSim = (function () {
     for (let i = 0; i < 2; i++) { const b = i + 1; S.act['A1.' + b] = dBC[i] > 0; S.act['A2.' + b] = dBC[i] < 0; S.act['E.' + b] = !emg; }
     S.t += dt;
     /* events */
-    if (S.comp && !was.comp) { log('Compressor starts at ' + P.MR.toFixed(1) + ' bar'); S.drain = 1.6; } else if (!S.comp && was.comp) { log('Compressor stops at ' + P.MR.toFixed(1) + ' bar'); S.drain = 1.6; }
+    const who = M.hasComp ? 'Compressor' : 'Compressor on another coach';
+    if (S.comp && !was.comp) { log(who + ' starts at ' + P.MR.toFixed(1) + ' bar'); S.drain = M.hasComp ? 1.6 : 0; } else if (!S.comp && was.comp) { log(who + ' stops at ' + P.MR.toFixed(1) + ' bar'); S.drain = M.hasComp ? 1.6 : 0; }
     if (!S.mrOK && was.mrOK) log('Main reservoir below 6.5 bar: traction cut out'); else if (S.mrOK && !was.mrOK) log('Main reservoir back above 7.5 bar');
     if (!S.bpOK && was.bpOK) log('Brake pipe below 3.5 bar: traction cut out'); else if (S.bpOK && !was.bpOK) log('Brake pipe back above 4.5 bar');
     if (!S.pbRel && was.pbRel) log('Parking brake applied (below 3.5 bar)'); else if (S.pbRel && !was.pbRel) log('Parking brake released (above 4.5 bar)');
@@ -258,7 +257,7 @@ window.BrakeSim = (function () {
     set('MR', P.MR, 11); set('BP', P.BP, 5.5); set('BC1', P.BC[0], 4); set('BC2', P.BC[1], 4); set('PB', P.PB, 7);
     UI.tr.className = 'bsch ' + (S.mrOK && S.bpOK && S.pbRel ? 'ok' : 'bad');
     UI.tr.textContent = S.mrOK && S.bpOK && S.pbRel ? 'Traction allowed' : 'Traction cut out: ' + [!S.mrOK && 'low air', !S.bpOK && 'brake pipe vented', !S.pbRel && 'parking brake on'].filter(Boolean).join(', ');
-    UI.cp.className = 'bsch ' + (S.comp ? 'on' : ''); UI.cp.textContent = M.hasComp ? (S.comp ? 'Compressor running' : 'Compressor stopped') : 'Air from the trainline';
+    UI.cp.className = 'bsch ' + (S.comp ? 'on' : ''); UI.cp.textContent = M.hasComp ? (S.comp ? 'Compressor running' : 'Compressor stopped') : (S.comp ? 'Air arriving on the train pipe' : 'Train pipe charged');
     UI.pk.className = 'bsch ' + (S.pbRel ? '' : 'on'); UI.pk.textContent = S.pbRel ? 'Parking brake released' : 'Parking brake applied';
     const ven = venting('BP') || venting('BC1') || venting('BC2') || venting('PB');
     UI.note.textContent = ven ? 'Venting: air leaves to the atmosphere through the exhaust, so pressure falls toward 0 bar gauge. This circuit has no vacuum.' : '';
@@ -297,8 +296,8 @@ window.BrakeSim = (function () {
     bar.querySelector('#bsLoad').oninput = e => { S.load = +e.target.value; };
     bar.querySelector('#bsFlt').onchange = e => { S.flt = e.target.value; log({ none: 'Fault cleared', gov: 'Governor stuck: it will not stop the compressor', mrleak: 'Leak on the main reservoir line', bpleak: 'Leak on the brake pipe' }[S.flt]); };
     bar.querySelector('#bsWsp').onclick = () => { if (S.p.BC[0] > .6) { S.wsp[0] = 1.6; log('Wheel slide on bogie 1: dump valves vent the cylinders, then reapply'); } else log('Apply the brake first: wheel slide only shows while braking'); };
-    bar.querySelector('#bsCold').onclick = () => { const fl = S.flt; S = fresh(true); S.flt = fl; S.speed = +bar.querySelector('#bsSpd').value; reset(); log('Cold start: reservoir empty, parking brake applied'); };
-    bar.querySelector('#bsHide').onclick = e => { const h = bar.classList.toggle('hid'); e.target.textContent = h ? 'Show controls' : 'Hide controls'; };
+    bar.querySelector('#bsCold').onclick = () => { const { flt, lvl, load, compMode, paused } = S; S = fresh(true); Object.assign(S, { flt, lvl, load, compMode, paused }); S.speed = +bar.querySelector('#bsSpd').value; reset(); log('Cold start: reservoir empty, parking brake applied'); };
+    bar.querySelector('#bsHide').onclick = e => { const h = bar.classList.toggle('hid'); e.target.textContent = h ? 'Show controls' : 'Hide controls'; if (C.fit) C.fit(); };
     bar.querySelector('#bsPlay').onclick = e => { S.paused = !S.paused; e.target.textContent = S.paused ? 'Resume' : 'Pause'; };
     bar.querySelector('#bsSpd').onchange = e => { S.speed = +e.target.value; };
   }
@@ -313,7 +312,7 @@ window.BrakeSim = (function () {
     if (isOn) return; isOn = true; C.btn.classList.add('on'); C.btn.textContent = 'Simulating';
     if (!M) M = build(C.D);
     S = S || fresh(true);
-    layers(); ui(); reset(); C.svg.classList.add('bsonly');
+    layers(); ui(); reset(); C.svg.classList.add('bsonly'); if (C.fit) C.fit();
     log('Cold start: the compressor charges the empty reservoir. Then try the brake.');
     tPrev = performance.now(); raf = requestAnimationFrame(frame);
   }

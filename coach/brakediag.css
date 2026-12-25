@@ -150,3 +150,24 @@ body.dark .bsval{fill:#E6EDF6;stroke:#0E1520}
 .bsrs{align-items:center}
 .bsch{font-size:11px;padding:2px 7px}
 .bsnote{min-height:0}.bsnote:empty{display:none}
+
+/* the real Knorr-Bremse sheet underneath; our layer only shows what is selected, flowing or simulated */
+.bdck[hidden]{display:none}
+body.dark .bdsvg{--bdpaper:#0E1520}
+.bdsvg .base{pointer-events:none}
+.bdsvg{position:relative;will-change:transform}
+.bdsvg.bdunder{position:absolute;left:0;top:0;pointer-events:none}
+.bdlv{font:700 10px var(--mono,monospace);letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);margin:10px 0 0}
+.bdnote b,.bdtry b{display:block;font:700 10px var(--mono,monospace);letter-spacing:.08em;margin-bottom:2px}
+.bdtry{font-size:12.5px;line-height:1.5;margin:8px 0;padding:8px 10px;background:#EAF7EE;border-left:3px solid #16A34A;color:#14432A;border-radius:3px}
+body.dark .bdtry{background:#10251A;color:#BFE8CF}
+.bdrow input[type=range],.bssim input[type=range]{touch-action:none;cursor:pointer;height:22px}
+.bdsvg.sheet .pipe .ln{opacity:0}
+.bdsvg.sheet.dim .base{opacity:.28}
+.bdsvg.sheet.dim .pipe .ln{opacity:0}
+.bdsvg.sheet.dim .pipe.on .ln,.bdsvg.sheet .pipe.flow .ln{opacity:.85;stroke-width:3.5}
+.bdsvg.sheet.bsonly .pipe .ln{opacity:.6;stroke-width:3}
+.bdsvg.sheet .part.on,.bdsvg.sheet.dim .part.on{opacity:1}
+.bdsvg.sheet .part:hover .hitc{stroke:#E07B00;stroke-width:1.6}
+.bdsvg.sheet .part.on .hitc{stroke:#E07B00;stroke-width:1.4;stroke-dasharray:3 2}
+.bdsvg.sheet .part.sel .hitc,.bdsvg.sheet .part.lit .hitc{stroke:#E07B00;stroke-width:2.6;stroke-dasharray:none;fill:rgba(224,123,0,.1)}
