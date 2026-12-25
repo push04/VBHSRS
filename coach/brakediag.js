@@ -1,0 +1,293 @@
+/* Brake piping diagram explorer.
+   The circuit is data (coach/brakediag-dtc.js): parts with tags, pipes with media and sizes, blocks, lessons.
+   This file draws it as SVG with its own symbols and adds search, pan and zoom, medium filters, click-to-explain,
+   "what is connected" highlighting and guided lessons with animated air flow. Scoped to .mbox.bd. */
+window.BrakeDiag = (function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const MED = {
+    MR: { n: 'Main reservoir air (MR)', c: '#1D4ED8' },
+    BP: { n: 'Brake pipe (BP)', c: '#E8890C' },
+    BC: { n: 'Brake cylinder pressure (BC)', c: '#16A34A' },
+    PB: { n: 'Parking brake release', c: '#DC2626' },
+    AS: { n: 'Air from the compressor', c: '#334155' },
+    CT: { n: 'Pilot, control and supply lines', c: '#64748B' }
+  };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let D = null, host = null, svg = null, gPipes, gParts, gBlocks, gLbl, vb = { x: 0, y: 0, w: 1600, h: 1130 }, anim = 0, tip = null, wrap = null;
+  const st = { type: 'dtc', sel: null, med: { MR: 1, BP: 1, BC: 1, PB: 1, AS: 1, CT: 1 }, labels: true, sizes: false, hops: 0, lesson: null, step: 0, q: '', playing: true };
+
+  /* ───────── symbols, drawn in a 24 by 24 box centred on 0,0 ───────── */
+  const S = {
+    comp: '<circle r="11"/><path d="M-8 -3 L8 -7 M-8 3 L8 7"/>',
+    motor: '<circle r="9"/><text class="sl" y="3.5" text-anchor="middle">M</text>',
+    inlet: '<path d="M0 6 V-4 M0 -4 L-5 -10 M0 -4 L5 -10"/>',
+    hose: '<path d="M-11 0 Q0 11 11 0"/>',
+    safety: '<path d="M-5 8 L5 8 L0 0 Z M-5 -8 L5 -8 L0 0 Z"/><path d="M-9 0 H-13 L-10 -3 L-7 3 L-4 -3 L-1 3"/>',
+    dryer: '<path d="M-11 10 V-6 L-7 -10 H7 L11 -6 V10 Z M0 -10 V6"/><path d="M-11 0 H-6 L-8 -3 L-5 3 L-7 0"/>',
+    filter: '<path d="M-11 -6 H11 V6 H-11 Z M-11 0 H2 M2 -4 L6 0 L2 4"/>',
+    check: '<path d="M-11 -6 H11 V6 H-11 Z M-6 4 L6 -4"/>',
+    res: '<path d="M-17 -8 Q-17 -12 -12 -12 H12 Q17 -12 17 -8 V8 Q17 12 12 12 H-12 Q-17 12 -17 8 Z"/>',
+    drain: '<path d="M0 -11 L11 0 L0 11 L-11 0 Z"/>',
+    sil: '<path d="M-11 -7 H11 V7 H-11 Z M-6 -7 V7 M-2 -7 V7 M2 -7 V7 M6 -7 V7"/>',
+    mv: '<path d="M-6 -10 L6 -10 L0 0 Z M-6 10 L6 10 L0 0 Z"/><path d="M8 0 H12 M12 -6 H20 V6 H12 Z M13 5 L19 -5"/>',
+    cock: '<path d="M-11 -7 L11 7 V-7 L-11 7 Z"/>',
+    cocksw: '<path d="M-11 -7 L11 7 V-7 L-11 7 Z M-4 -9 V-14 M4 -9 V-14 M-8 -14 H8"/>',
+    test: '<circle r="6"/>',
+    trans: '<path d="M-10 -10 H10 V10 H-10 Z M-10 10 L10 -10"/><text class="sl" x="-6" y="-2">I</text><text class="sl" x="2" y="8">P</text>',
+    psw: '<path d="M-5 0 H5 V12 H-5 Z M0 0 V-8 M-7 -8 H7 M-7 -12 H7"/>',
+    gauge: '<circle r="10"/><path d="M-5 5 L5 -5 M-5 -5 L5 5"/>',
+    horn: '<path d="M-10 -5 H-2 V5 H-10 Z M-2 -5 L9 -9 V9 L-2 5"/>',
+    dcv: '<path d="M-11 -7 H11 V7 H-11 Z M-11 -7 L11 7 M-11 7 L11 -7"/><path d="M-8 -11 H8 M-8 -11 L-5 -13 M-8 -11 L-5 -9 M8 -11 L5 -13 M8 -11 L5 -9"/>',
+    relay: '<path d="M-15 -11 H15 V11 H-15 Z"/><text class="sl" y="4" text-anchor="middle">KR</text>',
+    prv: '<path d="M-5 8 L5 8 L0 0 Z M-5 -8 L5 -8 L0 0 Z"/><path d="M8 0 H11 L13 -3 L16 3 L18 -3 L20 0"/>',
+    cyl: '<path d="M-12 -9 H8 V9 H-12 Z M8 -5 H14 M-12 0 H-16"/><path d="M-2 -9 V9"/>',
+    cylp: '<path d="M-12 -9 H8 V9 H-12 Z M8 -5 H14 M-12 0 H-16 M-2 -9 V9"/><path d="M-14 12 L-10 18 L-6 12 L-2 18 L2 12 L6 18"/>',
+    speed: '<circle r="8"/><path d="M-5 2 H-2 V-3 H2 V2 H5"/>',
+    orifice: '<path d="M-5 -6 Q0 0 -5 6 M5 -6 Q0 0 5 6"/>',
+    dump: '<path d="M-6 -10 L6 -10 L0 0 Z M-6 10 L6 10 L0 0 Z"/><path d="M-8 0 H-12 M-20 -6 H-12 V6 H-20 Z M8 0 H12 M12 -6 H20 V6 H12 Z"/>',
+    spring: '<circle r="10"/><text class="sl" y="3.5" text-anchor="middle">AS</text>',
+    lv: '<path d="M-6 -11 H6 V11 H-6 Z M-9 4 H-6 M9 -4 H6"/><path d="M0 -4 V4 M-2 -2 L0 -4 L2 -2 M-2 2 L0 4 L2 2"/>',
+    box: '<path d="M-16 -11 H16 V11 H-16 Z"/>',
+    stv: '<path d="M-16 -13 H16 V13 H-16 Z"/><text class="sl" y="4" text-anchor="middle">STV</text>',
+    shuttle: '<path d="M-9 -7 H9 V7 H-9 Z M-9 -7 L9 7 M-9 7 L9 -7"/>',
+    pcyl: '<path d="M-5 -8 H5 V8 H-5 Z M-5 0 H5 M0 -8 V-13"/>',
+    valve2: '<path d="M-6 -10 L6 -10 L0 0 Z M-6 10 L6 10 L0 0 Z"/>',
+    btn: '<path d="M-8 -4 H8 V8 H-8 Z M0 -4 V-10 M-5 -10 H5"/>',
+    sw: '<path d="M-10 6 H10 M-10 6 L6 -8"/>',
+    port: '<circle r="4.2" class="pt"/>',
+    node: '<circle r="2.6" class="nd"/>',
+    cpl: '<path d="M-4 -12 H4 V12 H-4 Z"/>',
+    disc: '<circle r="10"/><circle r="4"/>'
+  };
+  const THRU = { hose: 1, cock: 1, cocksw: 1, test: 1, node: 1, port: 1, filter: 1, dryer: 1, check: 1, orifice: 1, sil: 1, drain: 1, cpl: 1 };
+
+  /* ───────── build the model from the data ───────── */
+  function model() {
+    const byTag = {}, nodes = {}, adj = {};
+    D.parts.forEach(p => { byTag[p.t] = p; });
+    D.nodes && Object.keys(D.nodes).forEach(k => { nodes[k] = D.nodes[k]; });
+    const at = it => typeof it === 'string' ? (byTag[it] ? [byTag[it].x, byTag[it].y] : nodes[it]) : it;
+    D.pipes.forEach(pp => {
+      pp.xy = pp.pts.map(at);
+      pp.items = pp.pts.filter(it => typeof it === 'string');
+      for (let i = 0; i < pp.items.length - 1; i++) {
+        const a = pp.items[i], b = pp.items[i + 1]; (adj[a] = adj[a] || []).push({ to: b, pipe: pp }); (adj[b] = adj[b] || []).push({ to: a, pipe: pp });
+      }
+    });
+    D.byTag = byTag; D.nodeXY = nodes; D.adj = adj;
+  }
+  /* neighbours of a part, looking through junctions */
+  function near(tag) {
+    const out = [], seen = new Set([tag]);
+    (D.adj[tag] || []).forEach(e => {
+      let cur = e.to, prev = tag, pipes = [e.pipe], guard = 0;
+      const walk = (c, pv, ps, g) => {
+        if (g > 40) return;
+        if (D.byTag[c] && D.byTag[c].k !== 'node' && D.byTag[c].n) { if (!seen.has(c)) { seen.add(c); out.push({ tag: c, pipes: ps }); } return; }
+        (D.adj[c] || []).forEach(n2 => { if (n2.to !== pv) walk(n2.to, c, ps.concat(n2.pipe), g + 1); });
+      };
+      walk(cur, prev, pipes, guard);
+    });
+    return out;
+  }
+  /* everything reachable by following air through passive parts of the same line */
+  function follow(tag, hops) {
+    const parts = new Set([tag]), pipes = new Set(); let frontier = [tag];
+    for (let h = 0; h < Math.max(1, hops) && frontier.length; h++) {
+      const nx = [];
+      frontier.forEach(t => (D.adj[t] || []).forEach(e => {
+        pipes.add(e.pipe.id); if (!parts.has(e.to)) { parts.add(e.to); const p = D.byTag[e.to]; if (!p || THRU[p.k] || h < 0) nx.push(e.to); else if (h === 0) { /* stop at active part */ } }
+      }));
+      frontier = nx;
+    }
+    return { parts, pipes };
+  }
+
+  /* ───────── drawing ───────── */
+  const el = (n, a, h) => { const e = document.createElementNS(NS, n); if (a) Object.keys(a).forEach(k => e.setAttribute(k, a[k])); if (h != null) e.innerHTML = h; return e; };
+  function route(xy) {
+    const o = [xy[0]];
+    for (let i = 1; i < xy.length; i++) {
+      const a = xy[i - 1], b = xy[i];
+      if (Math.abs(a[0] - b[0]) > .6 && Math.abs(a[1] - b[1]) > .6) o.push([b[0], a[1]]);
+      o.push(b);
+    }
+    return o;
+  }
+  function draw() {
+    svg.innerHTML = '';
+    const defs = el('defs', null, '<style>.bdsvg text{font-family:"IBM Plex Sans",system-ui,sans-serif}.bdsvg .sl{font-size:9px;font-weight:700;fill:currentColor;stroke:none}</style>');
+    svg.appendChild(defs);
+    gBlocks = el('g', { class: 'gb' }); gPipes = el('g', { class: 'gp' }); gParts = el('g', { class: 'gq' }); gLbl = el('g', { class: 'gl' });
+    svg.appendChild(gBlocks); svg.appendChild(gPipes); svg.appendChild(gParts); svg.appendChild(gLbl);
+    D.blocks.forEach(b => {
+      gBlocks.appendChild(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3, class: 'blk' + (b.tone ? ' ' + b.tone : ''), 'data-b': b.id }));
+      gBlocks.appendChild(el('text', { x: b.x + 4, y: b.y + b.h - 4, class: 'blt' }, esc(b.id + (b.n ? '  ' + b.n : ''))));
+    });
+    D.pipes.forEach(pp => {
+      const r = route(pp.xy), d = r.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const g = el('g', { class: 'pipe m-' + pp.m, 'data-id': pp.id });
+      g.appendChild(el('path', { d, class: 'hit' })); g.appendChild(el('path', { d, class: 'ln', stroke: MED[pp.m].c })); g.appendChild(el('path', { d, class: 'fl', stroke: '#fff' }));
+      gPipes.appendChild(g);
+      if (pp.s) {
+        let best = 0, bi = 0; for (let i = 1; i < r.length; i++) { const l = Math.abs(r[i][0] - r[i - 1][0]) + Math.abs(r[i][1] - r[i - 1][1]); if (l > best) { best = l; bi = i; } }
+        if (best > 34) { const a = r[bi - 1], b = r[bi], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, vert = Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]);
+          gLbl.appendChild(el('text', { x: mx, y: my, class: 'sz m-' + pp.m, 'text-anchor': 'middle', transform: vert ? `rotate(-90 ${mx} ${my}) translate(0 -3)` : 'translate(0 -3)' }, esc(pp.s))); }
+      }
+    });
+    D.parts.forEach(p => {
+      if (p.k === 'node') { gParts.appendChild(el('g', { class: 'nd', transform: `translate(${p.x} ${p.y})`, 'data-t': p.t }, S.node)); return; }
+      const g = el('g', { class: 'part k-' + p.k, transform: `translate(${p.x} ${p.y})${p.flip ? ' scale(-1 1)' : ''}${p.rot ? ' rotate(' + p.rot + ')' : ''}`, 'data-t': p.t });
+      g.appendChild(el('circle', { r: 17, class: 'hitc' }));
+      g.appendChild(el('g', { class: 'sym', 'stroke-linecap': 'round' }, (S[p.k] || S.test) + (p.lit ? '' : '')));
+      gParts.appendChild(g);
+      const lbl = p.l === '' ? null : (p.l || p.t.replace(/^~/, ''));
+      if (lbl) { const lx = p.x + (p.lx != null ? p.lx : 15), ly = p.y + (p.ly != null ? p.ly : -9); const t = el('text', { x: lx, y: ly, class: 'tg', 'data-t': p.t }, esc(lbl)); gLbl.appendChild(t); }
+      if (p.sub) gLbl.appendChild(el('text', { x: p.x + (p.lx != null ? p.lx : 15), y: p.y + (p.ly != null ? p.ly : -9) + 9, class: 'tg2' }, esc(p.sub)));
+    });
+    apply();
+  }
+
+  /* ───────── view, selection and highlighting ───────── */
+  function setVB(v) { vb = v; svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k = svg.clientWidth ? vb.w / svg.clientWidth : 1; svg.classList.toggle('far', k > 1.7); svg.classList.toggle('near', k < .55); }
+  function fit() { const w = svg.clientWidth || 1000, h = svg.clientHeight || 700, ar = w / h; let W = D.w, H = D.h; if (W / H > ar) H = W / ar; else W = H * ar; flyTo({ x: (D.w - W) / 2, y: (D.h - H) / 2, w: W, h: H }); }
+  function flyTo(t) { cancelAnimationFrame(anim); const a = Object.assign({}, vb), t0 = performance.now(); const step = n => { const k = Math.min(1, (n - t0) / 420), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; setVB({ x: a.x + (t.x - a.x) * e, y: a.y + (t.y - a.y) * e, w: a.w + (t.w - a.w) * e, h: a.h + (t.h - a.h) * e }); if (k < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); }
+  function focusOn(tags, pad) {
+    const ps = tags.map(t => D.byTag[t]).filter(Boolean); if (!ps.length) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ps.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    const w = svg.clientWidth || 1000, h = svg.clientHeight || 700, ar = w / h; let W = Math.max(x1 - x0 + (pad || 220), 380), H = Math.max(y1 - y0 + (pad || 220), 380 / ar); if (W / H > ar) H = W / ar; else W = H * ar;
+    flyTo({ x: (x0 + x1) / 2 - W / 2, y: (y0 + y1) / 2 - H / 2, w: W, h: H });
+  }
+  function apply() {
+    if (!svg) return;
+    const on = { parts: new Set(), pipes: new Set() }; let any = false;
+    const L = st.lesson ? D.lessons.find(l => l.id === st.lesson) : null, stp = L ? L.steps[st.step] : null;
+    if (stp) { any = true; (stp.parts || []).forEach(t => on.parts.add(t)); (stp.pipes || []).forEach(i => on.pipes.add(i)); }
+    else if (st.sel) {
+      any = true; on.parts.add(st.sel);
+      const f = follow(st.sel, st.hops + 1); f.parts.forEach(t => on.parts.add(t)); f.pipes.forEach(i => on.pipes.add(i));
+      if (st.hops === 0) near(st.sel).forEach(n => { on.parts.add(n.tag); n.pipes.forEach(pp => on.pipes.add(pp.id)); });
+    }
+    svg.classList.toggle('dim', any);
+    gPipes.childNodes.forEach(g => { const id = g.getAttribute('data-id'), m = g.getAttribute('class').match(/m-(\w+)/)[1]; g.classList.toggle('off', !st.med[m]); g.classList.toggle('on', on.pipes.has(id)); g.classList.toggle('flow', !!(stp && (stp.flow || stp.pipes || []).includes(id))); });
+    gParts.childNodes.forEach(g => { const t = g.getAttribute('data-t'); g.classList.toggle('on', on.parts.has(t)); g.classList.toggle('sel', t === st.sel); g.classList.toggle('lit', !!stp && (stp.parts || []).includes(t)); });
+    gLbl.childNodes.forEach(n => { const t = n.getAttribute('data-t'); if (n.getAttribute('class') === 'tg') { n.classList.toggle('on', on.parts.has(t)); n.classList.toggle('hid', !st.labels && !on.parts.has(t)); } if (n.getAttribute('class') && n.getAttribute('class').indexOf('sz') === 0) n.style.display = st.sizes ? '' : 'none'; if (n.getAttribute('class') === 'tg2') n.style.display = st.labels ? '' : 'none'; });
+    panel();
+  }
+
+  /* ───────── side panel ───────── */
+  function chip(t) { const p = D.byTag[t]; return `<button class="bdchip" data-go="${esc(t)}">${esc(p ? (p.l == null ? p.t : p.l || p.t) : t)}</button>`; }
+  function panel() {
+    const info = host.info; let h = '';
+    const L = st.lesson ? D.lessons.find(l => l.id === st.lesson) : null;
+    if (L) {
+      const s = L.steps[st.step];
+      h += `<div class="bdh">LESSON ${D.lessons.indexOf(L) + 1} OF ${D.lessons.length}</div><div class="bdt">${esc(L.n)}</div><div class="bdprog">${L.steps.map((_, i) => `<i class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}" data-step="${i}"></i>`).join('')}</div>
+        <div class="bdstep"><b>Step ${st.step + 1} of ${L.steps.length}</b><p>${s.t}</p></div>
+        ${s.note ? `<p class="bdnote">${s.note}</p>` : ''}
+        <div class="bdrow"><button id="bdPrev" ${st.step ? '' : 'disabled'}>Back</button><button id="bdNext" class="go">${st.step < L.steps.length - 1 ? 'Next step' : 'Finish'}</button><button id="bdExit">Leave lesson</button></div>
+        <div class="bdh" style="margin-top:14px">PARTS IN THIS STEP</div><div class="bdchips">${(s.parts || []).map(chip).join('')}</div>`;
+    } else if (st.sel) {
+      const p = D.byTag[st.sel], nb = near(st.sel), md = MED[p.m] || MED.CT;
+      const blk = D.blocks.find(b => b.id === p.b);
+      h += `<div class="bdh">${esc(blk ? 'BLOCK ' + blk.id + (blk.n ? ' · ' + blk.n.toUpperCase() : '') : 'PART')}</div><div class="bdt"><span class="bdtag">${esc(p.l == null ? p.t : p.l || p.t)}</span> ${esc(p.n)}</div>
+        <div class="bdmed"><i style="background:${md.c}"></i>${esc(md.n)}${p.sub ? ' · ' + esc(p.sub) : ''}</div>
+        <div class="bdh">WHAT IT DOES</div><p class="bdp">${p.f}</p>
+        ${p.look ? `<div class="bdh">HOW TO RECOGNISE IT</div><p class="bdp">${p.look}</p>` : ''}
+        ${p.fault ? `<div class="bdh">WHEN IT GOES WRONG</div><p class="bdp">${p.fault}</p>` : ''}
+        <div class="bdh">CONNECTED TO</div><div class="bdchips">${nb.length ? nb.map(n => chip(n.tag)).join('') : '<span class="bdmut">Nothing is drawn to it on this part of the diagram.</span>'}</div>
+        <div class="bdh">FOLLOW THE AIR</div><div class="bdrow"><input type="range" id="bdHops" min="0" max="6" value="${st.hops}" aria-label="How far to follow"><span id="bdHv">${st.hops ? st.hops + ' step' + (st.hops > 1 ? 's' : '') : 'direct links'}</span></div>
+        <p class="bdmut">Moves outward through hoses, cocks, filters and test points, and stops at working valves.</p>
+        <div class="bdrow"><button id="bdClear">Clear selection</button></div>`;
+    } else {
+      h += `<div class="bdh">BRAKE PIPING DIAGRAM</div><div class="bdt">${esc(D.title)}</div><p class="bdp">${D.intro}</p>
+        <div class="bdh">LESSONS</div><div class="bdlist">${D.lessons.map((l, i) => `<button class="bdles" data-les="${l.id}"><b>${i + 1}</b><span>${esc(l.n)}<small>${esc(l.d)}</small></span></button>`).join('')}</div>
+        <div class="bdh">LINE COLOURS</div><div class="bdleg">${Object.keys(MED).map(k => `<button class="bdlg${st.med[k] ? ' on' : ''}" data-med="${k}"><i style="background:${MED[k].c}"></i>${esc(MED[k].n)}</button>`).join('')}</div>
+        <div class="bdh">HOW TO USE IT</div><p class="bdp">Type a tag or a word in the search box (G01, dump valve, parking). Click any part to see what it does and what it connects to. Drag to move, scroll or pinch to zoom. Lessons walk through one job at a time and show the air moving.</p>
+        ${D.cover ? `<div class="bdh">COVERAGE</div><p class="bdmut">${D.cover}</p>` : ''}`;
+    }
+    info.innerHTML = h;
+    wirePanel();
+  }
+  function wirePanel() {
+    const q = s => host.info.querySelector(s), qa = s => host.info.querySelectorAll(s);
+    qa('[data-go]').forEach(b => b.onclick = () => select(b.dataset.go, true));
+    qa('[data-les]').forEach(b => b.onclick = () => lesson(b.dataset.les));
+    qa('[data-med]').forEach(b => b.onclick = () => { st.med[b.dataset.med] = st.med[b.dataset.med] ? 0 : 1; apply(); });
+    qa('[data-step]').forEach(b => b.onclick = () => { st.step = +b.dataset.step; stepGo(); });
+    const nx = q('#bdNext'), pv = q('#bdPrev'), ex = q('#bdExit'), cl = q('#bdClear'), hp = q('#bdHops');
+    if (nx) nx.onclick = () => { const L = D.lessons.find(l => l.id === st.lesson); if (st.step < L.steps.length - 1) { st.step++; stepGo(); } else lesson(null); };
+    if (pv) pv.onclick = () => { if (st.step) { st.step--; stepGo(); } };
+    if (ex) ex.onclick = () => lesson(null);
+    if (cl) cl.onclick = () => select(null);
+    if (hp) hp.oninput = e => { st.hops = +e.target.value; apply(); };
+  }
+  function stepGo() { const L = D.lessons.find(l => l.id === st.lesson), s = L.steps[st.step]; apply(); focusOn(s.focus || s.parts || [], s.pad); }
+  function lesson(id) { st.lesson = id; st.step = 0; st.sel = null; apply(); if (id) stepGo(); else fit(); }
+  function select(t, fly) { st.lesson = null; st.sel = t; st.hops = 0; apply(); if (t && fly) { const p = D.byTag[t]; const w = Math.min(vb.w, 420); const h = w * (vb.h / vb.w); flyTo({ x: p.x - w / 2, y: p.y - h / 2, w, h }); } }
+
+  /* ───────── search ───────── */
+  function search(q) {
+    q = q.trim().toLowerCase(); if (!q) return [];
+    const sc = p => { const t = (p.l == null ? p.t : p.l || p.t).toLowerCase(), n = p.n.toLowerCase(), f = (p.f || '').toLowerCase(); let s = 0; if (t === q) s = 100; else if (t.startsWith(q)) s = 80; else if (t.indexOf(q) >= 0) s = 60; else if (n.indexOf(q) >= 0) s = 50; else if (f.indexOf(q) >= 0) s = 20; return s; };
+    return D.parts.filter(p => p.k !== 'node' && p.k !== 'port' && p.n).map(p => [sc(p), p]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).slice(0, 9).map(a => a[1]);
+  }
+  function wireSearch() {
+    const inp = host.ctl.querySelector('#bdQ'), box = host.ctl.querySelector('#bdRes');
+    const show = () => { const r = search(inp.value); box.innerHTML = r.map(p => `<button data-go="${esc(p.t)}"><b>${esc(p.l == null ? p.t : p.l || p.t)}</b> ${esc(p.n)}</button>`).join(''); box.hidden = !r.length; box.querySelectorAll('button').forEach(b => b.onclick = () => { select(b.dataset.go, true); box.hidden = true; inp.value = ''; }); };
+    inp.oninput = show; inp.onfocus = show; inp.onkeydown = e => { if (e.key === 'Enter') { const r = search(inp.value); if (r[0]) { select(r[0].t, true); box.hidden = true; inp.value = ''; } } else if (e.key === 'Escape') { box.hidden = true; inp.blur(); } };
+    document.addEventListener('click', e => { if (!host.ctl.contains(e.target)) box.hidden = true; });
+  }
+
+  /* ───────── pointer handling: drag, wheel, pinch, hover, click ───────── */
+  function bind() {
+    const pts = new Map(); let drag = null, pinch = null, moved = 0;
+    const toW = (cx, cy) => { const r = svg.getBoundingClientRect(); return [vb.x + (cx - r.left) / r.width * vb.w, vb.y + (cy - r.top) / r.height * vb.h]; };
+    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, vb: Object.assign({}, vb) }; else if (pts.size === 2) { const a = [...pts.values()]; pinch = { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), vb: Object.assign({}, vb), c: [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2] }; drag = null; } });
+    svg.addEventListener('pointermove', e => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && pts.size === 2) { const a = [...pts.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), k = pinch.d / d, r = svg.getBoundingClientRect(), fx = (pinch.c[0] - r.left) / r.width, fy = (pinch.c[1] - r.top) / r.height; const w = pinch.vb.w * k, h = pinch.vb.h * k; setVB({ x: pinch.vb.x + (pinch.vb.w - w) * fx, y: pinch.vb.y + (pinch.vb.h - h) * fy, w, h }); moved = 9; }
+      else if (drag) { const r = svg.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy)); if (moved > 4) setVB({ x: drag.vb.x - dx / r.width * drag.vb.w, y: drag.vb.y - dy / r.height * drag.vb.h, w: drag.vb.w, h: drag.vb.h }); }
+      else hover(e);
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { if (drag && moved <= 4) click(e); drag = null; } else if (pts.size === 1) { const a = [...pts.values()][0]; drag = { x: a[0], y: a[1], vb: Object.assign({}, vb) }; } };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('pointerleave', () => hideTip());
+    svg.addEventListener('wheel', e => { e.preventDefault(); const [wx, wy] = toW(e.clientX, e.clientY), k = Math.exp(e.deltaY * .0015), w = Math.max(160, Math.min(D.w * 1.2, vb.w * k)), h = w * vb.h / vb.w, fx = (wx - vb.x) / vb.w, fy = (wy - vb.y) / vb.h; setVB({ x: wx - fx * w, y: wy - fy * h, w, h }); }, { passive: false });
+    function target(e) { const t = e.target.closest('[data-t]'); return t ? t.getAttribute('data-t') : null; }
+    function click(e) { const t = target(e); if (t && D.byTag[t] && D.byTag[t].k !== 'node' && D.byTag[t].n) select(t); else { const pg = e.target.closest('.pipe'); if (pg) { const pp = D.pipes.find(x => x.id === pg.getAttribute('data-id')); const it = pp && pp.items.find(i => D.byTag[i] && D.byTag[i].k !== 'node'); if (it) select(it); } else if (st.sel) select(null); } }
+    function hover(e) {
+      const t = target(e); if (t && D.byTag[t] && D.byTag[t].k !== 'node' && D.byTag[t].n) { const p = D.byTag[t]; showTip(e, `<b>${esc(p.l == null ? p.t : p.l || p.t)}</b> ${esc(p.n)}`); return; }
+      const pg = e.target.closest('.pipe'); if (pg) { const pp = D.pipes.find(x => x.id === pg.getAttribute('data-id')); if (pp) { showTip(e, `<b>${esc(MED[pp.m].n)}</b>${pp.s ? ' · pipe ' + esc(pp.s) : ''}`); return; } }
+      hideTip();
+    }
+    function showTip(e, h) { if (!tip) { tip = document.createElement('div'); tip.className = 'bdtip'; wrap.appendChild(tip); } const r = wrap.getBoundingClientRect(); tip.innerHTML = h; tip.hidden = false; tip.style.left = Math.min(r.width - 260, e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 16) + 'px'; }
+    function hideTip() { if (tip) tip.hidden = true; }
+    svg.addEventListener('keydown', e => { if (e.key === 'Escape') select(null); });
+  }
+
+  /* ───────── open and close ───────── */
+  function open(h) {
+    host = h; D = (window.BRAKE_TYPES && window.BRAKE_TYPES[st.type]) || window.BRAKE_DTC; if (!D) { h.info.innerHTML = '<p class="bdp">The diagram data has not loaded.</p>'; return; }
+    if (!D.byTag) model();
+    h.box.classList.add('bd'); h.title.textContent = 'Brake piping diagram: ' + D.title;
+    h.ctl.innerHTML = `<div class="bdsearch"><input id="bdQ" type="search" placeholder="Search a tag or word: G01, dump valve, parking" autocomplete="off" aria-label="Search the diagram"><div id="bdRes" class="bdres" hidden></div></div>
+      <select id="bdType" aria-label="Coach type"><option value="dtc">DTC</option><option value="mc">MC</option><option value="tc">TC</option><option value="ndtc">NDTC</option></select>
+      <button id="bdFit" title="Show the whole diagram">Fit</button><button id="bdIn" aria-label="Zoom in">+</button><button id="bdOut" aria-label="Zoom out">&minus;</button>
+      <label class="bdck"><input type="checkbox" id="bdLb" checked> Tags</label><label class="bdck"><input type="checkbox" id="bdSz"> Pipe sizes</label>`;
+    const old = h.canvasWrap.querySelector('#bdv'); if (old) old.remove();
+    h.canvasWrap.insertAdjacentHTML('beforeend', '<div id="bdv" class="bdv"></div>'); wrap = h.canvasWrap.querySelector('#bdv');
+    svg = el('svg', { class: 'bdsvg', xmlns: NS, tabindex: 0, role: 'img', 'aria-label': 'Interactive brake piping diagram' }); wrap.appendChild(svg);
+    Object.assign(st, { sel: null, lesson: null, step: 0, hops: 0, q: '' });
+    draw(); bind(); wireSearch();
+    const ty = host.ctl.querySelector('#bdType'); ty.value = st.type; ty.onchange = () => { st.type = ty.value; open(host); };
+    host.ctl.querySelector('#bdFit').onclick = fit;
+    const zoom = k => { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2, w = vb.w * k, h2 = vb.h * k; flyTo({ x: cx - w / 2, y: cy - h2 / 2, w, h: h2 }); };
+    host.ctl.querySelector('#bdIn').onclick = () => zoom(.6); host.ctl.querySelector('#bdOut').onclick = () => zoom(1.6);
+    host.ctl.querySelector('#bdLb').onchange = e => { st.labels = e.target.checked; apply(); }; host.ctl.querySelector('#bdSz').onchange = e => { st.sizes = e.target.checked; apply(); };
+    setTimeout(fit, 30); setTimeout(fit, 250);
+  }
+  function close() { if (host) { host.box.classList.remove('bd'); const v = host.canvasWrap.querySelector('#bdv'); if (v) v.remove(); } svg = null; tip = null; }
+  return { open, close, search: q => search(q).map(p => p.t), select: (t, f) => select(t, f), lesson, state: () => st, data: () => D, near };
+})();

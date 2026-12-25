@@ -1811,6 +1811,8 @@ const openModal = type => {
     $('lw').onclick = e => { lab.worn = !lab.worn; e.target.textContent = lab.worn ? 'Wheel 877 worn' : 'Wheel 952 new'; tele(); }; tele();
   } else if (type === 'brake') {
     BrakeLab.open({ lab, $, ctl, info });
+  } else if (type === 'bdiag') {
+    BrakeDiag.open({ box: document.querySelector('#modal .mbox'), title: $('mt'), ctl, info, canvasWrap: document.querySelector('.mcv') });
   } else {
     /* the neutral-section viewer lives in coach/ns*.js (facts in nsdata.js) */
     NSV.open({ box: document.querySelector('#modal .mbox'), title: $('mt'), ctl, info, canvasWrap: document.querySelector('.mcv') });
@@ -1820,7 +1822,7 @@ function tele() {
   const d = lab.worn ? .877 : .952, wr = (lab.speed * 1000 / 60) / (Math.PI * d), mr = wr * 98 / 19;
   $('tele').innerHTML = `<div><small>Wheel</small><b>${Math.round(wr)} rpm</b></div><div><small>Motor</small><b>${Math.round(mr)} rpm</b></div><div><small>Stator freq. (4-pole, no slip)</small><b>${(mr * 2 / 60).toFixed(1)} Hz</b></div><div><small>Ratio</small><b>5.158</b></div>`;
 }
-const closeModal = () => { if (lab.type === 'ns') NSV.close(); if (lab.type === 'brake' && window.BrakeLab) BrakeLab.close(); $('modal').classList.remove('open'); lab.type = null; };
+const closeModal = () => { if (lab.type === 'ns') NSV.close(); if (lab.type === 'bdiag' && window.BrakeDiag) BrakeDiag.close(); if (lab.type === 'brake' && window.BrakeLab) BrakeLab.close(); $('modal').classList.remove('open'); lab.type = null; };
 $('mx').onclick = closeModal;
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
@@ -1867,7 +1869,7 @@ function frame(ts) {
   if (state.ga) drawGA();
   if (lab.type && lab.r) {
     const a = document.querySelector('.mcv'), w = a.clientWidth, h = a.clientHeight;
-    if (lab.type === 'ns') { /* drawn as SVG by NSV */ }
+    if (lab.type === 'ns' || lab.type === 'bdiag') { /* drawn as SVG by NSV and BrakeDiag */ }
     else {
       lab.r.setSize(w, h, false); fitFov(lab.camera, w / h); lab.camera.aspect = w / h; lab.camera.updateProjectionMatrix(); stepCam(lab.cam, k); placeCam(lab.camera, lab.cam);
       if (lab.type === 'bogie') {
@@ -1967,6 +1969,7 @@ function init() {
   });
   $('btnGA').onclick = e => { state.ga = !state.ga; e.target.classList.toggle('on', state.ga); $('ga').classList.toggle('on', state.ga); $('callouts').style.display = state.ga ? 'none' : 'block'; };
   $('openBogie').onclick = () => openModal('bogie'); $('openGear').onclick = () => openModal('gear'); $('openNS').onclick = () => openModal('ns'); $('openBrake').onclick = () => openModal('brake');
+$('openBD').onclick = () => openModal('bdiag');
 
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: !(matchMedia('(pointer:coarse)').matches && (devicePixelRatio || 1) >= 2), alpha: true, powerPreference: 'high-performance' });

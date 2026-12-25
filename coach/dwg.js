@@ -186,6 +186,21 @@
     desc: 'The rigid pipe along each side beam and the four flexible hoses that carry brake cylinder air to the calipers.',
     how: 'Air from the bogie brake control reaches the cock at the middle of the beam. From there it splits both ways to the caliper units. The hoses are flexible because the axle boxes move up and down against the frame.',
     parts: ['Rigid pipe', 'Clips', 'Elbows', 'Riser to the car body', 'Flexible hoses', 'Test fittings'] });
+  /* OEM volume 3 part 1, pages 484 to 540: gearbox dismantling, Timken bearing, bogie clearances and centre pivot cover */
+  P('axlebox', { set: [
+    ['Bearing parts (Timken)', 'Two cone assemblies NP737466FSA (8.145 kg each), double cup NP711567SA (13.596 kg), cone spacer K163865, two seals K163866, clip K814903, backing ring K939585 (2.58 kg), 0.23 kg of Timken synthetic premium rail grease; whole unit 33.5 kg [D]'],
+    ['End play', 'Bench end play 0.45 to 0.55 mm; mounted end play 0.08 to 0.38 mm; no grease is added after fitting [D]'],
+    ['Fitting', 'Pressed on cold (never heated), pressing load 17 to 34 tonnes, seating load 25 to 50 tonnes; the seating pressure is raised by 50 % once the unit touches the axle shoulder; pressed off through the backing ring only, 30 to 40 tonnes [D]'],
+    ['Welding', 'Earth the welding cable on or next to the part being welded, so that current never passes through the bearing [D]']] });
+  P('gearbox', { set: [
+    ['Dismantling order', 'Wheelset shaft leaves the housing with the cover lifted off four cylinder pins; low-speed side has labyrinth covers (ten flange bolts each), tapered roller bearings, slinger rings (heated to 120 C) and stow discs; the main gear is shrunk on and is released with glycerine at up to 2,000 bar [D]'],
+    ['High-speed side', 'First-stage pinion on a cylindrical roller bearing and a four-point ball bearing in bearing cartridges, labyrinth cover with six flange bolts, slinger ring heated to 160 C for removal [D]'],
+    ['Reaction rod bearings', 'Spherical bearings are pressed out with a hydraulic device at up to 250 kN [D]'],
+    ['Overhaul interval', 'Wheelset shaft out of the gearbox every 3,000,000 km (GKD 1-52-372A) or 2,000,000 km (GKD 1-65-372B) [D]'],
+    ['Trouble signs', 'Oil weeping at a labyrinth: oil too high, water in the oil or a tilted fill; hot gearbox: oil too high or too low; knocking on load change: loose mounting bolts or a worn spherolastic bearing [D]']] });
+  P('center_pivot_pin', { set: [
+    ['Bottom cover', 'Cover with two M16 x 80 screws (class 10.9 or 12.9, thread lock, interlock washers) at 242 Nm; traction centre pushed up to 15 +/- 1 mm engagement, then 40 +/- 1 mm from pin bottom to cover bottom; paint-marked screws are checked daily and never retightened [D]']] });
+  P('caliper', { set: [['Wear packing', 'Frame mounting face 701 mm above rail at 952 mm wheel, 601 mm at 932 mm and 591 mm at 912 mm and 892 mm; air spring seat 688, 678, 668 and 668 mm with shims of nil, 10, 20 and 30 mm so the 300 mm spring height is kept [D]']] });
   const NEW2 = [
     { id: 'bc_cock', code: 'VB-5.80', layer: 5, qty: '1 per bogie side (2 per bogie)', conf: 'D',
       name: 'Brake cylinder isolating cock',
