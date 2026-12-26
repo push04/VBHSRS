@@ -324,7 +324,7 @@
   function partCtx(id) {
     const c = COMP_MAP[id]; if (!c) return ''; const L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][st.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][st.type];
     return 'Part: ' + c.name + ' (' + c.code + '); layer ' + c.layer + ' ' + L.name + '; quantity on ' + st.type + ': ' + qty + '; source confidence: ' + CONF[c.conf].title + '\nWhat it is: ' + c.desc + '\nHow it works: ' + c.how + '\n' +
-      (oc ? 'On this coach (' + st.type + '): ' + oc + '\n' : '') + 'Key data: ' + c.kv.map(k => k[0] + ': ' + k[1]).join('; ') + '\nSub-components: ' + c.parts.join('; ') + '\n' + (c.note ? 'Depot field note: ' + c.note : '');
+      (oc ? 'On this coach (' + st.type + '): ' + oc + '\n' : '') + 'Key data: ' + c.kv.map(k => k[0] + ': ' + k[1]).join('; ') + '\nSub-components: ' + c.parts.join('; ') + '\n' + (typeof DEPOT_CHECKS !== 'undefined' && DEPOT_CHECKS[c.id] ? 'Depot checks: ' + CHECK_SCHEDULES.filter(s => DEPOT_CHECKS[c.id][s[0]]).map(s => s[1] + ': ' + DEPOT_CHECKS[c.id][s[0]]).join(' ') + '\n' : '') + (c.note ? 'Depot field note: ' + c.note : '');
   }
   const coachName = () => COACH_TYPES[st.type].name + ' (' + st.type + ')';
   let studied = new Set(); try { studied = new Set(JSON.parse(LS.getItem('cv_studied') || '[]')); } catch (e) { /* ignore */ }
@@ -653,7 +653,7 @@
       case 'gopart': V.select(b.dataset.id, true); break;
       case 'fpick': fQ = ''; showFault(b.dataset.id, [], ''); break;
       case 'fshow': V.select(b.dataset.id, false); break;
-      case 'fclear': fSel = null; V.highlight([]); QA('#cvFpick .cv-chip').forEach(c => c.classList.remove('on')); { const r = $('cvFres'); if (r) r.innerHTML = ''; } break;
+      case 'fclear': fSel = null; fQ = ''; V.highlight([]); buildFaultTab(); break;
       case 'fprint': printFault(); break;
       case 'fask': { const f = FAULTS.find(x => x.id === fSel); ask(f ? (lang === 'hi' ? 'लक्षण: "' + f.hi + '" (' + coachName() + ')। कौन से parts कारण हो सकते हैं और सबसे पहले क्या जाँचूँ?' : 'Symptom: "' + f.en + '" on ' + coachName() + '. Which parts could cause it and what should I check first?') : b.dataset.q); break; }
       case 'printcard': printCard(st.sel); break;
@@ -710,7 +710,8 @@
 
   /* ============================================================ fault finder + printable part card */
   Object.assign(U, {
-    faultTab: ['Faults', 'खराबी'], faultTitle: ['Fault finder', 'खराबी खोजक'], faultHelp: ['Type what you see or hear, or pick a symptom. The likely parts light up in 3D and a short first-check list appears.', 'जो दिखे या सुनाई दे वह लिखें, या कोई लक्षण चुनें। संभावित parts 3D में चमकेंगे और पहली जाँच की छोटी सूची दिखेगी।'],
+    faultTab: ['Faults', 'खराबी'], faultTitle: ['Fault finder', 'खराबी खोजक'], faultHelp: ['What is wrong? Search, or pick from the list.', 'क्या खराबी है? खोजें, या सूची से चुनें।'],
+    backL: ['All symptoms', 'सभी लक्षण'], runL: ['While running (RNCC handout)', 'चलती गाड़ी में (RNCC handout)'],
     faultPh: ['e.g. bogie vibration, AC not cooling', 'जैसे bogie vibration, AC not cooling'], find: ['Find', 'खोजें'], noMatch: ['No matching symptom. Pick one below or ask the tutor.', 'कोई मेल खाता लक्षण नहीं मिला। नीचे से चुनें या ट्यूटर से पूछें।'],
     alsoQ: ['Also possible:', 'यह भी हो सकता है:'], likelyParts: ['Likely parts (most likely first)', 'संभावित parts (सबसे संभावित पहले)'], firstChecks: ['First checks', 'पहले ये जाँचें'], safetyL: ['Safety', 'सुरक्षा'],
     clearHl: ['Clear highlight', 'highlight हटाएँ'], printList: ['Print checklist', 'सूची प्रिंट करें'], notFitted: ['part(s) of this list are not fitted on this coach type.', 'इस सूची के part(s) इस coach type में नहीं लगे हैं।'],
@@ -728,11 +729,17 @@
       .filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.f);
   }
   const fname = f => f[lang === 'hi' ? 'hi' : 'en'];
+  const FGROUPS = [[['Brake and air', 'Brake और air'], ['brk_rel', 'brk_app', 'air']], [['Power', 'Power'], ['pan', 'trac', 'aux', 'batt']], [['Bogie and wheels', 'Bogie और wheel'], ['vib', 'noise', 'hotbox', 'wheel', 'height']],
+    [['Coach and saloon', 'Coach और saloon'], ['door', 'ac', 'water', 'coup', 'fire']], [['Cab and information', 'Cab और information'], ['lamp', 'pis']]];
+  const faultList = () => { const used = FGROUPS.reduce((a, g) => a.concat(g[1]), []), rest = FAULTS.filter(f => !used.includes(f.id)).map(f => f.id);
+    return FGROUPS.concat(rest.length ? [[['Other', 'अन्य'], rest]] : []).map(g => '<h5 class="cv-fg">' + esc(li(g[0])) + '</h5><div class="cv-fl">' + g[1].map(id => FAULTS.find(f => f.id === id)).filter(Boolean).map(f => '<button type="button" data-act="fpick" data-id="' + f.id + '">' + esc(fname(f)) + '</button>').join('') + '</div>').join(''); };
+  const faultView = detail => { const l = $('cvFpick'), h = $('cvFhelp'); if (l) l.hidden = detail; if (h) h.hidden = detail; };
+  const BACK = () => '<button type="button" class="cv-back" data-act="fclear">‹ ' + esc(T('backL')) + '</button>';
   function buildFaultTab() {
     const el = $('tab-fault'); if (!el) return;
     el.innerHTML = '<div class="hd" style="border-left-color:#B42318"><span class="tag" data-notr>' + esc(T('faultTab')).toUpperCase() + '</span><div class="ttl">' + esc(T('faultTitle')) + '</div></div>' +
-      '<p class="t">' + esc(T('faultHelp')) + '</p><form class="cv-ff"><input type="text" maxlength="120" placeholder="' + esc(T('faultPh')) + '" value="' + esc(fQ) + '"><button class="cv-b pri" type="submit">' + esc(T('find')) + '</button></form>' +
-      '<div class="cv-chips" id="cvFpick">' + FAULTS.map(f => '<button type="button" class="cv-chip' + (fSel === f.id ? ' on' : '') + '" data-act="fpick" data-id="' + f.id + '">' + esc(fname(f)) + '</button>').join('') + '</div><div id="cvFres"></div>';
+      '<form class="cv-ff"><input type="text" maxlength="120" placeholder="' + esc(T('faultPh')) + '" value="' + esc(fQ) + '"><button class="cv-b pri" type="submit">' + esc(T('find')) + '</button></form>' +
+      '<p class="t" id="cvFhelp">' + esc(T('faultHelp')) + '</p><div id="cvFres"></div><div id="cvFpick">' + faultList() + '</div>';
     const inp = Q('input', el); inp.addEventListener('keydown', e => e.stopPropagation());
     Q('form', el).addEventListener('submit', e => { e.preventDefault(); fQ = inp.value.trim(); if (!fQ) return; const cd = faultCodeFind(fQ); if (cd) { showCode(cd, fQ.match(/\b\d{1,5}\b/)[0]); return; } const r = faultFind(fQ); showFault(r[0] ? r[0].id : null, r.slice(1, 4), fQ); });
     if (fSel) showFault(fSel, [], fQ, true);
@@ -742,32 +749,32 @@
   const codeStr = c => c.length > 6 ? c[0] + ' to ' + c[c.length - 1] : c.join(', ');
   const BASIS = { doc: 'basisDoc', part: 'basisPart', gen: 'basisGen' };
   function showCode(cd, n) {
-    const res = $('cvFres'); if (!res) return; fSel = null; V.highlight([]); QA('#cvFpick .cv-chip').forEach(c => c.classList.remove('on'));
+    const res = $('cvFres'); if (!res) return; fSel = null; V.highlight([]); faultView(true);
     const f = FAULTS.find(x => x.id === cd.sym);
-    res.innerHTML = '<h4>' + esc(T('codeL')) + ' ' + n + '</h4><p class="t"><b>' + esc(lang === 'hi' ? cd.hi : cd.en) + '</b></p><h4 class="cv-h5">' + esc(T('firstChecks')) + '</h4><p class="t">' + esc(li(cd.ac)) + '</p>' +
+    res.innerHTML = BACK() + '<h4 class="cv-ft">' + esc(T('codeL')) + ' ' + n + '</h4><p class="t"><b>' + esc(lang === 'hi' ? cd.hi : cd.en) + '</b></p><h5 class="cv-fg">' + esc(T('firstChecks')) + '</h5><p class="t">' + esc(li(cd.ac)) + '</p>' +
       (f ? '<button class="cv-b" data-act="fpick" data-id="' + f.id + '">' + esc(fname(f)) + '</button>' : '') + '<p class="t cv-fnote">' + esc(T('codeNote')) + '</p>';
   }
   function showFault(id, alts, q, keep) {
     fSel = id; const res = $('cvFres'); if (!res) return;
-    QA('#cvFpick .cv-chip').forEach(c => c.classList.toggle('on', c.dataset.id === id));
-    if (!id) { V.highlight([]); res.innerHTML = '<p class="t">' + esc(T('noMatch')) + '</p>' + (q ? '<button class="cv-b" data-act="fask" data-q="' + esc(q) + '">' + ico('ask') + esc(T('ask')) + '</button>' : ''); return; }
+    if (!id) { V.highlight([]); faultView(false); res.innerHTML = '<p class="t">' + esc(T('noMatch')) + '</p>' + (q ? '<button class="cv-b" data-act="fask" data-q="' + esc(q) + '">' + ico('ask') + esc(T('ask')) + '</button>' : ''); return; }
     const f = FAULTS.find(x => x.id === id); if (!f) return;
     const all = f.parts.filter(p => COMP_MAP[p]), ids = all.filter(p => onCoach(p, st.type));
-    V.highlight(ids); if (!keep && ids[0]) V.preset(TOUR_CAM[COMP_MAP[ids[0]].layer] || 'iso');
-    const cds = CODES.filter(x => x.sym === id);
-    res.innerHTML = (alts && alts.length ? '<div class="cv-chips"><span class="cv-l">' + esc(T('alsoQ')) + '</span>' + alts.map(a => '<button class="cv-chip" data-act="fpick" data-id="' + a.id + '">' + esc(fname(a)) + '</button>').join('') + '</div>' : '') +
-      '<h4>' + esc(fname(f)) + '</h4>' +
-      (f.where ? '<p class="t"><b>' + esc(T('whereL')) + '.</b> ' + esc(li(f.where)) + '</p>' : '') +
-      '<h4 class="cv-h5">' + esc(T('likelyParts')) + '</h4><ol class="cv-fp">' + ids.map((p, i) => '<li><button class="cv-fb" data-act="fshow" data-id="' + p + '"><b>' + (i + 1) + '</b>' + esc(short(COMP_MAP[p].name)) + '<small>' + esc(COMP_MAP[p].code) + '</small></button></li>').join('') + '</ol>' +
-      (all.length > ids.length ? '<p class="t">' + (all.length - ids.length) + ' ' + esc(T('notFitted')) + '</p>' : '') +
-      '<h4 class="cv-h5">' + esc(T('whyL')) + '</h4><ul class="cv-fy">' + f.why.map(c => '<li>' + esc(li(c)) + '</li>').join('') + '</ul>' +
-      '<h4 class="cv-h5">' + esc(T('firstChecks')) + '</h4><ol class="cv-fc">' + f.chk.map(c => '<li>' + esc(li(c)) + '</li>').join('') + '</ol>' +
-      (f.note ? '<p class="t cv-gap"><b>' + esc(T('gapL')) + '.</b> ' + esc(li(f.note)) + '</p>' : '') +
-      '<div class="note"><b>' + esc(T('safetyL')) + '.</b> ' + esc(li(FSAFE[f.safe] || FSAFE.gen)) + '</div>' +
-      (cds.length ? '<h4 class="cv-h5">' + esc(T('codesL')) + '</h4><ul class="cv-codes">' + cds.map(x => '<li><b>' + esc(codeStr(x.c)) + '</b> ' + esc(lang === 'hi' ? x.hi : x.en) + '</li>').join('') + '</ul>' : '') +
-      '<div class="cv-row">' + '<button class="cv-b" data-act="fclear">' + esc(T('clearHl')) + '</button><button class="cv-b" data-act="fprint">' + ico('print') + esc(T('printList')) + '</button><button class="cv-b" data-act="fask" data-q="' + esc(fname(f)) + '">' + ico('ask') + esc(T('ask')) + '</button></div>' +
-      
+    faultView(true); V.highlight(ids); if (!keep && ids[0]) V.preset(TOUR_CAM[COMP_MAP[ids[0]].layer] || 'iso');
+    const cds = CODES.filter(x => x.sym === id), steps = (list, cls) => '<ol class="cv-steps ' + cls + '">' + list.map(c => '<li>' + esc(li(c)) + '</li>').join('') + '</ol>';
+    const run = f.chk.filter(c => c[2]), chk = f.chk.filter(c => !c[2]), fold = (title, body, n) => '<details class="cv-fold"><summary>' + esc(title) + (n ? ' <small>' + n + '</small>' : '') + '</summary>' + body + '</details>';
+    res.innerHTML = BACK() + '<h4 class="cv-ft">' + esc(fname(f)) + '</h4>' +
+      (alts && alts.length ? '<div class="cv-also"><span>' + esc(T('alsoQ')) + '</span>' + alts.map(a => '<button type="button" data-act="fpick" data-id="' + a.id + '">' + esc(fname(a)) + '</button>').join('') + '</div>' : '') +
+      '<div class="cv-safe"><b>' + esc(T('safetyL')) + '</b>' + esc(li(FSAFE[f.safe] || FSAFE.gen)) + '</div>' +
+      (run.length ? '<h5 class="cv-fg">' + esc(T('runL')) + '</h5>' + steps(run, 'run') : '') +
+      '<h5 class="cv-fg">' + esc(T('firstChecks')) + '</h5>' + steps(chk, '') +
+      '<h5 class="cv-fg">' + esc(T('likelyParts')) + '</h5><div class="cv-parts">' + ids.map((p, k) => '<button type="button" data-act="fshow" data-id="' + p + '" title="' + esc(COMP_MAP[p].code) + '"><b>' + (k + 1) + '</b>' + esc(short(COMP_MAP[p].name)) + '</button>').join('') + '</div>' +
+      (all.length > ids.length ? '<p class="t cv-fnote">' + (all.length - ids.length) + ' ' + esc(T('notFitted')) + '</p>' : '') +
+      fold(T('whyL'), (f.where ? '<p class="t"><b>' + esc(T('whereL')) + '.</b> ' + esc(li(f.where)) + '</p>' : '') + '<ul>' + f.why.map(c => '<li>' + esc(li(c)) + '</li>').join('') + '</ul>') +
+      (cds.length ? fold(T('codesL'), '<ul class="cv-codes">' + cds.map(x => '<li><b>' + esc(codeStr(x.c)) + '</b> ' + esc(lang === 'hi' ? x.hi : x.en) + '</li>').join('') + '</ul>', cds.length) : '') +
+      (f.note ? fold(T('gapL'), '<p class="t">' + esc(li(f.note)) + '</p>') : '') +
+      '<div class="cv-row"><button class="cv-b" data-act="fprint">' + ico('print') + esc(T('printList')) + '</button><button class="cv-b" data-act="fask" data-q="' + esc(fname(f)) + '">' + ico('ask') + esc(T('ask')) + '</button></div>' +
       '<p class="t cv-fnote">' + esc(T('faultNote')) + '</p>';
+    const tab = $('tab-fault'); if (!keep && tab) { let p = tab; while (p && p.scrollHeight <= p.clientHeight) p = p.parentElement; if (p) p.scrollTop = 0; }
   }
   function printDoc(html) {
     let p = $('cvPrint'); if (!p) { p = document.createElement('div'); p.id = 'cvPrint'; p.className = 'rvd'; document.body.appendChild(p); }

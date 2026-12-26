@@ -165,3 +165,53 @@ Read closely: VANDE_BHARAT_Volume_2.pdf, maintenance manual section 5.2, the pag
 - Head and knuckle outlines traced from the plan views. Sizes are scaled by eye to a head about 0.66 m wide; the manual pages read give no head dimensions.
 - Draft gear, supporting device, uncoupling rods and mounting plates modelled from the 3D figures by eye. Positions and sizes are estimates.
 - Colours in the study view follow the manual's figures and are not the real finish.
+
+## Drive folder "Study material VB" and "Training module VB RNCC" (read 26 December 2026)
+
+Source: the shared Drive folder, downloaded and unzipped to `Desktop\RNCC Patna\Drive documents\`. Only two of its sub-folders were downloaded; the others (Faults, Rail Madad, CAMC, Letters, schedule forms and so on) have not been seen.
+Study material: 1,535 files, of which 1,123 documents were new (not byte-identical to the earlier manuals). Training module: 16 files.
+
+### Read in full (every page or the whole sheet)
+| Document | Used for |
+|---|---|
+| Drawing 72610003, sheet 1: nose cone frame arrangement | Checked the side profile (about 42.5 degree slope) and cab frame sizes |
+| Drawing 72610004: nose cone outer body arrangement | Coupler cover in two removable halves, FRP 6 mm, lamp / camera layout |
+| TRAIN18/DTC/AC-1-0-173: look-out glass | Windscreen shape and size in the 3D model |
+| -1-0-174 sheet 1: head-code glass | Head-code glass, flasher, camera and display positions |
+| -1-0-176: side window glass LH | Cab side glass outline |
+| -1-0-177: marker cum tail light glass | Tail lamp glass shape |
+| -1-0-178: installation of glasses | Fixing method and test speeds |
+| Altos LED flasher manual (6 pages) | Flasher supply, fuses, stand-by circuit, troubleshooting |
+| Altos LED marker light manual (6 pages) | Confirmed the marker light entries already on the site |
+
+### Read in part
+| Document | What was read |
+|---|---|
+| RNCC VB troubleshooting, 06.12.2023 (Hindi, 8 pages) | Text of pages 1-5: brake binding, parking brake, MR leaks, pantograph; added to the fault finder |
+
+### Identified by title only (not read)
+- Drawings: title blocks viewed for roughly 210 of 513 new TIF drawings (control, power and brake schematics, AC duct modules, glasses, toilets, roof and side-wall wiring, coach layouts, underframe, bogie general arrangements, LHB-coach items). The rest were not opened.
+- PDFs and slides: file names only for the corrective action instructions (CAIs), maintenance schedules (SS1, shop schedule), troubleshooting manuals, OEM manuals, purchase orders, annexures and specifications. Text was extracted to search, but they were not read.
+
+### Worth reading next
+1. Bogie general arrangement TS/MC-0-0-001 and related bogie drawings, against the 3D bogie.
+2. Revised SS1 schedule and depot checklists (trip, daily, monthly, quarterly), for per-part check lists.
+3. CAIs and fault analyses. These are internal defect records; decide first whether any of it may appear on a public site.
+4. En-route troubleshooting booklets (several are scans and need reading page by page).
+
+## Second pass, 26 December 2026
+
+| Document | What was read | Finding |
+|---|---|---|
+| Bogie general arrangement TS/MC-0-0-001, sheet 1 | Whole sheet | 3D bogie agrees: wheelbase 2,700, wheel 952 new (877 worn), disc 750, axle-box span 2,260, air springs 2,100 mm |
+| Depot checklists: daily (8 p.), trip (12 p.), monthly (12 p.), quarterly (13 p.), nine-monthly (19 p.) | All five, in full | Added to 94 part cards as "Depot checks" |
+
+### Also read on 26 December 2026
+
+| Document | What was read | Use |
+|---|---|---|
+| SS-1 schedule letter for chair car trainsets (Northern Railway, 30.01.2024), 11 pages | All extracted text | Design changes and field failure notes. The field notes are internal and are not put on the site |
+| En-route troubleshooting manual (71 pages) | Contents, technical data (pages 2 to 5), air spring failure and brake types (pages 15 to 17) | Axle, disc, air spring, coil spring, hose and stabiliser dimensions, and coach weights; not yet on the site |
+| Hindi trainset booklet from Vadodara (106 pages) | A few passages only | Not used yet |
+
+Still unread: the three long SS-1 schedule drafts (62, 125 and 198 pages), the image-only troubleshooting manuals and the bogie torque tables.
