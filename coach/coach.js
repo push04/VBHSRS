@@ -1411,31 +1411,39 @@ function buildOHE() {                                                      // ov
     addMesh(g, new THREE.BoxGeometry(.25, .06, .4), steel, 0, -.12, -3.1, null, { noShadow: true}); [-1, 1].forEach(sg => addMesh(g, new THREE.BoxGeometry(.012, .3, .08), steel, sg * .05, .06, -3.1));        // base gussets
     for (let y = .6; y < 3.2; y += .38) addMesh(g, new THREE.BoxGeometry(.2, .018, .05), steel, 0, y, -2.955, null, { noShadow: true });   // step bolts
     addMesh(g, new THREE.BoxGeometry(.3, .035, .32), steel, 0, 7.82, -3.1);                                                                // cap plate
-    [[-.1, 7.2], [.1, 7.2]].forEach(([x, y]) => addMesh(g, new THREE.BoxGeometry(.018, .28, .22), steel, x, y, -2.98));                    // cantilever bracket plates
+    [[-.1, 7.3], [.1, 7.3], [-.1, 5.6], [.1, 5.6]].forEach(([x, y]) => addMesh(g, new THREE.BoxGeometry(.018, .22, .2), steel, x, y, -2.99));  // cantilever hinge plates
     g = newPart('ohe_cantilever', [0, 0, 0], u);
-    rod(g, new V3(0, 7.2, -3.1), new V3(0, 7.2, -.2), .04, steel); rod(g, new V3(0, 6.3, -3.1), new V3(0, 7.15, -1.6), .03, steel);
-    addMesh(g, new THREE.CylinderGeometry(.07, .07, .5, 10), ins, 0, 6.95, -.35); for (let i = 0; i < 3; i++) addMesh(g, new THREE.CylinderGeometry(.11, .11, .012, 12), ins, 0, 6.85 + i * .1, -.35);
-    rod(g, new V3(0, 5.95, -3.1), new V3(0, 5.62, zc(0)), .028, steel); addMesh(g, new THREE.CylinderGeometry(.06, .06, .3, 10), ins, 0, 5.98, -2.8, [Math.PI / 2, 0, 0]);
+    /* stay tube on top and bracket tube below, hinged on the mast and meeting under the messenger wire; insulators at the mast end */
+    const top = new V3(0, 7.3, -2.93), foot = new V3(0, 5.6, -2.93), apex = new V3(0, my(0) - .035, zc(0)), on = (a, b, t) => a.clone().lerp(b, t);
+    [[top, apex], [foot, apex]].forEach(([a, b]) => {
+      const L = a.distanceTo(b), at = d => on(a, b, d / L);
+      rod(g, a, at(.16), .028, steel); rod(g, at(.16), at(.66), .045, ins); for (let i = 0; i < 6; i++) rod(g, at(.2 + i * .08), at(.215 + i * .08), .085, ins);   // insulator with sheds
+      rod(g, at(.66), b, .028, steel);
+    });
+    const reg = on(foot, apex, (5.92 - foot.y) / (apex.y - foot.y)), regEnd = new V3(0, 5.92, zc(0) - .75);
+    rod(g, reg, regEnd, .022, steel); rod(g, on(top, apex, .8), regEnd, .009, wire);                                        // register tube and its hanger
+    addMesh(g, new THREE.BoxGeometry(.09, .07, .12), steel, 0, apex.y, apex.z, null, NS);                                    // messenger saddle
     g = newPart('ohe_catenary', [0, 0, 0], u);
     const pts = []; for (let i = 0; i <= 8; i++) { const x = i * 5; pts.push(new V3(x, my(x), zc(x))); }
     addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .012, 6, false), wire, 0, 0, 0, null, NS);
     g = newPart('ohe_contact', [0, 0, 0], u); rod(g, new V3(0, 5.58, zc(0)), new V3(40, 5.58, zc(40)), .013, cop, NS);
     g = newPart('ohe_dropper', [0, 0, 0], u); for (let x = 5; x <= 35; x += 5) rod(g, new V3(x, 5.58, zc(x)), new V3(x, my(x), zc(x)), .005, wire, NS);
     g = newPart('ohe_steady_arm', [0, 0, 0], u);
-    rod(g, new V3(0, 5.66, zc(0)), new V3(0, 6.5, -1.9), .022, steel, NS); addMesh(g, new THREE.BoxGeometry(.12, .07, .06), steel, 0, 5.6, zc(0), null, NS); addMesh(g, new THREE.CylinderGeometry(.035, .035, .06, 10), steel, 0, 6.5, -1.9, [0, 0, Math.PI / 2], NS);
+    rod(g, new V3(0, 5.63, zc(0)), new V3(0, 5.9, zc(0) - .72), .018, steel, NS); addMesh(g, new THREE.BoxGeometry(.12, .07, .06), steel, 0, 5.6, zc(0), null, NS); addMesh(g, new THREE.CylinderGeometry(.03, .03, .06, 10), steel, 0, 5.9, zc(0) - .72, [0, 0, Math.PI / 2], NS);
     g = newPart('ohe_signage', [0, 0, 0], u);
     const plate = new THREE.MeshStandardMaterial({ map: tex(128, 256, (c, w, h) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h); c.fillStyle = '#C8201A'; c.fillRect(0, 0, w, h * .56); c.fillStyle = '#fff'; c.font = '700 20px sans-serif'; c.textAlign = 'center'; c.fillText('DANGER', w / 2, 34); c.font = '700 26px sans-serif'; c.fillText('25 kV', w / 2, 74); c.beginPath(); c.moveTo(w * .56, 88); c.lineTo(w * .38, 124); c.lineTo(w * .5, 124); c.lineTo(w * .42, 140); c.lineTo(w * .62, 106); c.lineTo(w * .5, 106); c.closePath(); c.fill(); c.fillStyle = '#0B1A2E'; c.font = '700 17px sans-serif'; c.fillText('OHE', w / 2, 182); c.fillText(String(120 + k * 2) + '/' + String(10 + k), w / 2, 210); c.strokeStyle = '#0B1A2E'; c.lineWidth = 3; c.strokeRect(2, 2, w - 4, h - 4); }), roughness: .5, metalness: .2 });
     addMesh(g, new THREE.BoxGeometry(.26, .5, .01), plate, 0, 3.55, -2.94, null, NS);
-    g = newPart('ohe_return', [0, 0, 0], u); rod(g, new V3(0, 8.0, -3.4), new V3(40, 8.0, -3.4), .015, steel, NS); addMesh(g, new THREE.CylinderGeometry(.04, .04, .25, 8), ins, 0, 7.92, -3.25); rod(g, new V3(0, 7.8, -3.1), new V3(0, 7.95, -3.3), .02, steel, NS);
+    g = newPart('ohe_return', [0, 0, 0], u); rod(g, new V3(0, 8.0, -3.55), new V3(40, 8.0, -3.55), .015, steel, NS); rod(g, new V3(0, 7.72, -3.2), new V3(0, 7.72, -3.55), .025, steel, NS); rod(g, new V3(0, 7.45, -3.2), new V3(0, 7.72, -3.5), .015, steel, NS); addMesh(g, new THREE.CylinderGeometry(.035, .045, .27, 10), ins, 0, 7.86, -3.55); [7.8, 7.89].forEach(y => addMesh(g, new THREE.CylinderGeometry(.075, .075, .014, 12), ins, 0, y, -3.55));
     g = newPart('ohe_bond', [0, 0, 0], u);
     addMesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(.25, -.1, -2.82), new V3(.25, -.26, -2.3), new V3(.25, -.27, -1.4), new V3(.25, -.05, -.88)]), 24, .013, 6, false), M.rubber, 0, 0, 0, null, NS);
     addMesh(g, new THREE.BoxGeometry(.05, .06, .05), steel, .25, -.1, -2.82, null, NS); addMesh(g, new THREE.BoxGeometry(.05, .04, .05), steel, .25, -.045, -.87, null, NS);
     if (k % 5 === 0) {
       g = newPart('ohe_counterweight', [0, 0, 0], u);
-      addMesh(g, new THREE.CylinderGeometry(.17, .17, .05, 20), steel, 0, 7.0, -2.85, [0, 0, Math.PI / 2], NS); addMesh(g, new THREE.CylinderGeometry(.03, .03, .16, 8), steel, 0, 7.0, -2.95, [0, 0, Math.PI / 2], NS);
-      rod(g, new V3(0, 6.83, -2.85), new V3(0, 3.7, -2.85), .01, wire, NS); rod(g, new V3(0, 7.17, -2.85), new V3(7, 7.17, -2.85), .01, wire, NS); addMesh(g, new THREE.CylinderGeometry(.04, .04, .4, 10), ins, 3.2, 7.17, -2.85, [0, 0, Math.PI / 2], NS);
-      for (let i = 0; i < 8; i++) addMesh(g, new THREE.CylinderGeometry(.21, .21, .11, 16), conc, 0, 3.55 - i * .12, -2.85, null, NS);
-      rod(g, new V3(0, 2.5, -2.85), new V3(0, 3.7, -2.85), .035, steel, NS);
+      addMesh(g, new THREE.CylinderGeometry(.17, .17, .05, 20), steel, 0, 7.6, -2.85, [Math.PI / 2, 0, 0], NS); rod(g, new V3(0, 7.6, -2.97), new V3(0, 7.6, -2.85), .03, steel, NS);
+      const out = new V3(0, 7.77, -2.85), join = new V3(40, my(40), zc(40)), along = t => out.clone().lerp(join, t);
+      rod(g, out, join, .01, wire, NS); rod(g, along(.07), along(.085), .04, ins, NS); rod(g, new V3(-.17, 7.6, -2.85), new V3(-.17, 3.6, -2.85), .01, wire, NS);
+      for (let i = 0; i < 8; i++) addMesh(g, new THREE.CylinderGeometry(.16, .16, .11, 16), conc, -.17, 3.55 - i * .12, -2.77, null, NS);
+      rod(g, new V3(-.17, 2.5, -2.77), new V3(-.17, 3.7, -2.77), .03, steel, NS);
     }
     if (k === 3) {
       g = newPart('ohe_switch', [0, 0, 0], u);
