@@ -238,7 +238,9 @@ Full sheets read:
 | TS/TC-9-0-001 | General arrangement of the trailer coach | Pantograph and HT gear at the electrical-panel end, roof units, underframe positions, bio tanks at both ends |
 | TS/MC-9-0-001 | General arrangement of the motor coach | Two traction converters, reservoirs, water tank, brake resistor, end panels |
 | TS/DTC-9-0-001 | General arrangement of the driving trailer coach | Underframe checked; already matched |
-| TS/DTC-7-2-001 | Driving trailer coach equipment layout | Read; cab fittings not yet modelled |
+| TS/DTC-7-2-001 | Arrangement of drivers cab | Desk layout, displays, two cab seats, cab cameras, TCAS rack and CRW panel behind the cab |
+| Knorr-Bremse automatic door system presentation; side views of TS/DTC and TS/MC-9-0-001 | Plug door | Passenger door drawn as a single leaf with one window; motor-air duct / filter box position |
+| Schunk pantograph manual, technical data | Pantograph | Contact force corrected to 80 ± 5 N, rated current to 400 A |
 | Maintenance manual volume 2, sections 5.2.2 to 5.3 (pages 204 to 208) | Coupling and uncoupling | Coupler animation and operating lever |
 | TS/TC-7-2-001 | Electrical equipment above the trailer coach roof | Breakers, arresters, transformers, earthing switch, cable entry, pantograph feet |
 | TS/NDTC/EC-9-0-001 | Layout of executive class trailer car | Executive seating, pantry and panel sizes; lavatories already matched |
@@ -247,3 +249,17 @@ Full sheets read:
 Title blocks only, sheets not yet read: AC duct modules, door and power schematics, roof and sidewall wiring, signage drawings.
 
 The roof and general arrangement drawings give no dimensions for most equipment positions. They were measured off the sheets and are approximate.
+
+## Figures used by the cab driving practice (coach/drive.js)
+
+From the manuals and specification: master controller positions (coast, TE and BE at 33, 66, 100 %, emergency), starting effort 806.4 kN, 920 t empty, full-service deceleration 0.8 m/s², jerk 0.7 m/s³, stop from 160 km/h within 1,250 m, horn 660 and 370 Hz. Assumed: loaded mass, power at the wheel, regenerative-brake limit, train resistance. Station distances are approximate public timetable figures; signals, speed limits, crossings and the neutral section are invented.
+
+## Driver display (coach/drive-tcms.js)
+
+| Source | Used for |
+|---|---|
+| MAE675V2 DDU.pdf (Medha, 39 pp): all pages viewed, 6 screen pictures at full size | Screen layout, soft keys, symbol tiles and state colours, event bars, train-control screens |
+| Electrical trouble shooting manual | Fault codes shown in the events screen (basic unit 1) |
+| Hindi crew note, driver-desk panel 6 | Indication lamp names and colours |
+
+Values on the screens are simulated. Fault texts for injected faults are written for the simulator; codes are shown only where the troubleshooting manual gives one for a matching fault.

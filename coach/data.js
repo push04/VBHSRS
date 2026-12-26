@@ -79,7 +79,7 @@ const COMPONENTS = [
   kv: [['Fitted on', 'New rakes (not on the first two)'], ['Purpose', 'Stop filters choking on underframe dust']],
   desc: 'On the first two rakes, traction motors and auxiliary converters took cooling air from track level and their filters choked often. New rakes draw air through a duct in the side wall instead.',
   how: 'Air enters higher on the body, travels down a duct and is delivered to the motor through a flexible bellows. Mesh size of the auxiliary-converter filter was also increased, and line and traction converters changed to oil cooling.',
-  parts: ['Side-wall intake', 'Vertical duct', 'Flexible bellows to motor'] },
+  parts: ['Side-wall intake', 'Vertical duct', 'Duct / filter box above the floor (TS/MC-9-0-001)', 'Flexible bellows to motor'] },
 { id: 'end_wall', code: 'VB-2.5', layer: 2, qty: '2 ends', conf: 'S',
   name: 'Headstock, end wall and electrical inspection doors',
   kv: [['Underframe steel', 'IRSM 41 up to 10 mm; EN 10025 above 10 mm'], ['Sole bar', '6 mm, same as LHB'], ['Coupler height', '940 mm (lowered from 1,105 mm)']],

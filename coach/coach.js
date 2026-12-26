@@ -838,11 +838,9 @@ function buildCoach(type) {
   [[dA, 1], [dB, -1]].forEach(([gr, s]) => dX.forEach(x => {
     add(gr, new THREE.BoxGeometry(1.06, 2.04, .04), std(0x1C2530, .6, .5), x, 2.34, s * 1.6);
     add(gr, new THREE.BoxGeometry(1.0, 1.98, .05), M.door, x, 2.34, s * 1.625);
-    add(gr, new THREE.BoxGeometry(.012, 1.9, .056), dk(0x101419, .3, .6), x, 2.34, s * 1.627);
-    add(gr, new THREE.BoxGeometry(.22, .8, .055), M.glass, x - .26, 2.7, s * 1.63, null, { noShadow: true });
-    add(gr, new THREE.BoxGeometry(.22, .8, .055), M.glass, x + .26, 2.7, s * 1.63, null, { noShadow: true });
-    add(gr, new THREE.BoxGeometry(.04, .24, .06), M.steel, x + .09, 2.2, s * 1.64);
-    add(gr, new THREE.BoxGeometry(.04, .24, .06), M.steel, x - .09, 2.2, s * 1.64);
+    const pane = (w, h, d, r, mat, y, z) => { const geo = new THREE.ExtrudeGeometry(rrectShape(w, h, r), { depth: d, bevelEnabled: false, curveSegments: 8 }); geo.translate(0, 0, -d / 2); add(gr, geo, mat, x, y, z, null, { noShadow: true }); };
+    pane(.47, .85, .052, .12, M.rubber, 2.66, s * 1.628); pane(.39, .77, .056, .09, M.glass, 2.66, s * 1.632);             // one leaf, one window (side views of the GA drawings)
+    add(gr, new THREE.BoxGeometry(.04, .24, .06), M.steel, x + .36, 2.2, s * 1.64);
     add(gr, new THREE.BoxGeometry(.86, .05, .26), std(0x6C757F, .7, .45), x, 1.3, s * 1.72);
     add(gr, new THREE.BoxGeometry(.8, .012, .18), new THREE.MeshBasicMaterial({ color: C(0xFFF2C8) }), x, 1.34, s * 1.74, null, { noShadow: true });
     add(gr, new THREE.CylinderGeometry(.018, .018, 1.0, 8), M.steel, x + .62, 1.9, s * 1.68);
@@ -853,6 +851,12 @@ function buildCoach(type) {
       add(gr, new THREE.BoxGeometry(.6, .26, .03), std(0x20373A, .5, .5), x, 3.2, s * 1.635);
       for (let i = 0; i < 5; i++) add(gr, new THREE.BoxGeometry(.58, .015, .045), std(0x6E7B80, .6, .45), x, 3.1 + i * .05, s * 1.64);
       add(gr, new THREE.BoxGeometry(.5, 1.9, .07), std(0x5E8F8B, .5, .5), x, 2.1, s * 1.5);
+      const fx = x < 0 ? -7.6 : 8.1;                                                                     // duct / filter box, TS/MC-9-0-001
+      add(gr, rbox(.86, .37, .2, .03), std(0x7C8E96, .55, .45), fx, 1.58, s * 1.43);
+      [[1, 1], [1, -1]].forEach(([, d]) => add(gr, new THREE.BoxGeometry(.9, .022, .02), std(0x2F3A40, .5, .5), fx, 1.58, s * 1.54, [0, 0, d * .4]));
+      const path = new THREE.CatmullRomCurve3([new V3(fx, 1.4, s * 1.4), new V3((fx + x) / 2, 1.05, s * 1.22), new V3(x, .74, s * .95)]);
+      add(gr, new THREE.TubeGeometry(path, 20, .085, 14, false), M.rubber, 0, 0, 0);
+      for (let i = 1; i < 10; i++) { const t = i / 10, r = add(gr, new THREE.TorusGeometry(.09, .018, 8, 18), M.rubber, 0, 0, 0); r.position.copy(path.getPointAt(t)); r.quaternion.setFromUnitVectors(new V3(0, 0, 1), path.getTangentAt(t)); }
     }));
   }
   ends.forEach(e => {
@@ -1247,10 +1251,22 @@ function buildCoach(type) {
   add(g, new THREE.BoxGeometry(svcL - .1, .04, .85), std(0x8E96A0, .8, .3), svc, 2.25, svcZ);
   add(g, new THREE.BoxGeometry(svcL - .2, .6, .04), std(0x30363D, .5, .5), svc, 2.8, svcZ - Math.sign(svcZ) * .49);
   g = newPart('ecc', [0, 0.2, 0]);
-  (isD ? [[6.8, 1.0, 1], [6.8, 1.0, -1]] : [[-9.22, 1.835, 1]]).forEach(([x, l, s]) => {          // DTC: TPWS/ATP and CRW cabinets behind the cab; others: the electrical panel
-    add(g, new THREE.BoxGeometry(l, 1.9, isD ? 1.2 : .95), std(0x59626C, .5, .55), x, 2.3, s * (isD ? .92 : 1.1));
-    for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(l - .2, .02, .02), std(0x2B2F36, .4, .6), x, 1.6 + i * .06, s * (isD ? .31 : .61));
-  });
+  if (isD) {                                                                           // behind the cab: TCAS / TPWS rack on one side, CRW electrical panel on the other (TS/DTC-7-2-001)
+    const blk = dk(0x15181C, .4, .5), unit = (w, h, z, y, col) => add(g, new THREE.BoxGeometry(.07, h, w), std(col || 0xC9CED4, .55, .4), 7.29, y, z);
+    add(g, new THREE.BoxGeometry(.92, 1.9, 1.2), std(0x59626C, .5, .55), 6.76, 2.3, .92);
+    add(g, new THREE.BoxGeometry(.02, 1.8, 1.12), std(0x2B2F36, .4, .6), 7.23, 2.3, .92);
+    [.66, 1.16].forEach(z => { unit(.3, .34, z, 2.98); add(g, new THREE.BoxGeometry(.012, .06, .14), blk, 7.33, 3.04, z); });          // two radio units
+    unit(.4, .55, 1.17, 2.4); add(g, new THREE.BoxGeometry(.012, .24, .32), dk(0x0C1D30, .3, .3), 7.33, 2.5, 1.17);                    // control unit
+    unit(.42, .18, .66, 2.12);                                                                                                       // isolation box
+    [.45, 1.39].forEach(z => unit(.08, .14, z, 1.85, 0x9AA2AC)); [.66, 1.16].forEach(z => unit(.4, .07, z, 1.62, 0x1F252C));           // power supplies, terminal boards
+    add(g, new THREE.BoxGeometry(1.0, 1.9, 1.2), std(0x59626C, .5, .55), 6.8, 2.3, -.92);
+    add(g, new THREE.BoxGeometry(.025, 1.45, 1.02), std(0xD5D9DE, .5, .45), 7.31, 2.52, -.92);
+    add(g, new THREE.PlaneGeometry(.6, .11), new THREE.MeshBasicMaterial({ map: tex(384, 72, (c, w, h) => { c.fillStyle = '#D5D9DE'; c.fillRect(0, 0, w, h); c.fillStyle = '#1D232B'; c.font = '700 44px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CRW PANEL', w / 2, h / 2); }) }), 7.325, 3.02, -.92, [0, Math.PI / 2, 0], { noShadow: true });
+    for (let i = 0; i < 7; i++) { add(g, new THREE.BoxGeometry(.05, .15, .08), blk, 7.33, 1.6, -1.34 + i * .14); add(g, new THREE.BoxGeometry(.02, .03, .03), dk(i % 3 ? 0xD5D9DE : 0xC4302B, .3, .5), 7.36, 1.63, -1.34 + i * .14); }
+  } else {
+    add(g, new THREE.BoxGeometry(1.835, 1.9, .95), std(0x59626C, .5, .55), -9.22, 2.3, 1.1);
+    for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(1.635, .02, .02), std(0x2B2F36, .4, .6), -9.22, 1.6 + i * .06, .61);
+  }
   if (isD) { const seat = (x, z, s) => { add(g = parts.find(p => p.id === 'seats').g, rbox(.38, .07, .4, .02), std(0x39414A, .3, .7), x, 1.78, z); add(g, rbox(.38, .45, .07, .02), std(0x39414A, .3, .7), x, 2.05, z + s * .2); };
     [5.9, 5.5, 5.1].forEach(x => seat(x, -1.28, -1)); seat(4.45, 1.28, 1); [-8.85, -9.3].forEach(x => seat(x, 1.28, 1)); }          // crew tip-up seats and the pair by the far door
   if (!isD) [-.75, -1.22].forEach(z => { const sg = seatParts.cc.g; add(sg, rbox(.38, .07, .4, .02), std(0x39414A, .3, .7), -10.5, 1.78, z); add(sg, rbox(.07, .45, .38, .02), std(0x39414A, .3, .7), -10.7, 2.05, z); });
@@ -1271,17 +1287,35 @@ function buildCoach(type) {
   [[g, 1], [gB2, -1]].forEach(([gr, s]) => { const bm = std(0xE9DFC9, .0, .9); WX.forEach((wx, i) => { const h = .22 + ((i * 7 + (s > 0 ? 0 : 3)) % 5) * .1; add(gr, new THREE.BoxGeometry(1.42, h, .014), bm, wx, 2.93 - h / 2, s * 1.57, null, { noShadow: true }); add(gr, new THREE.BoxGeometry(1.42, .018, .03), M.steel, wx, 2.93 - h, s * 1.565); }); });
   if (isD) {
     g = newPart('cab_desk', [1.4, 0.3, 0]);
-    const bk = dk(0x39414A, .3, .6), screen = tex(256, 160, (c, w, h) => { c.fillStyle = '#06101C'; c.fillRect(0, 0, w, h); c.fillStyle = '#143A6B'; c.fillRect(8, 8, w - 16, 28); c.fillStyle = '#7FD0FF'; c.font = '700 20px Arial'; c.fillText('TCMS  130 km/h', 16, 29); c.strokeStyle = '#7FD0FF'; c.lineWidth = 5; c.beginPath(); c.arc(w * .3, h * .66, 34, Math.PI * .85, Math.PI * 2.15); c.stroke(); c.strokeStyle = '#FFB000'; c.beginPath(); c.moveTo(w * .3, h * .66); c.lineTo(w * .3 + 22, h * .66 - 20); c.stroke(); for (let i = 0; i < 6; i++) { c.fillStyle = i % 4 === 2 ? '#FFB000' : '#2ECC71'; c.fillRect(w * .58 + (i % 3) * 36, 56 + Math.floor(i / 3) * 34, 28, 22); } });
+    const bk = dk(0x39414A, .3, .6);
     add(g, new THREE.BoxGeometry(.04, 1.9, .6), M.glassClear, 7.32, 2.3, 0, null, { noShadow: true });
     SIDES.forEach(z => add(g, new THREE.BoxGeometry(.08, 2.1, .06), std(0xD9DDE2, .1, .7), 7.32, 2.37, z * .33));
-    add(g, rbox(1.1, .85, 2.0, .22), bk, 9.8, 1.75, 0);
-    add(g, new THREE.BoxGeometry(.8, .05, 1.7), dk(0x20252B, .3, .6), 9.74, 2.2, 0, [0, 0, -.32]);
-    [-.5, .5].forEach(z => { const sm = add(g, new THREE.PlaneGeometry(.5, .31), new THREE.MeshBasicMaterial({ map: screen }), 9.8, 2.3, z, [0, -Math.PI / 2, 0], { noShadow: true }); sm.rotateX(.32); sm.position.x = 9.78; });
-    add(g, new THREE.CylinderGeometry(.04, .05, .2, 12), dk(0x15181C, .5, .5), 9.7, 2.3, -.8); add(g, new THREE.BoxGeometry(.06, .22, .05), dk(0xC4302B, .3, .5), 9.7, 2.48, -.8, [0, 0, .5]);
-    add(g, rbox(.55, .1, .55, .06), dk(0x1F252C, .1, .9), 8.4, 1.78, 0); add(g, rbox(.1, .72, .52, .05), dk(0x1F252C, .1, .9), 8.15, 2.15, 0); add(g, new THREE.CylinderGeometry(.04, .04, .4, 10), M.steel, 8.4, 1.55, 0);
+    const face = dk(0x565F6A, .35, .55), trim = dk(0xC9CED4, .5, .45), black = dk(0x15181C, .4, .5);
+    const cyl = (gr, r, l, m, x, y, z, rot) => add(gr, new THREE.CylinderGeometry(r, r, l, 20), m, x, y, z, rot);
+    const lcd = draw => new THREE.MeshBasicMaterial({ map: tex(256, 180, (c, w, h) => { c.fillStyle = '#06101C'; c.fillRect(0, 0, w, h); draw(c, w, h); }) });
+    const label = (c, t, col) => { c.fillStyle = col || '#7FD0FF'; c.font = '700 24px Arial'; c.fillText(t, 14, 32); };
+    add(g, rbox(.55, .84, 2.3, .05), bk, 9.8, 1.74, 0);                                                           // cabinet under the desk
+    add(g, rbox(.66, .05, 2.36, .03), face, 9.72, 2.18, 0);                                                        // work surface
+    [-.92, .92].forEach(z => { add(g, new THREE.BoxGeometry(.02, .74, .26), face, 9.502, 1.74, z); add(g, new THREE.BoxGeometry(.012, .09, .09), black, 9.488, 1.82, z); });   // end lockers with keypads
+    [-.52, .52].forEach(z => { add(g, new THREE.BoxGeometry(.02, .36, .42), black, 9.502, 1.86, z); add(g, new THREE.BoxGeometry(.02, .13, .42), face, 9.497, 1.5, z); });     // footwells and drawers
+    add(g, new THREE.BoxGeometry(.02, .76, .36), face, 9.502, 1.74, 0); [[-.07, 1.86], [.07, 1.86], [-.07, 1.68], [.07, 1.68]].forEach(([z, y]) => add(g, new THREE.BoxGeometry(.015, .11, .09), black, 9.488, y, z));   // middle cabinet
+    add(g, rbox(.2, .34, 2.26, .05), bk, 9.98, 2.37, 0);                                                          // instrument cowl
+    const panel = (w, h, z, mat) => add(g, new THREE.PlaneGeometry(w, h), mat, 9.848, 2.37, z, [0, -Math.PI / 2, 0], { noShadow: true });
+    const screenAt = (z, draw) => { add(g, new THREE.BoxGeometry(.015, .25, .33), black, 9.862, 2.37, z); panel(.28, .2, z, lcd(draw)); };
+    screenAt(-.68, (c, w) => { label(c, 'TCAS'); c.strokeStyle = '#2ECC71'; c.lineWidth = 8; c.beginPath(); c.arc(w / 2, 120, 44, Math.PI * .8, Math.PI * 2.2); c.stroke(); });
+    screenAt(-.32, (c, w) => { label(c, 'TCMS'); for (let i = 0; i < 9; i++) { c.fillStyle = i === 4 ? '#FFB000' : '#2ECC71'; c.fillRect(18 + (i % 3) * 78, 52 + Math.floor(i / 3) * 40, 62, 28); } });
+    screenAt(.76, (c, w) => { label(c, 'CCTV', '#E8EDF2'); for (let i = 0; i < 4; i++) { c.fillStyle = ['#33424F', '#3D4C58', '#47525C', '#2B3844'][i]; c.fillRect(14 + (i % 2) * 118, 46 + Math.floor(i / 2) * 66, 110, 60); } });
+    cyl(g, .1, .02, black, 9.855, 2.37, 0, [0, 0, Math.PI / 2]); add(g, new THREE.SphereGeometry(.055, 16, 10), trim, 9.835, 2.4, 0);
+    add(g, new THREE.BoxGeometry(.012, .25, .42), trim, 9.858, 2.37, .34);                                         // switches, indicators and a small display
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) cyl(g, .016, .02, [black, black, dk(0x2ECC71, .2, .5), dk(0xC4302B, .2, .5)][r === 0 ? (k + 2) % 4 : 0], 9.846, 2.45 - r * .052, .18 + k * .045, [0, 0, Math.PI / 2]);
+    panel(.14, .09, .44, lcd((c, w, h) => { c.fillStyle = '#7FD0FF'; c.fillRect(20, 40, w - 40, 100); }));
+    [[-1.06, 2.42], [-.99, 2.32], [1.03, 2.37]].forEach(([z, y]) => { cyl(g, .058, .03, black, 9.868, y, z, [0, 0, Math.PI / 2]); cyl(g, .044, .034, std(0xEDEFF2, .1, .4), 9.866, y, z, [0, 0, Math.PI / 2]); add(g, new THREE.BoxGeometry(.004, .035, .006), dk(0xC4302B, .3, .5), 9.846, y + .012, z, [-.5, 0, 0]); });
+    cyl(g, .045, .06, black, 9.55, 2.23, -.55); add(g, new THREE.BoxGeometry(.05, .2, .05), black, 9.55, 2.34, -.55, [0, 0, .3]); add(g, rbox(.07, .05, .16, .02), dk(0xC4302B, .3, .5), 9.52, 2.45, -.55);   // master controller
+    [-.55, .55].forEach(z => { add(g, rbox(.5, .1, .5, .06), dk(0x1F252C, .1, .9), 8.75, 1.82, z); add(g, rbox(.1, .72, .48, .05), dk(0x1F252C, .1, .9), 8.5, 2.2, z); add(g, rbox(.08, .2, .28, .04), dk(0x1F252C, .1, .9), 8.47, 2.66, z); cyl(g, .045, .45, M.steel, 8.75, 1.55, z); });   // the two cab seats
+    [-1.0, 1.0].forEach(z => { cyl(g, .07, .05, trim, 9.25, 3.34, z); add(g, new THREE.SphereGeometry(.052, 14, 10), black, 9.25, 3.3, z); });   // cab cameras
     g = newPart('cab_light', [0.8, 1.3, 0]);
     add(g, new THREE.CylinderGeometry(.13, .13, .03, 20), lampMat(0xFFF1D8, 0x8A8F94), 8.75, 3.72, 0, null, { noShadow: true });
-    add(g, new THREE.BoxGeometry(.02, .03, 1.7), lampMat(0xBFDFFF, 0x4C5560), 9.24, 2.13, 0, null, { noShadow: true });
+    add(g, new THREE.BoxGeometry(.02, .025, 2.2), lampMat(0xBFDFFF, 0x4C5560), 9.5, 2.13, 0, null, { noShadow: true });
     glowAt(g, 8.75, 3.62, 0, .9, 0xFFE6BF, .05, .45);
     [[0xFFE6BF, 6, 1.5, 8.6, 3.2, .5], [0x9CC8FF, 3.4, .9, 9.0, 2.4, .3]].forEach(([col, dist, base, x, y, day]) => { const pl = new THREE.PointLight(col, 0, dist, 1.5); pl.position.set(x, y, 0); g.add(pl); lights.push({ l: pl, base, day }); });
   }
@@ -1849,7 +1883,7 @@ function renderStatic() {
   $('tab-src').innerHTML = `<div class="hd"><span class="tag">PROVENANCE</span><div class="ttl">Where each fact comes from</div></div>
     <p class="t"><span class="conf S">Source</span> stated in the IRIMEE or depot slides. <span class="conf D">Drawing</span> read from the GA drawings inside them. <span class="conf G">General</span> from public supplier information or engineering convention; not in either PDF.</p>
     <h4>Documents</h4><ul class="pl">${SOURCES.map(s => s.u ? `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></li>` : `<li>${esc(s.t)}</li>`).join('')}</ul>
-    <h4>Status</h4><ul class="pl"><li>Rajendra Nagar Coaching Complex, Patna.<br>Danapur Division, East Central Railways.</li></ul><h4>Limits of this model</h4><ul class="pl"><li>Positions of underframe equipment are read from the GA side view and are approximate.</li><li>The presentations do not give kVA, DC-link voltage, motor kW, bearing type or brake-chopper resistance, so none are shown as facts. Public figures for motor power range from 210 to 252 kW.</li><li>Bogie parts are modelled to be plausible and in proportion; the bogie slide photographs show the real arrangement.</li><li>The cab nose is modelled from photographs of the train (short blunt fibre-reinforced-plastic nose, wide windscreen, blue cheek swoosh) and public reports; the PDFs give no drawings of the cab end, so its exact curves and length are approximate. The pantograph design, lights and cab desk are likewise general.</li><li>Equipment positions under the DTC, TC and NDTC follow the depot equipment table (what is fitted) but their exact order and sizes are approximate.</li><li>Coach numbers, the zone code, the train number and the destination board are illustrative and editable; the PDFs do not give real coach numbers.</li></ul>`;
+    <h4>Status</h4><ul class="pl"><li>Rajendra Nagar Coaching Complex, Patna.<br>Danapur Division, East Central Railways.</li></ul><h4>Limits of this model</h4><ul class="pl"><li>Positions of underframe equipment are read from the GA side view and are approximate.</li><li>The presentations do not give kVA, DC-link voltage, motor kW, bearing type or brake-chopper resistance, so none are shown as facts. Public figures for motor power range from 210 to 252 kW.</li><li>Bogie parts are modelled to be plausible and in proportion; the bogie slide photographs show the real arrangement.</li><li>The cab nose is modelled from photographs of the train (short blunt fibre-reinforced-plastic nose, wide windscreen, blue cheek swoosh) and public reports; the PDFs give no drawings of the cab end, so its exact curves and length are approximate. The cab desk and the cabinets behind it follow drawing TS/DTC-7-2-001, with sizes scaled off the sheet. The pantograph design and lights are general.</li><li>Equipment positions under the DTC, TC and NDTC follow the depot equipment table (what is fitted) but their exact order and sizes are approximate.</li><li>Coach numbers, the zone code, the train number and the destination board are illustrative and editable; the PDFs do not give real coach numbers.</li></ul>`;
 }
 function renderLayers() {
   $('layers').innerHTML = '';
@@ -2119,7 +2153,7 @@ function frame(ts) {
   if (state.sim || state.run) state.t += dt;
   const k = 1 - Math.exp(-9 * dt);
   state.explode += (state.target - state.explode) * k;
-  if (renderer && !state.ga && renderGate(ts)) {
+  if (renderer && !state.ga && !window.DRIVING && renderGate(ts)) {
     const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
     if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) renderer.setSize(w, h, false);
     fitFov(camera, w / h); camera.aspect = w / h; camera.updateProjectionMatrix();
