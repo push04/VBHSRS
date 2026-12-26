@@ -476,26 +476,8 @@
     put('dvBenchBody', BENCH[bench]());
   }
 
-  /* the same display, small, on the desk in the 3D cab */
-  function canvas(g, w, h) {
-    if (!S || !D) return;
-    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'center'; g.strokeStyle = '#fff'; g.lineWidth = 1;
-    g.strokeRect(2, 2, w - 4, 18); g.fillStyle = '#fff'; g.font = '700 11px Arial'; g.fillText('RAKE INFORMATION', w / 2, 11);
-    for (let i = 0; i < 11; i++) { g.fillStyle = '#e9e5b4'; g.fillRect(3 + i * (w - 6) / 11, 23, (w - 6) / 11 - 2, 16); }
-    const gauge = (x, y, v, c, label) => { g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '10px Arial'; g.fillText(label, x, y); g.strokeRect(x + 62, y - 4, 56, 8); g.fillStyle = c; g.fillRect(x + 62, y - 4, 56 * Math.max(0, Math.min(1, v)), 8); };
-    gauge(6, 52, trainKv() / 30, '#00f', f(trainKv()) + ' kV'); gauge(6, 68, S.mr / 11, '#ff0', 'MR ' + f(S.mr, 1)); const amps = Math.abs(S.bu.reduce((a, u) => a + u.current, 0)); gauge(132, 52, amps / 500, '#f00', f(amps) + ' A'); gauge(132, 68, S.bp / 6, '#0f0', 'BP ' + f(S.bp, 1));
-    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 28px Arial'; g.fillText(f(D.v * 3.6), w - 45, 60);
-    const col = { blu: '#128ce8', red: '#a82020', yel: '#f4ee00', gry: '#9aa5a0', wht: '#fff', 'blk-y': '#333' };
-    for (let b = 0; b < 4; b++) {
-      const cell = document.createElement('div'); cell.innerHTML = tiles(cars(b), b);
-      [...cell.children].forEach((el, i) => { g.fillStyle = col[el.className.split(' ')[1]]; g.fillRect(8 + b * (w - 12) / 4 + (i % 3) * 29, 86 + (i / 3 | 0) * 22, 27, 20); });
-    }
-    const act = [...S.faults.values()][0];
-    g.fillStyle = act ? '#e41c1c' : '#18e8b8'; g.fillRect(3, h - 24, w - 6, 20); g.fillStyle = '#000'; g.font = '700 11px Arial'; g.fillText(act ? act.text.slice(0, 52) : 'Vmax : ' + vmax(), w / 2, h - 14);
-  }
-
   window.DriveTCMS = {
-    mount, step, draw, limits, csv, canvas,
+    mount, step, draw, limits, csv,
     reset: (cold, drive) => { if (S) Object.keys(past).forEach(k => past[k] += S.energy[k]); S = fresh(cold); D = drive; note = ''; bu = page = ticker = 0; tab = 'rake'; Object.keys(cache).forEach(k => delete cache[k]); event(cold ? 'Cab activated: train is dead. Raise pantograph, close VCB, build air, release parking brake.' : 'Cab activated: train ready to run.'); },
     show: k => { tab = k; page = 0; draw(); }, bench: k => { bench = k; cache.dvBenchBody = null; draw(); }, touch: g => { touch(g); draw(); }, command: k => cmd[k](), inject, repair, startTest,
     get state() { return S; }

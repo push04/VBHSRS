@@ -135,7 +135,7 @@
   }
 
   /* ───────────── 3D world ───────────── */
-  let R = null, scene, camera, raf = 0, last = 0, root, chunks = new Map(), sleepers, cabG, lever, needles = [], screens = {}, signalPool = [], oncoming, lights = {}, sky, weather = 'clear', look = { yaw: 0, pitch: -.11 };
+  let R = null, scene, camera, raf = 0, last = 0, root, chunks = new Map(), sleepers, cabG, signalPool = [], oncoming, lights = {}, sky, weather = 'clear', look = { yaw: 0, pitch: -.11 };
   const col = h => new T.Color(h).convertSRGBToLinear();
   const mats = {}; const mat = (h, o) => mats[h + (o ? JSON.stringify(o) : '')] || (mats[h + (o ? JSON.stringify(o) : '')] = new T.MeshLambertMaterial(Object.assign({ color: col(h) }, o)));
   const glow = h => mats['g' + h] || (mats['g' + h] = new T.MeshBasicMaterial({ color: col(h), fog: false }));
@@ -337,24 +337,13 @@
   }
 
   function buildCab() {
-    cabG = new T.Group(); scene.add(cabG); needles = [];
+    cabG = new T.Group(); scene.add(cabG);
     const dark = mat(0x2B313A), face = mat(0x565F6A), trim = mat(0xC9CED4), black = mat(0x15181C), wall = mat(0xD5D9DE);
-    /* desk after TS/DTC-7-2-001 */
-    box(cabG, dark, 1.02, 1.74, 0, .5, .84, 2.5); box(cabG, face, .92, 2.16, 0, .66, .05, 2.56);
-    [-.52, .52].forEach(z => box(cabG, black, .76, 1.82, z, .02, .42, .44)); [[-.07, 1.86], [.07, 1.86], [-.07, 1.7], [.07, 1.7]].forEach(([z, y]) => box(cabG, black, .76, y, z, .02, .1, .09));
-    box(cabG, dark, 1.2, 2.3, 0, .16, .24, 2.36);
-    const screen = (key, z, w, h, px, py) => { const c = canvasTex(px, py); const p = plate(cabG, new T.MeshBasicMaterial({ map: c.t }), 1.105, 2.31, z, w, h); p.rotateX(.22); p.position.x = 1.085; screens[key] = c; box(cabG, black, 1.13, 2.31, z, .03, h + .04, w + .04); };
-    screen('dmi', -.55, .34, .22, 384, 248); screen('tcms', -.14, .34, .22, 384, 248); screen('cctv', .76, .3, .2, 256, 172);
-    box(cabG, trim, 1.11, 2.31, .34, .02, .22, .4);
-    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) mesh(CYL, r ? black : mat([0x2ECC71, 0xC4302B, 0x222222, 0xF2B01E][k]), cabG, 1.095, 2.38 - r * .045, .19 + k * .044, .014, .02, .014).rotation.z = Math.PI / 2;
-    [[-.99, 'BC'], [-.86, 'BP'], [1.05, 'MR']].forEach(([z, name]) => {
-      const face2 = canvasTex(128, 128, (g, w) => { g.fillStyle = '#EDEFF2'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 3; for (let i = 0; i <= 10; i++) { const th = Math.PI * (.75 + i * .15); g.beginPath(); g.moveTo(64 + 46 * Math.cos(th), 64 + 46 * Math.sin(th)); g.lineTo(64 + 57 * Math.cos(th), 64 + 57 * Math.sin(th)); g.stroke(); } g.fillStyle = '#111'; g.font = '700 22px Arial'; g.textAlign = 'center'; g.fillText(name, 64, 100); });
-      const d = new T.Mesh(new T.CircleGeometry(.062, 24), new T.MeshBasicMaterial({ map: face2.t })); d.position.set(1.105, 2.32, z); d.rotation.y = -Math.PI / 2; cabG.add(d);
-      const pivot = new T.Group(); pivot.position.set(1.095, 2.32, z); const nd = box(pivot, glow(0xC4302B), 0, .025, 0, .004, .05, .006); nd.userData.n = name; cabG.add(pivot); needles.push({ pivot, name });
-    });
-    /* master controller, under the driver's left hand, and the red emergency mushroom */
-    box(cabG, black, .72, 2.2, -.92, .26, .04, .14); lever = new T.Group(); lever.position.set(.72, 2.2, -.92); cabG.add(lever); mesh(CYL, trim, lever, 0, .09, 0, .016, .18, .016); box(lever, mat(0x1B1E22), 0, .19, 0, .05, .05, .15);
-    mesh(CYL, mat(0xC4302B), cabG, .78, 2.21, .12, .04, .05, .04);
+    /* desk after TS/DTC-7-2-001; its instruments are on the driver's panel */
+    const deskBody = new T.Group(); deskBody.position.y = -.3; cabG.add(deskBody);
+    box(deskBody, dark, 1.02, 1.74, 0, .5, .84, 2.5); box(deskBody, face, .92, 2.16, 0, .66, .05, 2.56);
+    [-.52, .52].forEach(z => box(deskBody, black, .76, 1.82, z, .02, .42, .44)); [[-.07, 1.86], [.07, 1.86], [-.07, 1.7], [.07, 1.7]].forEach(([z, y]) => box(deskBody, black, .76, y, z, .02, .1, .09));
+    box(deskBody, dark, 1.2, 2.3, 0, .16, .24, 2.36);
     /* windscreen frame, side walls, roof */
     const strut = (a, b, t, m) => { const d = new V3().subVectors(b, a), o = box(cabG, m, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, t, d.length(), t); o.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize()); return o; };
     [-1, 1].forEach(s => {
@@ -372,35 +361,96 @@
     box(cabG, black, -.2, 1.82, .62, .5, .1, .5); box(cabG, black, -.45, 2.2, .62, .1, .72, .48);
   }
 
+  /* ───────────── driver's panel: lever, screen, gauges and push buttons, drawn on one plate in the cab ─────────────
+     The plate is fixed to the cab, sized from the camera so that it always sits across the bottom of the default view. */
+  const PW = 1000, PH = 264, SLOT = i => 24 + (7 - i) * 31;               // notch i (0 = emergency) → its row on the quadrant
+  const BTN = [['horn', 'HORN', 'H', 722, 128], ['cruise', 'CRUISE', 'C', 860, 128], ['doors', 'DOORS', 'O', 722, 194], ['ack', 'VIGILANCE', 'V', 860, 194]];
+  let desk = null;
+  function buildDesk() {
+    const tex = canvasTex(PW * 2, PH * 2), rig = new T.Group(); rig.position.set(-.05, 2.86, -.55); rig.rotateY(-Math.PI / 2); rig.rotateX(-.11); cabG.add(rig);
+    const plateG = new T.Group(); rig.add(plateG);
+    const face = new T.Mesh(new T.PlaneGeometry(PW, PH), new T.MeshBasicMaterial({ map: tex.t, fog: false })); face.position.set(PW / 2, PH / 2, 0); plateG.add(face);
+    /* the handle: a stem out of the slot and a grip across it */
+    const handle = new T.Group(), steel = new T.MeshBasicMaterial({ color: col(0xC9CED4), fog: false }), grip = new T.MeshBasicMaterial({ color: col(0x0B0D10), fog: false });
+    const stem = new T.Mesh(CYL, steel); stem.scale.set(6, 14, 6); stem.rotation.x = Math.PI / 2; stem.position.z = 7; handle.add(stem);
+    const knob = new T.Mesh(CYL, steel); knob.scale.set(10, 46, 10); knob.rotation.z = Math.PI / 2; knob.position.z = 16; handle.add(knob);
+    [-25, 25].forEach(x => { const cap = new T.Mesh(CYL, grip); cap.scale.set(11.5, 8, 11.5); cap.rotation.z = Math.PI / 2; cap.position.set(x, 0, 16); handle.add(cap); });
+    plateG.add(handle);
+    desk = { tex, rig, plateG, face, handle, y: PH - SLOT(COAST) };
+  }
+  /* put the plate across the bottom of the view, whatever the window shape */
+  function placeDesk(dt) {
+    const d = .6, at = (x, y) => { const p = new V3(x, y, .5).applyMatrix4(camera.projectionMatrixInverse); return p.multiplyScalar(-d / p.z); };
+    const bl = at(-1, -1), br = at(1, -1), tl = at(-1, 1), unit = Math.min((br.x - bl.x) / PW, (tl.y - bl.y) * .36 / PH);
+    desk.plateG.scale.set(unit, unit, unit); desk.plateG.position.set((bl.x + br.x) / 2 - unit * PW / 2, bl.y, -d);
+    desk.y += (PH - SLOT(D.lever) - desk.y) * Math.min(1, (dt || 1) * 16); desk.handle.position.set(74, desk.y, 0);
+  }
+  function drawDesk() {
+    const g = desk.tex.c.getContext('2d'), kmh = D.v * 3.6, lim = limitAt(D.s), brk = D.edN + D.epN;
+    g.setTransform(2, 0, 0, 2, 0, 0); g.textBaseline = 'middle';
+    const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const text = (s, x, y, size, colour, align, weight) => { g.font = (weight || 700) + ' ' + size + 'px Arial'; g.fillStyle = colour; g.textAlign = align || 'left'; g.fillText(s, x, y); };
+    rect(0, 0, PW, PH, '#3A4049'); rect(0, 0, PW, 4, '#8A929C');
+    /* controller quadrant */
+    rect(8, 8, 232, PH - 14, '#14171B'); rect(72, 18, 12, PH - 34, '#000');
+    NOTCH.forEach((n, i) => {
+      const y = SLOT(i), on = i === D.lever, tint = i > COAST ? '#17803F' : i === 0 ? '#C0281E' : i < COAST ? '#A86A00' : '#1D55B8';
+      if (on) rect(118, y - 14, 118, 28, tint);
+      rect(96, y - 1, 16, 3, on ? '#FFFFFF' : '#7C848E');
+      text(i === 0 ? 'EMERGENCY' : n[1].replace(' %', '%').toUpperCase(), 126, y + 1, i === 0 ? 17 : 20, on ? '#FFFFFF' : i > COAST ? '#6FE09A' : i === 0 ? '#FF7A70' : i < COAST ? '#FFC35A' : '#E6EDF5');
+    });
+    /* speed screen */
+    rect(250, 8, 460, PH - 14, '#000'); rect(256, 14, 448, PH - 26, '#04111F');
+    text(String(Math.round(kmh)), 350, 92, 96, kmh > lim + 2 ? '#FF4D42' : '#FFFFFF', 'center'); text('km/h', 350, 148, 18, '#9FB8D0', 'center');
+    text('LIMIT', 272, 184, 17, '#9FB8D0'); text(String(lim), 272, 214, 34, '#F5C400');
+    const sig = SIGNALS.find(x => x > D.s); text('SIGNAL', 352, 184, 17, '#9FB8D0');
+    if (sig) text(sig - D.s >= 950 ? ((sig - D.s) / 1000).toFixed(1) + ' km' : Math.round(sig - D.s) + ' m', 352, 214, 30, ['#FF3B30', '#FFC107', '#FFC107', '#22E06A'][aspect(sig)]);
+    [['CONTROLLER', D.penalty ? 'PENALTY BRAKE' : D.cruise ? 'CRUISE ' + D.cruise : NOTCH[D.lever][1]],
+      [brk > 0 ? 'BRAKING EFFORT' : 'TRACTIVE EFFORT', Math.round((brk > 0 ? brk : D.teN) / 1000) + ' kN'],
+      ['RESISTANCE', Math.round(D.v > 0 ? resistance(D.v) / 1000 : 0) + ' kN'],
+      ['ACCELERATION', (D.v > 0 ? D.ae - resistance(D.v) / MASS : 0).toFixed(2) + ' m/s²']].forEach(([k, v], i) => { const y = 30 + i * 54; rect(472, y - 14, 1, 46, '#24415F'); text(k, 486, y - 4, 15, '#9FB8D0'); text(v, 486, y + 20, 27, '#FFFFFF'); });
+    const eff = D.teN ? D.teN / TE_MAX : -brk / (MASS * A_EMERGENCY), half = 208; rect(272, 240, half * 2, 8, '#12263C'); rect(272 + half + Math.min(0, eff) * half, 240, Math.abs(eff) * half, 8, eff >= 0 ? '#22E06A' : '#FFB000'); rect(271 + half, 236, 2, 16, '#9FB8D0');
+    /* gauges */
+    const sys = window.DriveTCMS && DriveTCMS.state;
+    [['BC', sys ? sys.car[1].bc[0] : brk / (MASS * A_SERVICE) * 3.6, 4], ['BP', sys ? sys.bp : D.lever === 0 ? 0 : 5, 6], ['MR', sys ? sys.mr : 9, 11]].forEach(([n, v, max], i) => {
+      const x = 758 + i * 96, y = 62, th = Math.PI * (.75 + 1.5 * Math.max(0, Math.min(1, v / max)));
+      g.fillStyle = '#EDEFF2'; g.beginPath(); g.arc(x, y, 43, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 2;
+      for (let k = 0; k <= 10; k++) { const a = Math.PI * (.75 + k * .15); g.beginPath(); g.moveTo(x + 32 * Math.cos(a), y + 32 * Math.sin(a)); g.lineTo(x + 40 * Math.cos(a), y + 40 * Math.sin(a)); g.stroke(); }
+      text(n, x, y + 24, 16, '#111', 'center'); text(v.toFixed(1), x, y - 16, 13, '#333', 'center');
+      g.strokeStyle = '#C4302B'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 33 * Math.cos(th), y + 33 * Math.sin(th)); g.stroke();
+    });
+    /* push buttons */
+    const lit = { horn: D.horn, cruise: !!D.cruise, doors: D.doors, ack: D.vcd > 60 || !!D.penalty };
+    BTN.forEach(([id, label, k, x, y]) => {
+      rect(x, y, 128, 58, '#14171B'); rect(x + 4, y + 4, 120, 50, lit[id] ? (id === 'ack' ? '#C0281E' : '#F2B300') : '#C9CCC8'); rect(x + 4, y + 4, 120, 4, 'rgba(255,255,255,.55)'); rect(x + 4, y + 48, 120, 6, 'rgba(0,0,0,.25)');
+      const c = lit[id] && id === 'ack' ? '#FFFFFF' : '#111'; text(label, x + 64, y + 27, 19, c, 'center'); text(k, x + 64, y + 44, 12, c, 'center', 400);
+    });
+    desk.tex.t.needsUpdate = true;
+  }
+  /* where on the panel the pointer is, in the panel's own units (null when it is not on the panel) */
+  const ray = new T.Raycaster();
+  function deskPoint(e) {
+    if (!desk) return null;
+    const b = R.domElement.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - b.left) / b.width * 2 - 1, y: 1 - (e.clientY - b.top) / b.height * 2 }, camera);
+    const hit = ray.intersectObject(desk.face)[0]; return hit ? [hit.uv.x * PW, (1 - hit.uv.y) * PH] : null;
+  }
+  const notchAt = y => Math.max(0, Math.min(7, 7 - Math.round((y - 24) / 31)));
+  const buttonAt = ([x, y]) => BTN.find(([, , , bx, by]) => x >= bx && x <= bx + 128 && y >= by && y <= by + 58);
+  function deskDown(e) {
+    const p = deskPoint(e); if (!p) return null;
+    if (p[0] < 245) { setLever(notchAt(p[1])); drawDesk(); return 'lever'; }
+    const b = buttonAt(p); if (!b) return 'panel';
+    if (b[0] === 'horn') { D.horn = true; D.vcd = 0; } else if (b[0] === 'cruise') cruise(); else if (b[0] === 'doors') toggleDoors(); else ack();
+    drawDesk(); return b[0];
+  }
+  function deskMove(e, held) {
+    const p = deskPoint(e);
+    if (held === 'lever' && p) { const n = notchAt(p[1]); if (n !== D.lever) { setLever(n); drawDesk(); } }
+    R.domElement.style.cursor = p && (p[0] < 245 || buttonAt(p)) ? 'pointer' : 'grab';
+  }
+
   /* ───────────── instruments ───────────── */
-  function drawScreens() {
-    const kmh = D.v * 3.6, lim = limitAt(D.s);
-    let c = screens.dmi, g = c.g; g.fillStyle = '#04111F'; g.fillRect(0, 0, 384, 248);
-    const cx = 140, cy = 136, ang = v => Math.PI * (.75 + 1.5 * v / 180);
-    g.lineWidth = 10; g.strokeStyle = '#24415F'; g.beginPath(); g.arc(cx, cy, 96, ang(0), ang(180)); g.stroke();
-    g.strokeStyle = '#F5C400'; g.beginPath(); g.arc(cx, cy, 96, ang(lim - 2), ang(lim + 1)); g.stroke();
-    g.fillStyle = '#9FB8D0'; g.font = '600 15px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let v = 0; v <= 180; v += 20) g.fillText(v, cx + 74 * Math.cos(ang(v)), cy + 74 * Math.sin(ang(v)));
-    g.strokeStyle = kmh > lim + 2 ? '#FF4D42' : '#FFFFFF'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + 84 * Math.cos(ang(kmh)), cy + 84 * Math.sin(ang(kmh))); g.stroke();
-    g.fillStyle = '#fff'; g.font = '700 46px Arial'; g.fillText(Math.round(kmh), cx, cy + 62);
-    g.textAlign = 'left'; g.font = '600 17px Arial'; g.fillStyle = '#9FB8D0'; g.fillText('LIMIT', 264, 40); g.fillText('SIGNAL', 264, 120); g.font = '700 34px Arial'; g.fillStyle = '#F5C400'; g.fillText(lim, 264, 72);
-    const sig = SIGNALS.find(x => x > D.s); if (sig) { g.fillStyle = ['#FF3B30', '#FFC107', '#FFC107', '#22E06A'][aspect(sig)]; g.fillText(((sig - D.s) / 1000).toFixed(1) + ' km', 264, 152); }
-    c.t.needsUpdate = true;
-    if (window.DriveTCMS) { DriveTCMS.canvas(screens.tcms.g, 384, 248); screens.tcms.t.needsUpdate = true; return; }
-    c = screens.tcms; g = c.g; g.fillStyle = '#04111F'; g.fillRect(0, 0, 384, 248); g.textBaseline = 'middle'; g.textAlign = 'left';
-    g.fillStyle = '#9FB8D0'; g.font = '600 18px Arial'; g.fillText('TE / BE', 16, 22); g.fillStyle = '#12263C'; g.fillRect(16, 40, 56, 190); g.fillStyle = '#7A8CA0'; g.fillRect(12, 134, 64, 2);
-    const eff = D.teN ? D.teN / TE_MAX : -(D.edN + D.epN) / (MASS * A_EMERGENCY), h = Math.max(-1, Math.min(1, eff)) * 94; g.fillStyle = h >= 0 ? '#22E06A' : '#FFB000'; g.fillRect(16, h >= 0 ? 135 - h : 135, 56, Math.abs(h));
-    g.fillStyle = '#fff'; g.font = '700 30px Arial'; g.fillText(NOTCH[D.lever][1], 96, 56);
-    g.font = '600 19px Arial';
-    const neutral = D.s > NEUTRAL[0] && D.s < NEUTRAL[1];
-    [['Traction', Math.round(D.teN / 1000) + ' kN'], ['Regen brake', Math.round(D.edN / 1000) + ' kN'], ['Air brake', Math.round(D.epN / 1000) + ' kN'], ['VCB', neutral ? 'OPEN' : 'CLOSED'], ['Doors', D.doors ? 'OPEN' : 'closed'], ['Cruise', D.cruise ? D.cruise + ' km/h' : 'off']].forEach(([k, v], i) => { g.fillStyle = '#9FB8D0'; g.fillText(k, 96, 96 + i * 27); g.fillStyle = v === 'OPEN' ? '#FFB000' : '#fff'; g.fillText(v, 248, 96 + i * 27); });
-    c.t.needsUpdate = true;
-  }
-  function drawCCTV() {
-    const c = screens.cctv, g = c.g; g.fillStyle = '#05080C'; g.fillRect(0, 0, 256, 172);
-    ['C1 saloon', 'C2 saloon', 'Cab', 'Rear'].forEach((n, i) => { const x = (i % 2) * 128 + 3, y = Math.floor(i / 2) * 86 + 3; g.fillStyle = ['#2C3A46', '#334250', '#3A4650', '#283440'][i]; g.fillRect(x, y, 122, 80); g.fillStyle = '#B9C6D2'; g.font = '13px Arial'; g.fillText(n, x + 6, y + 16); });
-    c.t.needsUpdate = true;
-  }
+  function drawScreens() { drawDesk(); }
 
   /* ───────────── sound ───────────── */
   let au = null, volume = 1;                                     // synthesis is in drive-sound.js
@@ -437,7 +487,7 @@
 #dvKeys{left:240px;bottom:12px;display:flex}#dvKeys button{border-width:0 1px 0 0}
 #dvLever{right:12px;bottom:12px;display:flex;flex-direction:column;width:150px}#dvLever button{border-width:0 0 1px 0;text-align:left;font-family:"IBM Plex Mono",monospace}#dvLever button.on.t{background:#0B6B33}#dvLever button.on.b{background:#9A5B00}#dvLever button.on.e{background:#B3261E}
 #dvCard{left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto}#dvCard h2{margin:0 0 6px;font-size:19px}#dvCard p{margin:6px 0;font-size:13px;line-height:1.5}#dvCard table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:13px}#dvCard td{border:1px solid #C3CAD4;padding:4px 8px}#dvCard h4{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5A6778}
-#dv:not([data-l=tcms]) #dvView{background:#2b2e32}#dv:not([data-l=tcms]) #dvGl{width:calc(100% - 92px);height:calc(100% - 50px)}#dv:not([data-l=tcms]) #dvLever{right:0;top:0;bottom:auto;width:92px;height:calc((100% - 50px) * .66);border-width:0 0 0 1px}#dv:not([data-l=tcms]) #dvKeys{left:auto;right:0;top:calc((100% - 50px) * .66 + 4px);bottom:50px;width:92px;flex-direction:column;border-width:1px 0 0 1px}#dv:not([data-l=tcms]) #dvLever button,#dv:not([data-l=tcms]) #dvKeys button{flex:1;min-height:0;padding:0 6px;font-size:11px;line-height:13px;text-align:center;border-width:0 0 1px 0}#dv:not([data-l=tcms]) #dvSpeed{left:0;right:0;bottom:0;height:50px;width:auto;min-width:0;display:flex;align-items:stretch;padding:0;border-width:1px 0 0 0}#dv:not([data-l=tcms]) #dvSpeed small{display:flex;align-items:center;padding:0 4px 0 10px;width:44px;line-height:12px}#dv:not([data-l=tcms]) #dvSpeed .v{font-size:32px;line-height:49px;min-width:70px}#dv:not([data-l=tcms]) #dvSpeed .row{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:2px;margin:0;padding:0 10px;border-width:0 0 0 1px;font-size:13px;white-space:nowrap;overflow:hidden}#dv:not([data-l=tcms]) #dvSpeed .row span{font:600 9px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5A6778}#dv[data-l=split] #dvMenuBar,#dv[data-l=cab] #dvMenuBar{right:104px;left:auto;top:64px;max-width:calc(100% - 116px);flex-wrap:wrap;justify-content:flex-end;background:none;border:0}#dv[data-l=split] #dvMenuBar button,#dv[data-l=cab] #dvMenuBar button{border-width:1px;padding:5px 8px;font-size:11px}#dv:not([data-l=tcms]) #dvTop{max-width:calc(100% - 116px);overflow:hidden}#dv:not([data-l=tcms]) #dvMsg{left:calc(50% - 46px);top:132px;max-width:calc(100% - 130px);width:max-content}@media(max-width:900px){#dvTop div:nth-child(n+3){display:none}}`;
+#dv:not([data-l=tcms]) #dvLever,#dv:not([data-l=tcms]) #dvKeys,#dv:not([data-l=tcms]) #dvSpeed{display:none}#dv[data-l=split] #dvMenuBar,#dv[data-l=cab] #dvMenuBar{right:12px;left:auto;top:64px;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end;background:none;border:0}#dv[data-l=split] #dvMenuBar button,#dv[data-l=cab] #dvMenuBar button{border-width:1px;padding:5px 8px;font-size:11px}#dv:not([data-l=tcms]) #dvTop{max-width:calc(100% - 24px);overflow:hidden}#dv:not([data-l=tcms]) #dvMsg{top:132px;width:max-content;max-width:calc(100% - 40px)}@media(max-width:900px){#dvTop div:nth-child(n+3){display:none}}`;
 
   function ensureDom() {
     if (host) return;
@@ -467,10 +517,11 @@
       else if (a === 'cruise') cruise(); else if (a === 'doors') toggleDoors(); else if (a === 'ack') ack();
     });
     const hb = host.querySelector('[data-a=horn]'); hb.addEventListener('pointerdown', () => { initAudio(); D.horn = true; D.vcd = 0; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => hb.addEventListener(n, () => { D.horn = false; }));
-    const cv = $('dvGl'); let drag = null;
-    cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('dblclick', () => { look.yaw = 0; look.pitch = -.11; });
-    cv.addEventListener('pointermove', e => { if (!drag) return; look.yaw = Math.max(-1.5, Math.min(1.5, look.yaw + (e.clientX - drag[0]) * .003)); look.pitch = Math.max(-.7, Math.min(.45, look.pitch + (e.clientY - drag[1]) * .003)); drag = [e.clientX, e.clientY]; });
+    const cv = $('dvGl'); let drag = null, held = null;
+    const letGo = () => { drag = null; held = null; if (D) D.horn = false; };
+    cv.addEventListener('pointerdown', e => { initAudio(); held = deskDown(e); drag = held ? null : [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo); cv.addEventListener('dblclick', e => { if (!deskPoint(e)) { look.yaw = 0; look.pitch = -.11; } });
+    cv.addEventListener('pointermove', e => { deskMove(e, held); if (!drag) return; look.yaw = Math.max(-1.5, Math.min(1.5, look.yaw + (e.clientX - drag[0]) * .003)); look.pitch = Math.max(-.7, Math.min(.45, look.pitch + (e.clientY - drag[1]) * .003)); drag = [e.clientX, e.clientY]; });
     cv.addEventListener('wheel', e => { e.preventDefault(); camera.fov = Math.max(30, Math.min(80, camera.fov + Math.sign(e.deltaY) * 4)); camera.updateProjectionMatrix(); }, { passive: false });
   }
 
@@ -541,7 +592,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
     const cv = R.domElement, w = cv.clientWidth, h = cv.clientHeight;
-    if (cv.width !== Math.floor(w * R.getPixelRatio()) || cv.height !== Math.floor(h * R.getPixelRatio())) { R.setSize(w, h, false); camera.aspect = w / h; camera.zoom = Math.min(1, w / h / 1.4); camera.setViewOffset(w, h, 0, -h * .13, w, h); camera.updateProjectionMatrix(); }
+    if (cv.width !== Math.floor(w * R.getPixelRatio()) || cv.height !== Math.floor(h * R.getPixelRatio())) { R.setSize(w, h, false); camera.aspect = w / h; camera.zoom = Math.min(1, w / h / 1.4); camera.updateProjectionMatrix(); }
     if (!D.done) step(dt);
     updateChunks(); updateSignals();
     const phase = D.s % .65; sleepers.position.x = -phase;
@@ -552,8 +603,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
     const sway = Math.min(1, D.v / 35);
     camera.position.set(-.05, 2.86 + Math.sin(D.t * 11) * .003 * sway, -.55 + Math.sin(D.t * 2.3) * .006 * sway);
     camera.rotation.set(0, 0, 0); camera.rotateY(-Math.PI / 2 - look.yaw); camera.rotateX(look.pitch);
-    lever.rotation.z += (-(D.lever - COAST) * .17 - lever.rotation.z) * Math.min(1, dt * 14);
-    needles.forEach(n => { const brk = Math.min(1, (D.edN + D.epN) / (MASS * A_SERVICE)); const val = n.name === 'BC' ? brk * .38 : n.name === 'BP' ? (D.lever === 0 || D.penalty === 'spad' ? 0 : .5) : .85; const th = Math.PI * (.75 + 1.5 * val); n.pivot.userData.th = (n.pivot.userData.th ?? th) + (th - (n.pivot.userData.th ?? th)) * Math.min(1, dt * 5); const a = n.pivot.userData.th; n.pivot.rotation.x = Math.atan2(Math.cos(a), -Math.sin(a)); });
+    placeDesk(dt);
     uiT += dt; if (uiT > .2) { uiT = 0; drawScreens(); ui(); if (window.DriveTCMS && host.dataset.l !== 'cab') DriveTCMS.draw(); }
     sound(dt);
     R.render(scene, camera);
@@ -570,7 +620,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
     sky = new T.Mesh(new T.SphereGeometry(2100, 24, 12), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true, fog: false, depthWrite: false })); sky.renderOrder = -1; scene.add(sky);
     lights.cab = new T.PointLight(0xFFE2B8, 0, 3); lights.cab.position.set(.2, 3.3, 0);
     scene.add(lights.hemi, lights.sun, lights.head, lights.head.target, lights.cab);
-    buildTrackbed(); buildCab(); buildSignals(); buildOncoming(); drawCCTV();
+    buildTrackbed(); buildCab(); buildDesk(); buildSignals(); buildOncoming();
     return true;
   }
 
@@ -591,5 +641,5 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
   const run = $('btnRun');
   if (run) { const b = document.createElement('button'); b.id = 'btnDrive'; b.type = 'button'; b.className = run.className.replace(/\bon\b/, ''); b.textContent = 'Drive from the cab'; b.style.marginTop = '6px'; b.onclick = open; run.insertAdjacentElement('afterend', b); }
 
-  window.__drive = { open, close, begin, doors, setLever, step: (sec, dt = .05) => { for (let t = 0; t < sec; t += dt) step(dt); ui(); }, get state() { return D; }, set weather(w) { setWeather(w); }, look: (y, p) => { look.yaw = y; look.pitch = p; } };
+  window.__drive = { open, close, begin, doors, setLever, deskAt: (x, y) => { const v = new V3(x - PW / 2, PH / 2 - y, 0).applyMatrix4(desk.face.matrixWorld).project(camera), b = R.domElement.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; }, step: (sec, dt = .05) => { for (let t = 0; t < sec; t += dt) step(dt); ui(); }, get state() { return D; }, set weather(w) { setWeather(w); }, look: (y, p) => { look.yaw = y; look.pitch = p; } };
 })();
