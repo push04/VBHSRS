@@ -401,27 +401,31 @@
   }
 
   /* ───────────── sound ───────────── */
-  let au = null, muted = false;
+  let au = null, volume = 1;                                     // synthesis is in drive-sound.js
   function initAudio() {
-    if (au || !(window.AudioContext || window.webkitAudioContext)) return;
-    const ctx = new (window.AudioContext || window.webkitAudioContext)(), out = ctx.createGain(); out.connect(ctx.destination);
-    const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = noise.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = (l + .04 * (Math.random() * 2 - 1)) / 1.04; d[i] = l * 3; }
-    const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; const roll = ctx.createGain(); roll.gain.value = 0; src.connect(lp).connect(roll).connect(out); src.start();
-    const osc = (type, f) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.value = 0; o.connect(g).connect(out); o.start(); return { o, g }; };
-    au = { ctx, out, lp, roll, m1: osc('sawtooth', 80), m2: osc('sine', 160), h1: osc('sawtooth', 370), h2: osc('square', 660), buz: osc('square', 1450) };
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!au && AC && window.DriveSound) au = DriveSound.make(new AC());
+    if (au && au.ctx.state !== 'running' && !document.hidden) au.ctx.resume();
   }
-  function sound() {
-    if (!au) return; const t = au.ctx.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .05), k = D.v / 44, effort = Math.min(1, (D.teN + D.edN) / 6e5);
-    set(au.out.gain, muted || D.done ? 0 : .8); set(au.roll.gain, Math.min(.55, k * .7)); set(au.lp.frequency, 180 + 900 * k);
-    const f = D.v < 14 ? 70 + D.v * 38 : 260 + D.v * 9; set(au.m1.o.frequency, f); set(au.m2.o.frequency, f * 2.01); set(au.m1.g.gain, D.v > .2 || D.teN ? effort * .035 : 0); set(au.m2.g.gain, effort * .03);
-    set(au.h1.g.gain, D.horn ? .12 : 0); set(au.h2.g.gain, D.horn ? .07 : 0);
-    set(au.buz.g.gain, D.vcd > 60 && !D.penalty && Math.sin(D.t * 12) > 0 ? .06 : 0);
+  function sound(dt) {
+    if (!au) return;
+    const sys = window.DriveTCMS && DriveTCMS.state;
+    au.update({
+      dt, v: D.v, teN: D.teN, edN: D.edN, epN: D.epN, horn: D.horn, lever: D.lever, emergency: D.emergency,
+      brake: D.brakeFrac || 0, quiet: D.done || !volume, volume: .9 * volume, bridge: D.s > BRIDGE[0] && D.s < BRIDGE[1],
+      joints: D.s < 900 || STATIONS.some(q => Math.abs(q.s - D.s) < 450),       // points and joints in station yards
+      vigilance: D.vcd > 60 && !D.penalty, doorWarning: D.doorT > 0, doors: D.doors,
+      doorsShut: sys ? sys.car.every(c => c.door <= .02 || c.doorIso) : !D.doors,
+      compressor: sys ? sys.comp > 0 : false, vcbs: sys ? sys.bu.filter(u => u.vcb).length : 4,
+      powered: sys ? sys.bu.some(u => u.acu) : true, pantograph: sys ? sys.bu.some(u => u.panto > 0 && u.panto < 1) : false,
+      faults: sys ? sys.faults.size : 0
+    });
   }
 
   /* ───────────── overlay ───────────── */
   const $ = id => document.getElementById(id);
   let host = null, uiT = 0;
-  const CSS = `#dv{position:fixed;inset:0;z-index:80;background:#000;font-family:Inter,system-ui,sans-serif;color:#0E1726;display:flex}#dv[hidden]{display:none}#dvView{position:relative;flex:1;min-width:0;overflow:hidden}#dv[data-l=split] #dvCon{width:46%;max-width:780px}#dv[data-l=cab] #dvCon{display:none}#dv[data-l=tcms] #dvView{flex:0 0 250px}#dv[data-l=tcms] #dvCon{flex:1}#dv[data-l=tcms] #dvTop,#dv[data-l=tcms] #dvKeys,#dv[data-l=tcms] #dvMsg,#dv[data-l=split] #dvTop div:nth-child(n+4){display:none}#dv[data-l=tcms] #dvSpeed{display:none}#dv[data-l=tcms] #dvLever{left:12px;right:auto;width:226px}#dv[data-l=tcms] #dvMenuBar{left:12px;right:auto;flex-direction:column;width:226px}#dv[data-l=tcms] #dvMenuBar button{border-width:0 0 1px 0}#dv[data-l=split] #dvKeys{flex-direction:column;left:auto;right:176px}#dv[data-l=split] #dvMenuBar{top:70px}#dv[data-l=split] #dvMsg{top:142px}#dvGl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  const CSS = `#dv{position:fixed;inset:0;z-index:80;background:#000;font-family:Inter,system-ui,sans-serif;color:#0E1726;display:flex}#dv[hidden]{display:none}#dvView{position:relative;flex:1;min-width:0;overflow:hidden}#dv[data-l=split] #dvCon{width:46%;max-width:780px}#dv[data-l=cab] #dvCon{display:none}#dv[data-l=tcms] #dvView{flex:0 0 250px}#dv[data-l=tcms] #dvCon{flex:1}#dv[data-l=tcms] #dvTop,#dv[data-l=tcms] #dvKeys,#dv[data-l=tcms] #dvMsg,#dv[data-l=split] #dvTop div:nth-child(n+4){display:none}#dv[data-l=tcms] #dvSpeed{display:none}#dv[data-l=tcms] #dvLever{left:12px;right:auto;width:226px}#dv[data-l=tcms] #dvMenuBar{left:12px;right:auto;flex-direction:column;width:226px}#dv[data-l=tcms] #dvMenuBar button{border-width:0 0 1px 0}#dv[data-l=split] #dvMenuBar{top:70px}#dv[data-l=split] #dvMsg{top:142px}#dvGl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #dv .p{position:absolute;background:rgba(255,255,255,.94);border:1px solid #5A6778}#dv button{font:600 12px Inter,sans-serif;background:#fff;color:#0E1726;border:1px solid #8C97A6;border-radius:0;padding:7px 11px;cursor:pointer}
 #dv button:hover{background:#E8EFFA}#dv button.on{background:#003E9C;border-color:#003E9C;color:#fff}
 #dvTop{left:12px;top:12px;display:flex}#dvTop div{padding:6px 14px;border-right:1px solid #C3CAD4}#dvTop div:last-child{border:0}#dvTop small,#dvSpeed small{display:block;font-size:10px;letter-spacing:.08em;color:#5A6778;text-transform:uppercase}#dvTop b{font:600 15px "IBM Plex Mono",monospace;white-space:nowrap}
@@ -431,21 +435,23 @@
 #dvKeys{left:240px;bottom:12px;display:flex}#dvKeys button{border-width:0 1px 0 0}
 #dvLever{right:12px;bottom:12px;display:flex;flex-direction:column;width:150px}#dvLever button{border-width:0 0 1px 0;text-align:left;font-family:"IBM Plex Mono",monospace}#dvLever button.on.t{background:#0B6B33}#dvLever button.on.b{background:#9A5B00}#dvLever button.on.e{background:#B3261E}
 #dvCard{left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto}#dvCard h2{margin:0 0 6px;font-size:19px}#dvCard p{margin:6px 0;font-size:13px;line-height:1.5}#dvCard table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:13px}#dvCard td{border:1px solid #C3CAD4;padding:4px 8px}#dvCard h4{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5A6778}
-@media(max-width:900px){#dvKeys{left:12px;bottom:150px;flex-direction:column}#dvTop div:nth-child(n+3){display:none}}`;
+#dv:not([data-l=tcms]) #dvView{background:#2b2e32}#dv:not([data-l=tcms]) #dvGl{height:calc(100% - 150px)}#dv:not([data-l=tcms]) #dvSpeed{left:0;bottom:0;width:216px;height:150px;min-width:0;padding:6px 14px;border-width:1px 1px 0 0}#dv:not([data-l=tcms]) #dvSpeed{padding-top:4px}#dv:not([data-l=tcms]) #dvSpeed .v{font-size:32px}#dv:not([data-l=tcms]) #dvSpeed .row{padding-top:1px;margin-top:1px;font-size:11.5px;line-height:15px;white-space:nowrap}#dv:not([data-l=tcms]) #dvLever{left:226px;right:10px;bottom:80px;width:auto;height:60px;flex-direction:row-reverse}#dv:not([data-l=tcms]) #dvLever button{flex:1;min-width:0;padding:4px 2px;text-align:center;border-width:0 0 0 1px}#dv:not([data-l=tcms]) #dvKeys{left:226px;right:10px;bottom:12px;height:56px}#dv:not([data-l=tcms]) #dvKeys button{flex:1;min-width:0;padding:4px}@media(max-width:900px){#dvTop div:nth-child(n+3){display:none}}`;
 
   function ensureDom() {
     if (host) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     host = document.createElement('div'); host.id = 'dv'; host.hidden = true;
     host.innerHTML = `<div id="dvView"><canvas id="dvGl"></canvas><div class="p" id="dvTop"><div><small>Next</small><b id="dvNext"></b></div><div><small>Booked stop</small><b id="dvStop"></b></div><div><small>Signal</small><b id="dvSig"></b></div><div><small>Position</small><b id="dvKm"></b></div></div>
-<div class="p" id="dvMenuBar"><button data-a="layout">View: cab + TCMS</button><button data-a="weather">Weather: clear</button><button data-a="sound">Sound on</button><button data-a="vcd">Vigilance on</button><button data-a="menu">Menu</button><button data-a="exit">Exit cab</button></div>
+<div class="p" id="dvMenuBar"><button data-a="layout">View: cab + TCMS</button><button data-a="weather">Weather: clear</button><button data-a="sound">Sound: full</button><button data-a="vcd">Vigilance on</button><button data-a="menu">Menu</button><button data-a="exit">Exit cab</button></div>
 <div class="p" id="dvMsg" hidden></div>
-<div class="p" id="dvSpeed"><small>Speed km/h</small><div class="v" id="dvV">0</div><div class="row"><span>Limit</span><b id="dvLim"></b></div><div class="row"><span id="dvEffL">Effort</span><b id="dvEff"></b></div><div class="row"><span>Accel.</span><b id="dvAcc"></b></div></div>
+<div class="p" id="dvSpeed"><small>Speed km/h</small><div class="v" id="dvV">0</div><div class="row"><span>Controller</span><b id="dvCtl"></b></div><div class="row"><span>Limit</span><b id="dvLim"></b></div><div class="row"><span id="dvEffL">Effort</span><b id="dvEff"></b></div><div class="row"><span>Resistance</span><b id="dvRes"></b></div><div class="row"><span>Accel.</span><b id="dvAcc"></b></div></div>
 <div class="p" id="dvKeys"><button data-a="horn">Horn (H)</button><button data-a="cruise">Cruise (C)</button><button data-a="doors">Doors (O)</button><button data-a="ack">Vigilance / reset (V)</button></div>
 <div class="p" id="dvLever">${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `<button data-n="${i}" class="${i > COAST ? 't' : i === 0 ? 'e' : i < COAST ? 'b' : ''}">${NOTCH[i][1]}</button>`).join('')}</div>
 <div class="p" id="dvCard" hidden></div></div><div id="dvCon"></div>`;
     host.dataset.l = window.innerWidth > 1100 ? 'split' : 'cab';
     document.body.appendChild(host);
+    document.addEventListener('visibilitychange', () => { if (au) au.ctx[document.hidden ? 'suspend' : 'resume'](); });   // no drone from a hidden tab
+    window.addEventListener('blur', () => { if (D) D.horn = false; });
     if (window.DriveTCMS) DriveTCMS.mount($('dvCon'), { doors });
     host.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; initAudio(); b.blur();
@@ -454,7 +460,7 @@
       if (a === 'exit') close(); else if (a === 'menu') menu(); else if (a === 'resume') { D.done = false; $('dvCard').hidden = true; } else if (a === 'go') begin(+b.dataset.s); else if (a === 'cold') begin(0, true);
       else if (a === 'layout') { const l = { split: 'cab', cab: 'tcms', tcms: 'split' }[host.dataset.l]; host.dataset.l = l; b.textContent = 'View: ' + { split: 'cab + TCMS', cab: 'cab only', tcms: 'TCMS only' }[l]; }
       else if (a === 'weather') setWeather({ clear: 'fog', fog: 'night', night: 'clear' }[weather]);
-      else if (a === 'sound') { muted = !muted; b.textContent = muted ? 'Sound off' : 'Sound on'; }
+      else if (a === 'sound') { volume = volume === 1 ? .45 : volume ? 0 : 1; b.textContent = 'Sound: ' + (volume === 1 ? 'full' : volume ? 'low' : 'off'); }
       else if (a === 'vcd') { D.vcdOn = !D.vcdOn; D.vcd = 0; b.textContent = D.vcdOn ? 'Vigilance on' : 'Vigilance off'; }
       else if (a === 'cruise') cruise(); else if (a === 'doors') toggleDoors(); else if (a === 'ack') ack();
     });
@@ -511,6 +517,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
     const kmh = D.v * 3.6, st = nextStop(), nx = nextStation(), sig = SIGNALS.find(x => x > D.s), dist = m => m >= 950 ? (m / 1000).toFixed(1) + ' km' : Math.max(0, Math.round(m)) + ' m';
     $('dvV').textContent = Math.round(kmh); $('dvV').style.color = kmh > limitAt(D.s) + 2 ? '#B3261E' : '';
     $('dvLim').textContent = limitAt(D.s); const brk = D.edN + D.epN;
+    $('dvCtl').textContent = D.penalty ? 'Penalty brake' : D.cruise ? 'Cruise ' + D.cruise : NOTCH[D.lever][1]; $('dvRes').textContent = (D.v > 0 ? Math.round(resistance(D.v) / 1000) : 0) + ' kN';
     $('dvEffL').textContent = brk > 0 ? 'Braking effort' : 'Tractive effort'; $('dvEff').textContent = Math.round((brk > 0 ? brk : D.teN) / 1000) + ' kN';
     $('dvAcc').textContent = (D.v > 0 ? D.ae - resistance(D.v) / MASS : 0).toFixed(2) + ' m/s²';
     $('dvNext').textContent = nx ? nx.en + ' · ' + dist(nx.s - D.s) : '—'; $('dvStop').textContent = st ? st.en + ' · ' + dist(st.s - D.s) : '—';
@@ -531,7 +538,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
   function frame(ts) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
-    const cv = R.domElement, view = $('dvView'), w = view.clientWidth, h = view.clientHeight;
+    const cv = R.domElement, w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.floor(w * R.getPixelRatio()) || cv.height !== Math.floor(h * R.getPixelRatio())) { R.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     if (!D.done) step(dt);
     updateChunks(); updateSignals();
@@ -546,7 +553,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
     lever.rotation.z += (-(D.lever - COAST) * .17 - lever.rotation.z) * Math.min(1, dt * 14);
     needles.forEach(n => { const brk = Math.min(1, (D.edN + D.epN) / (MASS * A_SERVICE)); const val = n.name === 'BC' ? brk * .38 : n.name === 'BP' ? (D.lever === 0 || D.penalty === 'spad' ? 0 : .5) : .85; const th = Math.PI * (.75 + 1.5 * val); n.pivot.userData.th = (n.pivot.userData.th ?? th) + (th - (n.pivot.userData.th ?? th)) * Math.min(1, dt * 5); const a = n.pivot.userData.th; n.pivot.rotation.x = Math.atan2(Math.cos(a), -Math.sin(a)); });
     uiT += dt; if (uiT > .2) { uiT = 0; drawScreens(); ui(); if (window.DriveTCMS && host.dataset.l !== 'cab') DriveTCMS.draw(); }
-    sound();
+    sound(dt);
     R.render(scene, camera);
   }
 
@@ -568,7 +575,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
   function open() {
     ensureDom(); host.hidden = false; window.DRIVING = true;
     if (!init3d()) { host.hidden = true; window.DRIVING = false; alert('The cab view needs WebGL.'); return; }
-    D = fresh(0); D.start = 0; if (window.DriveTCMS) DriveTCMS.reset(false); setWeather(weather); menu();
+    D = fresh(0); D.start = 0; initAudio(); if (window.DriveTCMS) DriveTCMS.reset(false); setWeather(weather); menu();
     window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
