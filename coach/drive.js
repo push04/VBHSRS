@@ -49,13 +49,15 @@
   function step(dt) {
     if (D.done) return;
     D.t += dt; if (D.msgT > 0) D.msgT -= dt;
-    const kmh = D.v * 3.6, lim = limitAt(D.s), neutral = D.s > NEUTRAL[0] && D.s < NEUTRAL[1];
+    const kmh = D.v * 3.6, lim = limitAt(D.s), inNeutral = D.s > NEUTRAL[0] && D.s < NEUTRAL[1];
     let frac = NOTCH[D.lever][2], emergency = D.lever === 0;
     const sys = window.DriveTCMS ? DriveTCMS.limits() : { te: 1, ed: 1, brk: 1, block: '', max: 999, parked: 0 };
 
     /* vigilance control: no action for 60 s while moving, a warning, then the brake */
-    if (D.v > 1 && D.vcdOn && !D.penalty) { D.vcd += dt; if (D.vcd > 76) { D.penalty = 'vcd'; say('Vigilance penalty brake. Stop, then press V.', 30); } } else if (D.v <= 1) D.vcd = 0;
-    if (kmh > Math.min(lim, sys.max) + 5 && !D.over) { D.over = true; D.overspeeds++; say('Overspeed: penalty brake until you are back under the limit.'); }
+    const testing = sys.testing, neutral = inNeutral && !testing;
+    if (testing) { D.vcd = 0; D.over = false; }
+    if (D.v > 1 && D.vcdOn && !D.penalty && !testing) { D.vcd += dt; if (D.vcd > 76) { D.penalty = 'vcd'; say('Vigilance penalty brake. Stop, then press V.', 30); } } else if (D.v <= 1) D.vcd = 0;
+    if (!testing && kmh > Math.min(lim, sys.max) + 5 && !D.over) { D.over = true; D.overspeeds++; say('Overspeed: penalty brake until you are back under the limit.'); }
     if (D.over && kmh <= Math.min(lim, sys.max)) D.over = false;
 
     if (D.cruise) {
@@ -64,7 +66,7 @@
     }
     if (D.over && frac > -.66) frac = -.66;
     if (D.penalty) { frac = -1; if (D.penalty === 'spad') emergency = true; }
-    D.teWanted = frac > 0; D.blocked = frac > 0 ? (D.doors ? 'A door is not closed' : sys.block) : ''; if (D.blocked) frac = 0;
+    D.teWanted = frac > 0; D.blocked = frac > 0 ? (D.doors && !sys.adcr ? 'A door is not closed' : sys.block) : ''; if (D.blocked) frac = 0;
 
     /* demanded acceleration from the handle */
     let want = 0;
@@ -87,7 +89,7 @@
     const before = D.s; D.s += D.v * dt;
 
     /* signals */
-    for (const g of SIGNALS) if (before < g && D.s >= g && aspect(g) === 0) { D.spad++; D.penalty = 'spad'; say('Signal passed at danger. Emergency brake. Stop, then press V.', 30); }
+    for (const g of SIGNALS) if (!testing && before < g && D.s >= g && aspect(g) === 0) { D.spad++; D.penalty = 'spad'; say('Signal passed at danger. Emergency brake. Stop, then press V.', 30); }
     if (D.held && D.s > HOLD_SIGNAL + 5) D.held = false;
     if (D.held && D.v < .1 && D.s > HOLD_SIGNAL - 700 && D.s <= HOLD_SIGNAL) { D.holdT += dt; if (D.holdT > 6) { D.held = false; say('Signal cleared. Proceed.'); } }
     if (!D.held && D.penalty === 'spad' && D.v === 0) D.holdT = 0;
@@ -426,8 +428,8 @@
   const $ = id => document.getElementById(id);
   let host = null, uiT = 0;
   const CSS = `#dv{position:fixed;inset:0;z-index:80;background:#000;font-family:Inter,system-ui,sans-serif;color:#0E1726;display:flex}#dv[hidden]{display:none}#dvView{position:relative;flex:1;min-width:0;overflow:hidden}#dv[data-l=split] #dvCon{width:52%;max-width:1000px}#dv[data-l=cab] #dvCon{display:none}#dv[data-l=tcms] #dvView{flex:0 0 250px}#dv[data-l=tcms] #dvCon{flex:1}#dv[data-l=tcms] #dvTop,#dv[data-l=tcms] #dvKeys,#dv[data-l=tcms] #dvMsg,#dv[data-l=split] #dvTop div:nth-child(n+4){display:none}#dv[data-l=tcms] #dvSpeed{display:none}#dv[data-l=tcms] #dvLever{left:12px;right:auto;width:226px}#dv[data-l=tcms] #dvMenuBar{left:12px;right:auto;flex-direction:column;width:226px}#dv[data-l=tcms] #dvMenuBar button{border-width:0 0 1px 0}#dv[data-l=split] #dvMenuBar{top:70px}#dv[data-l=split] #dvMsg{top:142px}#dvGl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-#dv .p{position:absolute;background:rgba(255,255,255,.94);border:1px solid #5A6778}#dv button{font:600 12px Inter,sans-serif;background:#fff;color:#0E1726;border:1px solid #8C97A6;border-radius:0;padding:7px 11px;cursor:pointer}
-#dv button:hover{background:#E8EFFA}#dv button.on{background:#003E9C;border-color:#003E9C;color:#fff}
+#dv .p{position:absolute;background:rgba(255,255,255,.94);border:1px solid #5A6778}#dvView button{font:600 12px Inter,sans-serif;background:#fff;color:#0E1726;border:1px solid #8C97A6;border-radius:0;padding:7px 11px;cursor:pointer}
+#dvView button:hover{background:#E8EFFA}#dvView button.on{background:#003E9C;border-color:#003E9C;color:#fff}
 #dvTop{left:12px;top:12px;display:flex}#dvTop div{padding:6px 14px;border-right:1px solid #C3CAD4}#dvTop div:last-child{border:0}#dvTop small,#dvSpeed small{display:block;font-size:10px;letter-spacing:.08em;color:#5A6778;text-transform:uppercase}#dvTop b{font:600 15px "IBM Plex Mono",monospace;white-space:nowrap}
 #dvMenuBar{right:12px;top:12px;display:flex}#dvMenuBar button{border-width:0 0 0 1px}
 #dvMsg{left:50%;top:76px;transform:translateX(-50%);padding:8px 18px;font-weight:600;font-size:13px;max-width:70%;text-align:center}
@@ -435,7 +437,7 @@
 #dvKeys{left:240px;bottom:12px;display:flex}#dvKeys button{border-width:0 1px 0 0}
 #dvLever{right:12px;bottom:12px;display:flex;flex-direction:column;width:150px}#dvLever button{border-width:0 0 1px 0;text-align:left;font-family:"IBM Plex Mono",monospace}#dvLever button.on.t{background:#0B6B33}#dvLever button.on.b{background:#9A5B00}#dvLever button.on.e{background:#B3261E}
 #dvCard{left:50%;top:50%;transform:translate(-50%,-50%);padding:20px 24px;width:min(560px,92vw);max-height:90vh;overflow:auto}#dvCard h2{margin:0 0 6px;font-size:19px}#dvCard p{margin:6px 0;font-size:13px;line-height:1.5}#dvCard table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:13px}#dvCard td{border:1px solid #C3CAD4;padding:4px 8px}#dvCard h4{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5A6778}
-#dv:not([data-l=tcms]) #dvView{background:#2b2e32}#dv:not([data-l=tcms]) #dvGl{height:calc(100% - 150px)}#dv:not([data-l=tcms]) #dvSpeed{left:0;bottom:0;width:216px;height:150px;min-width:0;padding:6px 14px;border-width:1px 1px 0 0}#dv:not([data-l=tcms]) #dvSpeed{padding-top:4px}#dv:not([data-l=tcms]) #dvSpeed .v{font-size:32px}#dv:not([data-l=tcms]) #dvSpeed .row{padding-top:1px;margin-top:1px;font-size:11.5px;line-height:15px;white-space:nowrap}#dv:not([data-l=tcms]) #dvLever{left:226px;right:10px;bottom:80px;width:auto;height:60px;flex-direction:row-reverse}#dv:not([data-l=tcms]) #dvLever button{flex:1;min-width:0;padding:4px 2px;text-align:center;border-width:0 0 0 1px}#dv:not([data-l=tcms]) #dvKeys{left:226px;right:10px;bottom:12px;height:56px}#dv:not([data-l=tcms]) #dvKeys button{flex:1;min-width:0;padding:4px}@media(max-width:900px){#dvTop div:nth-child(n+3){display:none}}`;
+#dv:not([data-l=tcms]) #dvView{background:#2b2e32}#dv:not([data-l=tcms]) #dvGl{width:calc(100% - 180px)}#dv:not([data-l=tcms]) #dvLever{right:8px;top:8px;bottom:auto;width:164px}#dv:not([data-l=tcms]) #dvLever button{height:33px;padding:4px 11px}#dv:not([data-l=tcms]) #dvKeys{left:auto;right:8px;top:280px;bottom:auto;width:164px;flex-direction:column}#dv:not([data-l=tcms]) #dvKeys button{height:33px;padding:4px 8px;border-width:0 0 1px 0}#dv:not([data-l=tcms]) #dvSpeed{left:auto;right:8px;bottom:8px;width:164px;min-width:0;padding:5px 9px}#dv:not([data-l=tcms]) #dvSpeed .v{font-size:36px}#dv:not([data-l=tcms]) #dvSpeed .row{gap:4px;padding-top:2px;margin-top:2px;font-size:11px;white-space:nowrap}#dv[data-l=split] #dvMenuBar,#dv[data-l=cab] #dvMenuBar{right:192px;left:auto;max-width:calc(100% - 204px);flex-wrap:wrap;justify-content:flex-end;background:none;border:0}#dv[data-l=split] #dvMenuBar button,#dv[data-l=cab] #dvMenuBar button{border-width:1px}#dv:not([data-l=tcms]) #dvTop{max-width:calc(100% - 204px);overflow:hidden}#dv:not([data-l=tcms]) #dvMsg{left:calc(50% - 90px);max-width:calc(100% - 210px);width:max-content}@media(max-width:900px){#dvTop div:nth-child(n+3){display:none}}`;
 
   function ensureDom() {
     if (host) return;
@@ -452,7 +454,7 @@
     document.body.appendChild(host);
     document.addEventListener('visibilitychange', () => { if (au) au.ctx[document.hidden ? 'suspend' : 'resume'](); });   // no drone from a hidden tab
     window.addEventListener('blur', () => { if (D) D.horn = false; });
-    if (window.DriveTCMS) DriveTCMS.mount($('dvCon'), { doors });
+    if (window.DriveTCMS) DriveTCMS.mount($('dvCon'), { doors, clear: () => { D.penalty = ''; D.over = false; D.vcd = 0; D.lever = COAST; D.ae = 0; } });
     host.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; initAudio(); b.blur();
       if (b.dataset.n !== undefined) return setLever(+b.dataset.n);
@@ -495,7 +497,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
     const keep = D ? D.vcdOn : true;
     D = fresh(start); D.start = start; D.vcdOn = keep; D.held = start < HOLD_SIGNAL; $('dvCard').hidden = true;
     chunks.forEach(g => root.remove(g)); chunks.clear(); look = { yaw: 0, pitch: -.11 };
-    if (window.DriveTCMS) DriveTCMS.reset(cold);
+    if (window.DriveTCMS) DriveTCMS.reset(cold, D);
     say(cold ? 'Dead train. Use the switches under the TCMS: pantograph up, VCB close, wait for air, release parking brake.' : 'Move the controller up to TE to start. Obey signals and whistle boards.', 9); ui();
   }
 
@@ -575,7 +577,7 @@ ${resume ? '<button data-a="resume" class="on">Resume this run</button>' : ''}<h
   function open() {
     ensureDom(); host.hidden = false; window.DRIVING = true;
     if (!init3d()) { host.hidden = true; window.DRIVING = false; alert('The cab view needs WebGL.'); return; }
-    D = fresh(0); D.start = 0; initAudio(); if (window.DriveTCMS) DriveTCMS.reset(false); setWeather(weather); menu();
+    D = fresh(0); D.start = 0; initAudio(); if (window.DriveTCMS) DriveTCMS.reset(false, D); setWeather(weather); menu();
     window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true);
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
