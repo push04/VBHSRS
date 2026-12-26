@@ -211,7 +211,16 @@ Study material: 1,535 files, of which 1,123 documents were new (not byte-identic
 | Document | What was read | Use |
 |---|---|---|
 | SS-1 schedule letter for chair car trainsets (Northern Railway, 30.01.2024), 11 pages | All extracted text | Design changes and field failure notes. The field notes are internal and are not put on the site |
-| En-route troubleshooting manual (71 pages) | Contents, technical data (pages 2 to 5), air spring failure and brake types (pages 15 to 17) | Axle, disc, air spring, coil spring, hose and stabiliser dimensions, and coach weights; not yet on the site |
+| En-route troubleshooting manual (71 pages) | Contents, technical data (pages 2 to 5), air spring failure and brake types (pages 15 to 17) | Dimensions, weights and bogie torque table (pages 2 to 5 and 66 to 71), now on the part cards |
 | Hindi trainset booklet from Vadodara (106 pages) | A few passages only | Not used yet |
 
-Still unread: the three long SS-1 schedule drafts (62, 125 and 198 pages), the image-only troubleshooting manuals and the bogie torque tables.
+Still unread: the three long SS-1 schedule drafts (62, 125 and 198 pages), the image-only troubleshooting manuals.
+
+### Read for the dimensions and torques
+
+| Document | What was read | Use |
+|---|---|---|
+| VB 2.0 bogie maintenance manual (197 pages) | Pages with torques and limits, found by search, not the whole manual | Confirms most torques in the booklet table |
+| CAMTECH bogie inspection check sheet, December 2020 (184 pages) | Contents, dimension data sheet, check sheets and rubber replacement criteria | Clearances and crack-depth limits. Several of its torques are lower than the newer sources |
+| Primary spring maintenance instruction SMI-2023/1 | Pages 1 to 4 | Weekly spring check |
+| Drawings: wheel and axle set (TRAIN18/MC/AC-0-2-001), suspension data (TRAIN18/MC/AC-9-0-006 sheet 1), trainset bogie arrangement sheets (TS/MC-0-0-001 sheet 2, 0-0-002, 0-2-001), secondary suspension (89005001) | Viewed as sheets; torque notes and suspension table read closely | Weights and torques that disagree with the manuals are shown side by side on the cards |

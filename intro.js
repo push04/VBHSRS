@@ -22,11 +22,9 @@
     'font-family:Inter,"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;color:#0A1628;opacity:1;transition:opacity ' + OUT + 'ms ease}' +
     '#rvdIntro.out{opacity:0}' +
     '#rvdIntro:not(.go) *{animation-play-state:paused!important}' +
-    '#rvdIntro .top{position:absolute;left:0;right:0;top:0;height:4px;background:#003FA5}' +
-    '#rvdIntro .pg{position:absolute;left:0;right:0;top:4px;height:2px;background:#6FA3E6;transform-origin:left;transform:scaleX(0);animation:rvdBar ' + (SHOW - 250) + 'ms linear forwards}' +
     '#rvdIntro img{height:128px;width:auto;opacity:0;transform:scale(.95);animation:rvdLogo 1s cubic-bezier(.2,.7,.2,1) .15s forwards}' +
-    '#rvdIntro .rl{display:flex;margin:26px 0 24px;height:3px;width:0;animation:rvdRule .8s cubic-bezier(.4,0,.2,1) .95s forwards}' +
-    '#rvdIntro .rl i{flex:1;background:#003FA5}#rvdIntro .rl i+i{flex:0 0 22%;background:#E8920A}' +
+    '#rvdIntro .rl{width:224px;height:4px;margin:30px 0 26px;border-radius:4px;background:#F5E3E6;overflow:hidden;opacity:0;animation:rvdFade .4s ease .45s forwards}' +
+    '#rvdIntro .rl i{display:block;height:100%;border-radius:4px;background:#C8102E;transform:translateX(-101%);animation:rvdBar ' + (SHOW - 750) + 'ms cubic-bezier(.45,.05,.25,1) .5s forwards}' +
     '#rvdIntro .hi{font-size:clamp(17px,1.7vw,22px);font-weight:600;color:#003FA5;opacity:0;transform:translateY(8px);animation:rvdUp .7s ease-out 1.25s forwards}' +
     '#rvdIntro h1{margin:8px 0 0;font-size:clamp(28px,3.2vw,44px);font-weight:600;letter-spacing:-.015em;line-height:1.15;text-align:center;padding:0 24px;opacity:0;transform:translateY(8px);animation:rvdUp .7s ease-out 1.5s forwards}' +
     '#rvdIntro .s{margin-top:14px;font-size:clamp(14px,1.2vw,16px);font-weight:500;color:#3A5270;text-align:center;line-height:1.6;opacity:0;transform:translateY(8px);animation:rvdUp .7s ease-out 1.85s forwards}' +
@@ -38,8 +36,8 @@
     '#rvdIntro .tk .sl{stroke:#D5DEEC;opacity:0;animation:rvdFade .5s ease-out forwards}' +
     '#rvdIntro button{position:absolute;right:28px;bottom:24px;border:0;background:none;color:#6B7F99;font:500 13px/1 Inter,system-ui,sans-serif;padding:8px 4px;cursor:pointer;opacity:0;animation:rvdFade .5s ease 1s forwards}' +
     '#rvdIntro button:hover{color:#003FA5;text-decoration:underline}#rvdIntro button:focus-visible{outline:2px solid #0055CC;outline-offset:2px}' +
-    '@keyframes rvdLogo{to{opacity:1;transform:none}}@keyframes rvdRule{to{width:132px}}@keyframes rvdUp{to{opacity:1;transform:none}}' +
-    '@keyframes rvdFade{to{opacity:1}}@keyframes rvdBar{to{transform:scaleX(1)}}@keyframes rvdRail{to{stroke-dashoffset:0}}' +
+    '@keyframes rvdLogo{to{opacity:1;transform:none}}@keyframes rvdUp{to{opacity:1;transform:none}}' +
+    '@keyframes rvdFade{to{opacity:1}}@keyframes rvdBar{to{transform:none}}@keyframes rvdRail{to{stroke-dashoffset:0}}' +
     (still ? '#rvdIntro *{animation-duration:.01s!important;animation-delay:0s!important}' : '');
 
   /* two rails running away from the viewer, sleepers appear from far to near */
@@ -52,8 +50,8 @@
 
   var st = d.createElement('style'); st.id = 'rvdIntroCss'; st.textContent = css;
   var el = d.createElement('div'); el.id = 'rvdIntro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Welcome to Rajendra Nagar Coaching Depot, Danapur Division, East Central Railway');
-  el.innerHTML = '<div class="top"></div><div class="pg"></div>' + tk +
-    '<img alt="Indian Railways" src="' + logo + '"><div class="rl"><i></i><i></i></div>' +
+  el.innerHTML = '' + tk +
+    '<img alt="Indian Railways" src="' + logo + '"><div class="rl" aria-hidden="true"><i></i></div>' +
     '<div class="hi" lang="hi">राजेन्द्र नगर कोचिंग डिपो में आपका स्वागत है</div>' +
     '<h1>Welcome to Rajendra Nagar Coaching Depot</h1>' +
     '<div class="s">Danapur Division<b>|</b>East Central Railway<span lang="hi">दानापुर मंडल<b>|</b>पूर्व मध्य रेलवे</span></div>' +

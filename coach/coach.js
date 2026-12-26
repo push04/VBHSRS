@@ -1746,6 +1746,7 @@ function select(id, scrollTab) {
     <details class="fold" open><summary>Key data</summary><div class="kv">${c.kv.map(k => `<div${String(k[1]).length > 46 ? ' class="w"' : ''}><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div></details>
     ${c.chk ? `<details class="fold"><summary>Routine checks</summary><ul class="kp">${c.chk.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
     ${depotChecks(id)}
+    ${partData(id)}
     <details class="fold"><summary>Sub-components (${c.parts.length})</summary><ul class="pl">${c.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>
     `;
   $('btnDesel').onclick = deselect;
@@ -1757,6 +1758,11 @@ function select(id, scrollTab) {
 function depotChecks(id) {
   const d = typeof DEPOT_CHECKS !== 'undefined' && DEPOT_CHECKS[id]; if (!d) return '';
   return `<details class="fold"><summary>Depot checks</summary>${CHECK_SCHEDULES.filter(s => d[s[0]]).map(s => `<p class="t"><b>${s[1]}.</b> ${esc(d[s[0]])}</p>`).join('')}<p class="t"><i>From the Train-18 schedule checklists. Confirm against the signed checklist.</i></p></details>`;
+}
+function partData(id) {
+  const d = typeof PART_DATA !== 'undefined' && PART_DATA[id]; if (!d) return '';
+  const rows = a => `<div class="kv">${a.map(k => `<div${String(k[1]).length + k[0].length > 40 ? ' class="w"' : ''}><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>`;
+  return `<details class="fold"><summary>Dimensions${d.torque ? ' and torques' : ' and limits'}</summary>${d.dim ? rows(d.dim) : ''}${d.torque ? `<p class="t"><b>Tightening torque (Nm)</b></p>${rows(d.torque)}<p class="t"><i>Unless stated, values are for a plain washer with lock nut; Nord-Lock joints can differ. Sources disagree on some joints (a 2020 check sheet also differs), so confirm which applies before tightening.</i></p>` : ''}<p class="t"><i>Confirm against the current drawing or manual before use.</i></p></details>`;
 }
 function firstSentence(t) { const m = /^.{20,}?[.!?](?=\s|$)/.exec(t || ''); return m ? m[0] : (t || ''); }
 function restOf(t) { return (t || '').slice(firstSentence(t).length).trim(); }

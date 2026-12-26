@@ -324,7 +324,7 @@
   function partCtx(id) {
     const c = COMP_MAP[id]; if (!c) return ''; const L = LAYERS[c.layer - 1], qty = (QTY_BY[id] && QTY_BY[id][st.type]) || c.qty, oc = ON_COACH[id] && ON_COACH[id][st.type];
     return 'Part: ' + c.name + ' (' + c.code + '); layer ' + c.layer + ' ' + L.name + '; quantity on ' + st.type + ': ' + qty + '; source confidence: ' + CONF[c.conf].title + '\nWhat it is: ' + c.desc + '\nHow it works: ' + c.how + '\n' +
-      (oc ? 'On this coach (' + st.type + '): ' + oc + '\n' : '') + 'Key data: ' + c.kv.map(k => k[0] + ': ' + k[1]).join('; ') + '\nSub-components: ' + c.parts.join('; ') + '\n' + (typeof DEPOT_CHECKS !== 'undefined' && DEPOT_CHECKS[c.id] ? 'Depot checks: ' + CHECK_SCHEDULES.filter(s => DEPOT_CHECKS[c.id][s[0]]).map(s => s[1] + ': ' + DEPOT_CHECKS[c.id][s[0]]).join(' ') + '\n' : '') + (c.note ? 'Depot field note: ' + c.note : '');
+      (oc ? 'On this coach (' + st.type + '): ' + oc + '\n' : '') + 'Key data: ' + c.kv.map(k => k[0] + ': ' + k[1]).join('; ') + '\nSub-components: ' + c.parts.join('; ') + '\n' + (typeof PART_DATA !== 'undefined' && PART_DATA[c.id] ? 'Dimensions and torques (Nm): ' + [].concat(PART_DATA[c.id].dim || [], PART_DATA[c.id].torque || []).map(x => x[0] + ' ' + x[1]).join('; ') + '\n' : '') + (typeof DEPOT_CHECKS !== 'undefined' && DEPOT_CHECKS[c.id] ? 'Depot checks: ' + CHECK_SCHEDULES.filter(s => DEPOT_CHECKS[c.id][s[0]]).map(s => s[1] + ': ' + DEPOT_CHECKS[c.id][s[0]]).join(' ') + '\n' : '') + (c.note ? 'Depot field note: ' + c.note : '');
   }
   const coachName = () => COACH_TYPES[st.type].name + ' (' + st.type + ')';
   let studied = new Set(); try { studied = new Set(JSON.parse(LS.getItem('cv_studied') || '[]')); } catch (e) { /* ignore */ }

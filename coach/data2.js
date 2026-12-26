@@ -1205,3 +1205,62 @@ const DEPOT_CHECKS = {
   cab_light: { D: 'Cab and driving console lights work from their switches.' },
   saloon_lights: { D: 'Operate and check.', T: 'Change defective lights.' }
 };
+
+/* Dimensions, limits and tightening torques. Sources: RNCC en-route troubleshooting manual (technical data and bogie torque table),
+   VB 2.0 maintenance manual (bogie torques), CAMTECH bogie check sheet Dec 2020 (clearances, rubber crack depths),
+   primary-spring SMI-2023/1, ICF drawings 89005001 (secondary suspension) and TRAIN18/MC/AC-9-0-006
+   (suspension data). Where sources disagree both figures are shown. dim: [label, value]; torque: [joint, Nm]. */
+const RUBBER_LIFE = ['Rubber life', 'Assume 8 years at most. Replace for bond failure, oil swelling, damage or more than 10 clear cracks per cm²'];
+const PART_DATA = {
+  bogie_frame: { dim: [['Wheelbase', '2,700 mm'], ['Weight per bogie, troubleshooting manual', 'DTC 6.895 t, MC 9.826 t, TC and NDTC 6.713 t'], ['Weight per bogie, ICF suspension drawing', 'MC 11.114 t, others 7.790 t'], ['Air spring seat above rail', '688 ± 3 mm (tare)'], ['Caliper mounting face above rail', '701 ± 3 mm (tare)'], ['Primary damper face to caliper face', '185 ± 1 mm (tare)']] },
+  axle: { dim: [['Length', '2,440 mm'], ['Bearing journal centres', '2,260 mm'], ['Diameter at journal / shoulder / wheel seat / middle', '130 / 160 / 222 / 188 mm'], ['Between shoulders', '2,060 mm'], ['Shoulder to axle end', '190 mm']] },
+  wheel: { dim: [['Diameter', '952 mm new, 877 mm condemn'], ['Back-to-back, new', '1,600 ± 0.8 mm'], ['At tread line', '1,727 mm'], ['Same-axle difference after turning', '0.5 mm at most']] },
+  disc: { dim: [['Outer / inner diameter', '750 / 460 mm'], ['Mounting bolt circle', '603 mm, 12 bolts M12 x 105'], ['One side thickness, new', '49 mm (-0.2)'], ['Wear limit', '5 mm on one side'], ['Web at mounting', '32 ± 0.2 mm']], torque: [['Disc to wheel, M12', '80 ± 5']] },
+  airspring: { dim: [['Make', 'GMT'], ['Diameter', '710 mm, 755 mm maximum'], ['Height', '300 mm (+5 / -0)'], ['Weight', '211.5 kg ± 5%'], ['Maximum force', '160 kN'], ['Bellow bubbles under 30 mm', 'Pierce with a needle; keep in service'], ['Bubbles 30 to 50 mm', 'Pierce; replace at the next opportunity'], ['Bubbles over 50 mm', 'Do not pierce; replace'], ['Spanner for pipe at levelling valve', '32 mm']], torque: [['Car body side, M16', '170 in the maintenance manual; 189 ± 5% on drawing 89005001'], ['Bogie side, M12', '64 in the maintenance manual; 96 ± 5% on drawing 89005001']] },
+  primary: { dim: [['Make', 'Axtone'], ['Outer spring: wire / outside / inside', '42.5 / 285 / 195 mm, anticlockwise'], ['Inner spring: wire / outside / inside', '30 / 182 / 125 mm, clockwise'], ['Free height, both', '344 mm']] },
+  primary_inner: { dim: [['Wire diameter', '30 mm'], ['Outside / inside diameter', '182 / 125 mm'], ['Free height', '344 mm'], ['Coil direction', 'Clockwise']] },
+  spring_pad: { dim: [['Rubber pad: replace at crack depth', 'over 7 mm'], RUBBER_LIFE] },
+  primary_bump: { dim: [['Replace at rubber crack depth', 'over 6 mm'], RUBBER_LIFE], torque: [['Top, M16 x 60', '188'], ['Bottom, M12 x 40', '40']] },
+  bump_stop: { dim: [['Lateral clearance', '20 ± 0.5 mm'], ['Replace at rubber crack depth', 'over 2 mm'], RUBBER_LIFE], torque: [['Side bumper to bogie, M16', '188']] },
+  center_pivot_pin: { dim: [['Pivot spring: replace at rubber crack depth', 'over 17 mm'], RUBBER_LIFE], torque: [['Centre pin, car body side, M24', '900'], ['Centre pin bottom cover, M16 (3 steps)', '116, 174, 232 in the maintenance manual; 124, 168, 248 on drawing 89005001']] },
+  traction_link: { dim: [['Replace at rubber crack depth', 'over 6 mm'], RUBBER_LIFE], torque: [['Bogie frame end, M22 x 140', '717'], ['Centre pin end, M22 x 110', '717']] },
+  stab_link: { dim: [['Length as assembled', '600 mm (590 to 640 mm)'], ['Replace at rubber crack depth', 'over 2 mm'], RUBBER_LIFE], torque: [['Link top, M14 x 60', '181'], ['Link bottom, M14 x 80', '181'], ['Length clamp', '85']] },
+  anti_roll: { dim: [['Full length', '1,548 mm'], ['Between mounting brackets', '1,407 mm'], ['Torsion bar diameter', '48 mm'], ['Grease per bearing', 'about 100 g']], torque: [['Bearing housing to frame, M20', '530'], ['Bearing cover, M8', '23 ± 5%']] },
+  stab_lever: { dim: [['Gap inside the fork', '68 mm'], ['Between the two forks, inside', '1,117 mm']] },
+  control_bush: { dim: [['Replace at rubber crack depth', 'over 9 mm'], RUBBER_LIFE] },
+  control_arm: { torque: [['Upper and lower arm halves, M16 x 120', '273'], ['Arm to bogie frame, M16 x 80 (3 steps)', '124, 186, 248']] },
+  lift_stop: { dim: [['Clearance, tare', '44 ± 2 mm'], ['Clearance, gross', 'DTC 51 driving end / 53 other end; MC, TC and NDTC 56; EC 52 mm']], torque: [['Axle-box hook fit bolt, M16 x 80', '188']] },
+  axlebox: { torque: [['Secure element, M20', '157']] },
+  axlebox_cover: { torque: [['Front cover, M16 x 50', '279'], ['Rear cover, M16 x 45', '279']] },
+  motor: { torque: [['Motor top, M16', '274'], ['Motor bottom, M24', '635']] },
+  motor_bush: { dim: [['Replace at rubber crack depth', 'over 5 mm'], RUBBER_LIFE], torque: [['Motor bottom through the bush, M24', '635']] },
+  motor_pad: { dim: [['Replace at rubber crack depth', 'over 3 mm'], RUBBER_LIFE] },
+  motor_catch: { torque: [['Safety catch, M20', '530']] },
+  gear_catch: { torque: [['Safety catch, M24', '900']] },
+  reaction_rod: { dim: [['Height set with the T-bar', '10 ± 0.5 mm']], torque: [['Rod to bogie frame, M20', '530'], ['Rod bottom, M20 x 240', '592']] },
+  motor_coupling: { torque: [['Gear box coupling, M10', '68']] },
+  primary_damper: { torque: [['To frame, M12', '79'], ['Bottom nut, M16', '100']] },
+  damper: { torque: [['Damper fixing, M12', '79']] },
+  lateral_damper: { torque: [['Centre pin side, M12', '79'], ['Bogie frame side, M12', '79']] },
+  yaw_damper: { torque: [['Bogie side, M16', '188'], ['Car body side, M16', '188']] },
+  yaw_bracket: { torque: [['Damper to body bracket, M16 x 130', '188']] },
+  caliper: { dim: [['Spanner for slack adjuster nut', '24 mm'], ['Flexible pipe', '600 mm long, 24 mm outside, 16 mm inside']], torque: [['Caliper to bogie frame, M20 x 130', '530']] },
+  brake_hanger: { torque: [['Caliper to bogie frame, M20 x 130', '530']] },
+  parking_brake: { dim: [['Flexible pipe', '600 mm long, 15 mm outside, 8 mm inside'], ['Spanner for the pipe', '22 mm']] },
+  brake_hose: { dim: [['Cylinder pipe', '600 mm long, 24 / 16 mm outside / inside'], ['BP and MR hose, DTC end', '670 mm long, 53 mm outside'], ['BP hose, between coaches', '455 mm'], ['MR hose, between coaches', '560 mm']] },
+  bogie_piping: { dim: [['Main MR pipe', '22 mm diameter'], ['Main BP pipe', '28 mm diameter'], ['Spanners: main MR / BP pipe', '39 / 46 mm'], ['Spanners: branch pipes, 18 mm / 10 mm', '32 / 19 mm']] },
+  reservoir: { dim: [['200 L', '6 bolts M12 x 100'], ['75 L and 50 L', '4 bolts M12 x 60'], ['20 L', '4 bolts M10 x 100']] },
+  water_tank: { dim: [['Capacity', '1,100 L'], ['Mounting', '16 bolts M16 x 60']] },
+  windows: { dim: [['Emergency window', '26 x 1560 x 860 mm'], ['Sealed window, big / small', '26 x 1560 x 860 / 26 x 660 x 860 mm'], ['Pillar glass, big / small', '5 x 970 x 860 / 5 x 380 x 860 mm'], ['Lavatory window', '5 x 660 x 560 mm']] },
+  shell: { dim: [['Tare weight, troubleshooting manual', 'DTC 48.615 t, MC 54.703 t, TC 54.044 t, NDTC 48.397 t'], ['Gross weight, troubleshooting manual', 'DTC 52.942 t, MC 61.183 t, TC 60.524 t, NDTC 52.813 t'], ['Tare weight, ICF suspension drawing', 'DTC 50.534 t, MC 57.611 t, TC 55.576 t, NDTC 50.885 t'], ['Gross weight, ICF suspension drawing', 'DTC 55.949 t, MC 66.091 t, TC 64.056 t, NDTC 59.365 t']] },
+  coupler: { dim: [['Height above rail', '940 mm (+0 / -10)'], ['Height in workshop, tare', '935 to 940 mm']] },
+  speed_sensor: { dim: [['Sensor gap', '0.9 ± 0.5 mm']] },
+  horn: { dim: [['High / low tone', '660 / 370 Hz']] },
+  install_lever: { dim: [['Spanner to set air spring height', '16 mm']] },
+  height_valve: { dim: [['Spanner for the filter', '32 mm']] },
+  apc_beam: { torque: [['Beam and bracket, M16', '273']] },
+  rfid_beam: { torque: [['Beam and bracket, M16', '273']] }
+};
+/* weekly preventive check on primary springs */
+CHECK_SCHEDULES.splice(1, 0, ['W', 'Weekly (springs, SMI-2023/1)']);
+DEPOT_CHECKS.primary.W = 'Wipe the springs clean. The bow must face the outer end of the bogie (yellow stripe towards the primary damper); look closely for pitting or small cracks. Keep the drain groove in the control arm spring seat clear.';
