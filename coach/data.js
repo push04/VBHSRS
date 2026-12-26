@@ -186,7 +186,7 @@ const COMPONENTS = [
   desc: 'Thin stainless sheets close the underside of the floor in place of a trough floor.',
   how: 'They keep dust and water out of the floor structure and are not primary load carriers.',
   parts: ['Underside cover sheets', 'Access panels'] },
-{ id: 'ltc', code: 'VB-4.3', layer: 4, qty: '1 cubicle (per GA)', conf: 'D',
+{ id: 'ltc', code: 'VB-4.3', layer: 4, qty: '2 per motor coach (TS/MC-9-0-001)', conf: 'D',
   name: 'Line and traction converter (Medha)',
   kv: [['GA label', 'TRACTION CONVERTER, underframe'], ['Cooling (new rakes)', 'Oil-cooled'], ['Flood proofing (new rakes)', 'Underslung traction converter to 650 mm'], ['Supplier', 'Medha (electrics, propulsion, controls)'], ['Not in sources', 'kVA rating, DC-link voltage and internal layout']],
   desc: 'Converts the single-phase supply from the transformer on the trailer coach into variable-voltage, variable-frequency three-phase power for the induction motors, and returns braking energy to the line.',

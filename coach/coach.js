@@ -143,6 +143,7 @@ function addLights(sc, shadows) {
 }
 
 /* ───────────────────────── lamps, glows and beams (they switch with the Lights toggle and the Night scene) ───────────────────────── */
+let bellyL; const BELLY_SKY = new THREE.Color(0xE8ECF2);
 const LAMP_ON = C(0xFFF6DC), LAMP_OFF = C(0x6E747B);
 const glowTex = tex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
 const beamTex = tex(32, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,244,214,.9)'); g.addColorStop(.12, 'rgba(255,244,214,.42)'); g.addColorStop(1, 'rgba(255,244,214,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
@@ -676,8 +677,15 @@ function clearCoach() {
   while (coachGroup.children.length) { const o = coachGroup.children[coachGroup.children.length - 1]; coachGroup.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
 }
 /* DTC saloon, TS/DTC-9-0-001: [x of the seat pair or triple, z of each seat] */
-const DTC_SEATS = [[2.8, [1.25, .75]], [1.8, [1.25, .75, .27]], [.82, [1.25, .75, .27]], [-.16, [1.25, .75, .27]], [-1.1, [1.25, .75, .27]], [-2.77, [1.25, .75, .27]], [-3.75, [1.25, .75, .27]], [-4.73, [1.25, .75, .27]], [-5.66, [1.25]]]
-  .concat([2.8, 1.8, .82, -.16, -1.1, -2.77, -3.75, -4.73, -5.66, -6.64].map(x => [x, [-.75, -1.25]]));
+// Chair-car seat plan from drawing TS/DTC-6-1-001 (ARRGT. OF SEATS): rows as [x, [z of each seat]].
+// DTC 44 seats, MC and TC 78. Three-seat side at +z, two-seat side at -z, aisle between them.
+const SEAT_3 = [1.265, .765, .265], SEAT_2 = [-.76, -1.26], SEAT_END = [1.265, .765];
+const DTC_SEATS = [[2.745, SEAT_END], [1.775, SEAT_3], [.805, SEAT_3], [-.165, SEAT_3], [-1.135, SEAT_3], [-2.81, SEAT_3], [-3.775, SEAT_3], [-4.745, SEAT_3], [-5.715, [1.265]]]
+  .concat([2.745, 1.775, .805, -.165, -1.135, -2.81, -3.775, -4.745, -5.715, -6.67].map(x => [x, SEAT_2]));
+const MC_SEATS = [];
+for (let i = 0; i < 8; i++) [-6.935 + i * .94, 7.635 - i * .94].forEach(x => MC_SEATS.push([x, i ? SEAT_3 : SEAT_END], [x, SEAT_2]));
+const EC_X = Array.from({ length: 13 }, (_, i) => -6.443 + i * 1.141), EC_Z = [-1.18, -.575, .575, 1.18];   // TS/NDTC/EC-9-0-001: 52 seats, 2+2, 550 aisle
+const tableX = isD => isD ? -1.97 : .35;                                         // snack tables: seats on both sides face them
 function buildCoach(type) {
   const isD = type === 'DTC', isT = type === 'TC', isM = type === 'MC', isN = type === 'NDTC';
   const XF = isD ? NOSE.x0 : 11.55, ends = isD ? [-1] : [-1, 1];
@@ -687,19 +695,20 @@ function buildCoach(type) {
 
   /* ── L1 roof ── */
   g = newPart('roof_skin', [0, 5.0, 0]);
-  const RX = isD ? [-9.94, 5.9] : [-9.9, 9.9], WELL = 1.4;                          // roof-mounted AC units sit in recessed wells (GA)
+  const RX = isD ? [-9.94, 5.9] : isT ? [-5.75, 9.9] : [-9.9, 9.9], WELL = 1.4;                          // roof-mounted AC units sit in recessed wells (GA)
   const roofRun = (a, b) => { let x = a; RX.filter(c => c > a && c + WELL < b).forEach(c => { add(g, exX(roofShape(), x, c - WELL - x), M.roof); add(g, exX(roofShape(.15), c - WELL, 2 * WELL), M.roof);
     [c - WELL - .02, c + WELL].forEach(px => { const w = roofShape(); w.holes = []; add(g, exX(w, px, .02), M.roof); }); x = c + WELL; }); add(g, exX(roofShape(), x, b - x), M.roof); };
-  if (isT) { roofRun(-11.55, -3.9); roofRun(3.9, 11.55); [[-8.5, -3.95], [3.95, 8.5]].forEach(([a, b]) => SIDES.forEach(s => add(g, new THREE.BoxGeometry(b - a, .03, .035), M.steel, (a + b) / 2, 3.625, s * 1.375))); }
+  if (isT) { roofRun(-7.2, 11.55); [[-4.3, 8.5]].forEach(([a, b]) => SIDES.forEach(s => add(g, new THREE.BoxGeometry(b - a, .03, .035), M.steel, (a + b) / 2, 3.625, s * 1.375))); }
   else if (isD) { roofRun(-11.55, 4.5); add(g, exX(roofShape(.15), 4.5, XF - 4.5), M.roof); const w = roofShape(); w.holes = []; add(g, exX(w, 4.48, .02), M.roof); SIDES.forEach(s => add(g, new THREE.BoxGeometry(XF + 11.2, .03, .035), M.steel, (XF - 11.4) / 2, 3.625, s * 1.375)); }
   else { roofRun(-11.55, XF); SIDES.forEach(s => add(g, new THREE.BoxGeometry(XF + 11.2, .03, .035), M.steel, (XF - 11.4) / 2, 3.625, s * 1.375)); }
   g = newPart('antenna', [0, 6.6, 0]);
-  add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), -6.2, 4.11, 0, [0, Math.PI / 4, 0]);     // GPS / Wi-Fi fin
-  add(g, new THREE.SphereGeometry(.09, 12, 8, 0, TAU, 0, Math.PI / 2), dk(0xD6DADF, .3, .4), -5.6, 4.06, .3);
-  add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), -4.9, 4.11, -.35, [0, -Math.PI / 5, 0]);
-  add(g, new THREE.CylinderGeometry(.008, .012, .38, 8), dk(0x20252B, .4, .5), -5.2, 4.2, -.45);
+  const ax = isT ? 8 : 0;                                    // aerials sit clear of the roof unit and pantograph
+  add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), ax - 6.2, 4.11, 0, [0, Math.PI / 4, 0]);     // GPS / Wi-Fi fin
+  add(g, new THREE.SphereGeometry(.09, 12, 8, 0, TAU, 0, Math.PI / 2), dk(0xD6DADF, .3, .4), ax - 5.6, 4.06, .3);
+  add(g, new THREE.CylinderGeometry(.03, .13, .1, 4), dk(0xE5E8EB, .3, .4), ax - 4.9, 4.11, -.35, [0, -Math.PI / 5, 0]);
+  add(g, new THREE.CylinderGeometry(.008, .012, .38, 8), dk(0x20252B, .4, .5), ax - 5.2, 4.2, -.45);
   g = newPart('roof_frame', [0, 4.2, 0]);
-  for (let x = -10.8; x <= Math.min(10.81, XF - .5); x += 1.8) if (!(isT && Math.abs(x) < 3.6)) add(g, new THREE.BoxGeometry(.08, .10, 2.7), std(0x7C8793, .7, .5), x, 3.58, 0);
+  for (let x = -10.8; x <= Math.min(10.81, XF - .5); x += 1.8) if (!(isT && x < -7.2)) add(g, new THREE.BoxGeometry(.08, .10, 2.7), std(0x7C8793, .7, .5), x, 3.58, 0);
   g = newPart('rmpu', [0, 6.4, 0]);
   RX.forEach(rx => {
     add(g, rbox(2.55, .3, 1.9, .1, .03), std(0xC9CED4, .5, .45), rx, 3.845, 0);
@@ -709,19 +718,19 @@ function buildCoach(type) {
   if (isD) { add(g, rbox(1.17, .34, 1.3, .04, .02), std(0xC9CED4, .5, .45), 8.23, 3.91, 0); for (let i = 0; i < 8; i++) add(g, new THREE.BoxGeometry(.03, .1, 1.32), std(0x4B535B, .5, .5), 7.72 + i * .06, 4.02, 0); }   // cab AC unit
   g = newPart('roof_inlet', [0, 5.9, 0]);
   RX.forEach(rx => { for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.03, .02, 1.5), std(0x4B535B, .5, .5), rx - 1.05 + i * .09, 4.02, 0); });
-  add(g, new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: C(0xFF3B30) }), -8.6, 4.12, .5);
+  add(g, new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: C(0xFF3B30) }), isT ? -4.6 : -8.6, 4.12, .5);
   g = newPart('roof_cable', [0, 5.5, 0]);
-  [-5.2, 5.2].forEach(x => { if (isD && x > 0) return; add(g, new THREE.CylinderGeometry(.04, .04, 5.5, 10), M.rubber, x, 4.12, .75, [0, 0, Math.PI / 2]); });
+  [-5.2, 5.2].forEach(x => { if ((isD && x > 0) || (isT && x < 0)) return; add(g, new THREE.CylinderGeometry(.04, .04, 5.5, 10), M.rubber, x, 4.12, .75, [0, 0, Math.PI / 2]); });
 
   if (isT) {
     g = newPart('low_roof', [0, 5.6, 0]);
-    add(g, exX(roofShape(.20), -3.4, 6.8), M.roof);
-    [[3.4, .27], [3.65, .36]].forEach(([x, h]) => { add(g, exX(roofShape(h), x, .25), M.roof); add(g, exX(roofShape(h), -x - .25, .25), M.roof); });
-    add(g, rbox(6.6, .07, .55, .03), dk(0xB4BBC2, .7, .4), 0, 3.5, 0);
+    add(g, exX(roofShape(.08), -11.55, 4.35), M.roof);
+    const lip = roofShape(); lip.holes = []; add(g, exX(lip, -7.22, .02), M.roof);
+    add(g, rbox(4.2, .07, .55, .03), dk(0xB4BBC2, .7, .4), -9.3, 3.5, 0);
     g = newPart('pantograph', [0, 7.4, 0]); g.userData.id = 'pantograph';
     const y0 = 4.2, A = new V3(-.55, y0, 0), L = 1.35, mx = dk(0xB6BDC5, .85, .35), blk = dk(0x20252B, .5, .5), ins = new THREE.MeshStandardMaterial({ color: C(0x9A5B2E), metalness: .1, roughness: .35 });
-    add(g, new THREE.BoxGeometry(1.8, .08, .9), blk, -.2, y0 - .05, 0);
-    [[-.9, -.4], [-.9, .4], [.5, -.4], [.5, .4]].forEach(([x, z]) => { add(g, new THREE.CylinderGeometry(.075, .09, .3, 10), ins, x, y0 - .22, z); for (let k = 0; k < 3; k++) add(g, new THREE.CylinderGeometry(.115, .115, .015, 14), ins, x, y0 - .30 + k * .08, z); });
+    [-.2, .2].forEach(z => add(g, new THREE.BoxGeometry(1.8, .07, .09), blk, -.2, y0 - .05, z)); add(g, new THREE.BoxGeometry(.12, .07, .49), blk, -1.05, y0 - .05, 0); add(g, new THREE.BoxGeometry(.12, .07, .49), blk, .62, y0 - .05, 0); [-.42, .02].forEach(x => add(g, new THREE.BoxGeometry(.14, .07, 1.02), blk, x, y0 - .06, 0));
+    [[-.42, -.44], [-.42, .44], [.02, -.44], [.02, .44]].forEach(([x, z]) => { add(g, new THREE.CylinderGeometry(.075, .09, .3, 10), ins, x, y0 - .22, z); for (let k = 0; k < 3; k++) add(g, new THREE.CylinderGeometry(.115, .115, .015, 14), ins, x, y0 - .30 + k * .08, z); });
     add(g, new THREE.CylinderGeometry(.11, .11, .26, 14), dk(0x3A6EA5, .5, .5), -.55, y0 + .08, .25, [Math.PI / 2, 0, 0]);      // raising air bag
     const lower = add(g, new THREE.BoxGeometry(1, .09, .16), mx, 0, 0, 0), upper = add(g, new THREE.BoxGeometry(1, .06, .09), mx, 0, 0, 0), knee = add(g, new THREE.CylinderGeometry(.07, .07, .22, 14), blk, 0, 0, 0, [Math.PI / 2, 0, 0]);
     const rod = add(g, new THREE.BoxGeometry(1, .025, .025), mx, 0, 0, 0);
@@ -764,27 +773,38 @@ function buildCoach(type) {
     g = newPart('panto_hv', [0, 7.4, 0]);
     add(g, new THREE.BoxGeometry(.18, .02, .16), cuM, -.72, y0 + .005, .25); add(g, new THREE.CylinderGeometry(.045, .045, .09, 12), cuM, -.72, y0 + .06, .25);
     [[-.78, .2], [-.66, .3]].forEach(([x, z]) => add(g, new THREE.CylinderGeometry(.014, .014, .05, 6), grey, x, y0 + .03, z));
-    pan = { k: 1, set(k) { const a = .16 + .54 * k, b = .12 + .21 * k, K = new V3(A.x + L * Math.cos(a), A.y + L * Math.sin(a), 0), H = new V3(K.x - L * Math.cos(b), K.y + L * Math.sin(b), 0); limb(lower, A, K); limb(upper, K, H); knee.position.copy(K); headG.position.set(H.x, H.y + .03, 0); limb(rod, new V3(A.x + .2, A.y + .02, 0), new V3(H.x, H.y - .06, 0)); rod.position.z = -.22; dyn.forEach(([m, fn]) => { const q = fn(A, K, H); limb(m, q[0], q[1]); m.position.z = m.userData.z; }); this.k = k; } };
+    pan = { k: 1, set(k) { const a = .16 + .68 * k, b = .12 + .3 * k, K = new V3(A.x + L * Math.cos(a), A.y + L * Math.sin(a), 0), H = new V3(K.x - L * Math.cos(b), K.y + L * Math.sin(b), 0); limb(lower, A, K); limb(upper, K, H); knee.position.copy(K); headG.position.set(H.x, H.y + .03, 0); limb(rod, new V3(A.x + .2, A.y + .02, 0), new V3(H.x, H.y - .06, 0)); rod.position.z = -.22; dyn.forEach(([m, fn]) => { const q = fn(A, K, H); limb(m, q[0], q[1]); m.position.z = m.userData.z; }); this.k = k; } };
     pan.set(state.panto ? 1 : 0);
+    /* the pantograph is built about its own origin, then set at its place on the roof with the knee towards the coach end */
+    ['pantograph', 'panto_shunts', 'panto_damper', 'panto_guide', 'panto_buffer', 'panto_add', 'panto_ord', 'panto_air', 'panto_hv'].forEach(id => {
+      const pg = parts.find(p => p.id === id).g, inner = new THREE.Group(); inner.userData.id = id;
+      while (pg.children.length) inner.add(pg.children[0]);
+      inner.position.set(-8.6, -.22, 0); inner.rotation.y = Math.PI; pg.add(inner);
+    });
+    /* HT equipment from TS/TC-7-2-001, placed against the pantograph feet; positions checked with the side view in TS/TC-9-0-001 */
+    const RY = 3.72, sheds = (gg, x, z, y, h, r, n, m) => { add(gg, new THREE.CylinderGeometry(r * .55, r * .62, h, 14), m, x, y + h / 2, z); for (let k = 0; k < n; k++) add(gg, new THREE.CylinderGeometry(r, r, .016, 18), m, x, y + h * (k + .7) / (n + .4), z); };
+    const plate = (gg, x, z, w, d) => add(gg, new THREE.BoxGeometry(w, .04, d), dk(0x8E96A0, .7, .45), x, RY - .02, z);
+    const cap = (gg, x, z, y, r) => { add(gg, new THREE.CylinderGeometry(r, r, .06, 18), dk(0xB9BEC4, .75, .35), x, y + .03, z); add(gg, new THREE.SphereGeometry(.035, 10, 8), mx, x, y + .075, z); };
     g = newPart('vcb', [0, 6.2, 0]);
-    [[1.6], [2.5]].forEach(([x]) => add(g, new THREE.CylinderGeometry(.07, .09, .3, 10), ins, x, 3.95, 0));
-    add(g, new THREE.CylinderGeometry(.2, .2, 1.2, 20), dk(0xB9BEC4, .5, .45), 2.05, 4.25, 0, [0, 0, Math.PI / 2]);
-    [1.45, 2.65].forEach(x => add(g, new THREE.CylinderGeometry(.22, .22, .04, 20), dk(0x7C8793, .7, .4), x, 4.25, 0, [0, 0, Math.PI / 2]));
-    add(g, new THREE.CylinderGeometry(.05, .07, .4, 12), ins, 1.75, 4.62, 0); for (let k = 0; k < 4; k++) add(g, new THREE.CylinderGeometry(.11, .11, .014, 14), ins, 1.75, 4.5 + k * .08, 0);
-    add(g, new THREE.CylinderGeometry(.05, .07, .4, 12), ins, 2.4, 4.62, 0); for (let k = 0; k < 4; k++) add(g, new THREE.CylinderGeometry(.11, .11, .014, 14), ins, 2.4, 4.5 + k * .08, 0);
+    [[-10.68, -.17, .39, .72, -.23], [-10.0, .37, .74, .56, .37]].forEach(([x, z, w, d, pz]) => { plate(g, x, pz, w, d); add(g, new THREE.CylinderGeometry(.17, .17, .06, 24), blk, x, RY + .03, z); sheds(g, x, z, RY + .06, .36, .15, 5, ins); cap(g, x, z, RY + .42, .12); });
     g = newPart('surge_arrester', [0, 6.0, 0]);
-    add(g, new THREE.CylinderGeometry(.09, .09, .06, 12), blk, -2.4, 3.83, .45);
-    for (let k = 0; k < 9; k++) add(g, new THREE.CylinderGeometry(.1, .1, .02, 14), dk(0x8F959C, .1, .5), -2.4, 3.9 + k * .055, .45);
-    add(g, new THREE.CylinderGeometry(.045, .045, .5, 10), dk(0x7A8087, .1, .5), -2.4, 4.1, .45);
-    add(g, new THREE.SphereGeometry(.06, 10, 8), mx, -2.4, 4.42, .45);
+    [[-9.83, -.44, .34, 7], [-9.09, .39, .26, 5]].forEach(([x, z, h, n]) => { plate(g, x, z, .2, .2); sheds(g, x, z, RY, h, .075, n, dk(0x8F959C, .1, .5)); cap(g, x, z, RY + h, .05); });
     g = newPart('roof_pt', [0, 6.2, 0]);
-    add(g, new THREE.BoxGeometry(.3, .1, .3), blk, -1.6, 3.85, -.5); add(g, new THREE.CylinderGeometry(.07, .09, .5, 12), ins, -1.6, 4.15, -.5); for (let k = 0; k < 5; k++) add(g, new THREE.CylinderGeometry(.115, .115, .014, 14), ins, -1.6, 3.98 + k * .09, -.5); add(g, new THREE.SphereGeometry(.06, 10, 8), mx, -1.6, 4.43, -.5);
+    plate(g, -10.26, -.45, .22, .3); sheds(g, -10.26, -.45, RY, .32, .1, 5, ins); cap(g, -10.26, -.45, RY + .32, .08);              // potential transformer
+    add(g, new THREE.BoxGeometry(.09, .26, .13), blk, -9.22, RY + .13, -.54); add(g, new THREE.BoxGeometry(.1, .09, .2), dk(0xB9BEC4, .6, .4), -9.22, RY + .3, -.54);      // current transformer
     g = newPart('roof_isolator', [0, 6.0, 0]);
-    add(g, new THREE.BoxGeometry(.9, .08, .3), blk, 3.0, 3.86, -.5); [2.7, 3.3].forEach(x => { add(g, new THREE.CylinderGeometry(.06, .07, .36, 12), ins, x, 4.07, -.5); for (let k = 0; k < 3; k++) add(g, new THREE.CylinderGeometry(.1, .1, .014, 14), ins, x, 4.0 + k * .07, -.5); });
-    add(g, new THREE.BoxGeometry(.66, .03, .05), mx, 3.0, 4.27, -.5, [0, 0, .12]); add(g, new THREE.SphereGeometry(.045, 8, 6), mx, 2.7, 4.27, -.5);
+    plate(g, -10.0, .66, .42, .14); [-10.15, -9.85].forEach(x => sheds(g, x, .66, RY, .15, .045, 3, ins));
+    add(g, new THREE.BoxGeometry(.36, .06, .08), dk(0x9AA2AC, .75, .4), -10.0, RY + .19, .66); add(g, new THREE.CylinderGeometry(.01, .01, .34, 8), dk(0xC4302B, .3, .5), -9.8, RY + .15, .78, [Math.PI / 2 - .25, 0, 0]);
     g = parts.find(p => p.id === 'roof_cable').g;
-    const cab = pts => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), 24, .028, 8, false), M.rubber, 0, 0, 0);
-    cab([[-.55, 4.24, 0], [-.7, 4.34, .25], [.8, 4.34, .25], [1.75, 4.62, .02]]); cab([[2.4, 4.62, 0], [3.2, 4.2, .2], [3.9, 3.85, .45]]); cab([[-.7, 4.3, .25], [-1.6, 4.1, .4], [-2.4, 4.45, .45]]);
+    [[-10.26, .01], [-9.67, .57]].forEach(([x, z]) => { plate(g, x, z, .17, .22); sheds(g, x, z, RY, .22, .065, 4, ins); cap(g, x, z, RY + .22, .045); });   // foot insulators
+    add(g, new THREE.CylinderGeometry(.13, .13, .04, 24), dk(0x7C8793, .8, .35), -8.96, RY, .77);                                     // cable entry to the transformer
+    const cab = (pts, r) => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), 24, r || .018, 8, false), M.rubber, 0, 0, 0);
+    cab([[-7.88, 4.02, -.25], [-8.3, 4.14, -.52], [-8.8, 4.12, -.54], [-9.22, 4.1, -.54], [-9.55, 4.18, -.5], [-9.83, RY + .42, -.44]]);
+    cab([[-9.83, RY + .42, -.44], [-10.1, 4.14, -.2], [-10.26, RY + .3, .01]]); cab([[-10.26, RY + .3, .01], [-10.45, 4.16, -.1], [-10.68, RY + .49, -.17]]);
+    cab([[-10.26, RY + .3, .01], [-10.15, 4.16, .2], [-10.0, RY + .49, .37]]); cab([[-10.0, RY + .49, .37], [-9.5, 4.14, .4], [-9.09, RY + .33, .39]]);
+    cab([[-10.0, RY + .49, .37], [-9.85, 4.1, .52], [-9.67, RY + .3, .57]]); cab([[-9.67, RY + .3, .57], [-9.3, 3.96, .72], [-8.96, RY + .05, .77]], .03);
+    cab([[-10.26, RY + .3, .01], [-10.3, 4.1, -.25], [-10.26, RY + .39, -.45]]); cab([[-10.68, RY + .49, -.17], [-10.95, 4.06, 0], [-11.1, 3.82, .09]], .03);
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 70 }, (_, i) => new V3(-11.1 - i * .0065, 3.82 + .05 * Math.sin(i * .63), .09 + .05 * Math.cos(i * .63)))), 140, .012, 6, false), M.rubber, 0, 0, 0);   // coiled HT jumper
     /* the OHE masts now belong to the scrolling scenery (see buildTrack) */
   }
 
@@ -838,12 +858,15 @@ function buildCoach(type) {
   ends.forEach(e => {
     g = newPart('end_wall', [e * 0.9, 3.0, 0]);
     add(g, new THREE.BoxGeometry(.22, .30, 3.0), std(0x59626C, .6, .5), e * 11.45, 1.15, 0);
-    add(g, new THREE.BoxGeometry(.06, 2.3, .8), std(0x39414A, .6, .5), e * 11.5, 2.55, 0);
+    add(g, new THREE.BoxGeometry(.06, 1.954, 1.115), std(0x39414A, .6, .5), e * 11.5, 2.30, 0);
     g = newPart('gangway', [e * 1.6, 3.2, 0]);
     for (let i = 0; i < 7; i++) {
-      const sc = 1 - i * .012, sh = rrectShape(3.0 * sc, 2.55 * sc, .32); sh.holes.push(new THREE.Path(rrectShape(2.8 * sc, 2.35 * sc, .28).getPoints(12)));
-      add(g, exX(sh, e > 0 ? 11.55 + i * .06 : -11.55 - i * .06 - .05, .05), std(i % 2 ? 0x3A3F46 : 0x4A5058, .2, .8), 0, 2.63, 0);
+      const sc = 1 - i * .012, sh = rrectShape(2.233 * sc, 2.43 * sc, .3); sh.holes.push(new THREE.Path(rrectShape(1.2 * sc, 1.99 * sc, .12).getPoints(12)));
+      add(g, exX(sh, e > 0 ? 11.55 + i * .06 : -11.55 - i * .06 - .05, .05), std(i % 2 ? 0x3A3F46 : 0x4A5058, .2, .8), 0, 2.33, 0);
     }
+    SIDES.forEach(t => { add(g, new THREE.BoxGeometry(.1, 2.3, .07), std(0x2C3036, .25, .75), e * 11.6, 2.34, t * 1.52);              // side fairing
+      add(g, new THREE.BoxGeometry(.12, 1.45, .3), std(0x8E96A0, .6, .45), e * 11.56, 2.36, t * 1.3);                                  // electrical coupler panel
+      [2.72, 2.18].forEach(y => add(g, new THREE.BoxGeometry(.03, .3, .23), std(0x20252B, .5, .5), e * 11.635, y, t * 1.3)); });
     if (e === (isD ? -1 : 1)) for (let i = 0; i < 13; i++) { const rib = add(g, exX(tubeShape(1.02, 3.6, .09), e > 0 ? 11.55 + i * .07 : -11.585 - i * .07, .035), std(i % 2 ? 0x2C3036 : 0x41474F, .25, .75), 0, 0, 0); rib.scale.z = i % 2 ? .965 : .99;
       const top = roofShape(.36); const cap = add(g, exX(top, e > 0 ? 11.55 + i * .07 : -11.585 - i * .07, .035), std(i % 2 ? 0x2C3036 : 0x41474F, .25, .75), 0, 0, 0); cap.scale.z = rib.scale.z; }
     const COP = 0xC9801E, cop = () => std(COP, .55, .5);                                                                               // orange castings, as in the expanded-view figure
@@ -1069,9 +1092,9 @@ function buildCoach(type) {
     g = newPart('cbc_lift', [2.0, 1.0, -.2]);                                        // manual uncoupling device (5.2.1-IV): operating rod in two hanging brackets, sliding rod hooked to the rotary lock lifter, guiding piece and handle
     const rod = (pts, r) => fg(add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2])), false, 'catmullrom', .08), pts.length * 16, r, 12, false), CB.yellow, 0, 0, 0), FIG.rod);
     const oy = HC - .24, ox = 11.74;
-    rod([[ox, oy, .06], [ox, oy, -.82], [ox, oy - .05, -.87], [ox, oy - .3, -.9]], .019);
-    rod([[ox + .045, oy - .04, -.02], [ox + .045, oy - .04, -.62]], .012);
-    rod([[11.93, HC - .15, .05], [11.93, HC - .175, .02], [11.9, HC - .19, 0], [11.83, HC - .2, -.2], [ox + .045, oy - .04, -.55]], .012);
+    rod([[ox, oy, .06], [ox, oy, -.82], [ox, oy - .05, -.87], [ox, oy - .3, -.9]], .019).userData.handle = [ox, oy];   // coupler.js turns it about the rod's own axis
+    rod([[ox + .045, oy - .04, -.02], [ox + .045, oy - .04, -.62]], .012).userData.slide = .05;      // pushed up by the handle's crank
+    rod([[11.93, HC - .15, .05], [11.93, HC - .175, .02], [11.9, HC - .19, 0], [11.83, HC - .2, -.2], [ox + .045, oy - .04, -.55]], .012).userData.slide = .045;
     [-.04, -.7].forEach(z => { fg(add(g, rbox(.11, .014, .11, .004), CB.body, ox - .02, HC - .12, z), FIG.rod); fg(add(g, rbox(.035, .12, .03, .006), CB.body, ox - .03, HC - .18, z), FIG.rod); fg(add(g, new THREE.CylinderGeometry(.034, .034, .05, 18), CB.body, ox, oy, z, [Math.PI / 2, 0, 0]), FIG.rod); });
     fg(add(g, rbox(.04, .09, .03, .006), CB.body, ox + .02, oy, -.66), FIG.pin); fg(add(g, new THREE.CylinderGeometry(.018, .018, .1, 12), CB.body, ox + .01, oy - .07, -.66), FIG.rod);
     fg(add(g, rbox(.05, .05, .07, .01), CB.dark, 11.94, HC - .15, .05), FIG.ring);
@@ -1140,41 +1163,53 @@ function buildCoach(type) {
   const fx1 = isD ? 6.8 : 11.4;
   g = newPart('floor', [0, -0.45, 0]);
   add(g, new THREE.BoxGeometry(fx1 + 11.4, .06, 3.1), std(0x9AA1A9, .2, .8), (fx1 - 11.4) / 2, 1.30, 0);
-  add(g, new THREE.BoxGeometry(isD ? 14.6 : 17.0, .008, .62), std(0x2B2F36, 0, 1), isD ? -1.4 : 0, 1.337, -.1, null, { noShadow: true });
+  add(g, new THREE.BoxGeometry(isD ? 14.6 : 17.0, .008, .5), std(0x2B2F36, 0, 1), isD ? -1.4 : 0, 1.337, -.245, null, { noShadow: true });
   if (isD) add(g, new THREE.BoxGeometry(4.8, .06, 1.9), std(0x59626C, .3, .7), 9.2, 1.30, 0);
   const seatCC = newPart('seats', [0, 0, 0]); seatParts.cc = parts[parts.length - 1];
-  const mkSeats = (gr, list, geoC, geoB, geoH, cc, cb, ch) => {
+  const mkSeats = (gr, list, geoC, geoB, geoH, cc, cb, ch, aw = .225) => {
     const n = list.length, ic = add(gr, geoC, std(cc, .05, .85), 0, 0, 0, null, { instances: n }), ib = add(gr, geoB, std(cb, .05, .85), 0, 0, 0, null, { instances: n }), ih = add(gr, geoH, std(ch, .05, .8), 0, 0, 0, null, { instances: n }), ip = add(gr, new THREE.BoxGeometry(.1, .34, .1), std(0x5B636C, .7, .5), 0, 0, 0, null, { instances: n });
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new V3(1, 1, 1), tq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12));
-    list.forEach((p, i) => { ic.setMatrixAt(i, m.compose(new V3(p[0], 1.80, p[1]), q.identity(), sc)); ib.setMatrixAt(i, m.compose(new V3(p[0] - .22, 2.14, p[1]), tq, sc)); ih.setMatrixAt(i, m.compose(new V3(p[0] - .27, 2.52, p[1]), tq, sc)); ip.setMatrixAt(i, m.compose(new V3(p[0] - .05, 1.57, p[1]), q.identity(), sc)); });
+    const tqR = tq.clone().invert(), dir = p => p[2] || 1;                          // p[2] = -1: seat faces -x
+    list.forEach((p, i) => { const d = dir(p), t = d > 0 ? tq : tqR; ic.setMatrixAt(i, m.compose(new V3(p[0], 1.80, p[1]), q.identity(), sc)); ib.setMatrixAt(i, m.compose(new V3(p[0] - .22 * d, 2.14, p[1]), t, sc)); ih.setMatrixAt(i, m.compose(new V3(p[0] - .27 * d, 2.52, p[1]), t, sc)); ip.setMatrixAt(i, m.compose(new V3(p[0] - .05 * d, 1.57, p[1]), q.identity(), sc)); });
     [ic, ib, ih, ip].forEach(x => { x.instanceMatrix.needsUpdate = true; });
     const ia = add(gr, new THREE.BoxGeometry(.36, .045, .05), std(0x3A4048, .6, .5), 0, 0, 0, null, { instances: n });          // one armrest per seat, shared with its neighbour
-    list.forEach((p, i) => ia.setMatrixAt(i, m.compose(new V3(p[0] - .02, 1.97, p[1] + .225), q.identity(), sc))); ia.instanceMatrix.needsUpdate = true;
+    list.forEach((p, i) => ia.setMatrixAt(i, m.compose(new V3(p[0] - .02 * dir(p), 1.97, p[1] + aw), q.identity(), sc))); ia.instanceMatrix.needsUpdate = true;
   };
-  const ccList = []; const rows = isD ? 0 : 15;
-  for (let i = 0; i < rows; i++) { const x = -7.0 + i * 1.02; [.34, .79, 1.24, -.62, -1.07].forEach(z => ccList.push([x, z])); }
-  if (isD) DTC_SEATS.forEach(([x, zs]) => zs.forEach(z => ccList.push([x, z]))); else [.4, .85, 1.3].forEach(z => ccList.push([7.85, z]));
+  const ccList = []; (isD ? DTC_SEATS : MC_SEATS).forEach(([x, zs]) => zs.forEach(z => ccList.push([x, z, x > tableX(isD) ? -1 : 1])));
   mkSeats(seatCC, ccList, rbox(.5, .12, .44, .05), rbox(.1, .62, .44, .05), rbox(.13, .2, .36, .06), 0xB69A6C, 0xB69A6C, 0xA23A6B);
+  { const x = tableX(isD), w = isD ? .5 : .3, top = std(0xD7DBE0, .3, .55);        // table with a rounded aisle end, one each side
+    [[-1.5, -.5 - w / 2, 1], [1.5, .05 + w / 2, -1]].forEach(([wall, end, to]) => {
+      add(seatParts.cc.g, new THREE.BoxGeometry(w, .035, Math.abs(end - wall)), top, x, 2.02, (wall + end) / 2);
+      add(seatParts.cc.g, new THREE.CylinderGeometry(w / 2, w / 2, .035, 20), top, x, 2.02, end);
+      add(seatParts.cc.g, new THREE.CylinderGeometry(.035, .035, .68, 10), std(0x5B636C, .7, .5), x, 1.67, (wall + end) / 2);
+    }); }
   if (isM || isN) {
     const seatEC = newPart('seats', [0, 0, 0]); seatParts.ec = parts[parts.length - 1];
-    const ecList = []; for (let i = 0; i < 13; i++) { const x = -7.1 + i * 1.18;[-1.1, -.55, .55, 1.1].forEach(z => ecList.push([x, z])); }
-    mkSeats(seatEC, ecList, rbox(.54, .13, .5, .06), rbox(.11, .66, .5, .06), rbox(.14, .22, .4, .07), 0x6E2A3A, 0x6E2A3A, 0xB9A27A);
+    const ecList = []; EC_X.forEach(x => EC_Z.forEach(z => ecList.push([x, z])));
+    mkSeats(seatEC, ecList, rbox(.54, .13, .54, .06), rbox(.11, .66, .54, .06), rbox(.14, .22, .42, .07), 0x6E2A3A, 0x6E2A3A, 0xB9A27A, .295);
     seatParts.ec.hide = true;
   }
-  const rl = isD ? 11.1 : 16.8, rc = isD ? -2.17 : 0;
+  // Luggage racks from TS/DTC-6-2-001: wedge section 567 deep, underside 1,795 above the floor, in fixed module lengths.
+  // Reading lights from TS/DTC-6-2-004: one group per seat row, one lamp per seat, 100 apart.
+  const RW = 1.52, FL = 1.33, rackLen = isD ? [1.205, 1.955, 1.955, 1.955, 1.955, 1.685] : [1.455, 1.955, 1.955, 1.955, 1.955, 1.955, 1.955, 2.155];
   g = newPart('racks', [0, 0.25, 0]);
   SIDES.forEach(s => {
-    add(g, new THREE.BoxGeometry(rl, .025, .5), M.glassClear, rc, 2.86, s * 1.17, null, { noShadow: true });
-    add(g, new THREE.BoxGeometry(rl, .07, .03), M.steel, rc, 2.89, s * 0.92);
-    add(g, new THREE.BoxGeometry(rl, .012, .035), M.led, rc, 2.93, s * 1.40, null, { noShadow: true });
-    add(g, new THREE.BoxGeometry(rl, .22, .02), std(0xD7DBE0, .3, .6), rc, 2.98, s * 1.42);
+    const sh = new THREE.Shape(); [[0, 1.745], [.54, 1.795], [.567, 1.83], [.555, 1.865], [0, 1.995]].forEach(([d, h], i) => sh[i ? 'lineTo' : 'moveTo'](-s * (RW - d), FL + h));
+    let x = isD ? 3.36 - .165 / 2 - .0925 : -7.435 + .0975;                        // DTC modules are dimensioned from the cab end
+    rackLen.forEach(L => {
+      const x0 = isD ? x - L : x;
+      add(g, new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }), std(0xD7DBE0, .3, .55), x0, 0, 0, [0, Math.PI / 2, 0]);
+      add(g, new THREE.BoxGeometry(L, .028, .02), M.steel, x0 + L / 2, FL + 1.83, s * (RW - .572));
+      x += (isD ? -1 : 1) * (L + .005);
+    });
   });
+  (isD ? DTC_SEATS : MC_SEATS).forEach(([x, zs]) => { const s = Math.sign(zs[0]); zs.forEach((z, i) => add(g, new THREE.CylinderGeometry(.022, .022, .012, 10), M.led, x + (i - (zs.length - 1) / 2) * .1, FL + 1.762, s * (RW - .36), null, { noShadow: true })); });
   const cl = isD ? 15.2 : 17.8, cx = isD ? -1.3 : 0;
   g = newPart('ceiling', [0, 0.7, 0]);
   add(g, new THREE.BoxGeometry(cl, .03, 3.0), std(0xECEEF0, .1, .7), cx, 3.40, 0);
   add(g, new THREE.BoxGeometry(cl, .02, .24), std(0xB8BEC5, .6, .4), cx, 3.385, 0);
   [-.5, .5].forEach(z => add(g, new THREE.BoxGeometry(cl, .012, .05), M.led, cx, 3.382, z, null, { noShadow: true }));
-  add(g, new THREE.BoxGeometry(isT ? 11 : cl, .15, .6), std(0xB4BBC2, .7, .4), isT ? -6.4 : cx, 3.47, 0); if (isT) add(g, new THREE.BoxGeometry(11, .15, .6), std(0xB4BBC2, .7, .4), 6.4, 3.47, 0);
+  add(g, new THREE.BoxGeometry(isT ? 16.1 : cl, .15, .6), std(0xB4BBC2, .7, .4), isT ? .85 : cx, 3.47, 0);      // on the TC the normal duct stops at the low roof
   g = newPart('safety_roof', [0, 0.7, 0]);
   [-5, 0, 5].forEach(x => [-.85, .85].forEach(z => {
     if (isD && x + 2.1 > 5.5) return;
@@ -1187,12 +1222,12 @@ function buildCoach(type) {
   g = newPart('fire_detect', [0, 0.9, 0]);
   (isD ? [-4, 3.2, 5.4] : [-4, 4]).forEach(x => { add(g, new THREE.CylinderGeometry(.075, .075, .035, 18), std(0xF2F4F6, .1, .5), x, 3.385, -.55); add(g, new THREE.CylinderGeometry(.03, .03, .012, 12), M.led, x, 3.37, -.55, null, { noShadow: true }); });
   g = newPart('extinguisher', [0, 0.9, 0]);
-  [-8.0, 8.0].forEach(x => { if (isD && x > 0) return; add(g, new THREE.CylinderGeometry(.09, .09, .5, 14), dk(0xC4302B, .3, .5), x, 1.7, -1.42); add(g, new THREE.CylinderGeometry(.045, .045, .08, 10), dk(0x15181C, .3, .5), x, 1.98, -1.42); [1.52, 1.86].forEach(y => add(g, new THREE.BoxGeometry(.2, .03, .08), M.steel, x, y, -1.5)); add(g, new THREE.CylinderGeometry(.03, .03, .012, 12), dk(0xE9ECEF, .2, .5), x, 1.78, -1.33, [Math.PI / 2, 0, 0]); });
+  (isD ? [-8.0] : [-7.36, 8.0]).forEach(x => { add(g, new THREE.CylinderGeometry(.09, .09, .5, 14), dk(0xC4302B, .3, .5), x, 1.7, -1.42); add(g, new THREE.CylinderGeometry(.045, .045, .08, 10), dk(0x15181C, .3, .5), x, 1.98, -1.42); [1.52, 1.86].forEach(y => add(g, new THREE.BoxGeometry(.2, .03, .08), M.steel, x, y, -1.5)); add(g, new THREE.CylinderGeometry(.03, .03, .012, 12), dk(0xE9ECEF, .2, .5), x, 1.78, -1.33, [Math.PI / 2, 0, 0]); });
   const hexTex = tex(256, 256, (c, w, h) => {
     c.fillStyle = '#E7E9EC'; c.fillRect(0, 0, w, h); c.strokeStyle = '#A9AEB6'; c.fillStyle = '#C7CBD1'; c.lineWidth = 2;
     for (let r = -1; r < 8; r++) for (let q = -1; q < 8; q++) { const cx0 = q * 44 + (r % 2) * 22, cy = r * 38; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; c.lineTo(cx0 + 21 * Math.cos(a), cy + 21 * Math.sin(a)); } c.closePath(); if ((q + r) % 3 === 0) c.fill(); c.stroke(); }
   }, [1, 1.5]);
-  const pX = isD ? [-7.74, 3.4] : [-8.15, 8.15];
+  const pX = isD ? [-7.74, 3.4] : [-7.52, 8.22];
   g = newPart('partition', [0, 0.2, 0]);
   pX.forEach(x => {
     SIDES.forEach(s => add(g, new THREE.BoxGeometry(.06, 2.0, 1.0), new THREE.MeshStandardMaterial({ map: hexTex, roughness: .6 }), x, 2.34, s * 1.05));
@@ -1206,18 +1241,19 @@ function buildCoach(type) {
     add(g, new THREE.PlaneGeometry(.62, .12), new THREE.MeshBasicMaterial({ map: ledD.tex }), x - Math.sign(x) * .07, 3.2, 0, [0, -Math.sign(x) * Math.PI / 2, 0]);
     SIDES.forEach(s => add(g, new THREE.BoxGeometry(.03, .34, .6), new THREE.MeshBasicMaterial({ color: C(0x16263B) }), x - Math.sign(x) * .05, 2.55, s * 1.05));
   });
-  const svc = isD ? 5.3 : -9.2, svcL = isD ? 2.0 : 1.8;                             // pantry and electrical cabinet: cab end on the DTC, PP end elsewhere
+  const svc = isD ? 5.3 : -8.87, svcL = isD ? 2.0 : 2.52, svcZ = isD ? 1.1 : -1.05;                             // pantry and electrical cabinet: cab end on the DTC, PP end elsewhere
   g = newPart('pantry', [0, 0.2, 0]);
-  add(g, new THREE.BoxGeometry(svcL, 1.9, .95), std(0xC4CAD1, .6, .4), svc, 2.3, 1.1);
-  add(g, new THREE.BoxGeometry(svcL - .1, .04, .85), std(0x8E96A0, .8, .3), svc, 2.25, 1.1);
-  add(g, new THREE.BoxGeometry(svcL - .2, .6, .04), std(0x30363D, .5, .5), svc, 2.8, .61);
+  add(g, new THREE.BoxGeometry(svcL, 1.9, .95), std(0xC4CAD1, .6, .4), svc, 2.3, svcZ);
+  add(g, new THREE.BoxGeometry(svcL - .1, .04, .85), std(0x8E96A0, .8, .3), svc, 2.25, svcZ);
+  add(g, new THREE.BoxGeometry(svcL - .2, .6, .04), std(0x30363D, .5, .5), svc, 2.8, svcZ - Math.sign(svcZ) * .49);
   g = newPart('ecc', [0, 0.2, 0]);
-  (isD ? [[6.8, 1.0, 1], [6.8, 1.0, -1]] : [[svc, svcL, -1]]).forEach(([x, l, s]) => {          // DTC: TPWS/ATP and CRW cabinets behind the cab; others: the electrical panel
+  (isD ? [[6.8, 1.0, 1], [6.8, 1.0, -1]] : [[-9.22, 1.835, 1]]).forEach(([x, l, s]) => {          // DTC: TPWS/ATP and CRW cabinets behind the cab; others: the electrical panel
     add(g, new THREE.BoxGeometry(l, 1.9, isD ? 1.2 : .95), std(0x59626C, .5, .55), x, 2.3, s * (isD ? .92 : 1.1));
     for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(l - .2, .02, .02), std(0x2B2F36, .4, .6), x, 1.6 + i * .06, s * (isD ? .31 : .61));
   });
   if (isD) { const seat = (x, z, s) => { add(g = parts.find(p => p.id === 'seats').g, rbox(.38, .07, .4, .02), std(0x39414A, .3, .7), x, 1.78, z); add(g, rbox(.38, .45, .07, .02), std(0x39414A, .3, .7), x, 2.05, z + s * .2); };
     [5.9, 5.5, 5.1].forEach(x => seat(x, -1.28, -1)); seat(4.45, 1.28, 1); [-8.85, -9.3].forEach(x => seat(x, 1.28, 1)); }          // crew tip-up seats and the pair by the far door
+  if (!isD) [-.75, -1.22].forEach(z => { const sg = seatParts.cc.g; add(sg, rbox(.38, .07, .4, .02), std(0x39414A, .3, .7), -10.5, 1.78, z); add(sg, rbox(.07, .45, .38, .02), std(0x39414A, .3, .7), -10.7, 2.05, z); });
   g = newPart('lavatory', [0, 0.2, 0]);
   if (isD) {                                                                           // one accessible lavatory beyond the far partition, curved wall to the vestibule
     add(g, new THREE.BoxGeometry(1.5, 2.0, 1.45), std(0xE6E9EC, .1, .65), -8.6, 2.32, -.84);
@@ -1292,25 +1328,27 @@ function buildCoach(type) {
   /* 1,100 L fresh-water tank: a 750 mm cylinder lying across the coach, held by two straps */
   const tank = x => { g = eq('water_tank', V); const rot = [Math.PI / 2, 0, 0]; cyl(g, .375, 2.45, std(0xAEB6BF, .85, .35), x, .71, 0, rot); [-.8, .8].forEach(z => cyl(g, .388, .06, std(0x4B535B, .6, .5), x, .71, z, rot)); cyl(g, .05, .1, dk(0x20252B), x, 1.1, .2); };
   if (isM) {
-    g = eq('ltc', V);
-    add(g, rbox(3.2, .55, 1.3, .05), std(0x3E4C5E, .55, .45), -2.6, .675, 0); add(g, rbox(3.0, .05, 1.1, .03), std(0x5E6F85, .55, .45), -2.6, .965, 0);
-    for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.05, .45, .04), std(0x2A3440, .6, .5), -3.9 + i * .33, .66, .67);
-    add(g, new THREE.BoxGeometry(.5, .2, .02), std(0xE9ECEF, 0, .6), -2.6, .74, -.66);
+    g = eq('ltc', V);                                                                      // two converters, one each side of the coach centre
+    [[-3.31, 1.86], [3.36, 1.8]].forEach(([x, w]) => {
+      add(g, rbox(w, .62, 1.9, .05), std(0x3E4C5E, .55, .45), x, .73, 0); add(g, rbox(w - .2, .05, 1.7, .03), std(0x5E6F85, .55, .45), x, 1.06, 0);
+      for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.05, .5, .04), std(0x2A3440, .6, .5), x - w / 2 + .2 + i * (w - .4) / 5, .72, .96);
+      add(g, new THREE.BoxGeometry(.4, .18, .02), std(0xE9ECEF, 0, .6), x, .78, -.96);
+    });
     g = eq('bcr', V);
-    add(g, rbox(.85, .46, .95, .04), std(0x8A5A2B, .6, .5), -.3, .72, 0); for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(.76, .015, .97), std(0x20150C, .4, .6), -.3, .53 + i * .045, 0);
-    g = eq('cc415', V); add(g, rbox(.9, .4, .6, .04), std(0x4F5B6B, .5, .5), -.3, .75, .95); add(g, new THREE.BoxGeometry(.5, .16, .02), std(0xE9ECEF, 0, .6), -.3, .78, 1.26);
-    tank(3.85);
-    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [.9, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
-    g = eq('reservoir', V); [1.7, 2.2].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+    add(g, rbox(.55, .36, .95, .04), std(0x8A5A2B, .6, .5), 1.42, .86, 0); add(g, rbox(.36, .2, .8, .03), std(0x6E4522, .6, .5), 1.42, .59, 0); for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.48, .015, .97), std(0x20150C, .4, .6), 1.42, .73 + i * .048, 0);
+    g = eq('cc415', V); add(g, rbox(.5, .4, .6, .04), std(0x4F5B6B, .5, .5), 2.16, .78, .95); add(g, new THREE.BoxGeometry(.3, .16, .02), std(0xE9ECEF, 0, .6), 2.16, .81, 1.26);
+    tank(.01);
+    g = eq('ep_panel', V); [[-4.72, .6, .8], [4.72, .6, .8]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+    g = eq('reservoir', V); [-1.91, -1.22].forEach(x => cyl(g, .235, 1.0, std(0x6F7A86, .75, .4), x, .83, 0, [Math.PI / 2, 0, 0]));
     g = eq('converter_cooler', V);
-    add(g, rbox(2.2, .42, .32, .04), std(0x5B6676, .55, .45), -2.6, .74, -.98); for (let i = 0; i < 14; i++) add(g, new THREE.BoxGeometry(.02, .36, .3), std(0x3B4452, .6, .5), -3.55 + i * .15, .74, -.98);
-    cyl(g, .1, .3, std(0x2B6A68, .5, .5), -1.2, .74, -.98, [0, 0, Math.PI / 2]); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-1.5, .78, -.98), new V3(-1.3, .9, -.8), new V3(-1.0, .8, -.62)]), 12, .025, 8, false), M.rubber, 0, 0, 0);
+    add(g, rbox(1.7, .42, .26, .04), std(0x5B6676, .55, .45), -3.31, .74, -1.12); for (let i = 0; i < 11; i++) add(g, new THREE.BoxGeometry(.02, .36, .24), std(0x3B4452, .6, .5), -4.06 + i * .15, .74, -1.12);
+    cyl(g, .1, .3, std(0x2B6A68, .5, .5), -2.28, .74, -1.12, [0, 0, Math.PI / 2]); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-2.5, .78, -1.12), new V3(-2.35, .9, -1.0), new V3(-2.45, .8, -.94)]), 12, .025, 8, false), M.rubber, 0, 0, 0);
     g = eq('line_reactor', V);
     add(g, rbox(.8, .4, .8, .05), std(0x4A4F57, .5, .5), -6.4, .74, 0); for (let i = 0; i < 6; i++) cyl(g, .33, .035, std(0xB87333, .85, .4), -6.4, .6 + i * .05, 0, [Math.PI / 2, 0, 0]);
     [-.2, .2].forEach(z => add(g, new THREE.BoxGeometry(.5, .06, .06), std(0x9AA3AD, .8, .4), -6.4, .96, z)); cyl(g, .045, .1, std(0xC7B79A, .1, .4), -6.4, 1.0, 0);
     g = eq('bcr_fan', V);
-    cyl(g, .26, .26, std(0x4A4F57, .5, .5), -.3, .74, -.98, [0, 0, 0]); cyl(g, .2, .02, dk(0x1B2027, .4, .6), -.3, .88, -.98); for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.18, .012, .05), std(0x9AA3AD, .6, .5), -.3 + Math.cos(i * TAU / 6) * .09, .895, -.98 + Math.sin(i * TAU / 6) * .09, [0, -i * TAU / 6, 0]);
-    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(-.3, .58, -.9), new V3(-.3, .56, -.6), new V3(-.3, .6, -.45)]), 10, .08, 8, false), std(0x4A4F57, .5, .5), 0, 0, 0);
+    cyl(g, .26, .26, std(0x4A4F57, .5, .5), 1.42, .74, -.98, [0, 0, 0]); cyl(g, .2, .02, dk(0x1B2027, .4, .6), 1.42, .88, -.98); for (let i = 0; i < 6; i++) add(g, new THREE.BoxGeometry(.18, .012, .05), std(0x9AA3AD, .6, .5), 1.42 + Math.cos(i * TAU / 6) * .09, .895, -.98 + Math.sin(i * TAU / 6) * .09, [0, -i * TAU / 6, 0]);
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new V3(1.42, .58, -.9), new V3(1.42, .56, -.6), new V3(1.42, .6, -.45)]), 10, .08, 8, false), std(0x4A4F57, .5, .5), 0, 0, 0);
   }
   if (isT) {
     g = eq('transformer', V);
@@ -1323,10 +1361,11 @@ function buildCoach(type) {
     g = eq('tx_cooler', V);
     for (let i = 0; i < 12; i++) add(g, new THREE.BoxGeometry(.03, .5, .32), std(0x4A5A4E, .5, .5), -3.6 + i * .17, .72, -.98); cyl(g, .09, .26, std(0x2B6A68, .5, .5), -1.4, .72, -.98, [0, 0, Math.PI / 2]);
     g = eq('acu', V);
-    add(g, rbox(2.4, .55, 1.3, .05), std(0x5B6676, .55, .45), 1.7, .70, 0); for (let i = 0; i < 3; i++) { const f = add(g, new THREE.CircleGeometry(.18, 24), dk(0x1B2027, .4, .6), .95 + i * .75, .70, .66); }
-    add(g, new THREE.BoxGeometry(2.2, .05, 1.1), std(0x7B8797, .55, .45), 1.7, .985, 0);
-    g = eq('reservoir', V); [3.4, 3.85].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
-    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [-.25, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+    add(g, rbox(1.27, .44, 1.3, .05), std(0x5B6676, .55, .45), 3.5, .84, 0); for (let i = 0; i < 2; i++) add(g, new THREE.CircleGeometry(.16, 24), dk(0x1B2027, .4, .6), 3.2 + i * .6, .84, .66);
+    add(g, new THREE.BoxGeometry(1.1, .04, 1.1), std(0x7B8797, .55, .45), 3.5, 1.075, 0);
+    tank(2.23);
+    g = eq('reservoir', V); [1.12, 1.54].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
+    g = eq('ep_panel', V); [[-4.62, .58, .8], [4.69, .58, .8], [.06, 1.62, .8]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
   }
   if (isD) {
     /* positions from the DTC general arrangement, gangway end (-x) to cab end */
@@ -1342,9 +1381,9 @@ function buildCoach(type) {
     g = eq('cc415', V); add(g, rbox(1.4, .45, .9, .04), std(0x4F5B6B, .5, .5), -3.4, .72, 0); for (let i = 0; i < 4; i++) add(g, new THREE.BoxGeometry(.02, .3, .6), dk(0x2A3440), -3.9 + i * .3, .72, .46);
     tank(-.9);
     g = eq('reservoir', V); [1.3, 1.8].forEach(x => cyl(g, .18, 1.0, std(0x6F7A86, .75, .4), x, .72, 0, [Math.PI / 2, 0, 0]));
-    g = eq('ep_panel', V); [[-5.35, .7, .8], [5.6, .7, .8], [3.3, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
+    g = eq('ep_panel', V); [[-4.7, .6, .8], [4.7, .6, .8], [3.3, .5, .7]].forEach(([x, w, d]) => { add(g, rbox(w, .45, d, .04), std(0x4B5766, .55, .5), x, .73, 0); cyl(g, .05, .1, std(0xD33F33, .4, .5), x, .98, .15); cyl(g, .018, d + .5, std(0xAEB6BF, .8, .35), x + .1, .6, 0, [Math.PI / 2, 0, 0]); });
   }
-  if (!isD) { g = eq('bio_tank', V); add(g, rbox(.9, .4, .5, .08), std(0x8D8A6E, .6, .5), -9.7, .78, 0); cyl(g, .04, .08, dk(0x20252B), -9.9, 1.0, 0); }
+  if (!isD) { g = eq('bio_tank', V); [-10.75, 10.75].forEach(x => { add(g, rbox(1.4, .42, 1.6, .08), std(0x8D8A6E, .6, .5), x, .56, 0); cyl(g, .04, .1, dk(0x20252B), x - .2, .82, 0); }); }   // one under each vestibule (side views, TS/MC and TC-9-0-001)
   g = eq('iv_coupler', V);
   ends.forEach(e => [-.5, .5].forEach(z => add(g, rbox(.45, .32, .42, .05), std(0x39414A, .5, .55), e * 10.6, .84, z)));
   const perf = tex(64, 64, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#000'; for (let y = 4; y < h; y += 8) for (let x = 4 + ((y / 8) % 2) * 4; x < w; x += 8) { c.beginPath(); c.arc(x, y, 2.2, 0, TAU); c.fill(); } }, [14, 4]);
@@ -1890,8 +1929,8 @@ function setExplode(e) { state.target = e; $('explode').value = Math.round(e * 1
 
 /* ───────────────────────── 2D GA drawing ───────────────────────── */
 const EQ_GA = {
-  MC: [[-5.35, .7, 'End pneum. panel', 0], [-2.6, 3.2, 'Line & traction converter', 12], [-.3, .85, 'Brake chopper res.', 0], [.9, .5, 'Mid pneum.', 12], [3.85, 2.2, 'Fresh water 1,100 L', 0], [5.6, .8, 'End pneum. panel', 12]],
-  TC: [[-5.35, .7, 'End panel', 0], [-2.4, 3.4, 'Main transformer', 12], [1.7, 2.4, 'Auxiliary converter', 0], [3.65, .9, 'Air reservoirs', 12], [5.6, .7, 'End panel', 0]],
+  MC: [[-4.72, .6, 'End panel', 12], [-3.31, 1.86, 'Traction converter', 0], [-1.56, 1.16, 'Reservoirs', 12], [.01, .75, 'Water 1,100 L', 0], [1.42, .55, 'Brake resistor', 24], [3.36, 1.8, 'Traction converter', 0], [4.72, .6, 'End panel', 12]],
+  TC: [[-4.62, .58, 'End panel', 0], [-2.4, 3.4, 'Main transformer', 12], [.06, 1.62, 'Middle panel', 0], [1.33, .8, 'Reservoirs', 24], [2.23, .75, 'Water 1,100 L', 12], [3.5, 1.27, 'Aux converter', 0], [4.69, .58, 'End panel', 12]],
   DTC: [[-4.53, .63, 'End panel', 0], [-3.55, .58, 'Reservoir', 24], [-2.83, .54, 'Air supply', 0], [-1.52, 2.18, 'Pneumatic panel', 12], [.79, 1.7, 'Battery box', 0], [2.45, .75, 'Water 1,100 L', 24], [3.65, 1.2, 'Charger', 0], [4.79, .52, 'End panel', 12]],
   NDTC: [[-5.35, .7, 'End panel', 0], [-3.4, 1.4, '415 V contactor', 12], [-.9, 2.2, 'Fresh water tank', 0], [1.55, 1.0, 'Reservoirs', 12], [3.3, .5, 'Mid panel', 0], [5.6, .7, 'End panel', 12]]
 };
@@ -1909,8 +1948,8 @@ function drawGA() {
   c.beginPath(); c.moveTo(x0 - 20, rail); c.lineTo(x0 + bw + 20, rail); c.stroke();
   const yy = m => rail - m * s;
   // side elevation outline
-  c.beginPath(); c.moveTo(X(-11.55), yy(1.0)); c.lineTo(X(-11.55), yy(3.6)); c.quadraticCurveTo(X(isT ? -3.9 : (XF - 11.55) / 2), yy(isT ? 4.4 : 4.5), X(isT ? -3.9 : XF), yy(isT ? 3.9 : 3.6));
-  if (isT) { c.lineTo(X(-3.4), yy(3.8)); c.lineTo(X(3.4), yy(3.8)); c.lineTo(X(3.9), yy(3.9)); c.quadraticCurveTo(X(7.7), yy(4.4), X(11.55), yy(3.6)); }
+  c.beginPath(); c.moveTo(X(-11.55), yy(1.0)); c.lineTo(X(-11.55), yy(3.6)); if (isT) c.lineTo(X(-11.3), yy(3.7)); else c.quadraticCurveTo(X((XF - 11.55) / 2), yy(4.5), X(XF), yy(3.6));
+  if (isT) { c.lineTo(X(-7.2), yy(3.7)); c.lineTo(X(-7.2), yy(4.05)); c.quadraticCurveTo(X(2), yy(4.45), X(11.55), yy(3.6)); }
   if (isD) { for (let i = 0; i <= 30; i++) { const q = nsec(i / 30); c.lineTo(X(q.x), yy(q.yt)); } for (let i = 30; i >= 0; i--) { const q = nsec(i / 30); c.lineTo(X(q.x), yy(q.yb)); } c.lineTo(X(XF), yy(1.0)); }
   else { c.lineTo(X(11.55), yy(1.0)); }
   c.lineTo(X(-11.55), yy(1.0)); c.stroke();
@@ -1918,7 +1957,7 @@ function drawGA() {
   c.strokeRect(X(-11.55 - .45), yy(3.9), .45 * s, 2.5 * s);
   if (isD) { c.strokeStyle = ink; c.beginPath(); c.moveTo(X(10.86), yy(3.22)); c.lineTo(X(11.72), yy(2.42)); c.stroke(); c.save(); c.font = '600 9.5px Inter, sans-serif'; c.fillStyle = dim; c.fillText('Windscreen', X(NOSE.x0 + 1.4), yy(4.2)); c.fillText('Coupler cover', X(NOSE.x0 + 3.0), yy(.55)); c.restore(); }
   if (isT) { c.strokeStyle = dim; c.beginPath(); c.moveTo(X(-.55), yy(4.2)); c.lineTo(X(.7), yy(4.7)); c.lineTo(X(-.8), yy(5.5)); c.moveTo(X(-1.25), yy(5.5)); c.lineTo(X(.15), yy(5.5)); c.stroke(); c.strokeStyle = ink; c.strokeRect(X(1.6), yy(4.55), 1.1 * s, .3 * s); c.save(); c.font = '600 9.5px Inter, sans-serif'; c.fillStyle = dim; c.textAlign = 'center'; c.fillText('Pantograph', X(-.5), yy(5.75)); c.fillText('VCB', X(2.15), yy(4.7)); c.restore(); }
-  c.strokeStyle = ink; (isD ? [-9.94, 5.9] : [-9.9, 9.9]).forEach(x => c.strokeRect(X(x - 1.275), yy(4.07), 2.55 * s, .22 * s));
+  c.strokeStyle = ink; (isD ? [-9.94, 5.9] : isT ? [-5.75, 9.9] : [-9.9, 9.9]).forEach(x => c.strokeRect(X(x - 1.275), yy(4.07), 2.55 * s, .22 * s));
   (isD ? [[-8.95, .6], [-6.86, 1.5], [-4.9, 1.5], [-2.94, 1.5], [-.98, 1.5], [.98, 1.5], [2.5, .6], [5.93, .65]] : [0, 1, 2, 3, 4, 5, 6, 7].map(i => [-6.86 + i * 1.96, 1.5])).forEach(([x, w]) => c.strokeRect(X(x - w / 2), yy(2.95), w * s, .9 * s));
   (isD ? [-10.73, 4.04] : [-10.73, 10.73]).forEach(x => c.strokeRect(X(x - .5), yy(3.34), 1.01 * s, 2.02 * s));
   if (isD) c.strokeRect(X(7.7), yy(3.25), .6 * s, 1.9 * s);
@@ -1935,12 +1974,11 @@ function drawGA() {
   c.beginPath(); c.moveTo(X(-11.55), py); c.lineTo(X(XF), py);
   if (isD) { for (let i = 1; i <= 24; i++) { const q = nsec(i / 24); c.lineTo(X(q.x), zc - q.hw * sy); } for (let i = 24; i >= 0; i--) { const q = nsec(i / 24); c.lineTo(X(q.x), zc + q.hw * sy); } } else c.lineTo(X(XF), py + ph);
   c.lineTo(X(-11.55), py + ph); c.closePath(); c.stroke();
-  c.strokeRect(X(-11.55), py, 3.5 * s, ph); if (!isD) c.strokeRect(X(8.07), py, 3.48 * s, ph);
+  c.strokeRect(X(-11.55), py, (isD ? 3.8 : 4.03) * s, ph); if (!isD) c.strokeRect(X(8.22), py, 3.33 * s, ph);
   c.font = '600 9px IBM Plex Mono, monospace'; c.fillText(isD ? 'ACC. TOILET' : 'PANTRY / ECC', X(isD ? -10.3 : -11.4), py + 12); if (!isD) c.fillText('TOILETS', X(9.3), py + 12); else { c.fillText('PANTRY / ECC', X(4.3), py + 12); c.strokeRect(X(6.4), py + 2, 0, ph - 4); c.fillText('CAB', X(9.2), zc + 3); c.strokeRect(X(9.8), zc - .8 * sy, .9 * s, 1.6 * sy); }
-  const rows = isD ? 0 : (state.variant === 'cc' || isT) ? 15 : 13, pitch = isD ? 1.18 : isT || state.variant === 'cc' ? 1.02 : 1.18, st = isD ? -7.6 : isT || state.variant === 'cc' ? -7.0 : -7.1;
-  const zs = isD || isT || state.variant === 'cc' ? [.34, .79, 1.24, -.62, -1.07] : [-1.1, -.55, .55, 1.1];
-  for (let i = 0; i < rows; i++) zs.forEach(z => c.strokeRect(X(st + i * pitch - .25), py + ph / 2 - z * sy - .22 * sy, .5 * s, .44 * sy));
-  if (isD) DTC_SEATS.forEach(([x, zz]) => zz.forEach(z => c.strokeRect(X(x - .25), py + ph / 2 - z * sy - .22 * sy, .5 * s, .44 * sy)));
+  const seatBox = (x, z) => c.strokeRect(X(x - .25), py + ph / 2 - z * sy - .22 * sy, .5 * s, .44 * sy);
+  if (!isD && !isT && state.variant !== 'cc') EC_X.forEach(x => EC_Z.forEach(z => seatBox(x, z)));
+  else (isD ? DTC_SEATS : MC_SEATS).forEach(([x, zz]) => zz.forEach(z => seatBox(x, z)));
   c.textAlign = 'left'; c.fillStyle = dim; c.fillText('3,240 mm', X(isD ? 12.6 : 12) + 10, py + ph / 2);
 }
 
@@ -2089,6 +2127,7 @@ function frame(ts) {
     const e = state.explode;
     parts.forEach(p => { p.g.visible = !!state.vis[p.layer] && !p.hide && !(state.cut && (p.id === 'ceiling' || p.id === 'safety_roof')); p.g.position.set(p.vec.x * e, p.vec.y * e, p.vec.z * e); });
     trackGroup.position.y = -2.75 * e; trackGroup.visible = state.vis[5] && cam.pitch > -.1;
+    { const below = Math.min(1, Math.max(0, -cam.pitch / .4)), day = state.night ? .25 : 1; bellyL.intensity = 1.6 * below * day; if (hemiL) hemiL.groundColor.setHex(0x4a5568).lerp(BELLY_SKY, below); }
     if (pan) { const tk = state.panto ? 1 : 0; if (Math.abs(pan.k - tk) > .002) pan.set(pan.k + (tk - pan.k) * (1 - Math.exp(-3.5 * dt))); }
     if (oheRoot) oheRoot.visible = state.explode < .12 || state.run;
     if (state.run) {
@@ -2215,6 +2254,7 @@ $('openBD').onclick = () => openModal('bdiag');
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, .3, 1800);
   scene.environment = makeEnv(renderer); key = addLights(scene, SHADOWS);
   hemiL = scene.children.find(c => c.isHemisphereLight); fillL = scene.children.filter(c => c.isDirectionalLight)[1];
+  bellyL = new THREE.DirectionalLight(0xF2F5FA, 0); bellyL.position.set(8, -22, 10); scene.add(bellyL);      // lights the underside when it is looked at from below
   coachGroup = new THREE.Group(); scene.add(coachGroup);
   buildTrack(); attachOrbit($('gl'), cam, onHover, onClick);
   const q = new URLSearchParams(location.search), qt = (q.get('coach') || '').toUpperCase();

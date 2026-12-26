@@ -224,3 +224,26 @@ Still unread: the three long SS-1 schedule drafts (62, 125 and 198 pages), the i
 | CAMTECH bogie inspection check sheet, December 2020 (184 pages) | Contents, dimension data sheet, check sheets and rubber replacement criteria | Clearances and crack-depth limits. Several of its torques are lower than the newer sources |
 | Primary spring maintenance instruction SMI-2023/1 | Pages 1 to 4 | Weekly spring check |
 | Drawings: wheel and axle set (TRAIN18/MC/AC-0-2-001), suspension data (TRAIN18/MC/AC-9-0-006 sheet 1), trainset bogie arrangement sheets (TS/MC-0-0-001 sheet 2, 0-0-002, 0-2-001), secondary suspension (89005001) | Viewed as sheets; torque notes and suspension table read closely | Weights and torques that disagree with the manuals are shown side by side on the cards |
+
+## ICF drawings read for the coach layout (26 December 2026)
+
+Full sheets read:
+
+| Drawing | Title | Used for |
+|---|---|---|
+| TS/DTC-6-1-001 sheet 1 | Arrangement of seats | Seat rows, pitch, aisle, tables; pantry and electrical panel sides |
+| TS/DTC-6-2-001 | Fixing arrangement of luggage racks | Rack height, section and module lengths |
+| TS/DTC-6-2-004 | Location of reading lights | One lamp group per seat row |
+| TS/DTC-4-1-001 | Coach floor (concept design) | Read; no model change |
+| TS/TC-9-0-001 | General arrangement of the trailer coach | Pantograph and HT gear at the electrical-panel end, roof units, underframe positions, bio tanks at both ends |
+| TS/MC-9-0-001 | General arrangement of the motor coach | Two traction converters, reservoirs, water tank, brake resistor, end panels |
+| TS/DTC-9-0-001 | General arrangement of the driving trailer coach | Underframe checked; already matched |
+| TS/DTC-7-2-001 | Driving trailer coach equipment layout | Read; cab fittings not yet modelled |
+| Maintenance manual volume 2, sections 5.2.2 to 5.3 (pages 204 to 208) | Coupling and uncoupling | Coupler animation and operating lever |
+| TS/TC-7-2-001 | Electrical equipment above the trailer coach roof | Breakers, arresters, transformers, earthing switch, cable entry, pantograph feet |
+| TS/NDTC/EC-9-0-001 | Layout of executive class trailer car | Executive seating, pantry and panel sizes; lavatories already matched |
+| TRAIN18/TC/AC-2-5-001 | Flexible gangway with side fairings | Gangway size, side fairings, coupler panels |
+
+Title blocks only, sheets not yet read: AC duct modules, door and power schematics, roof and sidewall wiring, signage drawings.
+
+The roof and general arrangement drawings give no dimensions for most equipment positions. They were measured off the sheets and are approximate.
