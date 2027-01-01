@@ -205,7 +205,7 @@
       F('Motors act as generators; the traction inverter and line converter run in reverse; energy goes up through the transformer and VCB to the OHE at unity power factor.', G),
       F('Regeneration needs a receptive OHE. The line converter holds the DC link at 1800 V.', S('T18-PROP')),
       F('The electro-dynamic (regenerative) brake is the main brake and is used in preference to the EP brake; EP is added if ED is insufficient.', S('DEPOT')),
-      F('Measured regeneration over life at the time of the deck: Rake-1 18.42 %, Rake-2 15.07 %.', S('DEPOT')),
+      F('On Train 18, about 15 to 18 % of the energy drawn went back to the line over its life.', S('DEPOT')),
       F('Max electro-dynamic braking effort 94 kN per motor car; max total braking effort in full-service ED + EP 866.5 kN (as printed in the deck).', S('DEPOT'))],
     chopper: [
       F('When the OHE is non-receptive, or during load transients, the brake chopper switches the DC link across the resistor and the energy is dumped as heat.', S('T18-PROP')),

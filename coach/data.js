@@ -1,8 +1,8 @@
 /* Vande Bharat (Train 18) coach components: database for the motor-coach base set (extra coach-type data is in data2.js).
    Every record carries a confidence tag so the viewer never presents an assumption as a fact:
-     S = stated in the IRIMEE depot presentations (see Sources tab)
-     D = dimension or layout read from the ICF General Arrangement drawings inside those presentations
-     G = general engineering knowledge or a public supplier reference; NOT stated in the two PDFs
+     S = stated in the Train 18 training presentations
+     D = read from a drawing or maintenance manual
+     G = general engineering knowledge; not found in a Vande Bharat document
    Layers: 1 Roof & HVAC · 2 Body shell & exterior · 3 Saloon interior · 4 Underframe & propulsion equipment · 5 Motor bogies */
 
 const LAYERS = [
@@ -14,9 +14,9 @@ const LAYERS = [
 ];
 
 const CONF = {
-  S: { label: 'Source', title: 'Stated in the IRIMEE depot presentations' },
-  D: { label: 'Drawing', title: 'Read from the ICF General Arrangement drawings in those presentations' },
-  G: { label: 'General', title: 'General engineering / public supplier reference. Not stated in the two PDFs' }
+  S: { label: 'Source', title: 'Stated in the Train 18 training presentations' },
+  D: { label: 'Drawing', title: 'Read from a drawing or maintenance manual' },
+  G: { label: 'General', title: 'General engineering knowledge. Not found in a Vande Bharat document' }
 };
 
 const COMPONENTS = [
@@ -26,8 +26,7 @@ const COMPONENTS = [
   kv: [['Location', 'Roof, one near each coach end, in a recessed well about 2,600 mm long'], ['Control', 'AC compact controller (CPU) + RMPU contactors'], ['New-rake change', 'VVVF-driven compressor required'], ['Maintenance', 'Comprehensive AMC']],
   desc: 'The self-contained air-conditioning plant of the coach. Compressor, condenser fans, evaporator coil and blowers sit in one roof package, so no air-conditioning equipment is hung under the floor where it would suffer from ballast and dust.',
   how: 'Conditioned air is pushed into the aluminium ceiling duct and leaves through a continuous diffuser along the saloon. Return air comes back through the ceiling. TCMS monitors every RMPU centrally. When the train crosses a neutral section the compressor stops with the 415 V supply, but the ventilation blower and the RMPU controller are on 110 V DC and keep running, so passengers do not hear the blower stop.',
-  parts: ['Compressor (scroll; VVVF-driven in new rakes)', 'Condenser coil + axial fans', 'Evaporator coil + supply blower', 'Fresh-air damper and filter', 'RMPU controller on 110 V DC'],
-  note: 'RMPU was one of the items supplied under a comprehensive AMC because only two rakes existed and stocking spares was uneconomic. Only 1 RMPU warranty complaint is recorded.' },
+  parts: ['Compressor (scroll; VVVF-driven in new rakes)', 'Condenser coil + axial fans', 'Evaporator coil + supply blower', 'Fresh-air damper and filter', 'RMPU controller on 110 V DC'] },
 { id: 'roof_skin', code: 'VB-1.2', layer: 1, qty: '1 assembly', conf: 'S',
   name: 'Roof skin and corrugated FRP roof panels',
   kv: [['Roof sheet', 'Austenitic stainless steel, 1.25 mm and 1.7 mm'], ['Interior roof', 'Corrugated FRP panels'], ['Profile', 'Curved aerodynamic crown']],
@@ -65,8 +64,7 @@ const COMPONENTS = [
   kv: [['Supplier', 'Universal Engineers (Flatch glass, Schalbu)'], ['Design', 'Sealed glass units + pillar glass, reads as one window'], ['Bay (GA)', '1,500 mm'], ['Blinds', 'Concealed roller blinds on every window']],
   desc: 'Sealed double glazing is bonded flush so the side of the car looks like one continuous window. Certain units are emergency exits that are broken with a hammer.',
   how: 'Pillar glass hides the structural pillars from outside. Fixing and sealant curing are slow, so replacing a pane takes much longer than on conventional coaches (depot feedback).',
-  parts: ['Sealed glass units', 'Pillar glass', 'Emergency window units + hammer', 'Concealed roller blinds'],
-  note: 'Roller blinds are the top warranty item: 46 complaints, because the guiding wire breaks under rough use.' },
+  parts: ['Sealed glass units', 'Pillar glass', 'Emergency window units + hammer', 'Concealed roller blinds'] },
 { id: 'doors', code: 'VB-2.3', layer: 2, qty: '4 doors', conf: 'S',
   name: 'Automatic plug doors with retractable step (Knorr-Bremse)',
   kv: [['Type', 'Single-leaf plug door, central control'], ['Supply', '110 V DC +25/−30 %; 5–9 bar air'], ['Open / close time', '4 ± 1 s'], ['Step travel time', '2 ± 1 s'], ['Clear opening', 'Door 800 +5/−0 mm; step 150 +5/−0 mm'], ['Squeezing force', '< 150 N first closing, < 200 N after, < 300 N peak (EN 14752)']],
@@ -91,8 +89,7 @@ const COMPONENTS = [
   kv: [['Type', 'Monobloc, non-articulated'], ['Mounting', 'Bolted to one body, quick-latched to the other'], ['Curve radius', 'Track R175 m; depot R152.4 m'], ['Suppliers', 'Dellner, Avadh Rail Infra, Pioneer Fil-Med']],
   desc: 'A sealed passage joins coaches with no gap to wind and dust, and an outer fairing gives the smooth exterior line. The ribbed grey shroud visible at each end is the exterior fairing.',
   how: 'Flexible panels, outer bellows and treadplates absorb relative movement between coaches. The exploded drawing in the slides lists: flexible panel, outer bellows, ceiling system, vehicle mounting plate, platform barrier, fixed and flexible treadplates.',
-  parts: ['Outer bellows and fairing', 'Flexible panel', 'Fixed and flexible treadplate', 'Ceiling system', 'Vehicle mounting plate'],
-  note: 'Coupling and uncoupling takes too long with the present design; the depot asks for a redesign.' },
+  parts: ['Outer bellows and fairing', 'Flexible panel', 'Fixed and flexible treadplate', 'Ceiling system', 'Vehicle mounting plate'] },
 { id: 'coupler', code: 'VB-2.7', layer: 2, qty: '2 ends', conf: 'S',
   name: 'Semi-permanent coupler (CBC draft gear with Dellner head)',
   kv: [['Choice', 'CBC draft gear with Dellner semi-permanent head'], ['Height', '940 mm from rail'], ['Sub-assemblies', 'Socket joints, stiff tubes (20MnV6), drawbar, elastomer spring package, anchor']],
@@ -112,22 +109,19 @@ const COMPONENTS = [
   kv: [['Fixing', 'Decoupling type floorboard, as in LHB coaches'], ['Covering', 'Imported PVC-based flocked floor covering (Flotex)']],
   desc: 'A floating floor sits on the underframe so vibration and noise do not pass straight into the saloon. The flocked PVC covering is quiet underfoot and easy to clean.',
   how: 'The floorboards are isolated from the structure by elastic mountings. Hatches give access to underfloor equipment.',
-  parts: ['Floorboard', 'Elastic mountings', 'Flocked PVC covering', 'Inspection hatches'],
-  note: 'Linoleum floor covering draws 16 warranty complaints.' },
+  parts: ['Floorboard', 'Elastic mountings', 'Flocked PVC covering', 'Inspection hatches'] },
 { id: 'seats', code: 'VB-3.2', layer: 3, qty: '78 CC / 52 EC', conf: 'S',
   name: 'Passenger seating (STER, Poland)',
   kv: [['MC1 / MC2-CC / MC3', '78 seats, 3+2 chair car'], ['MC2-EC', '52 seats, 2+2, revolving executive class'], ['Fitted', 'Mobile charging and entertainment at every seat; sunk-in tip-up seats for crew']],
   desc: 'Fixed chair-car seats on most coaches; the two executive coaches (MC2/EC and NDTC/EC) have revolving seats.',
   how: 'Revolving seats turn to face the direction of travel. Tip-up seats in the vestibule are for technical and pantry crew.',
-  parts: ['Seat cushion and back', 'Headrest', 'Armrests', 'Folding table and bottle holder', 'Charging socket'],
-  note: 'Seat covers peeled in about 7 coaches (438 seats), replaced under warranty. Reclining gear is not provided in CC seats and passengers find them uncomfortable. Warranty: seat rexine 20, snack tables 2, bottle holders 2.' },
+  parts: ['Seat cushion and back', 'Headrest', 'Armrests', 'Folding table and bottle holder', 'Charging socket'] },
 { id: 'racks', code: 'VB-3.3', layer: 3, qty: '2 runs', conf: 'S',
   name: 'Luggage racks with indirect LED lighting',
-  kv: [['Lighting', 'Indirect LED lights on luggage racks and AC ducts'], ['Reading lights', 'Warranty claims 485 (slide) / 18 (table)']],
+  kv: [['Lighting', 'Indirect LED lights on luggage racks and AC ducts'], ['Reading lights', 'In the luggage rack']],
   desc: 'Open racks run the length of the saloon above the window band, lit by hidden LED strips.',
   how: 'Light is bounced off the ceiling so the saloon has no glare.',
-  parts: ['Rack frame', 'Glass or panel base', 'Indirect LED strip', 'Reading lights'],
-  note: 'Reading-light holders break often. The depot asks for a Shatabdi-type reading light.' },
+  parts: ['Rack frame', 'Glass or panel base', 'Indirect LED strip', 'Reading lights'] },
 { id: 'ceiling', code: 'VB-3.4', layer: 3, qty: '1 system', conf: 'S',
   name: 'Ceiling, continuous air diffuser and LED lighting',
   kv: [['Duct', 'Aluminium, thermally and acoustically insulated, with return-air provision'], ['Lighting', 'Direct and indirect LED, diffused'], ['Result', 'CFD-optimised quiet, even air distribution']],
@@ -157,8 +151,7 @@ const COMPONENTS = [
   kv: [['Fitted', 'One on-board mini-pantry in every coach'], ['Crew seating', 'Separate tip-up seats for pantry crew']],
   desc: 'A compact catering bay with storage, a hot case, a water boiler and a deep freezer for serving meals at the seat.',
   how: 'Pantry equipment runs on the 415 V supply, so it stops when the train passes a neutral section but passengers do not notice.',
-  parts: ['Hot case', 'Water boiler', 'Deep freezer', 'Storage'],
-  note: 'Warranty: hot case 2, deep freezer 1, water boiler 3.' },
+  parts: ['Hot case', 'Water boiler', 'Deep freezer', 'Storage'] },
 { id: 'ecc', code: 'VB-3.9', layer: 3, qty: '1 cabinet', conf: 'D',
   name: 'Electrical control cabinet (GA: electrical panel)',
   kv: [['Location', 'Vestibule end (GA: ELECTRICAL PANEL)'], ['Contents', 'Coach control units, relays, breakers (typical)'], ['Variants', 'MC1, MC2 and MC3 differ in the 415 V changeover contactor and the inter-coach couplers']],
@@ -170,8 +163,7 @@ const COMPONENTS = [
   kv: [['System', 'Zero-discharge vacuum-assisted bio-toilet'], ['Style', 'European-style lavatory (GA); FRP modular toilet for persons with mobility restrictions'], ['Signals', 'Toilet-occupied light above door']],
   desc: 'Toilet waste is sucked away with very little water into retention tanks, so nothing is discharged on the track.',
   how: 'Water for flushing comes from the underfloor tank by a raising pump. There is no overhead tank, so a neutral section stops the pump and water supply pauses for about 60 s.',
-  parts: ['Vacuum toilet bowl', 'Retention tank', 'Touch-free fittings', 'Door with motor'],
-  note: 'Spares support is poor: 23 purchase orders on the Indian dealer, 19 delivery periods extended, 2 failed. Knorr-Bremse is the new agent. The disabled-toilet door motor burns out when manually forced (4 cases).' },
+  parts: ['Vacuum toilet bowl', 'Retention tank', 'Touch-free fittings', 'Door with motor'] },
 
 /* ───────────── LAYER 4 · UNDERFRAME & PROPULSION EQUIPMENT ───────────── */
 { id: 'underframe', code: 'VB-4.1', layer: 4, qty: '1 frame', conf: 'S',
@@ -197,15 +189,14 @@ const COMPONENTS = [
   name: 'Brake chopper resistor (BCR)',
   kv: [['Location', 'Underframe of the motor coach'], ['Role', 'Dumps surplus braking energy'], ['Not in sources', 'Resistance and power rating']],
   desc: 'A bank of resistors that burns off regenerated energy that cannot be returned to the overhead line.',
-  how: 'A chopper switches the DC link across the resistor when the voltage rises. Measured regeneration over life was 18.42 % for Rake 1 and 15.07 % for Rake 2.',
+  how: 'A chopper switches the DC link across the resistor when the voltage rises. On Train 18, about 15 to 18 % of the energy drawn went back to the line over its life.',
   parts: ['Resistor grid', 'Cooling air path', 'Chopper switch (in converter)'] },
 { id: 'ep_panel', code: 'VB-4.5', layer: 4, qty: '2 end + 1 middle', conf: 'S',
   name: 'End pneumatic panels and middle pneumatic panel',
   kv: [['System', 'Centralised EP brake with bogie-level control (Knorr-Bremse)'], ['Panels', 'BCU, B01, B02, B07 modules'], ['Brake modes', 'Direct EP service brake; automatic indirect backup']],
   desc: 'Brake control units and valve blocks that convert electrical brake demand into brake-cylinder pressure for each bogie.',
   how: 'Service demand is calculated from passenger load measured at the secondary air springs. The motor car uses electro-dynamic braking first; EP makes up the balance (blended braking). Wheel-slide protection and jerk control are part of the unit.',
-  parts: ['Brake control unit (BCU)', 'Valve modules', 'Pressure transducers', 'Wheel-slide protection'],
-  note: 'Extra shroud fitted to the BCU of 4 TCs. The BCU is less protected where the transformer occupies the underframe.' },
+  parts: ['Brake control unit (BCU)', 'Valve modules', 'Pressure transducers', 'Wheel-slide protection'] },
 { id: 'reservoir', code: 'VB-4.6', layer: 4, qty: '1 on DTC, 2 elsewhere', conf: 'D',
   name: 'Air reservoirs (circular items in the GA side view)',
   kv: [['Compressor', 'Oil-free piston compressors with air dryer, on DTC/NDTC'], ['Supply', 'Main reservoir pipe between coaches']],
@@ -226,11 +217,10 @@ const COMPONENTS = [
   parts: ['Connector body', 'Cable gland', 'Cover'] },
 { id: 'shroud', code: 'VB-4.9', layer: 4, qty: 'set', conf: 'S',
   name: 'Ballast / cattle-run-over protection shrouds',
-  kv: [['Incident', 'Ballast hitting on 16.07.2021: C3 brake signal wire pin, C12 MR steel pipe, C10 parking-brake flexible pipe'], ['Fix', 'Extra shroud on BCU of 4 TCs']],
+  kv: [['Protects', 'Brake pipes, hoses, signal wires and the brake control unit under the coach']],
   desc: 'Perforated steel shrouds that protect underslung pipes and equipment from ballast thrown up at speed and from cattle run-over.',
   how: 'The depot reports that all underslung equipment needs better protection. Ballast also wedges between axle and traction motor and can damage the axle.',
-  parts: ['Perforated steel guard', 'Mounting brackets'],
-  note: 'Nose cone: 22 replaced (about Rs 70 lakh), 40 repairs. One set costs Rs 3.16 lakh.' },
+  parts: ['Perforated steel guard', 'Mounting brackets'] },
 
 /* ───────────── LAYER 5 · MOTOR BOGIES ───────────── */
 { id: 'bogie_frame', code: 'VB-5.1', layer: 5, qty: '2 frames', conf: 'S',
@@ -283,20 +273,19 @@ const COMPONENTS = [
   parts: ['Housing', 'Bearing', 'WSP speed sensor', 'Earth-return brush'] },
 { id: 'primary', code: 'VB-5.9', layer: 5, qty: '8 coil sets', conf: 'S',
   name: 'Primary helical coil springs',
-  kv: [['Failures', '10 cases; improper heat treatment and stamping-mark notches'], ['Warranty', '12 primary coil springs'], ['Remedy', 'All springs in doubt replaced during SS-1; failures stopped']],
+  kv: [['Position', 'One nested pair on each axle box']],
   desc: 'Steel coil springs between the axle boxes and the frame.',
-  how: 'A metallurgical report found a martensitic streak and partial tempered martensite with deep stamping marks. Firms were told to heat-treat correctly and avoid marks on the surface.',
-  parts: ['Inner coil', 'Outer coil', 'Spring seat'],
-  note: 'Failures began after services restored following the Covid lockdown.' },
+  how: 'They take the first shock from the rail. The inner and outer coils are wound in opposite directions so that they cannot lock into each other.',
+  parts: ['Inner coil', 'Outer coil', 'Spring seat'] },
 { id: 'airspring', code: 'VB-5.10', layer: 5, qty: '4 springs', conf: 'S',
   name: 'Secondary air springs',
-  kv: [['Warranty', '6 air springs'], ['Function', 'Pressure used to detect passenger load for load-corrected braking']],
+  kv: [['Function', 'Pressure used to detect passenger load for load-corrected braking']],
   desc: 'Rubber bellows that carry the body on air. They give soft ride and keep floor height constant.',
   how: 'The pressure in the bellows is read by the brake control, which adjusts brake force to passenger load.',
   parts: ['Rubber bellows', 'Levelling valve', 'Emergency rubber spring'] },
 { id: 'damper', code: 'VB-5.11', layer: 5, qty: '2 per bogie', conf: 'S',
   name: 'Secondary vertical dampers',
-  kv: [['Warranty', '4 dampers'], ['Yaw', '2 per bogie, longitudinal, on the outside of the side frames (ZF T50/28x420DR)'], ['Vertical', '2 per bogie (ZF T50/20x220SV)'], ['Effect', 'Greater stability at higher speeds']],
+  kv: [['Yaw', '2 per bogie, longitudinal, on the outside of the side frames (ZF T50/28x420DR)'], ['Vertical', '2 per bogie (ZF T50/20x220SV)'], ['Effect', 'Greater stability at higher speeds']],
   desc: 'Hydraulic dampers between the bogie frame and the body. The yaw dampers lie along the bogie; the vertical dampers stand beside the air springs.',
   how: 'Yaw dampers resist the snaking (hunting) motion that appears at high speed. Vertical dampers settle body bounce on the air springs. Lateral dampers are listed separately.',
   parts: ['Yaw damper', 'Vertical damper', 'Rubber bushes', 'Frame and body brackets'] }
@@ -323,12 +312,6 @@ const SPEC_TABLES = {
     ['Max full-service ED+EP', '866.5 kN'],
     ['0 → 100 / 130 / 160 km/h', '50 s / 85 s / 182.2 s (new rakes: 160 km/h in 140 s)']
   ],
-  fleet: [
-    ['Mileage (km)', '879,411', '659,051'],
-    ['Energy consumed (kWh)', '21,738,311', '17,365,738'],
-    ['Energy regenerated (kWh)', '2,779,702', '2,946,889'],
-    ['Regeneration', '18.42 %', '15.07 %']
-  ],
   ebd: [
     ['100 → 0 km/h', '516 m', '419 m', '392 m'],
     ['130 → 0 km/h', '858 m', '696 m', '654 m'],
@@ -348,10 +331,6 @@ const SPEC_TABLES = {
     ['DTC', 'Underframe: compressor, battery, battery charger'],
     ['MC', 'Underframe: line and traction converter, motors, brake chopper resistor'],
     ['TC', 'Underframe: transformer, auxiliary converter. Roof: pantograph, VCB']
-  ],
-  warranty: [
-    ['Roller blind', 46], ['Seat rexine', 20], ['Linoleum flooring', 16], ['Bio-vacuum toilets', 9], ['Snack tables', 2], ['Bottle holders', 2],
-    ['Reading light', 18], ['Primary coil spring', 12], ['Air spring', 6], ['Damper', 4], ['LCD', 4], ['Water boiler', 3], ['Wipers', 3], ['Jumper assembly', 3]
   ],
   newRakes: [
     'Fire-survival requirement for alarm system and PA/PIS',

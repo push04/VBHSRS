@@ -118,7 +118,7 @@
   /* ============================================================ translation engine (Hindi) */
   let cache = Object.assign({}, window.COACH_HI || {}); try { Object.assign(cache, JSON.parse(LS.getItem('cv_tr_hi') || '{}')); } catch (e) { /* ignore */ }
   let saveT = 0; const saveCache = () => { clearTimeout(saveT); saveT = setTimeout(() => { const own = {}; const seed = window.COACH_HI || {}; for (const k in cache) if (!(k in seed)) own[k] = cache[k]; try { LS.setItem('cv_tr_hi', JSON.stringify(own)); } catch (e) { /* quota */ } }, 900); };
-  const L2ROOTS = '#tab-inspect,#tab-train,#tab-specs,#tab-field,#tab-src,#coachBlurb';
+  const L2ROOTS = '#tab-inspect,#tab-train,#tab-specs,#coachBlurb';
   const SKIP = 'script,style,canvas,svg,code,pre,textarea,select,option,input,.rvd,.ttl,.tag,.conf,.cid,.desel,[data-notr],#tab-inspect .pl,#tab-train .form,.bar,.rk';
   const BLOCKY = /^(P|UL|OL|LI|TABLE|THEAD|TBODY|TR|TD|TH|DIV|SECTION|H1|H2|H3|H4|DL|DT|DD|ASIDE|MAIN|BUTTON)$/;
   const ATOM = 'img,svg,canvas,br,input,select,button,.rvd,.cid';

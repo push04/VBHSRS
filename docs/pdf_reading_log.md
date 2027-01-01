@@ -1,6 +1,6 @@
 # PDF reading log (Coach 3D bogie work)
 
-Source folder: `C:\Users\DELL\Desktop\RNCC Patna\` (about 115 PDFs).
+Source: the depot's document folder (not published).
 Page numbers below are PDF page numbers, not printed page numbers.
 Facts taken from a PDF are marked `[D]` in `coach/dwg.js`.
 
@@ -168,7 +168,7 @@ Read closely: VANDE_BHARAT_Volume_2.pdf, maintenance manual section 5.2, the pag
 
 ## Drive folder "Study material VB" and "Training module VB RNCC" (read 26 December 2026)
 
-Source: the shared Drive folder, downloaded and unzipped to `Desktop\RNCC Patna\Drive documents\`. Only two of its sub-folders were downloaded; the others (Faults, Rail Madad, CAMC, Letters, schedule forms and so on) have not been seen.
+Source: the shared Drive folder, downloaded and unzipped. Only two of its sub-folders were downloaded; the others (Faults, Rail Madad, CAMC, Letters, schedule forms and so on) have not been seen.
 Study material: 1,535 files, of which 1,123 documents were new (not byte-identical to the earlier manuals). Training module: 16 files.
 
 ### Read in full (every page or the whole sheet)
@@ -263,3 +263,22 @@ From the manuals and specification: master controller positions (coast, TE and B
 | Hindi crew note, driver-desk panel 6 | Indication lamp names and colours |
 
 Values on the screens are simulated. Fault texts for injected faults are written for the simulator; codes are shown only where the troubleshooting manual gives one for a matching fault.
+
+## Deep audit, round 1: bogie (1 January 2027)
+
+File "all drawings VB.pdf". Every page below was rendered and read at a legible zoom.
+
+| PDF page | Drawing | Used for |
+|---|---|---|
+| 7 | D-A675UV2-132983 r01, motor bogie general arrangement | Overlay of the motor bogie, side, plan and end |
+| 8 | D-A675UV2-132984 r01, trailer bogie general arrangement | Overlay of the trailer bogie, plan |
+| 10 | D-A675UV2-134093 r05, motor bogie frame | Side beam, transom, brackets |
+| 14 | D-A675UV2-140738 r02, DTC front bogie frame | Trailer frame |
+| 21 | TRAIN18/MC/AC-3-2-001 alt b, disc brake arrangement | Caliper position, 701 mm mounting face, 1.5 mm pad clearance each side |
+| 24, 25 | 89000003, 89000004 | Reaction rod, motor fixing |
+| 28, 29, 30 | 89002004, 89002005, 89002007 | Wheel with two disc rings, wheelset, axle bearing |
+| 42 | MT18Br2_T_070000-3-97 sheet 2 | Measurement sheet for TC, DTC and NDTC bogies |
+
+Not yet viewed in this file: pages 9, 12, 13 and 16 to 19 (DTC and NDTC bogies and frames).
+
+Conflicts settled: the brake mounting face is 701 mm above rail at tare (601 and 591 mm in the manual are misprints of 691 and 681). The lift stop torque is 188 Nm (321 Nm belongs to the control-arm plate). "146.5 mm" is a stabiliser bracket distance, not the lift stop gap, which is 44.3 mm. Pad clearance of 1.5 mm each side (drawing) agrees with 2 to 4 mm in total (manuals).
